@@ -1,0 +1,1041 @@
+# Persian translation for Uniom Connect.
+msgid ""
+msgstr ""
+"Project-Id-Version: Uniom Connect 2.1.1\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
+msgstr "افزونه یونیوم کانکت به PHP نسخه ۷٫۴ یا جدیدتر نیاز دارد. لطفاً PHP خود را ارتقا دهید."
+
+msgctxt "uniom-connect"
+msgid "Every minute (Uniom Connect)"
+msgstr "هر دقیقه (یونیوم کانکت)"
+
+msgctxt "uniom-connect"
+msgid "Uniom API error %1$d: %2$s"
+msgstr "خطای API یونیوم %1$d: %2$s"
+
+msgctxt "uniom-connect"
+msgid "Unknown error"
+msgstr "خطای نامشخص"
+
+msgctxt "uniom-connect"
+msgid "No Uniom PAT is connected."
+msgstr "هیچ توکن یونیومی متصل نیست."
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect"
+msgstr "یونیوم کانکت"
+
+msgctxt "uniom-connect"
+msgid "Sending…"
+msgstr "در حال ارسال…"
+
+msgctxt "uniom-connect"
+msgid "Saved"
+msgstr "ذخیره شد"
+
+msgctxt "uniom-connect"
+msgid "Saving…"
+msgstr "در حال ذخیره…"
+
+msgctxt "uniom-connect"
+msgid "Copied"
+msgstr "کپی شد"
+
+msgctxt "uniom-connect"
+msgid "Request failed"
+msgstr "درخواست ناموفق بود"
+
+msgctxt "uniom-connect"
+msgid "Remove this item? This cannot be undone."
+msgstr "این مورد حذف شود؟ این عمل بازگشت‌پذیر نیست."
+
+msgctxt "uniom-connect"
+msgid "Message delivered"
+msgstr "پیام تحویل شد"
+
+msgctxt "uniom-connect"
+msgid "Search chats…"
+msgstr "جستجوی گفت‌وگوها…"
+
+msgctxt "uniom-connect"
+msgid "No chats found"
+msgstr "گفت‌وگویی یافت نشد"
+
+msgctxt "uniom-connect"
+msgid "Test message sent — check your messenger"
+msgstr "پیام آزمایشی ارسال شد — پیام‌رسان خود را بررسی کنید"
+
+msgctxt "uniom-connect"
+msgid "connected"
+msgstr "متصل"
+
+msgctxt "uniom-connect"
+msgid "problem"
+msgstr "مشکل"
+
+msgctxt "uniom-connect"
+msgid "Receiving via webhook"
+msgstr "دریافت از طریق وب‌هوک"
+
+msgctxt "uniom-connect"
+msgid "Plan:"
+msgstr "پلن:"
+
+msgctxt "uniom-connect"
+msgid "Wallet"
+msgstr "کیف پول"
+
+msgctxt "uniom-connect"
+msgid "Account"
+msgstr "حساب"
+
+msgctxt "uniom-connect"
+msgid "API calls"
+msgstr "فراخوانی API"
+
+msgctxt "uniom-connect"
+msgid "Messages"
+msgstr "پیام‌ها"
+
+msgctxt "uniom-connect"
+msgid "Sent"
+msgstr "ارسال‌شده"
+
+msgctxt "uniom-connect"
+msgid "Received"
+msgstr "دریافتی"
+
+msgctxt "uniom-connect"
+msgid "Time"
+msgstr "زمان"
+
+msgctxt "uniom-connect"
+msgid "Event"
+msgstr "رویداد"
+
+msgctxt "uniom-connect"
+msgid "To"
+msgstr "به"
+
+msgctxt "uniom-connect"
+msgid "Status"
+msgstr "وضعیت"
+
+msgctxt "uniom-connect"
+msgid "Message"
+msgstr "پیام"
+
+msgctxt "uniom-connect"
+msgid "sent"
+msgstr "ارسال‌شده"
+
+msgctxt "uniom-connect"
+msgid "No messages yet."
+msgstr "هنوز پیامی نیست."
+
+msgctxt "uniom-connect"
+msgid "Retry"
+msgstr "تلاش مجدد"
+
+msgctxt "uniom-connect"
+msgid "Write a reply…"
+msgstr "پاسخی بنویسید…"
+
+msgctxt "uniom-connect"
+msgid "Send"
+msgstr "ارسال"
+
+msgctxt "uniom-connect"
+msgid "Conversations"
+msgstr "گفت‌وگوها"
+
+msgctxt "uniom-connect"
+msgid "No conversations yet. Customer replies will appear here."
+msgstr "هنوز گفت‌وگویی نیست. پاسخ‌های مشتریان اینجا نمایش داده می‌شوند."
+
+msgctxt "uniom-connect"
+msgid "Select a conversation to read it and reply."
+msgstr "یک گفت‌وگو را برای خواندن و پاسخ انتخاب کنید."
+
+msgctxt "uniom-connect"
+msgid "Bot token"
+msgstr "توکن ربات"
+
+msgctxt "uniom-connect"
+msgid "Link bot"
+msgstr "اتصال ربات"
+
+msgctxt "uniom-connect"
+msgid "Send code"
+msgstr "ارسال کد"
+
+msgctxt "uniom-connect"
+msgid "Account phone number"
+msgstr "شماره موبایل حساب"
+
+msgctxt "uniom-connect"
+msgid "Scan this QR in the messenger app:"
+msgstr "این QR را در برنامه پیام‌رسان اسکن کنید:"
+
+msgctxt "uniom-connect"
+msgid "I scanned it — refresh"
+msgstr "اسکن کردم — به‌روزرسانی"
+
+msgctxt "uniom-connect"
+msgid "Enter this pairing code in WhatsApp → Linked devices:"
+msgstr "این کد را در واتساپ ← دستگاه‌های متصل وارد کنید:"
+
+msgctxt "uniom-connect"
+msgid "I entered it — refresh"
+msgstr "وارد کردم — به‌روزرسانی"
+
+msgctxt "uniom-connect"
+msgid "Two-factor password"
+msgstr "رمز دو مرحله‌ای"
+
+msgctxt "uniom-connect"
+msgid "Verify password"
+msgstr "تأیید رمز"
+
+msgctxt "uniom-connect"
+msgid "Verify code"
+msgstr "تأیید کد"
+
+msgctxt "uniom-connect"
+msgid "Linked! Selecting it…"
+msgstr "متصل شد! در حال انتخاب…"
+
+msgctxt "uniom-connect"
+msgid "Key ready — continue to the last step."
+msgstr "کلید آماده است — به مرحله آخر بروید."
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect is almost ready."
+msgstr "یونیوم کانکت تقریباً آماده است."
+
+msgctxt "uniom-connect"
+msgid "Run the setup wizard"
+msgstr "اجرای جادوگر راه‌اندازی"
+
+msgctxt "uniom-connect"
+msgid "View logs"
+msgstr "مشاهده گزارش‌ها"
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
+msgstr "یونیوم کانکت در حالت محدود (فقط کلید API) کار می‌کند. با ورود شماره موبایل، مدیریت حساب، مصرف و صورتحساب فعال می‌شود."
+
+msgctxt "uniom-connect"
+msgid "Connect account"
+msgstr "اتصال حساب"
+
+msgctxt "uniom-connect"
+msgid "You do not have permission to access this page."
+msgstr "شما اجازه دسترسی به این صفحه را ندارید."
+
+msgctxt "uniom-connect"
+msgid "Dashboard"
+msgstr "داشبورد"
+
+msgctxt "uniom-connect"
+msgid "Accounts"
+msgstr "حساب‌ها"
+
+msgctxt "uniom-connect"
+msgid "Notifications"
+msgstr "اطلاع‌رسانی‌ها"
+
+msgctxt "uniom-connect"
+msgid "Inbox"
+msgstr "صندوق پیام"
+
+msgctxt "uniom-connect"
+msgid "Logs"
+msgstr "گزارش‌ها"
+
+msgctxt "uniom-connect"
+msgid "Advanced"
+msgstr "پیشرفته"
+
+msgctxt "uniom-connect"
+msgid "Refresh status"
+msgstr "به‌روزرسانی وضعیت"
+
+msgctxt "uniom-connect"
+msgid "Connection"
+msgstr "اتصال"
+
+msgctxt "uniom-connect"
+msgid "Checking…"
+msgstr "در حال بررسی…"
+
+msgctxt "uniom-connect"
+msgid "Messenger account"
+msgstr "حساب پیام‌رسان"
+
+msgctxt "uniom-connect"
+msgid "Identity"
+msgstr "هویت"
+
+msgctxt "uniom-connect"
+msgid "Uniom account"
+msgstr "حساب یونیوم"
+
+msgctxt "uniom-connect"
+msgid "Connected since"
+msgstr "متصل از"
+
+msgctxt "uniom-connect"
+msgid "Usage & billing"
+msgstr "مصرف و صورتحساب"
+
+msgctxt "uniom-connect"
+msgid "Loading from Uniom…"
+msgstr "در حال دریافت از یونیوم…"
+
+msgctxt "uniom-connect"
+msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
+msgstr "با ورود شماره موبایل، محدودیت پلن، مصرف ماهانه و موجودی کیف پول اینجا نمایش داده می‌شود."
+
+msgctxt "uniom-connect"
+msgid "Today"
+msgstr "امروز"
+
+msgctxt "uniom-connect"
+msgid "Delivered"
+msgstr "تحویل‌شده"
+
+msgctxt "uniom-connect"
+msgid "In queue"
+msgstr "در صف"
+
+msgctxt "uniom-connect"
+msgid "Failed"
+msgstr "ناموفق"
+
+msgctxt "uniom-connect"
+msgid "24h errors"
+msgstr "خطاهای ۲۴ ساعت"
+
+msgctxt "uniom-connect"
+msgid "Send a test message"
+msgstr "ارسال پیام آزمایشی"
+
+msgctxt "uniom-connect"
+msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
+msgstr "کل مسیر را آزمایش کنید: پیام شما دقیقاً مثل اطلاع‌رسانی سفارش از صف عبور می‌کند."
+
+msgctxt "uniom-connect"
+msgid "Send test"
+msgstr "ارسال آزمایشی"
+
+msgctxt "uniom-connect"
+msgid "WooCommerce"
+msgstr "ووکامرس"
+
+msgctxt "uniom-connect"
+msgid "Content"
+msgstr "محتوا"
+
+msgctxt "uniom-connect"
+msgid "Users & security"
+msgstr "کاربران و امنیت"
+
+msgctxt "uniom-connect"
+msgid "Off"
+msgstr "خاموش"
+
+msgctxt "uniom-connect"
+msgid "Channel / team chats"
+msgstr "کانال / گفت‌وگوی تیمی"
+
+msgctxt "uniom-connect"
+msgid "Customer private chat"
+msgstr "چت خصوصی مشتری"
+
+msgctxt "uniom-connect"
+msgid "Channel + customer"
+msgstr "کانال + مشتری"
+
+msgctxt "uniom-connect"
+msgid "Delivery mode"
+msgstr "حالت ارسال"
+
+msgctxt "uniom-connect"
+msgid "This event has no customer-facing variant — private mode is disabled for it."
+msgstr "این رویداد نسخه مشتری‌محور ندارد — حالت خصوصی برای آن غیرفعال است."
+
+msgctxt "uniom-connect"
+msgid "Send to chats"
+msgstr "ارسال به گفت‌وگوها"
+
+msgctxt "uniom-connect"
+msgid "Search your channels & groups…"
+msgstr "جستجوی کانال‌ها و گروه‌های شما…"
+
+msgctxt "uniom-connect"
+msgid "Leave empty to use the default team chats."
+msgstr "خالی بگذارید تا گفت‌وگوهای پیش‌فرض تیم استفاده شود."
+
+msgctxt "uniom-connect"
+msgid "Message template"
+msgstr "قالب پیام"
+
+msgctxt "uniom-connect"
+msgid "Site"
+msgstr "سایت"
+
+msgctxt "uniom-connect"
+msgid "Save notifications"
+msgstr "ذخیره اطلاع‌رسانی‌ها"
+
+msgctxt "uniom-connect"
+msgid "Receiving replies"
+msgstr "دریافت پاسخ‌ها"
+
+msgctxt "uniom-connect"
+msgid "Polling"
+msgstr "نظرسنجی دوره‌ای"
+
+msgctxt "uniom-connect"
+msgid "checks every minute, works on any host"
+msgstr "هر دقیقه بررسی می‌کند؛ روی هر میزبان کار می‌کند"
+
+msgctxt "uniom-connect"
+msgid "Webhook"
+msgstr "وب‌هوک"
+
+msgctxt "uniom-connect"
+msgid "instant push, needs a public HTTPS URL"
+msgstr "ارسال آنی؛ نیازمند آدرس HTTPS عمومی"
+
+msgctxt "uniom-connect"
+msgid "Copy"
+msgstr "کپی"
+
+msgctxt "uniom-connect"
+msgid "Activate webhook"
+msgstr "فعال‌سازی وب‌هوک"
+
+msgctxt "uniom-connect"
+msgid "Remove webhook"
+msgstr "حذف وب‌هوک"
+
+msgctxt "uniom-connect"
+msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling."
+msgstr "فعال‌سازی، آدرس بالا را در یونیوم ثبت می‌کند و پاسخ‌ها آنی می‌رسند. برای غیرفعال‌سازی به حالت نظرسنجی برگردید."
+
+msgctxt "uniom-connect"
+msgid "All statuses"
+msgstr "همه وضعیت‌ها"
+
+msgctxt "uniom-connect"
+msgid "Queued"
+msgstr "در صف"
+
+msgctxt "uniom-connect"
+msgid "Retrying"
+msgstr "تلاش مجدد"
+
+msgctxt "uniom-connect"
+msgid "All events"
+msgstr "همه رویدادها"
+
+msgctxt "uniom-connect"
+msgid "Search text, chat…"
+msgstr "جستجوی متن، گفت‌وگو…"
+
+msgctxt "uniom-connect"
+msgid "Customer messages"
+msgstr "پیام‌های مشتری"
+
+msgctxt "uniom-connect"
+msgid "How to message customers"
+msgstr "نحوه پیام‌رسانی به مشتریان"
+
+msgctxt "uniom-connect"
+msgid "Opt-in"
+msgstr "داوطلبانه"
+
+msgctxt "uniom-connect"
+msgid "checkout checkbox decides"
+msgstr "چک‌باکس پرداخت تعیین می‌کند"
+
+msgctxt "uniom-connect"
+msgid "Direct"
+msgstr "مستقیم"
+
+msgctxt "uniom-connect"
+msgid "always message the billing phone"
+msgstr "همیشه به شماره فاکتور پیام داده شود"
+
+msgctxt "uniom-connect"
+msgid "Never"
+msgstr "هرگز"
+
+msgctxt "uniom-connect"
+msgid "team chats only"
+msgstr "فقط گفت‌وگوهای تیمی"
+
+msgctxt "uniom-connect"
+msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
+msgstr "یونیوم شماره فاکتور را به چت خصوصی در پیام‌رسان متصل شما تبدیل می‌کند — مشتری نیازی به پیام دادن اول ندارد."
+
+msgctxt "uniom-connect"
+msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
+msgstr "نمایش چک‌باکس رضایت در صفحه پرداخت (فقط حالت داوطلبانه)"
+
+msgctxt "uniom-connect"
+msgid "Message formatting"
+msgstr "قالب‌بندی پیام"
+
+msgctxt "uniom-connect"
+msgid "Parse mode"
+msgstr "حالت تجزیه"
+
+msgctxt "uniom-connect"
+msgid "HTML (recommended)"
+msgstr "HTML (پیشنهادی)"
+
+msgctxt "uniom-connect"
+msgid "Plain text"
+msgstr "متن ساده"
+
+msgctxt "uniom-connect"
+msgid "Disable link previews in messages"
+msgstr "غیرفعال‌سازی پیش‌نمایش لینک در پیام‌ها"
+
+msgctxt "uniom-connect"
+msgid "Send through the background queue (recommended — never slows checkout)"
+msgstr "ارسال از طریق صف پس‌زمینه (پیشنهادی — پرداخت هرگز کند نمی‌شود)"
+
+msgctxt "uniom-connect"
+msgid "API endpoint"
+msgstr "نقطه اتصال API"
+
+msgctxt "uniom-connect"
+msgid "Uniom API base URL"
+msgstr "نشانی پایه API یونیوم"
+
+msgctxt "uniom-connect"
+msgid "Change only if you run a proxy or a private Uniom instance."
+msgstr "فقط اگر پروکسی یا نمونه خصوصی یونیوم دارید تغییر دهید."
+
+msgctxt "uniom-connect"
+msgid "Connection management"
+msgstr "مدیریت اتصال"
+
+msgctxt "uniom-connect"
+msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
+msgstr "قطع اتصال، توکن و کلید API ذخیره‌شده در این سایت را حذف می‌کند. حساب یونیوم و پیام‌رسان‌های متصل شما دست‌نخورده می‌مانند."
+
+msgctxt "uniom-connect"
+msgid "Disconnect Uniom"
+msgstr "قطع اتصال یونیوم"
+
+msgctxt "uniom-connect"
+msgid "Save settings"
+msgstr "ذخیره تنظیمات"
+
+msgctxt "uniom-connect"
+msgid "Permission denied."
+msgstr "دسترسی رد شد."
+
+msgctxt "uniom-connect"
+msgid "Invalid payload."
+msgstr "داده نامعتبر."
+
+msgctxt "uniom-connect"
+msgid "Settings saved."
+msgstr "تنظیمات ذخیره شد."
+
+msgctxt "uniom-connect"
+msgid "Pick a chat first."
+msgstr "ابتدا یک گفت‌وگو انتخاب کنید."
+
+msgctxt "uniom-connect"
+msgid "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat."
+msgstr "✅ پیام آزمایشی یونیوم کانکت از %1$s\n\nاگر این را می‌خوانید، اطلاع‌رسانی‌ها به این گفت‌وگو می‌رسند."
+
+msgctxt "uniom-connect"
+msgid "Test message delivered."
+msgstr "پیام آزمایشی تحویل شد."
+
+msgctxt "uniom-connect"
+msgid "Not retryable."
+msgstr "قابل تلاش مجدد نیست."
+
+msgctxt "uniom-connect"
+msgid "Queued for retry."
+msgstr "برای تلاش مجدد در صف قرار گرفت."
+
+msgctxt "uniom-connect"
+msgid "Could not retry."
+msgstr "تلاش مجدد ممکن نشد."
+
+msgctxt "uniom-connect"
+msgid "No PAT connected."
+msgstr "هیچ توکنی متصل نیست."
+
+msgctxt "uniom-connect"
+msgid "Could not reach the Uniom API."
+msgstr "ارتباط با API یونیوم برقرار نشد."
+
+msgctxt "uniom-connect"
+msgid "No Uniom API key is configured. Run the setup wizard."
+msgstr "کلید API یونیوم تنظیم نشده. جادوگر راه‌اندازی را اجرا کنید."
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
+msgstr "یونیوم کانکت پس از خطاهای مکرر ارسال را متوقف کرده؛ چند دقیقه دیگر خودکار ادامه می‌دهد."
+
+msgctxt "uniom-connect"
+msgid "Unknown API error"
+msgstr "خطای نامشخص API"
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
+msgstr "یونیوم کانکت: %1$d از %2$d پیام در ۲۴ ساعت گذشته ناموفق بود. برگه گزارش‌ها را ببینید."
+
+msgctxt "uniom-connect"
+msgid "%s attachment"
+msgstr "پیوست %s"
+
+msgctxt "uniom-connect"
+msgid "New order"
+msgstr "سفارش جدید"
+
+msgctxt "uniom-connect"
+msgid "Fires the moment an order is created (checkout, admin, REST)."
+msgstr "به محض ثبت سفارش (پرداخت، مدیریت، REST) فعال می‌شود."
+
+msgctxt "uniom-connect"
+msgid "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}"
+msgstr "🛒 سفارش جدید #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 مبلغ: {order_total}\n{order_items}\n{admin_url}"
+
+msgctxt "uniom-connect"
+msgid "Order status changed"
+msgstr "تغییر وضعیت سفارش"
+
+msgctxt "uniom-connect"
+msgid "Any status transition (processing, completed, cancelled …)."
+msgstr "هر تغییر وضعیت (در حال انجام، تکمیل، لغو و…)."
+
+msgctxt "uniom-connect"
+msgid "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}"
+msgstr "📦 سفارش #{order_id} ← {order_status}\n👤 {customer_name}\n{admin_url}"
+
+msgctxt "uniom-connect"
+msgid "Customer invoice / receipt"
+msgstr "فاکتور / رسید مشتری"
+
+msgctxt "uniom-connect"
+msgid "A clean receipt note sent to the customer when payment completes."
+msgstr "رسید تمیزی که پس از تکمیل پرداخت برای مشتری ارسال می‌شود."
+
+msgctxt "uniom-connect"
+msgid "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!"
+msgstr "🧾 رسید پرداخت — سفارش #{order_id}\n{order_items}\n💰 پرداخت‌شده: {order_total}\n\nسپاس از خرید شما، {site_name}!"
+
+msgctxt "uniom-connect"
+msgid "Order note added"
+msgstr "یادداشت سفارش اضافه شد"
+
+msgctxt "uniom-connect"
+msgid "Admin/staff notes on an order."
+msgstr "یادداشت‌های مدیر/کارکنان روی یک سفارش."
+
+msgctxt "uniom-connect"
+msgid "📝 Note on order #{order_id}\n{note_text}\n— {note_author}"
+msgstr "📝 یادداشت روی سفارش #{order_id}\n{note_text}\n— {note_author}"
+
+msgctxt "uniom-connect"
+msgid "Low stock"
+msgstr "موجودی کم"
+
+msgctxt "uniom-connect"
+msgid "Product stock fell below its threshold."
+msgstr "موجودی محصول از حد مجاز کمتر شد."
+
+msgctxt "uniom-connect"
+msgid "⚠️ Low stock: {product_name}\nRemaining: {stock_quantity}"
+msgstr "⚠️ موجودی کم: {product_name}\nباقی‌مانده: {stock_quantity}"
+
+msgctxt "uniom-connect"
+msgid "Out of stock"
+msgstr "ناموجود"
+
+msgctxt "uniom-connect"
+msgid "Product went out of stock."
+msgstr "محصول ناموجود شد."
+
+msgctxt "uniom-connect"
+msgid "❌ OUT OF STOCK: {product_name}\n{admin_url}"
+msgstr "❌ ناموجود شد: {product_name}\n{admin_url}"
+
+msgctxt "uniom-connect"
+msgid "Post published → channel"
+msgstr "انتشار نوشته ← کانال"
+
+msgctxt "uniom-connect"
+msgid "Announce new content in your channel; edits are synced automatically."
+msgstr "محتوای جدید را در کانال اعلام کنید؛ ویرایش‌ها خودکار همگام می‌شوند."
+
+msgctxt "uniom-connect"
+msgid "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
+msgstr "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
+
+msgctxt "uniom-connect"
+msgid "Product published → channel"
+msgstr "انتشار محصول ← کانال"
+
+msgctxt "uniom-connect"
+msgid "Announce new products; price edits keep the channel post in sync."
+msgstr "محصولات جدید را اعلام کنید؛ ویرایش قیمت، پیام کانال را همگام نگه می‌دارد."
+
+msgctxt "uniom-connect"
+msgid "🏷️ New product: {product_name}\n💰 {product_price}\n\n{product_url}"
+msgstr "🏷️ محصول جدید: {product_name}\n💰 {product_price}\n\n{product_url}"
+
+msgctxt "uniom-connect"
+msgid "New user registered"
+msgstr "کاربر جدید ثبت‌نام کرد"
+
+msgctxt "uniom-connect"
+msgid "A new customer account was created."
+msgstr "یک حساب مشتری جدید ساخته شد."
+
+msgctxt "uniom-connect"
+msgid "👤 New user: {user_name} ({user_email})\nRole: {user_role}"
+msgstr "👤 کاربر جدید: {user_name} ({user_email})\nنقش: {user_role}"
+
+msgctxt "uniom-connect"
+msgid "Failed login attempts"
+msgstr "تلاش‌های ورود ناموفق"
+
+msgctxt "uniom-connect"
+msgid "Security alert for repeated failed logins."
+msgstr "هشدار امنیتی برای ورودهای ناموفق مکرر."
+
+msgctxt "uniom-connect"
+msgid "🔐 Failed login: {user_name}\nIP: {user_ip} — {site_name}"
+msgstr "🔐 ورود ناموفق: {user_name}\nآی‌پی: {user_ip} — {site_name}"
+
+msgctxt "uniom-connect"
+msgid "In stock"
+msgstr "موجود"
+
+msgctxt "uniom-connect"
+msgid "Connect"
+msgstr "اتصال"
+
+msgctxt "uniom-connect"
+msgid "Secure token"
+msgstr "توکن امن"
+
+msgctxt "uniom-connect"
+msgid "Messenger"
+msgstr "پیام‌رسان"
+
+msgctxt "uniom-connect"
+msgid "API key"
+msgstr "کلید API"
+
+msgctxt "uniom-connect"
+msgid "Targets"
+msgstr "مقاصد"
+
+msgctxt "uniom-connect"
+msgid "How do you want to connect?"
+msgstr "چگونه می‌خواهید متصل شوید؟"
+
+msgctxt "uniom-connect"
+msgid "Log in with phone"
+msgstr "ورود با شماره موبایل"
+
+msgctxt "uniom-connect"
+msgid "Receive a verification code by SMS — we create everything for you automatically. Full features."
+msgstr "کد تأیید با پیامک دریافت کنید — همه چیز به‌طور خودکار برای شما ساخته می‌شود. امکانات کامل."
+
+msgctxt "uniom-connect"
+msgid "Paste a personal token (PAT)"
+msgstr "جای‌گذاری توکن شخصی (PAT)"
+
+msgctxt "uniom-connect"
+msgid "Created in the Uniom dashboard → Settings → API tokens. Full features."
+msgstr "از داشبورد یونیوم ← تنظیمات ← توکن‌های API ساخته می‌شود. امکانات کامل."
+
+msgctxt "uniom-connect"
+msgid "Paste an API key"
+msgstr "جای‌گذاری کلید API"
+
+msgctxt "uniom-connect"
+msgid "Already have a uniom_… key? Fastest, but account & billing panels stay off."
+msgstr "کلید uniom_… دارید؟ سریع‌ترین راه، اما پنل حساب و صورتحساب خاموش می‌ماند."
+
+msgctxt "uniom-connect"
+msgid "Your Uniom phone number"
+msgstr "شماره موبایل یونیوم شما"
+
+msgctxt "uniom-connect"
+msgid "Send verification code"
+msgstr "ارسال کد تأیید"
+
+msgctxt "uniom-connect"
+msgid "Verification code"
+msgstr "کد تأیید"
+
+msgctxt "uniom-connect"
+msgid "Verify & continue"
+msgstr "تأیید و ادامه"
+
+msgctxt "uniom-connect"
+msgid "Personal access token"
+msgstr "توکن دسترسی شخصی"
+
+msgctxt "uniom-connect"
+msgid "Save token & continue"
+msgstr "ذخیره توکن و ادامه"
+
+msgctxt "uniom-connect"
+msgid "Save key & finish"
+msgstr "ذخیره کلید و پایان"
+
+msgctxt "uniom-connect"
+msgid "Secure site token"
+msgstr "توکن امن سایت"
+
+msgctxt "uniom-connect"
+msgid "A dedicated personal token is being created for this website — it can be revoked independently of your other sessions."
+msgstr "یک توکن شخصی اختصاصی برای این وب‌سایت ساخته می‌شود — مستقل از سایر نشست‌های شما قابل لغو است."
+
+msgctxt "uniom-connect"
+msgid "Which messenger should send your notifications?"
+msgstr "کدام پیام‌رسان اطلاع‌رسانی‌های شما را ارسال کند؟"
+
+msgctxt "uniom-connect"
+msgid "+ Link another messenger account"
+msgstr "+ اتصال پیام‌رسان دیگر"
+
+msgctxt "uniom-connect"
+msgid "Messaging key"
+msgstr "کلید پیام‌رسانی"
+
+msgctxt "uniom-connect"
+msgid "A dedicated uniom_ key is being created and bound to the selected messenger account."
+msgstr "یک کلید uniom_ اختصاصی ساخته و به پیام‌رسان انتخاب‌شده متصل می‌شود."
+
+msgctxt "uniom-connect"
+msgid "Pick your notification targets"
+msgstr "مقاصد اطلاع‌رسانی را انتخاب کنید"
+
+msgctxt "uniom-connect"
+msgid "Team chats (order alerts)"
+msgstr "گفت‌وگوهای تیمی (هشدار سفارش)"
+
+msgctxt "uniom-connect"
+msgid "Search channels, groups, chats…"
+msgstr "جستجوی کانال‌ها، گروه‌ها، گفت‌وگوها…"
+
+msgctxt "uniom-connect"
+msgid "Default channel (content announcements)"
+msgstr "کانال پیش‌فرض (اطلاع‌رسانی محتوا)"
+
+msgctxt "uniom-connect"
+msgid "Send a test message & finish"
+msgstr "ارسال پیام آزمایشی و پایان"
+
+msgctxt "uniom-connect"
+msgid "Account management"
+msgstr "مدیریت حساب"
+
+msgctxt "uniom-connect"
+msgid "You connected with a bare API key. Reconnect via phone login (or a PAT) to manage linked messenger accounts from here."
+msgstr "با کلید API ساده متصل شده‌اید. برای مدیریت پیام‌رسان‌های متصل از اینجا، با شماره موبایل (یا PAT) دوباره متصل شوید."
+
+msgctxt "uniom-connect"
+msgid "Linked messenger accounts"
+msgstr "پیام‌رسان‌های متصل"
+
+msgctxt "uniom-connect"
+msgid "Adding or removing accounts here talks to Uniom directly — your messengers stay connected even when this plugin is off."
+msgstr "افزودن یا حذف حساب‌ها مستقیماً با یونیوم انجام می‌شود — پیام‌رسان‌های شما حتی وقتی این افزونه خاموش است متصل می‌مانند."
+
+msgctxt "uniom-connect"
+msgid "Enter a valid phone number."
+msgstr "شماره موبایل معتبر وارد کنید."
+
+msgctxt "uniom-connect"
+msgid "Code sent."
+msgstr "کد ارسال شد."
+
+msgctxt "uniom-connect"
+msgid "Session expired — request a new code."
+msgstr "نشستی منقضی شد — کد جدید درخواست کنید."
+
+msgctxt "uniom-connect"
+msgid "Enter the code you received."
+msgstr "کد دریافتی را وارد کنید."
+
+msgctxt "uniom-connect"
+msgid "Login failed — wrong code?"
+msgstr "ورود ناموفق — کد اشتباه است؟"
+
+msgctxt "uniom-connect"
+msgid "Could not create the site token."
+msgstr "ساخت توکن سایت ممکن نشد."
+
+msgctxt "uniom-connect"
+msgid "Logged in. A dedicated token for this site was created."
+msgstr "وارد شدید. توکن اختصاصی این سایت ساخته شد."
+
+msgctxt "uniom-connect"
+msgid "Tokens start with pat_."
+msgstr "توکن‌ها با pat_ شروع می‌شوند."
+
+msgctxt "uniom-connect"
+msgid "Token verified and saved."
+msgstr "توکن تأیید و ذخیره شد."
+
+msgctxt "uniom-connect"
+msgid "API keys start with uniom_."
+msgstr "کلیدهای API با uniom_ شروع می‌شوند."
+
+msgctxt "uniom-connect"
+msgid "Key verified — connected in limited mode."
+msgstr "کلید تأیید شد — در حالت محدود متصل شدید."
+
+msgctxt "uniom-connect"
+msgid "Sending from this"
+msgstr "ارسال از این حساب"
+
+msgctxt "uniom-connect"
+msgid "online"
+msgstr "آنلاین"
+
+msgctxt "uniom-connect"
+msgid "offline"
+msgstr "آفلاین"
+
+msgctxt "uniom-connect"
+msgid "needs re-login"
+msgstr "نیازمند ورود مجدد"
+
+msgctxt "uniom-connect"
+msgid "Test"
+msgstr "آزمایش"
+
+msgctxt "uniom-connect"
+msgid "Use this"
+msgstr "استفاده از این"
+
+msgctxt "uniom-connect"
+msgid "Unlink"
+msgstr "قطع اتصال"
+
+msgctxt "uniom-connect"
+msgid "No PAT connected — use phone login or paste a token."
+msgstr "توکنی متصل نیست — با شماره موبایل وارد شوید یا توکن جای‌گذاری کنید."
+
+msgctxt "uniom-connect"
+msgid "No messenger accounts linked yet — add one below."
+msgstr "هنوز هیچ پیام‌رسانی متصل نشده — یکی در پایین اضافه کنید."
+
+msgctxt "uniom-connect"
+msgid "Choose a platform first."
+msgstr "ابتدا یک پلتفرم انتخاب کنید."
+
+msgctxt "uniom-connect"
+msgid "Linking session expired — start again."
+msgstr "نشست اتصال منقضی شد — دوباره شروع کنید."
+
+msgctxt "uniom-connect"
+msgid "Enter the bot token first."
+msgstr "ابتدا توکن ربات را وارد کنید."
+
+msgctxt "uniom-connect"
+msgid "Invalid selection."
+msgstr "انتخاب نامعتبر."
+
+msgctxt "uniom-connect"
+msgid "Key creation failed."
+msgstr "ساخت کلید ناموفق بود."
+
+msgctxt "uniom-connect"
+msgid "Messenger selected and a dedicated key was created."
+msgstr "پیام‌رسان انتخاب و کلید اختصاصی ساخته شد."
+
+msgctxt "uniom-connect"
+msgid "✅ Uniom Connect is live!\nThis is a test from %s — order alerts will arrive like this."
+msgstr "✅ یونیوم کانکت فعال شد!\nاین یک پیام آزمایشی از %s است — هشدارهای سفارش همین‌طور می‌رسند."
+
+msgctxt "uniom-connect"
+msgid "Setup complete!"
+msgstr "راه‌اندازی کامل شد!"
+
+msgctxt "uniom-connect"
+msgid "Invalid request."
+msgstr "درخواست نامعتبر."
+
+msgctxt "uniom-connect"
+msgid "This account is currently sending for the site — pick another one first."
+msgstr "این حساب هم‌اکنون ارسال‌کننده سایت است — ابتدا حساب دیگری انتخاب کنید."
+
+msgctxt "uniom-connect"
+msgid "Account unlinked."
+msgstr "حساب قطع شد."
+
+msgctxt "uniom-connect"
+msgid "Connection test passed."
+msgstr "آزمایش اتصال موفق بود."
+
+msgctxt "uniom-connect"
+msgid "Disconnected. You can reconnect any time."
+msgstr "قطع شد. هر زمان می‌توانید دوباره متصل شوید."
+
+msgctxt "uniom-connect"
+msgid "No chat selected."
+msgstr "گفت‌وگویی انتخاب نشده."
+
+msgctxt "uniom-connect"
+msgid "Write a message first."
+msgstr "ابتدا پیام بنویسید."
+
+msgctxt "uniom-connect"
+msgid "Sent."
+msgstr "ارسال شد."
+
+msgctxt "uniom-connect"
+msgid "Webhook removed — polling is active again."
+msgstr "وب‌هوک حذف شد — نظرسنجی دوره‌ای دوباره فعال است."
+
+msgctxt "uniom-connect"
+msgid "Webhook activated — replies now arrive instantly."
+msgstr "وب‌هوک فعال شد — پاسخ‌ها از این پس آنی می‌رسند."
+
+msgctxt "uniom-connect"
+msgid "messenger"
+msgstr "پیام‌رسان"
+
+msgctxt "uniom-connect"
+msgid "Send my order updates to my %s (via my billing phone number)"
+msgstr "وضعیت سفارشم به %s من ارسال شود (با شماره فاکتور)"
+
+msgctxt "uniom-connect"
+msgid "Send order summary to team chats"
+msgstr "ارسال خلاصه سفارش به گفت‌وگوهای تیمی"
+
+msgctxt "uniom-connect"
+msgid "Send receipt to customer"
+msgstr "ارسال رسید به مشتری"
+
+msgctxt "uniom-connect"
+msgid "Send now via Uniom"
+msgstr "همین حالا با یونیوم ارسال کن"

@@ -1,0 +1,439 @@
+<?php
+/**
+ * Uniom bot API client (Telegram Bot API compatible).
+ *
+ * Endpoint shape: {base}/bot{key}/{method} — e.g.
+ *   https://api.uniom.ir/botuniom_…/sendMessage
+ *
+ * Fixes over v1 (code-review findings):
+ *  - Retry logic now evaluates the HTTP status code BEFORE the `ok` body flag
+ *    (429/502/503/504 responses carry ok:false but must be retried).
+ *  - Bounded retry attempts with exponential backoff instead of recursion + sleep().
+ *  - link_preview_options sent as a nested array, not a double-encoded string.
+ *  - Optional circuit breaker: after N consecutive failures the client pauses
+ *    for a cooldown window to keep checkout and admin requests fast.
+ *
+ * @package UniomConnect
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class Uniom_Connect_Api {
+
+	/** @var Uniom_Connect_Api */
+	private static $instance = null;
+
+	/** @var string|null */
+	private $last_error = null;
+
+	/** @var string */
+	private $api_key = '';
+
+	/**
+	 * Singleton.
+	 */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Set the key used for calls (defaults to the stored one).
+	 *
+	 * @param string $api_key Uniom API key (uniom_…) or empty to use stored key.
+	 * @return self
+	 */
+	public function with_key( $api_key = '' ) {
+		$clone          = clone $this;
+		$clone->api_key = $api_key ? $api_key : Uniom_Connect_Settings::get_api_key();
+		return $clone;
+	}
+
+	/**
+	 * Last human-readable error.
+	 *
+	 * @return string|null
+	 */
+	public function last_error() {
+		return $this->last_error;
+	}
+
+	/**
+	 * API base URL (same host as the account API).
+	 *
+	 * Re-validates the host on every request: a legacy api_base stored before
+	 * the 2.1.1 SSRF guard (or set programmatically) must not point the server
+	 * at localhost/private ranges — fall back to the default when it does.
+	 *
+	 * @return string
+	 */
+	public function base_url() {
+		$base = Uniom_Connect_Settings::get( 'api_base' );
+		if ( ! $base ) {
+			$base = 'https://api.uniom.ir';
+		}
+		$base = untrailingslashit( apply_filters( 'uniom_connect_api_base', $base ) );
+		if ( ! Uniom_Connect_Settings::is_safe_api_host( (string) wp_parse_url( $base, PHP_URL_HOST ) ) ) {
+			$base = 'https://api.uniom.ir';
+		}
+		return $base;
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Circuit breaker.
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Circuit state kept in a transient: failures / open-until timestamp.
+	 *
+	 * @return array { failures: int, open_until: int }
+	 */
+	private function circuit() {
+		$state = get_transient( 'unium_connect_circuit' );
+		return is_array( $state ) ? $state : array( 'failures' => 0, 'open_until' => 0 );
+	}
+
+	/**
+	 * @param array $state New circuit state.
+	 */
+	private function set_circuit( $state ) {
+		set_transient( 'unium_connect_circuit', $state, 10 * MINUTE_IN_SECONDS );
+	}
+
+	/**
+	 * Is the circuit currently open (pause sending)?
+	 *
+	 * @return bool
+	 */
+	public function circuit_open() {
+		$c = $this->circuit();
+		return $c['open_until'] > time();
+	}
+
+	/**
+	 * @param bool $failure Whether the last call failed.
+	 */
+	private function record_call( $failure ) {
+		$c = $this->circuit();
+		if ( $failure ) {
+			$c['failures']++;
+			// Open the circuit for 2 minutes after 5 consecutive failures.
+			if ( $c['failures'] >= 5 ) {
+				$c['open_until'] = time() + 2 * MINUTE_IN_SECONDS;
+				$c['failures']   = 0;
+			}
+		} else {
+			$c = array( 'failures' => 0, 'open_until' => 0 );
+		}
+		$this->set_circuit( $c );
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Core request.
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Call a bot API method.
+	 *
+	 * @param string $method Bot API method name (sendMessage, getMe, …).
+	 * @param array  $params Method parameters.
+	 * @param array  $opts   { timeout: int, retries: int, bypass_circuit: bool }
+	 * @return array|WP_Error Parsed `result` payload on success.
+	 */
+	public function call( $method, $params = array(), $opts = array() ) {
+		$this->last_error = null;
+
+		if ( ! $this->api_key ) {
+			$this->api_key = Uniom_Connect_Settings::get_api_key();
+		}
+		if ( ! $this->api_key ) {
+			return new WP_Error( 'uniom_no_key', __( 'No Uniom API key is configured. Run the setup wizard.', 'uniom-connect' ) );
+		}
+
+		$opts = wp_parse_args(
+			$opts,
+			array(
+				'timeout'        => 15,
+				'retries'        => 2,
+				'bypass_circuit' => false,
+			)
+		);
+
+		if ( ! $opts['bypass_circuit'] && $this->circuit_open() ) {
+			return new WP_Error(
+				'uniom_circuit_open',
+				__( 'Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes.', 'uniom-connect' )
+			);
+		}
+
+		$url = $this->base_url() . '/bot' . $this->api_key . '/' . $method;
+
+		// Normalize nested objects the API expects as JSON objects, never pre-encoded strings.
+		if ( isset( $params['link_preview_options'] ) && is_array( $params['link_preview_options'] ) ) {
+			$params['link_preview_options'] = array(
+				'is_disabled' => ! empty( $params['link_preview_options']['is_disabled'] ),
+			);
+		}
+
+		$attempt = 0;
+		while ( true ) {
+			$attempt++;
+
+			$response = wp_remote_post(
+				$url,
+				array(
+					'headers' => array( 'Content-Type' => 'application/json' ),
+					'body'    => wp_json_encode( $params ),
+					'timeout' => (int) $opts['timeout'],
+					// The API never redirects — following them would let a
+					// redirect bounce the API key to an internal host (SSRF).
+					'redirection' => 0,
+				)
+			);
+
+			if ( is_wp_error( $response ) ) {
+				$this->last_error = $response->get_error_message();
+				$this->record_call( true );
+				if ( $attempt <= $opts['retries'] ) {
+					continue;
+				}
+				return new WP_Error( 'uniom_transport', $this->last_error );
+			}
+
+			$code = (int) wp_remote_retrieve_response_code( $response );
+			$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+			/*
+			 * Retryable transport-level statuses — checked BEFORE the ok flag,
+			 * because throttled calls answer 429 with ok:false (v1 bug).
+			 */
+			if ( in_array( $code, array( 429, 502, 503, 504 ), true ) && $attempt <= $opts['retries'] ) {
+				$retry_after = 1;
+				if ( is_array( $body ) && isset( $body['parameters']['retry_after'] ) ) {
+					$retry_after = max( 1, (int) $body['parameters']['retry_after'] );
+				}
+				sleep( min( 3, $retry_after ) ); // Bounded, never the full server hint.
+				continue;
+			}
+
+			if ( $code >= 400 || ! is_array( $body ) || empty( $body['ok'] ) ) {
+				$this->record_call( true );
+				$msg              = is_array( $body ) && isset( $body['description'] ) ? $body['description'] : __( 'Unknown API error', 'uniom-connect' );
+				$this->last_error = sprintf( '%s (HTTP %d)', $msg, $code );
+				$error_data       = array( 'status' => $code );
+				if ( 402 === $code ) {
+					$error_data['billing'] = true;
+				}
+				return new WP_Error( 'uniom_api_error', $this->last_error, $error_data );
+			}
+
+			$this->record_call( false );
+			return $body['result'];
+		}
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Convenience wrappers.
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Who is this key (the linked account)?
+	 *
+	 * @return array|WP_Error
+	 */
+	public function get_me() {
+		return $this->call( 'getMe', array(), array( 'retries' => 1, 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * List dialogs (chats/channels/groups) of the linked account.
+	 *
+	 * @param int    $limit  Max dialogs (1-100).
+	 * @param string $query  Optional name filter.
+	 * @return array|WP_Error
+	 */
+	public function get_dialogs( $limit = 100, $query = '' ) {
+		$params = array( 'limit' => min( 100, max( 1, (int) $limit ) ) );
+		if ( '' !== $query ) {
+			$params['query'] = $query;
+		}
+		$result = $this->call( 'getDialogs', $params, array( 'timeout' => 25, 'bypass_circuit' => true ) );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( isset( $result['dialogs'] ) && is_array( $result['dialogs'] ) ) {
+			return $result['dialogs'];
+		}
+		if ( isset( $result['items'] ) && is_array( $result['items'] ) ) {
+			return $result['items'];
+		}
+		return is_array( $result ) ? $result : array();
+	}
+
+	/**
+	 * Send a text message. Chat id may be numeric or +E.164 phone.
+	 *
+	 * @param string|int $chat_id Target chat.
+	 * @param string     $text    Message body.
+	 * @param array      $extra   Optional sendMessage params (parse_mode, disable_web_page_preview …).
+	 * @return array|WP_Error Sent message payload (message_id, chat, date …).
+	 */
+	public function send_message( $chat_id, $text, $extra = array() ) {
+		$params = array_merge(
+			array(
+				'chat_id' => (string) $chat_id,
+				'text'    => $text,
+			),
+			$extra
+		);
+		return $this->call( 'sendMessage', $params );
+	}
+
+	/**
+	 * Edit a previously sent message (used to keep channel posts in sync).
+	 *
+	 * @param string|int $chat_id    Chat that holds the message.
+	 * @param int        $message_id Message to edit.
+	 * @param string     $text       New text.
+	 * @return array|WP_Error
+	 */
+	public function edit_message_text( $chat_id, $message_id, $text, $extra = array() ) {
+		return $this->call(
+			'editMessageText',
+			array_merge(
+				array(
+					'chat_id'    => (string) $chat_id,
+					'message_id' => (int) $message_id,
+					'text'       => $text,
+				),
+				$extra
+			)
+		);
+	}
+
+	/**
+	 * Delete a message (channel post removed on WP side).
+	 *
+	 * @param string|int $chat_id    Chat that holds the message.
+	 * @param int        $message_id Message to delete.
+	 * @return array|WP_Error
+	 */
+	public function delete_message( $chat_id, $message_id ) {
+		return $this->call(
+			'deleteMessage',
+			array(
+				'chat_id'    => (string) $chat_id,
+				'message_id' => (int) $message_id,
+			)
+		);
+	}
+
+	/**
+	 * Register a webhook for incoming updates.
+	 *
+	 * @param string $url          Public HTTPS URL (empty string removes the webhook).
+	 * @param string $secret_token Sent back as X-Telegram-Bot-Api-Secret-Token.
+	 * @param array  $allowed      Update types to receive.
+	 * @return array|WP_Error
+	 */
+	public function set_webhook( $url, $secret_token = '', $allowed = array() ) {
+		$params = array( 'url' => $url );
+		if ( '' !== $secret_token ) {
+			$params['secret_token'] = $secret_token;
+		}
+		if ( ! empty( $allowed ) ) {
+			$params['allowed_updates'] = $allowed;
+		}
+		return $this->call( 'setWebhook', $params, array( 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * Current webhook info.
+	 *
+	 * @return array|WP_Error
+	 */
+	public function get_webhook_info() {
+		return $this->call( 'getWebhookInfo', array(), array( 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * Fetch pending updates (long-poll fallback when no webhook is set).
+	 *
+	 * @param int $timeout Long-poll seconds (0 = immediate).
+	 * @return array|WP_Error List of updates.
+	 */
+	public function get_updates( $timeout = 0 ) {
+		$offset = (int) get_option( 'unium_connect_updates_offset', 0 );
+		$params = array( 'limit' => 50, 'timeout' => (int) $timeout );
+		if ( $offset > 0 ) {
+			$params['offset'] = $offset;
+		}
+		$result = $this->call( 'getUpdates', $params, array( 'timeout' => 30, 'bypass_circuit' => true ) );
+		return $result;
+	}
+
+	/**
+	 * Confirm processed updates so the API stops redelivering them.
+	 *
+	 * @param int $last_update_id Highest update_id handled.
+	 */
+	public function commit_updates_offset( $last_update_id ) {
+		if ( $last_update_id > 0 ) {
+			update_option( 'unium_connect_updates_offset', (int) $last_update_id + 1, false );
+		}
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Helpers.
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Normalize a phone number to +E.164 (Iran default country code).
+	 *
+	 * @param string $phone Raw phone.
+	 * @return string|null Normalized or null when unparseable.
+	 */
+	public static function normalize_phone( $phone ) {
+		$phone = trim( (string) $phone );
+		if ( '' === $phone ) {
+			return null;
+		}
+		$digits = preg_replace( '/[^0-9+]/', '', $phone );
+		if ( '' === $digits ) {
+			return null;
+		}
+		if ( '+' === $digits[0] ) {
+			return $digits;
+		}
+		// Local Iranian format 09xxxxxxxxx → +989xxxxxxxxx.
+		if ( 0 === strpos( $digits, '00' ) ) {
+			return '+' . substr( $digits, 2 );
+		}
+		if ( 0 === strpos( $digits, '0' ) && 11 === strlen( $digits ) ) {
+			return '+98' . substr( $digits, 1 );
+		}
+		if ( 10 === strlen( $digits ) && 0 === strpos( $digits, '9' ) ) {
+			return '+98' . $digits;
+		}
+		return $digits;
+	}
+
+	/**
+	 * Mask a secret for display (uniom_abcd…wxyz / pat_abcd…).
+	 *
+	 * @param string $secret Raw secret.
+	 * @return string
+	 */
+	public static function mask_secret( $secret ) {
+		$secret = (string) $secret;
+		$len    = strlen( $secret );
+		if ( $len <= 12 ) {
+			return str_repeat( '•', $len );
+		}
+		$head = substr( $secret, 0, 10 );
+		$tail = substr( $secret, -4 );
+		return $head . str_repeat( '•', 6 ) . $tail;
+	}
+}

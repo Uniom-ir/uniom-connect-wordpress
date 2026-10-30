@@ -1,0 +1,124 @@
+=== Uniom Connect — یونیوم کانکت ===
+Contributors: uniom
+Tags: notifications, telegram, eitaa, bale, woocommerce, rtl, iran, messenger
+Requires at least: 6.4
+Tested up to: 7.1
+Requires PHP: 7.4
+Stable tag: 2.1.1
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Connect WordPress & WooCommerce to Uniom (یونیوم) — one connection for every messenger: Eitaa, Bale, Soroush Plus, Telegram, Rubika and more.
+
+== Description ==
+
+Uniom Connect links your store to the Uniom unified messaging platform (uniom.ir). One guided setup, and every important event reaches the right chat — team channels get order alerts, customers get receipts on their own messenger.
+
+**One connection, every messenger**
+
+* ایتا (Eitaa), بله (Bale), سروش‌پلاس (Soroush Plus), Telegram, Rubika and more — through a single Uniom API key.
+* No chat-id hunting: customers are reachable by phone number, right from the billing phone.
+
+**Guided setup wizard**
+
+1. Log in with your Uniom phone (SMS code) — or paste a token if you have one
+2. A secure site token (PAT) is created automatically
+3. Pick the messenger account that sends (link new ones inline — OTP, bot token, QR or WhatsApp pair code)
+4. A dedicated API key is created and verified for you
+5. Choose team chats and your announcement channel, send a test, done
+
+**Notifications that fit your store**
+
+* New order, order status changes, customer invoice/receipt, order notes, low stock, out of stock
+* Post & product announcements to your channel — edits stay in sync, trashes remove the post
+* New user registration and failed-login security alerts
+* Delivery modes per event: team chats only, customer private chat only, or both
+* Message templates with placeholders ({order_id}, {customer_name}, {order_total} …) and a click-to-insert picker
+
+**Customer replies in your dashboard**
+
+* Inbox tab shows every incoming message; reply without leaving wp-admin
+* Webhook mode (instant) or polling (works on any host)
+
+**Reliable by design**
+
+* Background queue with retries — checkout never waits on the messenger API
+* Message logs with filters, search and one-click retry
+* Usage & billing panel: plan, monthly quota, wallet balance — straight from your Uniom account
+* Account management: link, test and unlink messenger accounts without visiting uniom.ir
+
+**Privacy & security**
+
+* Tokens encrypted at rest; never displayed again after setup
+* Full fa_IR and ar translations, RTL-native interface, English included
+
+== Installation ==
+
+1. Upload the `uniom-connect` folder to `/wp-content/plugins/` (or install the zip via Plugins → Add New).
+2. Activate the plugin.
+3. Open **Uniom Connect** in the admin menu and follow the wizard.
+4. Done — new orders now notify your team and customers automatically.
+
+== Frequently Asked Questions ==
+
+= Does the customer need to install anything? =
+
+No. Uniom resolves the customer's phone number to their messenger account. With "Opt-in" mode the checkout shows a checkbox; with "Direct" mode every billing phone is messaged.
+
+= Does it slow down my checkout? =
+
+No. All messages go through a background queue with automatic retries. The checkout request never waits for the messenger API.
+
+= Which messengers are supported? =
+
+Everything your Uniom account supports: Eitaa, Bale, Soroush Plus, Telegram, Rubika and more — see your Uniom dashboard for the current list.
+
+= Can I manage my Uniom linked accounts from WordPress? =
+
+Yes — the Accounts tab lists every linked messenger, lets you link new ones (OTP / bot token / QR / pair code), test them, and unlink them.
+
+== Screenshots ==
+
+These live in the wordpress.org SVN `assets/` folder (screenshot-1.png … screenshot-11.png), not in the plugin zip.
+
+1. Dashboard — connection status, usage & billing, today's delivery stats and a test sender (English)
+2. Accounts — linked messenger accounts with test / use / unlink actions (Persian, RTL)
+3. Notifications — per-event toggles, delivery modes and templates (Persian, RTL)
+4. Inbox — customer replies as chat threads with inline reply box (Persian, RTL)
+5. Logs — delivery log with filters, search and retry (Persian, RTL)
+6. Advanced — customer messaging mode, formatting, API endpoint and connection management (Persian, RTL)
+7. Dashboard (English)
+8. Inbox (English)
+9. Notifications (English)
+10. Accounts (English)
+11. Setup wizard — connection step with phone login, PAT and API-key options (Persian, RTL)
+
+== Changelog ==
+
+= 2.1.1 =
+* Fix: RTL/bidi rendering — timestamps, usage numbers and masked phone numbers no longer scramble in Persian/Arabic admins
+* Fix: inbox thread unread badges no longer all show the site-wide count after opening a conversation
+* Fix: dashboard/advanced cards balanced in a 2-column grid (no orphan card row); the four "Today" stats fit one row
+* Fix: linked accounts show the localized platform name (e.g. "بله (Bale)") instead of the raw backend label ("بله-حساب")
+* Fix: "Link another account" header chip no longer stretches across the full width
+* Security: reject localhost/private/reserved API base URLs (SSRF guard)
+* New: "Delete data on uninstall" option (Advanced → Connection management) that activates the documented uninstall cleanup
+* Updated: tested up to WordPress 7.1
+
+= 2.0.0 =
+* New: 5-step setup wizard with phone login, automatic PAT and API-key creation
+* New: Accounts manager (link/test/unlink messenger accounts, QR & pair-code flows)
+* New: Inbox for customer replies with inline reply box (webhook or polling)
+* New: Usage & billing panel (plan, quota, per-account usage, wallet)
+* New: Delivery modes per event (team chats / customer / both)
+* New: Placeholder picker, background queue with retries, message logs with retry, circuit breaker
+* Fix: checkout no longer waits on the API; duplicate customer messages removed; retry logic corrected
+* Security: tokens encrypted at rest; XSS-safe admin UI
+
+= 1.0.0 =
+* Initial release.
+
+== Upgrade Notice ==
+
+= 2.0.0 =
+Major upgrade: run the new setup wizard after updating to connect your Uniom account.

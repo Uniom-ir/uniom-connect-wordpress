@@ -1,0 +1,937 @@
+/**
+ * Uniom Connect — admin JS.
+ *
+ * Security rule: every value coming from the Uniom API or the DB is rendered
+ * with .text() or escaped — never .html() with remote data.
+ */
+(function ($) {
+        'use strict';
+
+        var Ajax = (window.UniomAdmin || {});
+        var i18n = Ajax.i18n || {};
+
+        /* ------------------------------------------------------------------ */
+        /* Helpers                                                             */
+        /* ------------------------------------------------------------------ */
+
+        function esc(s) {
+                return $('<span>').text(s == null ? '' : String(s)).html();
+        }
+
+        function post(action, data) {
+                var payload = data || {};
+                payload.action = action;
+                payload.nonce = Ajax.nonce;
+                return $.post(Ajax.ajaxUrl, payload).then(function (res) {
+                        if (!res || !res.success) {
+                                return $.Deferred().reject((res && res.data && res.data.message) || i18n.failed || 'Failed').promise();
+                        }
+                        return res.data;
+                });
+        }
+
+        function inlineResult($el, message, kind) {
+                $el.removeClass('is-ok is-bad is-warn').addClass('is-' + (kind || 'ok')).text(message);
+        }
+
+        function buttonBusy($btn, busy) {
+                if (busy) {
+                        $btn.prop('disabled', true).data('label', $btn.text()).css('opacity', .6);
+                } else {
+                        $btn.prop('disabled', false);
+                        if ($btn.data('label')) { $btn.text($btn.data('label')); }
+                        $btn.css('opacity', 1);
+                }
+        }
+
+        /**
+         * Official messenger icon for a platform slug (mirrors the PHP
+         * resolver: contains-matching on the cleaned name). Returns '' for
+         * platforms without an official icon in the bundled set.
+         */
+        function platformIcon(platform) {
+                var icons = Ajax.icons || {};
+                var n = String(platform || '').toLowerCase().replace(/[^a-z]/g, '');
+                if (!n) { return ''; }
+                if (n.indexOf('eitaa') > -1) { return icons.eitaa || ''; }
+                if (n.indexOf('soroush') > -1 || n.indexOf('splus') > -1) { return icons.soroushplus || ''; }
+                if (n.indexOf('bale') > -1) { return icons.bale || ''; }
+                if (n.indexOf('rubika') > -1) { return icons.rubika || ''; }
+                if (n.indexOf('telegram') > -1) { return icons.telegram || ''; }
+                if (n.indexOf('whatsapp') > -1) { return icons.whatsapp || ''; }
+                if (n.indexOf('instagram') > -1) { return icons.instagram || ''; }
+                return '';
+        }
+
+        /** Inline <img> chip for a platform, or '' when no official icon. */
+        function platformIconImg(platform, cls) {
+                var src = platformIcon(platform);
+                if (!src) { return null; }
+                return $('<img>', {
+                        src: src,
+                        alt: String(platform || ''),
+                        class: cls || 'uniom-mini-logo',
+                        loading: 'lazy'
+                });
+        }
+
+        /* ------------------------------------------------------------------ */
+        /* Wizard                                                              */
+        /* ------------------------------------------------------------------ */
+
+        var Wizard = {
+
+                step: 1,
+
+                go: function (n) {
+                        this.step = n;
+                        $('.uniom-step').hide();
+                        $('.uniom-step[data-step-panel="' + n + '"]').show();
+                        $('.uniom-steps li').each(function () {
+                                var s = parseInt($(this).data('step'), 10);
+                                $(this).toggleClass('is-active', s === n).toggleClass('is-done', s < n);
+                        });
+                        if (n === 3) { Accounts.load(); }
+                        if (n === 4) { Wizard.runKeyStep(); }
+                        if (n === 5) { Wizard.loadTargets(); }
+                },
+
+                method: 'login',
+
+                init: function () {
+                        // Method chooser.
+                        $('.uniom-choice').on('click', function () {
+                                $('.uniom-choice').removeClass('is-selected');
+                                $(this).addClass('is-selected');
+                                Wizard.method = $(this).data('method');
+                                $('.uniom-method-panel').hide();
+                                $('.uniom-method-panel[data-panel="' + Wizard.method + '"]').show();
+                        });
+
+                        // Phone → OTP.
+                        $('#uniom-send-otp').on('click', function () {
+                                var phone = $.trim($('#uniom-login-phone').val());
+                                if (!phone) { return; }
+                                buttonBusy($(this), true);
+                                post('unium_wizard_send_otp', { phone: phone }).done(function (d) {
+                                        $('.uniom-otp-row').show();
+                                        $('#uniom-otp-code').focus();
+                                        inlineResult($('#uniom-step1-result'), d.message, 'ok');
+                                }).fail(function (m) {
+                                        inlineResult($('#uniom-step1-result'), m, 'bad');
+                                }).always(function () { buttonBusy($('#uniom-send-otp'), false); });
+                        });
+
+                        $('#uniom-verify-otp').on('click', function () {
+                                var otp = $.trim($('#uniom-otp-code').val());
+                                buttonBusy($(this), true);
+                                post('unium_wizard_verify_otp', { otp: otp }).done(function (d) {
+                                        inlineResult($('#uniom-step1-result'), d.message, 'ok');
+                                        // Jump to account selection (PAT auto-created server-side).
+                                        setTimeout(function () { Wizard.go(3); }, 700);
+                                }).fail(function (m) {
+                                        inlineResult($('#uniom-step1-result'), m, 'bad');
+                                }).always(function () { buttonBusy($('#uniom-verify-otp'), false); });
+                        });
+
+                        // Paste PAT.
+                        $('#uniom-save-pat').on('click', function () {
+                                buttonBusy($(this), true);
+                                post('unium_wizard_save_pat', { pat: $('#uniom-pat-input').val() }).done(function (d) {
+                                        inlineResult($('#uniom-step1-result'), d.message, 'ok');
+                                        setTimeout(function () { Wizard.go(3); }, 700);
+                                }).fail(function (m) {
+                                        inlineResult($('#uniom-step1-result'), m, 'bad');
+                                }).always(function () { buttonBusy($('#uniom-save-pat'), false); });
+                        });
+
+                        // Paste API key → straight to targets.
+                        $('#uniom-save-key').on('click', function () {
+                                buttonBusy($(this), true);
+                                post('unium_wizard_save_key', { api_key: $('#uniom-key-input').val() }).done(function (d) {
+                                        inlineResult($('#uniom-step1-result'), d.message, 'ok');
+                                        setTimeout(function () { window.location.reload(); }, 900);
+                                }).fail(function (m) {
+                                        inlineResult($('#uniom-step1-result'), m, 'bad');
+                                }).always(function () { buttonBusy($('#uniom-save-key'), false); });
+                        });
+                },
+
+                // Step 4 happens instantly after picking an account; this is a no-op display.
+                runKeyStep: function () {
+                        $('#uniom-step4-body').html('<p class="uniom-muted">' + esc(i18n.keyReady || 'Key ready — continue to the last step.') + '</p>');
+                        setTimeout(function () { Wizard.go(5); }, 500);
+                },
+
+                loadTargets: function () {
+                        ChatPicker.init();
+                        // Default channel dropdown from dialogs.
+                        post('unium_dialogs', {}).done(function (d) {
+                                var $sel = $('#uniom-default-channel').empty().append($('<option>').val('').text('—'));
+                                $.each(d.dialogs, function (i, dg) {
+                                        if (dg.type === 'channel' || dg.type === 'group' || dg.type === 'supergroup') {
+                                                var label = dg.title || dg.name || ('@' + dg.username);
+                                                $sel.append($('<option>').val(dg.id).text(label + ' (' + dg.type + ')'));
+                                        }
+                                });
+                        });
+                },
+
+                finish: function () {
+                        var $btn = $('#uniom-finish');
+                        buttonBusy($btn, true);
+                        var chats = [];
+                        $('.uniom-chat-picker[data-picker="wizard_admin"] .uniom-chat-chip').each(function () {
+                                chats.push($(this).data('chat-id'));
+                        });
+                        post('unium_wizard_finish', {
+                                chats: chats,
+                                default_channel: $('#uniom-default-channel').val()
+                        }).done(function (d) {
+                                inlineResult($('#uniom-step5-result'), d.message + (d.test_ok === false ? ' — ' + i18n.failed : ''), d.test_ok === false ? 'warn' : 'ok');
+                                setTimeout(function () { window.location.href = d.redirect; }, 1200);
+                        }).fail(function (m) {
+                                inlineResult($('#uniom-step5-result'), m, 'bad');
+                        }).always(function () { buttonBusy($btn, false); });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Accounts (credentials) — wizard step 3 + accounts tab               */
+        /* ------------------------------------------------------------------ */
+
+        var Accounts = {
+
+                load: function () {
+                        post('unium_wizard_credentials', {}).done(function (d) {
+                                $('#uniom-credentials-list').html(d.html);
+                                Accounts.loadPlatformOptions();
+                        }).fail(function (m) {
+                                $('#uniom-credentials-list').html('<p class="uniom-muted">' + esc(m) + '</p>');
+                        });
+                },
+
+                loadPlatformOptions: function () {
+                        post('unium_wizard_platforms', {}).done(function (d) {
+                                var $sel = $('#uniom-link-platform').empty();
+                                $.each(d.platforms, function (i, p) {
+                                        $sel.append($('<option>').val(p.name).text(p.display_name || p.name));
+                                });
+                                Accounts.renderLinkForm();
+                        });
+                        $('#uniom-link-platform').off('change').on('change', function () { Accounts.renderLinkForm(); });
+                },
+
+                renderLinkForm: function () {
+                        var platform = $('#uniom-link-platform').val() || '';
+                        var $form = $('#uniom-link-form').empty();
+                        if (!platform) { return; }
+
+                        var isBot = (platform === 'telegram' || platform === 'bale' || platform === 'rubika' || platform === 'soroushplus');
+
+                        // Official logo chip for the chosen messenger.
+                        var $logo = platformIconImg(platform, 'uniom-platform-badge is-logo');
+                        var $label = $('#uniom-link-platform option:selected').text() || platform;
+                        if ($logo) {
+                                $form.append(
+                                        $('<div class="uniom-link-head">').append(
+                                                $logo,
+                                                $('<strong>').text($label)
+                                        )
+                                );
+                        }
+
+                        if (isBot) {
+                                $form.append(
+                                        $('<div class="uniom-field">').append(
+                                                $('<span class="uniom-label">').text(i18n.botToken || 'Bot token'),
+                                                $('<input type="password" class="uniom-input" id="uniom-bot-token" placeholder="123456:ABC…">')
+                                        ),
+                                        $('<button type="button" class="button button-primary" id="uniom-link-bot-go">').text(i18n.linkBot || 'Link bot')
+                                );
+                                $('#uniom-link-bot-go').on('click', Accounts.linkBot);
+                                return;
+                        }
+
+                        // Phone-based linking (eitaa, whatsapp, …).
+                        var $phone = $('<input type="tel" class="uniom-input" id="uniom-link-phone" placeholder="+98 912 345 6789">');
+                        var $go = $('<button type="button" class="button button-primary" id="uniom-link-start-go">').text(i18n.sendCode || 'Send code');
+
+                        $form.append(
+                                $('<div class="uniom-field">').append(
+                                        $('<span class="uniom-label">').text(i18n.acctPhone || 'Account phone number'),
+                                        $phone
+                                ),
+                                $go,
+                                $('<div id="uniom-link-next">')
+                        );
+                        $go.on('click', function () {
+                                buttonBusy($go, true);
+                                post('unium_wizard_link_start', { platform: platform, phone: $phone.val() }).done(function (d) {
+                                        Accounts.renderLinkNext(d.link);
+                                }).fail(function (m) {
+                                        $('#uniom-link-next').empty().append($('<div class="uniom-inline-result is-bad">').text(m));
+                                }).always(function () { buttonBusy($go, false); });
+                        });
+                },
+
+                renderLinkNext: function (link) {
+                        var $next = $('#uniom-link-next').empty();
+                        var mode = link.verification_mode || 'otp';
+
+                        if (mode === 'qr' && link.qr_link) {
+                                $next.append(
+                                        $('<p class="uniom-hint">').text(i18n.scanQr || 'Scan this QR in the messenger app:'),
+                                        $('<img class="uniom-qr">').attr('src', link.qr_link).attr('alt', 'QR'),
+                                        $('<button type="button" class="button uniom-refresh-cred">').text(i18n.iScanned || 'I scanned it — refresh')
+                                );
+                                $('.uniom-refresh-cred', $next).on('click', Accounts.load);
+                                return;
+                        }
+
+                        if (mode === 'pair_code' && link.pair_code) {
+                                $next.append(
+                                        $('<p class="uniom-hint">').text(i18n.pairHint || 'Enter this pairing code in WhatsApp → Linked devices:'),
+                                        $('<div class="uniom-pair-code">').text(link.pair_code),
+                                        $('<button type="button" class="button uniom-refresh-cred">').text(i18n.iEntered || 'I entered it — refresh')
+                                );
+                                $('.uniom-refresh-cred', $next).on('click', Accounts.load);
+                                return;
+                        }
+
+                        // OTP / password.
+                        var $result = $('<div class="uniom-inline-result">');
+                        var $input = $('<input type="text" class="uniom-input" id="uniom-link-otp" style="max-width:180px" placeholder="' + (mode === 'password' ? '2FA password' : 'Code') + '">');
+                        var $btn = $('<button type="button" class="button button-primary">').text(mode === 'password' ? (i18n.verifyPass || 'Verify password') : (i18n.verifyCode || 'Verify code'));
+
+                        var row = $('<div class="uniom-otp-row">').append(
+                                $('<div class="uniom-field">').append(
+                                        $('<span class="uniom-label">').text(mode === 'password' ? (i18n.twoFa || 'Two-factor password') : (i18n.verifyCode || 'Verification code')),
+                                        $input
+                                ),
+                                $btn
+                        );
+
+                        $next.append(
+                                $('<p class="uniom-hint">').text(link.message || ''),
+                                row,
+                                $result
+                        );
+
+                        $btn.on('click', function () {
+                                buttonBusy($btn, true);
+                                post('unium_wizard_link_verify', {
+                                        otp: mode === 'password' ? '' : $input.val(),
+                                        password: mode === 'password' ? $input.val() : ''
+                                }).done(function (d) {
+                                        if (d.credential_id) {
+                                                inlineResult($result, i18n.linkedSel || 'Linked! Selecting it…', 'ok');
+                                                Accounts.select(d.credential_id, $result);
+                                        } else if (d.verify && d.verify.password_required) {
+                                                Accounts.renderLinkNext({ verification_mode: 'password', message: i18n.twoFa || 'Now enter your two-factor password.' });
+                                        } else {
+                                                inlineResult($result, (d.verify && d.verify.message) || 'Continue…', 'warn');
+                                        }
+                                }).fail(function (m) {
+                                        inlineResult($result, m, 'bad');
+                                }).always(function () { buttonBusy($btn, false); });
+                        });
+                },
+
+                linkBot: function () {
+                        var $btn = $('#uniom-link-bot-go');
+                        buttonBusy($btn, true);
+                        post('unium_wizard_link_bot', {
+                                platform: $('#uniom-link-platform').val(),
+                                token: $('#uniom-bot-token').val()
+                        }).done(function () {
+                                Accounts.load();
+                        }).fail(function (m) {
+                                alert(m);
+                        }).always(function () { buttonBusy($btn, false); });
+                },
+
+                select: function (credentialId, $result) {
+                        post('unium_wizard_select_credential', { credential_id: credentialId }).done(function (d) {
+                                if ($result) {
+                                        var who = d.identity && d.identity.first_name ? d.identity.first_name : '';
+                                        inlineResult($result, d.message + (who ? ' — ' + who : ''), 'ok');
+                                }
+                                // In the wizard, advance to step 4→5.
+                                if ($('.uniom-wizard').length) {
+                                        setTimeout(function () { Wizard.go(4); }, 800);
+                                } else {
+                                        Accounts.load();
+                                }
+                        }).fail(function (m) {
+                                if ($result) { inlineResult($result, m, 'bad'); } else { alert(m); }
+                        });
+                },
+
+                bindCredentialActions: function () {
+                        $(document).on('click', '[data-cred-select]', function () {
+                                Accounts.select($(this).data('cred-select'), null);
+                        });
+                        $(document).on('click', '[data-cred-test]', function () {
+                                var $b = $(this);
+                                buttonBusy($b, true);
+                                post('unium_accounts_test', { credential_id: $b.data('cred-test') }).done(function (d) {
+                                        $b.text('✓').delay(900).queue(function () { $b.text('Test').dequeue(); });
+                                }).fail(function (m) { alert(m); }).always(function () { buttonBusy($b, false); });
+                        });
+                        $(document).on('click', '[data-cred-delete]', function () {
+                                if (!window.confirm(i18n.confirmDel || 'Sure?')) { return; }
+                                var $b = $(this);
+                                post('unium_accounts_delete', { credential_id: $b.data('cred-delete') }).done(function () {
+                                        Accounts.load();
+                                }).fail(function (m) { alert(m); });
+                        });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Chat picker (events + wizard)                                       */
+        /* ------------------------------------------------------------------ */
+
+        var ChatPicker = {
+
+                debounceTimer: null,
+
+                init: function () {
+                        var $pickers = $('.uniom-chat-picker');
+                        if (!$pickers.length) { return; }
+
+                        // Render pre-selected chips.
+                        $pickers.each(function () {
+                                var selected = $(this).find('[data-selected-chats]').data('selected-chats') || [];
+                                ChatPicker.renderChips($(this), selected);
+                        });
+
+                        // Search.
+                        $(document).off('input', '[data-chat-search]').on('input', '[data-chat-search]', function () {
+                                var $input = $(this);
+                                clearTimeout(ChatPicker.debounceTimer);
+                                ChatPicker.debounceTimer = setTimeout(function () {
+                                        ChatPicker.search($input);
+                                }, 350);
+                        });
+                },
+
+                search: function ($input) {
+                        var $picker = $input.closest('.uniom-chat-picker');
+                        var $results = $picker.find('[data-chat-results]');
+                        var q = $.trim($input.val());
+
+                        if (q.length < 1) { $results.hide().empty(); return; }
+
+                        post('unium_dialogs', { query: q }).done(function (d) {
+                                $results.empty().show();
+                                var existing = ChatPicker.selectedIds($picker);
+                                $.each(d.dialogs.slice(0, 12), function (i, dg) {
+                                        var label = dg.title || dg.name || ('@' + dg.username) || dg.id;
+                                        var $opt = $('<button type="button" class="uniom-chat-option">')
+                                                .toggleClass('is-in', existing.indexOf(String(dg.id)) !== -1)
+                                                .append(
+                                                        $('<strong>').text(label),
+                                                        $('<span class="uniom-chat-option-type">').text(dg.type)
+                                                );
+                                        $opt.on('click', function () {
+                                                ChatPicker.add($picker, String(dg.id), label);
+                                                $results.hide();
+                                                $input.val('');
+                                        });
+                                        $results.append($opt);
+                                });
+                                if (!d.dialogs.length) {
+                                        $results.append($('<p class="uniom-hint" style="padding:10px 12px">').text(i18n.noChats || 'No chats found'));
+                                }
+                        });
+                },
+
+                selectedIds: function ($picker) {
+                        var ids = [];
+                        $picker.find('.uniom-chat-chip').each(function () { ids.push(String($(this).data('chat-id'))); });
+                        return ids;
+                },
+
+                renderChips: function ($picker, idsAndLabels) {
+                        var $sel = $picker.find('[data-selected-chats]').empty();
+                        $.each(idsAndLabels || [], function (i, v) {
+                                ChatPicker.appendChip($sel, String(v.id), v.label || v.id);
+                        });
+                },
+
+                add: function ($picker, id, label) {
+                        if (ChatPicker.selectedIds($picker).indexOf(id) !== -1) { return; }
+                        ChatPicker.appendChip($picker.find('[data-selected-chats]'), id, label);
+                },
+
+                appendChip: function ($sel, id, label) {
+                        var $chip = $('<span class="uniom-chat-chip">').attr('data-chat-id', id).append(
+                                $('<span>').text(label),
+                                $('<button type="button" aria-label="remove">').text('×').on('click', function () { $chip.remove(); })
+                        );
+                        $sel.append($chip);
+                },
+
+                // Collect per-event selected ids into the events form before save.
+                collect: function ($form) {
+                        $form.find('.uniom-chat-picker').each(function () {
+                                var event = $(this).data('picker');
+                                var name = 'events[' + event + '][chats][]';
+                                $form.find('input[name="' + name + '"]').remove();
+                                $.each(ChatPicker.selectedIds($(this)), function (i, id) {
+                                        $form.append($('<input type="hidden" name="' + name + '">').val(id));
+                                });
+                        });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Events editor                                                       */
+        /* ------------------------------------------------------------------ */
+
+        var Events = {
+
+                init: function () {
+                        // Expand/collapse.
+                        $(document).on('click', '.uniom-event-title', function () {
+                                var $ev = $(this).closest('.uniom-event');
+                                $ev.toggleClass('is-open');
+                                $(this).attr('aria-expanded', $ev.hasClass('is-open'));
+                        });
+
+                        // Mode chip live update + disable "private" for non-customer events.
+                        $(document).on('change', '.uniom-event input[name$="[mode]"]', function () {
+                                var $ev = $(this).closest('.uniom-event');
+                                var label = $(this).next('span').text();
+                                $ev.find('[data-mode-label]').text(label);
+                                var mode = $(this).val();
+                                $ev.find('.uniom-event-chats').toggle(mode === 'channel' || mode === 'both');
+                        });
+                        $('.uniom-event input[name$="[mode]"]:checked').trigger('change');
+
+                        // Placeholder chips → insert at cursor.
+                        $(document).on('click', '.uniom-chips [data-insert]', function () {
+                                var token = $(this).data('insert');
+                                var $ta = $(this).closest('.uniom-event').find('textarea');
+                                var pos = $ta[0].selectionStart || $ta.val().length;
+                                var val = $ta.val();
+                                $ta.val(val.slice(0, pos) + token + val.slice(pos)).trigger('change').focus();
+                                $ta[0].selectionStart = $ta[0].selectionEnd = pos + token.length;
+                        });
+
+                        // Save.
+                        $('#uniom-events-form').on('submit', function (e) {
+                                e.preventDefault();
+                                var $form = $(this);
+                                var $status = $form.find('.uniom-save-status').text(i18n.saving || 'Saving…');
+                                ChatPicker.collect($form);
+
+                                // Build the payload object.
+                                var payload = { events: {} };
+                                $.each($form.serializeArray(), function (i, fld) {
+                                        var m = fld.name.match(/^events\[([a-z_]+)\]\[(enabled|mode|template)\]$/);
+                                        if (m) {
+                                                payload.events[m[1]] = payload.events[m[1]] || {};
+                                                payload.events[m[1]][m[2]] = fld.value;
+                                                return;
+                                        }
+                                        m = fld.name.match(/^events\[([a-z_]+)\]\[chats\]\[\]$/);
+                                        if (m) {
+                                                payload.events[m[1]] = payload.events[m[1]] || {};
+                                                payload.events[m[1]].chats = payload.events[m[1]].chats || [];
+                                                payload.events[m[1]].chats.push(fld.value);
+                                        }
+                                });
+                                // Checkboxes need explicit handling (absent when unchecked).
+                                $form.find('input[name$="[enabled]"]').each(function () {
+                                        var m = this.name.match(/^events\[([a-z_]+)\]\[enabled\]$/);
+                                        if (m) { payload.events[m[1]].enabled = $(this).is(':checked') ? 1 : 0; }
+                                });
+
+                                post('unium_save_settings', { settings: JSON.stringify(payload) }).done(function () {
+                                        $status.text(i18n.saved || 'Saved');
+                                        setTimeout(function () { $status.text(''); }, 2000);
+                                }).fail(function (m) { $status.text(m); });
+                        });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Dashboard                                                           */
+        /* ------------------------------------------------------------------ */
+
+        var Dashboard = {
+
+                init: function () {
+                        if (!$('#uniom-connection-body').length) { return; }
+
+                        Dashboard.loadConnection();
+                        Dashboard.loadUsage();
+                        Dashboard.loadTestChats();
+
+                        $('#uniom-refresh-connection').on('click', function () {
+                                Dashboard.loadConnection(true);
+                                Dashboard.loadUsage(true);
+                        });
+
+                        $('#uniom-test-send').on('click', function () {
+                                var chat = $('#uniom-test-chat').val();
+                                var $btn = $(this);
+                                buttonBusy($btn, true);
+                                post('unium_test_send', { chat_id: chat }).done(function (d) {
+                                        inlineResult($('#uniom-test-result'), i18n.testSent || d.message, 'ok');
+                                }).fail(function (m) {
+                                        inlineResult($('#uniom-test-result'), m, 'bad');
+                                }).always(function () { buttonBusy($btn, false); });
+                        });
+                },
+
+                loadConnection: function (force) {
+                        var $body = $('#uniom-connection-body').html('<p class="uniom-loading"><span class="spinner is-active"></span></p>');
+                        post('unium_connection', {}).done(function (d) {
+                                if (d.ok) {
+                                        var who = [d.identity.first_name, d.identity.last_name].filter(Boolean).join(' ') || ('#' + d.identity.id);
+                                        var hook = d.webhook && d.webhook.url ? d.webhook.url : null;
+                                        $body.html(
+                                                '<p><span class="uniom-pill uniom-pill-on">' + esc(i18n.connected || 'connected') + '</span></p>' +
+                                                '<p class="uniom-muted" style="margin-top:6px">' + esc(who) + (d.identity.username ? ' · @' + esc(d.identity.username) : '') + '</p>' +
+                                                (hook ? '<p class="uniom-hint">' + esc(i18n.viaWebhook || 'Receiving via webhook') + '</p>' : '')
+                                        );
+                                        $('#uniom-kv-identity').text(who);
+                                } else {
+                                        $body.html('<p><span class="uniom-pill uniom-pill-off">' + esc(i18n.problem || 'problem') + '</span></p><p class="uniom-hint">' + esc(d.error) + '</p>');
+                                }
+                        }).fail(function (m) {
+                                $body.html('<p class="uniom-hint">' + esc(m) + '</p>');
+                        });
+                },
+
+                loadUsage: function (force) {
+                        var $body = $('#uniom-usage-card .uniom-card-body');
+                        if (!Ajax.connected) { return; }
+                        post('unium_usage', {}).done(function (d) {
+                                var html = '';
+                                if (d.me) {
+                                        html += '<p class="uniom-muted" style="margin:0 0 8px">' + esc(i18n.plan || 'Plan:') + ' <strong>' + esc(d.me.plan_name) + '</strong></p>';
+                                }
+                                if (d.usage) {
+                                        var used = d.usage.total_operations || 0;
+                                        var limit = d.usage.limit || 0;
+                                        var pct = Math.min(100, Math.round((d.usage.percentage_used || 0) * 10) / 10);
+                                        var cls = pct > 90 ? ' is-bad' : (pct > 70 ? ' is-warn' : '');
+                                        html +=
+                                                '<div class="uniom-usage-bar' + cls + '"><i style="width:' + pct + '%"></i></div>' +
+                                                '<div class="uniom-usage-nums"><span>' + esc(String(used)) + ' / ' + esc(String(limit)) + '</span><span>' + pct + '%</span></div>' +
+                                                '<p class="uniom-hint">' + esc(i18n.sent || 'Sent') + ' ' + esc(String(d.usage.messages_sent || 0)) + ' · ' + esc(i18n.received || 'Received') + ' ' + esc(String(d.usage.messages_received || 0)) + '</p>';
+                                }
+                                if (d.wallet && d.wallet.balance_toman !== undefined) {
+                                        html += '<div class="uniom-kv-row"><span>' + esc(i18n.wallet || 'Wallet') + '</span><strong>' + esc(String(d.wallet.balance_toman).replace(/\B(?=(\d{3})+(?!\d))/g, ',')) + ' ' + esc(d.wallet.currency || 'IRT') + '</strong></div>';
+                                }
+                                if (d.accounts && d.accounts.length) {
+                                        html += '<div class="uniom-usage-accounts"><table><thead><tr><th>' + esc(i18n.account || 'Account') + '</th><th>' + esc(i18n.apiCalls || 'API calls') + '</th><th>' + esc(i18n.messages || 'Messages') + '</th></tr></thead><tbody>';
+                                        $.each(d.accounts, function (i, a) {
+                                                var icon = platformIcon(a.platform);
+                                                html += '<tr><td>' + (icon ? '<img class="uniom-mini-logo" src="' + esc(icon) + '" alt="" loading="lazy"> ' : '') + esc(a.platform) + ' · ' + esc(a.phone) + '</td><td>' + esc(String(a.api_calls)) + '</td><td>' + esc(String(a.message_ops)) + '</td></tr>';
+                                        });
+                                        html += '</tbody></table></div>';
+                                }
+                                $body.html(html || '<p class="uniom-muted">—</p>');
+                        }).fail(function (m) {
+                                $body.html('<p class="uniom-hint">' + esc(m) + '</p>');
+                        });
+                },
+
+                loadTestChats: function () {
+                        post('unium_dialogs', {}).done(function (d) {
+                                var $sel = $('#uniom-test-chat').empty();
+                                $.each(d.dialogs, function (i, dg) {
+                                        var label = dg.title || dg.name || ('@' + dg.username) || dg.id;
+                                        $sel.append($('<option>').val(dg.id).text(label + ' (' + dg.type + ')'));
+                                });
+                        });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Logs                                                                */
+        /* ------------------------------------------------------------------ */
+
+        var Logs = {
+
+                page: 1,
+
+                init: function () {
+                        if (!$('#uniom-logs-table').length) { return; }
+
+                        $('#uniom-log-status, #uniom-log-event').on('change', function () { Logs.page = 1; Logs.load(); });
+                        $('#uniom-log-search').on('input', function () {
+                                clearTimeout(Logs.t);
+                                Logs.t = setTimeout(function () { Logs.page = 1; Logs.load(); }, 350);
+                        });
+
+                        Logs.load();
+                },
+
+                load: function () {
+                        var $wrap = $('#uniom-logs-table').html('<p class="uniom-loading"><span class="spinner is-active"></span></p>');
+                        post('unium_logs', {
+                                status: $('#uniom-log-status').val(),
+                                event: $('#uniom-log-event').val(),
+                                search: $('#uniom-log-search').val(),
+                                page: Logs.page
+                        }).done(function (d) {
+                                var rows = '';
+                                $.each(d.items, function (i, r) {
+                                        var retry = (r.status === 'failed' || r.status === 'retrying') && r.queue_id
+                                                ? ' <button type="button" class="button button-small" data-retry="' + r.queue_id + '">' + esc(i18n.btnRetry || 'Retry') + '</button>'
+                                                : '';
+                                        var statusLabel = r.status === 'sent' ? (i18n.statusSent || 'sent') : r.status;
+                                        rows +=
+                                                '<tr>' +
+                                                '<td class="uniom-log-time">' + esc(r.created) + '</td>' +
+                                                '<td>' + esc(r.event) + '</td>' +
+                                                '<td style="direction:ltr">' + esc(r.chat_label || r.chat_id) + '</td>' +
+                                                '<td><span class="uniom-status uniom-status-' + esc(r.status) + '">' + esc(statusLabel) + '</span></td>' +
+                                                '<td class="uniom-log-text" data-toggle>' + esc(r.text) + '</td>' +
+                                                '<td>' + retry + '</td>' +
+                                                '</tr>';
+                                });
+                                if (!rows) { rows = '<tr><td colspan="6" class="uniom-muted" style="text-align:center;padding:24px">' + esc(i18n.noMessages || 'No messages yet.') + '</td></tr>'; }
+
+                                var totalPages = Math.max(1, Math.ceil(d.total / 20));
+                                var pager = '<div class="uniom-pagination">' +
+                                        '<button type="button" class="button button-small" data-pg="prev"' + (Logs.page <= 1 ? ' disabled' : '') + '>‹</button>' +
+                                        '<span>' + Logs.page + ' / ' + totalPages + '</span>' +
+                                        '<button type="button" class="button button-small" data-pg="next"' + (Logs.page >= totalPages ? ' disabled' : '') + '>›</button>' +
+                                        '</div>';
+
+                                $wrap.html('<table class="uniom-table"><thead><tr>' +
+                                        '<th>' + esc(i18n.colTime || 'Time') + '</th><th>' + esc(i18n.colEvent || 'Event') + '</th><th>' + esc(i18n.colTo || 'To') + '</th><th>' + esc(i18n.colStatus || 'Status') + '</th><th>' + esc(i18n.colMessage || 'Message') + '</th><th></th>' +
+                                        '</tr></thead><tbody>' + rows + '</tbody></table>' + pager);
+
+                                // Interactions.
+                                $wrap.find('[data-toggle]').on('click', function () { $(this).toggleClass('is-open'); });
+                                $wrap.find('[data-retry]').on('click', function () {
+                                        var $b = $(this).prop('disabled', true);
+                                        post('unium_log_retry', { queue_id: $b.data('retry') }).done(function () { Logs.load(); }).fail(function (m) { alert(m); });
+                                });
+                                $wrap.find('[data-pg]').on('click', function () {
+                                        Logs.page += $(this).data('pg') === 'next' ? 1 : -1;
+                                        Logs.load();
+                                });
+                        }).fail(function (m) {
+                                $wrap.html('<p class="uniom-hint">' + esc(m) + '</p>');
+                        });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Inbox                                                               */
+        /* ------------------------------------------------------------------ */
+
+        var Inbox = {
+
+                activeChat: null,
+                timer: null,
+
+                init: function () {
+                        if (!$('#uniom-threads').length) { return; }
+
+                        Inbox.loadThreads();
+
+                        $('input[name="inbox_mode"]').on('change', function () {
+                                var webhook = $('input[name="inbox_mode"]:checked').val() === 'webhook';
+                                $('#uniom-webhook-row').toggle(webhook);
+                                if (!webhook && $('#uniom-webhook-remove').is(':visible') === false) {
+                                        // switching to poll: leave webhook registered? ask to remove.
+                                }
+                        });
+                        $('#uniom-webhook-row').toggle($('input[name="inbox_mode"]:checked').val() === 'webhook');
+
+                        $('#uniom-webhook-copy').on('click', function () {
+                                var url = $('#uniom-webhook-url').text();
+                                if (navigator.clipboard) { navigator.clipboard.writeText(url); }
+                                $(this).text(i18n.copied || 'Copied').delay(1200).queue(function () { $(this).text('Copy').dequeue(); });
+                        });
+
+                        $('#uniom-webhook-activate').on('click', function () {
+                                var $b = $(this);
+                                buttonBusy($b, true);
+                                post('unium_webhook_set', {}).done(function (d) {
+                                        alert(d.message);
+                                        $('#uniom-webhook-remove').show();
+                                        $b.hide();
+                                }).fail(function (m) { alert(m); }).always(function () { buttonBusy($b, false); });
+                        });
+
+                        $('#uniom-webhook-remove').on('click', function () {
+                                var $b = $(this);
+                                buttonBusy($b, true);
+                                post('unium_webhook_set', { remove: 1 }).done(function (d) {
+                                        alert(d.message);
+                                        $('#uniom-webhook-activate').show();
+                                        $b.hide();
+                                        $('input[name="inbox_mode"][value="poll"]').prop('checked', true).trigger('change');
+                                }).fail(function (m) { alert(m); }).always(function () { buttonBusy($b, false); });
+                        });
+
+                        // Reply box.
+                        $('#uniom-inbox-send').on('click', Inbox.reply);
+                        $('#uniom-inbox-text').on('keydown', function (e) {
+                                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Inbox.reply(); }
+                        });
+
+                        // Light polling refresh of the thread list.
+                        clearInterval(Inbox.timer);
+                        Inbox.timer = setInterval(Inbox.loadThreads, 60000);
+                },
+
+                loadThreads: function () {
+                        post('unium_inbox_threads', {}).done(function (d) {
+                                var $list = $('#uniom-threads').empty();
+                                if (!d.threads.length) {
+                                        $list.append('<p class="uniom-muted" style="padding:16px">' + esc(i18n.noConv || 'No conversations yet. Customer replies will appear here.') + '</p>');
+                                        return;
+                                }
+                                $.each(d.threads, function (i, t) {
+                                        var $btn = $('<button type="button" class="uniom-inbox-thread-btn">')
+                                                .toggleClass('is-active', t.chat_id === Inbox.activeChat)
+                                                .attr('data-chat', t.chat_id)
+                                                .append(
+                                                        $('<strong>').text(t.chat_title || t.chat_id),
+                                                        $('<span class="uniom-inbox-preview">').text((t.last_dir === 'out' ? '↩ ' : '') + (t.last_text || '')),
+                                                        $('<span class="uniom-inbox-time">').text(t.last_at)
+                                                );
+                                        if (parseInt(t.unread, 10) > 0) {
+                                                $btn.append($('<span class="uniom-badge-unread">').text(t.unread));
+                                        }
+                                        $btn.on('click', function () {
+                                                Inbox.activeChat = t.chat_id;
+                                                $list.find('.is-active').removeClass('is-active');
+                                                $btn.addClass('is-active');
+                                                Inbox.openThread(t.chat_id);
+                                        });
+                                        $list.append($btn);
+                                });
+                        });
+                },
+
+                openThread: function (chatId) {
+                        post('unium_inbox_messages', { chat_id: chatId }).done(function (d) {
+                                var $view = $('#uniom-thread-view').html('<div class="uniom-inbox-thread-messages"></div><div class="uniom-inbox-reply-row">' +
+                                        '<input type="text" class="uniom-input" id="uniom-inbox-text" placeholder="' + esc(i18n.replyPh || 'Write a reply…') + '">' +
+                                        '<button type="button" class="button button-primary" id="uniom-inbox-send">' + esc(i18n.btnSend || 'Send') + '</button></div>');
+
+                                var $msgs = $view.find('.uniom-inbox-thread-messages');
+                                $.each(d.messages, function (i, m) {
+                                        $msgs.append(
+                                                $('<div class="uniom-msg uniom-msg-' + (m.direction === 'out' ? 'out' : 'in') + '">').append(
+                                                        $('<span>').text(m.text),
+                                                        $('<span class="uniom-msg-meta">').text(
+                                                                (m.direction === 'in' ? (m.sender_name || m.sender_username || m.sender_id) : '↩') + ' · ' + m.created
+                                                        )
+                                                )
+                                        );
+                                });
+                                $msgs.scrollTop($msgs[0].scrollHeight);
+
+                                $view.find('#uniom-inbox-send').on('click', Inbox.reply);
+                                $view.find('#uniom-inbox-text').on('keydown', function (e) {
+                                        if (e.key === 'Enter') { e.preventDefault(); Inbox.reply(); }
+                                });
+
+                                // Update only the Inbox TAB badge with the site-wide
+                                // remaining total, and clear the badge of the thread we
+                                // just opened. (The old code stamped the total onto every
+                                // thread badge, so all conversations showed the same count.)
+                                var unread = d.unread || 0;
+                                var $tabBadge = $('.uniom-tabs .nav-tab .uniom-badge-unread');
+                                if (unread) {
+                                        if (!$tabBadge.length) {
+                                                $('.uniom-tabs .nav-tab[href*="tab=inbox"]').append('<span class="uniom-badge-unread"></span>');
+                                                $tabBadge = $('.uniom-tabs .nav-tab .uniom-badge-unread');
+                                        }
+                                        $tabBadge.text(unread);
+                                } else {
+                                        $tabBadge.remove();
+                                }
+                                $('.uniom-inbox-thread-btn[data-chat="' + String(chatId).replace(/["\\]/g, '') + '"] .uniom-badge-unread').remove();
+                        });
+                },
+
+                reply: function () {
+                        var $input = $('#uniom-inbox-text');
+                        var text = $.trim($input.val());
+                        if (!text || !Inbox.activeChat) { return; }
+                        var $btn = $('#uniom-inbox-send');
+                        buttonBusy($btn, true);
+                        post('unium_inbox_reply', { chat_id: Inbox.activeChat, text: text }).done(function () {
+                                $input.val('');
+                                Inbox.openThread(Inbox.activeChat);
+                        }).fail(function (m) { alert(m); }).always(function () { buttonBusy($btn, false); });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Advanced tab                                                        */
+        /* ------------------------------------------------------------------ */
+
+        var Advanced = {
+
+                init: function () {
+                        var $save = $('#uniom-save-advanced');
+                        if (!$save.length) { return; }
+
+                        $save.on('click', function () {
+                                var $status = $('.uniom-actions .uniom-save-status').text(i18n.saving || 'Saving…');
+                                var payload = {
+                                        customer_mode: $('input[name="customer_mode"]:checked').val(),
+                                        checkout_field: $('input[name="checkout_field"]').is(':checked') ? 1 : 0,
+                                        parse_mode: $('[name="parse_mode"]').val(),
+                                        disable_preview: $('input[name="disable_preview"]').is(':checked') ? 1 : 0,
+                                        queue_enabled: $('input[name="queue_enabled"]').is(':checked') ? 1 : 0,
+                                        delete_data_on_uninstall: $('input[name="delete_data_on_uninstall"]').is(':checked') ? 1 : 0,
+                                        api_base: $('[name="api_base"]').val()
+                                };
+                                post('unium_save_settings', { settings: JSON.stringify(payload) }).done(function () {
+                                        $status.text(i18n.saved || 'Saved');
+                                        setTimeout(function () { $status.text(''); }, 2000);
+                                }).fail(function (m) { $status.text(m); });
+                        });
+
+                        $('#uniom-disconnect').on('click', function () {
+                                if (!window.confirm(i18n.confirmDel || 'Sure?')) { return; }
+                                post('unium_disconnect', {}).done(function (d) {
+                                        window.location.href = d.redirect;
+                                }).fail(function (m) { alert(m); });
+                        });
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
+        /* Boot                                                                */
+        /* ------------------------------------------------------------------ */
+
+        $(function () {
+                Wizard.init();
+                Accounts.bindCredentialActions();
+                Events.init();
+                Dashboard.init();
+                Logs.init();
+                Inbox.init();
+                Advanced.init();
+                ChatPicker.init();
+
+                if ($('#uniom-finish').length) {
+                        $('#uniom-finish').on('click', Wizard.finish);
+                }
+
+                // Accounts tab: load credentials + platforms on demand.
+                if ($('.uniom-content .uniom-credentials').length && !$('.uniom-wizard').length) {
+                        Accounts.load();
+                }
+        });
+
+})(jQuery);

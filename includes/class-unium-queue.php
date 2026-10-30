@@ -1,0 +1,398 @@
+<?php
+/**
+ * Async send queue.
+ *
+ * Why: synchronous API calls inside the WooCommerce checkout request could add
+ * seconds of latency (or stall the order entirely during an outage). Every
+ * notification now goes through a durable queue table processed by WP-Cron
+ * (every minute) with exponential-backoff retries and duplicate suppression.
+ *
+ * Table: {prefix}uniom_connect_queue
+ *  id, event, chat_id, text, extra(json), attempts, next_attempt, created,
+ *  status (pending|done|failed), log_id, dedupe(hash UNIQUE)
+ *
+ * @package UniomConnect
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class Uniom_Connect_Queue {
+
+	const TABLE_SUFFIX = 'uniom_connect_queue';
+
+	/** @var Uniom_Connect_Queue */
+	private static $instance = null;
+
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Table name.
+	 *
+	 * @return string
+	 */
+	public static function table() {
+		global $wpdb;
+		return $wpdb->prefix . self::TABLE_SUFFIX;
+	}
+
+	/**
+	 * Create the table on activation.
+	 */
+	public static function install() {
+		global $wpdb;
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		$charset = $wpdb->get_charset_collate();
+		$table   = self::table();
+
+		$sql = "CREATE TABLE {$table} (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+ event VARCHAR(64) NOT NULL DEFAULT '',
+ chat_id VARCHAR(64) NOT NULL DEFAULT '',
+ text LONGTEXT NULL,
+ extra LONGTEXT NULL,
+ attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ next_attempt DATETIME NOT NULL,
+ created DATETIME NOT NULL,
+ status VARCHAR(16) NOT NULL DEFAULT 'pending',
+ log_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ chat_label VARCHAR(190) NOT NULL DEFAULT '',
+ claimed_by VARCHAR(32) NOT NULL DEFAULT '',
+ dedupe CHAR(32) NOT NULL DEFAULT '',
+ PRIMARY KEY  (id),
+ UNIQUE KEY dedupe (dedupe),
+ KEY status_next (status, next_attempt)
+			) {$charset};";
+
+		dbDelta( $sql );
+
+		// Cross-engine atomic claim locks (INSERT IGNORE is atomic on MySQL AND SQLite).
+		$locks = $wpdb->prefix . self::TABLE_SUFFIX . '_locks';
+		dbDelta( "CREATE TABLE {$locks} (
+ row_id BIGINT UNSIGNED NOT NULL,
+ claimed_at DATETIME NOT NULL,
+ PRIMARY KEY  (row_id)
+) {$charset};" );
+	}
+
+	/**
+	 * Locks table name.
+	 *
+	 * @return string
+	 */
+	public static function locks_table() {
+		global $wpdb;
+		return $wpdb->prefix . self::TABLE_SUFFIX . '_locks';
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Producers.
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Enqueue one message.
+	 *
+	 * @param string $event  Event key (order_new, …).
+	 * @param string $chat_id Target chat id or phone.
+	 * @param string $text   Rendered message.
+	 * @param array  $extra  Optional sendMessage extras (parse_mode, link to edit later…).
+	 * @param string $dedupe Optional dedupe hash (same hash is never queued twice).
+	 * @param string $chat_label Optional pretty label for the log.
+	 * @return int|false Row id, or false when suppressed as a duplicate.
+	 */
+	public static function push( $event, $chat_id, $text, $extra = array(), $dedupe = '', $chat_label = '' ) {
+		global $wpdb;
+
+		if ( ! Uniom_Connect_Settings::get( 'queue_enabled', true ) ) {
+			// Direct mode (testing only): send immediately.
+			return Uniom_Connect_Events::deliver_now( $event, $chat_id, $text, $extra );
+		}
+
+		$hash = $dedupe
+			? md5( $event . '|' . $chat_id . '|' . $dedupe )
+			: md5( $event . '|' . $chat_id . '|' . wp_generate_password( 24, false, false ) ); // Unique per row — never collide on the UNIQUE key.
+
+		// Duplicate suppression: same event+chat+dedupe never re-queued.
+		if ( $hash ) {
+			$exists = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT id FROM ' . self::table() . ' WHERE dedupe = %s LIMIT 1',
+					$hash
+				)
+			);
+			if ( $exists ) {
+				return false;
+			}
+		}
+
+		$inserted = $wpdb->insert(
+			self::table(),
+			array(
+				'event'        => $event,
+				'chat_id'      => (string) $chat_id,
+				'text'         => $text,
+				'extra'        => empty( $extra ) ? '' : wp_json_encode( $extra ),
+				'attempts'     => 0,
+				'next_attempt' => current_time( 'mysql' ),
+				'created'      => current_time( 'mysql' ),
+				'status'       => 'pending',
+				'log_id'       => 0,
+				'chat_label'   => (string) $chat_label,
+				'dedupe'       => $hash,
+			)
+		);
+
+		if ( $inserted ) {
+			// Kick a background processing trip right away when possible.
+			self::spawn_async_worker();
+			return (int) $wpdb->insert_id;
+		}
+		return false;
+	}
+
+	/**
+	 * Try to trigger an immediate (non-blocking) worker trip via loopback.
+	 */
+	private static function spawn_async_worker() {
+		if ( defined( 'UNIOM_CONNECT_NO_ASYNC' ) && UNIOM_CONNECT_NO_ASYNC ) {
+			return;
+		}
+		$cron_url = add_query_arg( array( 'unium_connect_worker' => wp_rand() ), site_url( 'wp-cron.php' ) );
+		wp_remote_post(
+			$cron_url,
+			array(
+				'timeout'   => 0.01,
+				'blocking'  => false,
+				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
+			)
+		);
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Consumer (cron).
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Process up to N due queue rows.
+	 *
+	 * @param int $batch Max rows per trip.
+	 * @return array{sent:int, failed:int, retried:int, postponed:int}
+	 */
+	public static function process( $batch = 15 ) {
+		global $wpdb;
+
+		$stats = array( 'sent' => 0, 'failed' => 0, 'retried' => 0, 'postponed' => 0 );
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM ' . self::table() . "
+				 WHERE status = 'pending' AND next_attempt <= %s
+				 ORDER BY next_attempt ASC LIMIT %d",
+				current_time( 'mysql' ),
+				$batch
+			)
+		);
+
+		if ( empty( $rows ) ) {
+			return $stats;
+		}
+
+		$api = Uniom_Connect_Api::instance();
+
+		// Circuit open? Postpone everything due for 2 minutes.
+		if ( $api->circuit_open() ) {
+			$delay = gmdate( 'Y-m-d H:i:s', time() + 2 * MINUTE_IN_SECONDS + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
+			foreach ( $rows as $row ) {
+				$wpdb->update(
+					self::table(),
+					array( 'next_attempt' => $delay ),
+					array( 'id' => $row->id )
+				);
+				$stats['postponed']++;
+			}
+			return $stats;
+		}
+
+		foreach ( $rows as $row ) {
+			/*
+			 * Atomic claim via the locks table: INSERT IGNORE is atomic on
+			 * every storage engine (InnoDB row locks AND SQLite unique
+			 * constraints), unlike conditional UPDATEs under SQLite's
+			 * snapshot isolation. Workers that lose the insert see 0 rows.
+			 * The status flip to 'processing' lets prune() recover rows
+			 * whose worker died mid-send.
+			 */
+			$claimed = $wpdb->query(
+				$wpdb->prepare(
+					'INSERT IGNORE INTO ' . self::locks_table() . ' (row_id, claimed_at) VALUES (%d, %s)',
+					$row->id,
+					current_time( 'mysql' )
+				)
+			);
+			if ( ! $claimed ) {
+				continue; // Another worker owns this row.
+			}
+			$wpdb->update(
+				self::table(),
+				array( 'status' => 'processing' ),
+				array( 'id' => $row->id )
+			);
+
+			$extra = $row->extra ? json_decode( $row->extra, true ) : array();
+			if ( ! is_array( $extra ) ) {
+				$extra = array();
+			}
+
+			/*
+			 * The sending worker owns the log row — created after the atomic
+			 * claim, so concurrent workers can never double-log.
+			 */
+			$log_id = Uniom_Connect_Logger::log( $row->event, $row->chat_id, $row->text, 'queued', isset( $row->chat_label ) ? $row->chat_label : '' );
+			$wpdb->update( self::table(), array( 'log_id' => $log_id ), array( 'id' => $row->id ) );
+
+			$result = $api->send_message( $row->chat_id, $row->text, $extra );
+			$attempts = (int) $row->attempts + 1;
+
+			if ( ! is_wp_error( $result ) ) {
+				$wpdb->update(
+					self::table(),
+					array(
+						'status'     => 'done',
+						'attempts'   => $attempts,
+						'claimed_by' => '',
+					),
+					array( 'id' => $row->id )
+				);
+				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
+				Uniom_Connect_Logger::mark_sent( $log_id, isset( $result['message_id'] ) ? (int) $result['message_id'] : 0 );
+				$stats['sent']++;
+				continue;
+			}
+
+			// Failure path: retry with backoff, drop after 5 attempts.
+			$is_retryable = ! in_array( $result->get_error_code(), array( 'uniom_api_error' ), true )
+				|| in_array( (int) $result->get_error_data()['status'] ?? 0, array( 429, 500, 502, 503, 504 ), true );
+
+			if ( $is_retryable && $attempts < 5 ) {
+				$delay = min( 3600, 60 * pow( 2, $attempts - 1 ) ); // 1m, 2m, 4m, 8m…
+				$wpdb->update(
+					self::table(),
+					array(
+						'attempts'     => $attempts,
+						'next_attempt' => gmdate( 'Y-m-d H:i:s', time() + $delay + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) ),
+						'status'       => 'pending',
+						'claimed_by'   => '',
+					),
+					array( 'id' => $row->id )
+				);
+				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
+				Uniom_Connect_Logger::mark_retrying( $log_id, $attempts, $result->get_error_message() );
+				$stats['retried']++;
+			} else {
+				$wpdb->update(
+					self::table(),
+					array(
+						'status'     => 'failed',
+						'attempts'   => $attempts,
+						'claimed_by' => '',
+					),
+					array( 'id' => $row->id )
+				);
+				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
+				Uniom_Connect_Logger::mark_failed( $log_id, $result->get_error_message() );
+				$stats['failed']++;
+			}
+
+			// Circuit may have opened mid-batch.
+			if ( $api->circuit_open() ) {
+				$stats['postponed'] = $batch;
+				break;
+			}
+		}
+
+		return $stats;
+	}
+
+	/**
+	 * Queue counters for the dashboard.
+	 *
+	 * @return array{pending:int,failed:int,done_today:int}
+	 */
+	public static function counts() {
+		global $wpdb;
+		$table = self::table();
+
+		$pending = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'pending'" );
+		$failed  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'failed'" );
+		$today   = (int) $wpdb->get_var(
+			$wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status = 'done' AND created >= %s", current_time( 'Y-m-d 00:00:00' ) )
+		);
+
+		return array(
+			'pending'    => $pending,
+			'failed'     => $failed,
+			'done_today' => $today,
+		);
+	}
+
+	/**
+	 * Retry a failed row (Logs screen → Retry button).
+	 *
+	 * @param int $id Queue row id.
+	 * @return bool
+	 */
+	public static function retry( $id ) {
+		global $wpdb;
+		$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $id ) );
+		$updated = $wpdb->update(
+			self::table(),
+			array(
+				'status'       => 'pending',
+				'attempts'     => 0,
+				'next_attempt' => current_time( 'mysql' ),
+				'claimed_by'   => '',
+			),
+			array( 'id' => (int) $id )
+		);
+		return (bool) $updated;
+	}
+
+	/**
+	 * Daily maintenance: prune done rows older than 14 days, failed older than 30.
+	 */
+	public static function prune() {
+		global $wpdb;
+		$table = self::table();
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE status='done' AND created < %s", gmdate( 'Y-m-d H:i:s', time() - 14 * DAY_IN_SECONDS + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) ) ) );
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE status='failed' AND created < %s", gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) ) ) );
+		/*
+		 * Recover rows stuck in 'processing' by a crashed worker (>10 min old)
+		 * and sweep stale locks — both the row-status and the lock-age paths,
+		 * covering a worker that died before the status flip.
+		 */
+		$stale_before = gmdate( 'Y-m-d H:i:s', time() - 10 * MINUTE_IN_SECONDS + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
+		$stale_ids    = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE status = 'processing' AND next_attempt < %s", $stale_before ) );
+		if ( $stale_ids ) {
+			$ids = implode( ',', array_map( 'intval', $stale_ids ) );
+			$wpdb->query( "UPDATE {$table} SET status = 'pending', next_attempt = '" . current_time( 'mysql' ) . "', claimed_by = '' WHERE id IN ({$ids})" );
+			$wpdb->query( "DELETE FROM " . self::locks_table() . " WHERE row_id IN ({$ids})" );
+		}
+		// Any lock older than 10 minutes belongs to a dead worker — sweep it.
+		$wpdb->query( $wpdb->prepare(
+			'DELETE FROM ' . self::locks_table() . ' WHERE claimed_at < %s',
+			$stale_before
+		) );
+	}
+}
+
+/*
+ * Cron wiring.
+ */
+add_action( 'unium_connect_queue_tick', array( 'Uniom_Connect_Queue', 'process' ) );
+add_action( 'unium_connect_process_queue', array( 'Uniom_Connect_Queue', 'process' ) );
+add_action( 'unium_connect_daily_maintenance', array( 'Uniom_Connect_Queue', 'prune' ) );

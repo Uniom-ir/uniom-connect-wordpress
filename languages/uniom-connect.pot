@@ -1,0 +1,1041 @@
+# Uniom Connect translation template.
+msgid ""
+msgstr ""
+"Project-Id-Version: Uniom Connect 2.1.1\n"
+"POT-Creation-Date: 2026-10-29 01:05+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: uniom-build 2.0\n"
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Every minute (Uniom Connect)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom API error %1$d: %2$s"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Unknown error"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No Uniom PAT is connected."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Sending…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Saved"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Saving…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Copied"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Request failed"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Remove this item? This cannot be undone."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Message delivered"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Search chats…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No chats found"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Test message sent — check your messenger"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "connected"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "problem"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Receiving via webhook"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Plan:"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Wallet"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Account"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "API calls"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Messages"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Sent"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Received"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Time"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Event"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "To"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Status"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Message"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "sent"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No messages yet."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Retry"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Write a reply…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Conversations"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No conversations yet. Customer replies will appear here."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Select a conversation to read it and reply."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Bot token"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Link bot"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send code"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Account phone number"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Scan this QR in the messenger app:"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "I scanned it — refresh"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Enter this pairing code in WhatsApp → Linked devices:"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "I entered it — refresh"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Two-factor password"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Verify password"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Verify code"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Linked! Selecting it…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Key ready — continue to the last step."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect is almost ready."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Run the setup wizard"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "View logs"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connect account"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "You do not have permission to access this page."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Dashboard"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Accounts"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Notifications"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Inbox"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Logs"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Advanced"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Refresh status"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connection"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Checking…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Messenger account"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Identity"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom account"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connected since"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Usage & billing"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Loading from Uniom…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Today"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Delivered"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "In queue"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Failed"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "24h errors"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send a test message"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send test"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "WooCommerce"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Content"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Users & security"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Off"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Channel / team chats"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Customer private chat"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Channel + customer"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Delivery mode"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "This event has no customer-facing variant — private mode is disabled for it."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send to chats"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Search your channels & groups…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Leave empty to use the default team chats."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Message template"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Site"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Save notifications"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Receiving replies"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Polling"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "checks every minute, works on any host"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Webhook"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "instant push, needs a public HTTPS URL"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Copy"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Activate webhook"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Remove webhook"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "All statuses"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Queued"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Retrying"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "All events"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Search text, chat…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Customer messages"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "How to message customers"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Opt-in"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "checkout checkbox decides"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Direct"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "always message the billing phone"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Never"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "team chats only"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Message formatting"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Parse mode"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "HTML (recommended)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Plain text"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Disable link previews in messages"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send through the background queue (recommended — never slows checkout)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "API endpoint"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom API base URL"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Change only if you run a proxy or a private Uniom instance."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connection management"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Disconnect Uniom"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Save settings"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Permission denied."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Invalid payload."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Settings saved."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Pick a chat first."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Test message delivered."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Not retryable."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Queued for retry."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Could not retry."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No PAT connected."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Could not reach the Uniom API."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No Uniom API key is configured. Run the setup wizard."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Unknown API error"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "%s attachment"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "New order"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Fires the moment an order is created (checkout, admin, REST)."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Order status changed"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Any status transition (processing, completed, cancelled …)."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Customer invoice / receipt"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "A clean receipt note sent to the customer when payment completes."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Order note added"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Admin/staff notes on an order."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "📝 Note on order #{order_id}\n{note_text}\n— {note_author}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Low stock"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Product stock fell below its threshold."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "⚠️ Low stock: {product_name}\nRemaining: {stock_quantity}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Out of stock"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Product went out of stock."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "❌ OUT OF STOCK: {product_name}\n{admin_url}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Post published → channel"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Announce new content in your channel; edits are synced automatically."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Product published → channel"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Announce new products; price edits keep the channel post in sync."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "🏷️ New product: {product_name}\n💰 {product_price}\n\n{product_url}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "New user registered"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "A new customer account was created."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "👤 New user: {user_name} ({user_email})\nRole: {user_role}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Failed login attempts"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Security alert for repeated failed logins."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "🔐 Failed login: {user_name}\nIP: {user_ip} — {site_name}"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "In stock"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connect"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Secure token"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Messenger"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "API key"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Targets"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "How do you want to connect?"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Log in with phone"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Receive a verification code by SMS — we create everything for you automatically. Full features."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Paste a personal token (PAT)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Created in the Uniom dashboard → Settings → API tokens. Full features."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Paste an API key"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Already have a uniom_… key? Fastest, but account & billing panels stay off."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Your Uniom phone number"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send verification code"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Verification code"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Verify & continue"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Personal access token"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Save token & continue"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Save key & finish"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Secure site token"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "A dedicated personal token is being created for this website — it can be revoked independently of your other sessions."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Which messenger should send your notifications?"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "+ Link another messenger account"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Messaging key"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "A dedicated uniom_ key is being created and bound to the selected messenger account."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Pick your notification targets"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Team chats (order alerts)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Search channels, groups, chats…"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Default channel (content announcements)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send a test message & finish"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Account management"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "You connected with a bare API key. Reconnect via phone login (or a PAT) to manage linked messenger accounts from here."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Linked messenger accounts"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Adding or removing accounts here talks to Uniom directly — your messengers stay connected even when this plugin is off."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Enter a valid phone number."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Code sent."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Session expired — request a new code."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Enter the code you received."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Login failed — wrong code?"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Could not create the site token."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Logged in. A dedicated token for this site was created."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Tokens start with pat_."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Token verified and saved."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "API keys start with uniom_."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Key verified — connected in limited mode."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Sending from this"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "online"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "offline"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "needs re-login"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Test"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Use this"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Unlink"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No PAT connected — use phone login or paste a token."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No messenger accounts linked yet — add one below."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Choose a platform first."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Linking session expired — start again."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Enter the bot token first."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Invalid selection."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Key creation failed."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Messenger selected and a dedicated key was created."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "✅ Uniom Connect is live!\nThis is a test from %s — order alerts will arrive like this."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Setup complete!"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Invalid request."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "This account is currently sending for the site — pick another one first."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Account unlinked."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Connection test passed."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Disconnected. You can reconnect any time."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "No chat selected."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Write a message first."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Sent."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Webhook removed — polling is active again."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Webhook activated — replies now arrive instantly."
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "messenger"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send my order updates to my %s (via my billing phone number)"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send order summary to team chats"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send receipt to customer"
+msgstr ""
+
+msgctxt "uniom-connect"
+msgid "Send now via Uniom"
+msgstr ""
