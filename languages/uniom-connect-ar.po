@@ -1039,3 +1039,6 @@ msgstr "إرسال الإيصال للعميل"
 msgctxt "uniom-connect"
 msgid "Send now via Uniom"
 msgstr "أرسل الآن عبر Uniom"
+
+msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
+msgstr "حذف جميع بيانات Uniom Connect (الجداول والإعدادات والسجلات) عند حذف الإضافة"

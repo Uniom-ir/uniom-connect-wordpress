@@ -426,7 +426,7 @@ class Uniom_Connect_Admin {
                                 </div>
                         </section>
 
-                        <section class="uniom-card">
+                        <section class="uniom-card uniom-card-test">
                                 <h2><?php esc_html_e( 'Send a test message', 'uniom-connect' ); ?></h2>
                                 <p class="uniom-muted"><?php esc_html_e( 'Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification.', 'uniom-connect' ); ?></p>
                                 <div class="uniom-test-form">
@@ -891,11 +891,14 @@ class Uniom_Connect_Admin {
                                 $requests[ $key ] = array(
                                         'url'     => $base . $path,
                                         'headers' => $auth,
-                                        'timeout' => 18,
+                                        // Short on purpose: this call renders the dashboard
+                                        // usage card — a hung link must not spin the card
+                                        // for the full 20s the sequential path would take.
+                                        'timeout' => 8,
                                 );
                         }
                         try {
-                                $multi = \WpOrg\Requests\Requests::request_multiple( $requests, array( 'timeout' => 18 ) );
+                                $multi = \WpOrg\Requests\Requests::request_multiple( $requests, array( 'timeout' => 8 ) );
                                 foreach ( $multi as $key => $response ) {
                                         if ( is_object( $response ) && method_exists( $response, 'body' ) ) {
                                                 $decoded = json_decode( $response->body, true );

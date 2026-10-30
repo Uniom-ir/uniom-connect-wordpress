@@ -1039,3 +1039,6 @@ msgstr "ارسال رسید به مشتری"
 msgctxt "uniom-connect"
 msgid "Send now via Uniom"
 msgstr "همین حالا با یونیوم ارسال کن"
+
+msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
+msgstr "با حذف افزونه، همهٔ داده‌های یونیوم کانکت (جدول‌ها، تنظیمات، گزارش‌ها) پاک شود"

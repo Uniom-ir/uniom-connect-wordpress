@@ -1039,3 +1039,6 @@ msgstr ""
 msgctxt "uniom-connect"
 msgid "Send now via Uniom"
 msgstr ""
+
+msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
+msgstr ""

@@ -23,9 +23,11 @@
 
 .uniom-wrap {
         --wp-admin-theme-color: var(--uniom-blue);
-        max-width: 1180px;
-        margin-inline-end: auto;
-        margin-inline-start: 0;
+        max-width: 1200px;
+        /* Center the whole UI — the old "hug the start edge" rule left a
+         * large dead margin on the opposite side in both directions. */
+        margin-inline: auto;
+        padding-inline: 2px;
         color: var(--uniom-ink);
 }
 
@@ -38,14 +40,16 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        margin: 24px 0 16px;
+        flex-wrap: wrap;
+        gap: 12px 16px;
+        margin: 20px 0 14px;
 }
 
 .uniom-brand {
         display: flex;
         align-items: center;
         gap: 14px;
+        min-width: 0;
 }
 
 /* Official Uniom mark (assets/uniom-logo.svg — same file as the dashboard favicon). */
@@ -88,14 +92,16 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
 .uniom-tabs .nav-tab {
         border: none;
         background: transparent;
-        margin-inline-end: 4px;
-        padding: 10px 16px;
+        margin-inline-end: 2px;
+        padding: 11px 18px;
+        font-size: 13px;
         font-weight: 600;
         color: var(--uniom-muted);
         border-block-end: 3px solid transparent;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 7px;
+        transition: color .15s, border-color .15s;
 }
 
 .uniom-tabs .nav-tab:hover { color: var(--uniom-blue); }
@@ -125,7 +131,7 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
         border: 1px solid var(--uniom-line);
         border-block-start-color: transparent;
         border-radius: 0 0 var(--uniom-radius) var(--uniom-radius);
-        padding: 20px;
+        padding: 22px;
 }
 
 /* ---------- Cards & grid ---------- */
@@ -134,11 +140,14 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
         display: grid;
         /* 420px min keeps the card count even (2 columns at the standard
          * wrap width) — minmax(340px) produced a 3+1 orphan layout with a
-         * lone card in the second row. */
+         * lone card in the second row. stretch equalizes card heights per
+         * row so rows read as a tidy band instead of ragged boxes. */
         grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
         gap: 16px;
-        align-items: start;
+        align-items: stretch;
 }
+
+.uniom-grid > .uniom-card { margin-bottom: 0; }
 
 .uniom-card {
         background: #fff;
@@ -158,8 +167,31 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
         border-bottom: 1px solid var(--uniom-line);
 }
 
+/* Inside a stretched grid row the shorter card keeps blank space at the
+ * bottom — anchor the connection card's details to the bottom so the gap
+ * reads as intentional. */
+.uniom-card-connection { display: flex; flex-direction: column; }
+.uniom-card-connection .uniom-kv { margin-top: auto; }
+
+/* Same idea for the test card: center its (short) body vertically inside a
+ * stretched row. */
+.uniom-card-test { display: flex; flex-direction: column; justify-content: center; }
+.uniom-card-test > h2 { margin-top: 0; }
+
 .uniom-muted { color: var(--uniom-muted); font-size: 13px; }
 .uniom-hint { color: var(--uniom-muted); font-size: 12px; margin: 6px 0 0; }
+
+/* Loading states reserve their room so neighbouring cards don't jump when
+ * data arrives (usage panel can take seconds on slow API links). */
+.uniom-loading {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--uniom-muted);
+        font-size: 13px;
+        min-height: 72px;
+        margin: 0;
+}
 
 .uniom-loading .spinner {
         float: none;
@@ -203,15 +235,20 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
 
 .uniom-stats {
         display: grid;
-        /* 110px keeps all four boxes on one row inside a half-width card
-         * (minmax(90px) wrapped the 4th box onto an orphan second row). */
-        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        /* 96px keeps all four boxes on one row inside a half-width card
+         * (110px re-wrapped the 4th box on narrower viewports). */
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
         gap: 10px;
 }
 
 .uniom-stat {
         text-align: center;
         padding: 12px 6px;
+        min-height: 76px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
         background: var(--uniom-bg);
         border-radius: 10px;
         border: 1px solid var(--uniom-line);
