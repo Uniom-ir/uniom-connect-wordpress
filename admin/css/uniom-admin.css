@@ -4,6 +4,36 @@
  * so the layout mirrors automatically in Persian/Arabic.
  */
 
+/* Same typeface as uniom.ir (Sahel, SIL OFL 1.1 — license in admin/fonts/sahel). */
+@font-face {
+        font-family: 'Sahel';
+        src: url('../fonts/sahel/Sahel.woff2') format('woff2');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+}
+@font-face {
+        font-family: 'Sahel';
+        src: url('../fonts/sahel/Sahel-Light.woff2') format('woff2');
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+}
+@font-face {
+        font-family: 'Sahel';
+        src: url('../fonts/sahel/Sahel-Bold.woff2') format('woff2');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+}
+@font-face {
+        font-family: 'Sahel';
+        src: url('../fonts/sahel/Sahel-Black.woff2') format('woff2');
+        font-weight: 900;
+        font-style: normal;
+        font-display: swap;
+}
+
 :root {
         --uniom-blue: #2563eb;
         --uniom-blue-dark: #1d4ed8;
@@ -23,12 +53,19 @@
 
 .uniom-wrap {
         --wp-admin-theme-color: var(--uniom-blue);
+        font-family: 'Sahel', Tahoma, sans-serif;
         max-width: 1200px;
         /* Center the whole UI — the old "hug the start edge" rule left a
          * large dead margin on the opposite side in both directions. */
         margin-inline: auto;
         padding-inline: 2px;
         color: var(--uniom-ink);
+}
+
+.uniom-wrap input:not(.uniom-textarea),
+.uniom-wrap select,
+.uniom-wrap button {
+        font-family: inherit;
 }
 
 /* display rules inside the wrap (flex/grid rows) must not defeat the
