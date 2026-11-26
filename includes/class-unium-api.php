@@ -158,6 +158,9 @@ class Uniom_Connect_Api {
 				'timeout'        => 15,
 				'retries'        => 2,
 				'bypass_circuit' => false,
+				// Sends are not idempotent: a timed-out request may already
+				// have been delivered, so only retry when it is safe.
+				'retry_safe'     => true,
 			)
 		);
 
@@ -196,7 +199,7 @@ class Uniom_Connect_Api {
 			if ( is_wp_error( $response ) ) {
 				$this->last_error = $response->get_error_message();
 				$this->record_call( true );
-				if ( $attempt <= $opts['retries'] ) {
+				if ( $opts['retry_safe'] && $attempt <= $opts['retries'] ) {
 					continue;
 				}
 				return new WP_Error( 'uniom_transport', $this->last_error );
@@ -210,6 +213,14 @@ class Uniom_Connect_Api {
 			 * because throttled calls answer 429 with ok:false (v1 bug).
 			 */
 			if ( in_array( $code, array( 429, 502, 503, 504 ), true ) && $attempt <= $opts['retries'] ) {
+				// Non-idempotent sends may only retry a clear pre-execution
+				// throttle (429), never an ambiguous gateway response.
+				if ( ! $opts['retry_safe'] && 429 !== $code ) {
+					$this->record_call( true );
+					$msg              = is_array( $body ) && isset( $body['description'] ) ? $body['description'] : __( 'Unknown API error', 'uniom-connect' );
+					$this->last_error = sprintf( '%s (HTTP %d)', $msg, $code );
+					return new WP_Error( 'uniom_api_error', $this->last_error, array( 'status' => $code ) );
+				}
 				$retry_after = 1;
 				if ( is_array( $body ) && isset( $body['parameters']['retry_after'] ) ) {
 					$retry_after = max( 1, (int) $body['parameters']['retry_after'] );
@@ -288,7 +299,7 @@ class Uniom_Connect_Api {
 			),
 			$extra
 		);
-		return $this->call( 'sendMessage', $params );
+		return $this->call( 'sendMessage', $params, array( 'retry_safe' => false ) );
 	}
 
 	/**
@@ -421,6 +432,25 @@ class Uniom_Connect_Api {
 	}
 
 	/**
+	 * Mask a phone number for display (keeps country code + last 2 digits).
+	 *
+	 * @param string $phone Raw phone.
+	 * @return string
+	 */
+	public static function mask_phone( $phone ) {
+		$phone = trim( (string) $phone );
+		if ( '' === $phone ) {
+			return '';
+		}
+		$digits = preg_replace( '/\D/', '', $phone );
+		if ( strlen( $digits ) < 7 ) {
+			return $phone;
+		}
+		$plus = 0 === strpos( $phone, '+' ) ? '+' : '';
+		return $plus . substr( $digits, 0, 2 ) . ' ••• ••• •• ' . substr( $digits, -2 );
+	}
+
+	/**
 	 * Mask a secret for display (uniom_abcd…wxyz / pat_abcd…).
 	 *
 	 * @param string $secret Raw secret.
@@ -428,11 +458,14 @@ class Uniom_Connect_Api {
 	 */
 	public static function mask_secret( $secret ) {
 		$secret = (string) $secret;
-		$len    = strlen( $secret );
+		if ( preg_match( '/^\+?[0-9][0-9\s\-]+$/', $secret ) ) {
+			return self::mask_phone( $secret );
+		}
+		$len = strlen( $secret );
 		if ( $len <= 12 ) {
 			return str_repeat( '•', $len );
 		}
-		$head = substr( $secret, 0, 10 );
+		$head = substr( $secret, 0, 6 );
 		$tail = substr( $secret, -4 );
 		return $head . str_repeat( '•', 6 ) . $tail;
 	}
