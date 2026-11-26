@@ -606,7 +606,7 @@
                                 var $btn = $(this);
                                 buttonBusy($btn, true);
                                 post('unium_test_send', { chat_id: chat }).done(function (d) {
-                                        inlineResult($('#uniom-test-result'), i18n.testSent || d.message, 'ok');
+                                        inlineResult($('#uniom-test-result'), d.message || i18n.testSent, 'ok');
                                 }).fail(function (m) {
                                         inlineResult($('#uniom-test-result'), m, 'bad');
                                 }).always(function () { buttonBusy($btn, false); });
