@@ -42,6 +42,8 @@ class Uniom_Connect_Woo {
                 // Checkout opt-in field.
                 add_action( 'woocommerce_after_order_notes', array( __CLASS__, 'checkout_field' ), 10, 1 );
                 add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'store_optin' ), 10, 2 );
+                // Block checkout has its own fields API (and stores meta itself).
+                add_action( 'woocommerce_init', array( __CLASS__, 'register_block_optin_field' ) );
 
                 // Admin order metabox: quick "send now" for support.
                 add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
@@ -133,11 +135,10 @@ class Uniom_Connect_Woo {
                         )
                 );
 
-                // Mark AFTER acceptance (accepted or skipped-because-disabled both count).
-                if ( ! $result['skipped'] ) {
-                        $order->update_meta_data( '_unium_new_order_sent', current_time( 'mysql' ) );
-                        $order->save_meta_data();
-                }
+                // Mark AFTER dispatch. This also marks disabled events, so
+                // enabling an event later never sends old orders as "new".
+                $order->update_meta_data( '_unium_new_order_sent', current_time( 'mysql' ) );
+                $order->save_meta_data();
         }
 
         /* ---------------------------------------------------------------------
@@ -232,15 +233,24 @@ class Uniom_Connect_Woo {
          * ------------------------------------------------------------------- */
 
         /**
-         * @param int   $note_id Note id.
-         * @param object $note   WC_Order_Note (stdClass with order_id, content, user…).
+         * @param int      $note_id Note id (WC 4.4+ passes the comment id).
+         * @param WC_Order $order   Order object (second arg since WC 4.4).
          */
-        public static function order_note_added( $note_id, $note ) {
-                if ( empty( $note->order_id ) ) {
+        public static function order_note_added( $note_id, $order = null ) {
+                if ( ! ( $order instanceof WC_Order ) ) {
                         return;
                 }
-                $order = wc_get_order( $note->order_id );
-                if ( ! $order ) {
+
+                $comment = get_comment( (int) $note_id );
+                if ( ! $comment ) {
+                        return;
+                }
+
+                // Skip WooCommerce system notes (status changes, emails …) —
+                // they duplicate the order_status event. Staff notes always
+                // carry the author's account email.
+                $author_email = (string) $comment->comment_author_email;
+                if ( '' === $author_email || 0 === strpos( $author_email, 'woocommerce@' ) ) {
                         return;
                 }
 
@@ -249,11 +259,11 @@ class Uniom_Connect_Woo {
                         array_merge(
                                 Uniom_Connect_Templates::order_data( $order ),
                                 array(
-                                        'note_text'   => isset( $note->content ) ? $note->content : '',
-                                        'note_author' => isset( $note->user ) ? $note->user : '',
+                                        'note_text'   => (string) $comment->comment_content,
+                                        'note_author' => (string) $comment->comment_author,
                                 )
                         ),
-                        array( 'dedupe' => 'note_' . $note_id )
+                        array( 'dedupe' => 'note_' . (int) $note_id )
                 );
         }
 
@@ -275,7 +285,10 @@ class Uniom_Connect_Woo {
                         return; // No consent needed when the store sends directly, or never.
                 }
 
-                $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                $platform = Uniom_Connect_Settings::get( 'checkout_platform' );
+                if ( ! $platform ) {
+                        $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                }
                 $platform_name = $platform ? self::platform_display_name( $platform ) : __( 'messenger', 'uniom-connect' );
 
                 woocommerce_form_field(
@@ -290,6 +303,48 @@ class Uniom_Connect_Woo {
                         ),
                         $checkout->get_value( 'uniom_optin' )
                 );
+        }
+
+        /**
+         * Register the same opt-in checkbox for block checkout (Store API).
+         */
+        public static function register_block_optin_field() {
+                static $registered = false;
+                if ( $registered || ! function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+                        return;
+                }
+                if ( ! Uniom_Connect_Settings::get( 'checkout_field', true ) ) {
+                        return;
+                }
+                if ( 'optin' !== Uniom_Connect_Settings::get( 'customer_mode', 'optin' ) ) {
+                        return;
+                }
+
+                $registered = true;
+                $platform   = Uniom_Connect_Settings::get( 'checkout_platform' );
+                if ( ! $platform ) {
+                        $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                }
+                $platform_name = $platform ? self::platform_display_name( $platform ) : __( 'messenger', 'uniom-connect' );
+
+                try {
+                        woocommerce_register_additional_checkout_field(
+                                array(
+                                        'id'       => 'uniom/optin',
+                                        'label'    => sprintf(
+                                                /* translators: %s: messenger platform name (e.g. Eitaa). */
+                                                __( 'Send my order updates to my %s (via my billing phone number)', 'uniom-connect' ),
+                                                $platform_name
+                                        ),
+                                        'location' => 'contact',
+                                        'type'     => 'checkbox',
+                                        'required' => false,
+                                )
+                        );
+                } catch ( \Exception $e ) {
+                        // Older WooCommerce without the fields API — classic checkout still works.
+                        unset( $e );
+                }
         }
 
         /**
@@ -314,8 +369,16 @@ class Uniom_Connect_Woo {
                         return true; // Field hidden → treat all as opted-in (store policy).
                 }
                 $meta = $order->get_meta( '_unium_optin' );
-                // Orders created before the plugin: default true (can't ask retroactively).
-                return '' === $meta ? true : 'yes' === $meta;
+                if ( '' !== $meta ) {
+                        return 'yes' === $meta;
+                }
+                // Block checkout stores the additional field as '1'/'0'.
+                $block = $order->get_meta( '_wc_other/uniom/optin' );
+                if ( '' !== $block ) {
+                        return '1' === (string) $block;
+                }
+                // Field shown but no consent recorded: never message.
+                return false;
         }
 
         /**
