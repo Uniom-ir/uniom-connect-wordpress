@@ -566,7 +566,9 @@ class Uniom_Connect_Admin {
          * Inbox tab.
          */
         private static function render_inbox() {
-                $mode = Uniom_Connect_Settings::get( 'inbox_mode', 'poll' );
+                $mode          = Uniom_Connect_Settings::get( 'inbox_mode', 'poll' );
+                $webhook_url   = Uniom_Connect_Inbox::webhook_url();
+                $webhook_https = 0 === strpos( strtolower( $webhook_url ), 'https://' );
                 ?>
                 <div class="uniom-inbox">
                         <section class="uniom-card uniom-inbox-setup">
@@ -589,11 +591,14 @@ class Uniom_Connect_Admin {
                                         <span class="uniom-inline-result" id="uniom-inbox-self-result" aria-live="polite"></span>
                                 </div>
                                 <div class="uniom-inbox-webhook-row" id="uniom-webhook-row">
-                                        <code id="uniom-webhook-url"><?php echo esc_html( Uniom_Connect_Inbox::webhook_url() ); ?></code>
+                                        <code id="uniom-webhook-url"><?php echo esc_html( $webhook_url ); ?></code>
                                         <button type="button" class="button" id="uniom-webhook-copy"><?php esc_html_e( 'Copy', 'uniom-connect' ); ?></button>
-                                        <button type="button" class="button button-primary" id="uniom-webhook-activate"><?php esc_html_e( 'Activate webhook', 'uniom-connect' ); ?></button>
+                                        <button type="button" class="button button-primary" id="uniom-webhook-activate" <?php disabled( ! $webhook_https ); ?>><?php esc_html_e( 'Activate webhook', 'uniom-connect' ); ?></button>
                                         <button type="button" class="button" id="uniom-webhook-remove" hidden><?php esc_html_e( 'Remove webhook', 'uniom-connect' ); ?></button>
                                 </div>
+                                <?php if ( ! $webhook_https ) : ?>
+                                        <p class="uniom-inline-result is-warn"><?php esc_html_e( 'Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute.', 'uniom-connect' ); ?></p>
+                                <?php endif; ?>
                                 <p class="uniom-hint"><?php esc_html_e( 'Activate registers the URL above with Uniom; replies then arrive instantly. Switching back to Polling removes it automatically.', 'uniom-connect' ); ?></p>
                         </section>
 

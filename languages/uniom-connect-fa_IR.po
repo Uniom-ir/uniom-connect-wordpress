@@ -826,3 +826,9 @@ msgstr "همگام شد. پیام‌های دستگاه‌های دیگر شما
 
 msgid "Synced. Messages from other devices are no longer sent to this inbox."
 msgstr "همگام شد. از این پس پیام‌های دستگاه‌های دیگر شما به این صندوق نمی‌آیند."
+
+msgid "Webhook needs a public HTTPS address. This site is HTTP — use Polling, or enable HTTPS and try again."
+msgstr "برای وب‌هوک به یک آدرس عمومی HTTPS نیاز است. این سایت HTTP است — از حالت Polling استفاده کنید یا ابتدا HTTPS را فعال کنید."
+
+msgid "Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute."
+msgstr "وب‌هوک به یک آدرس عمومی HTTPS نیاز دارد. این سایت HTTP است؛ از حالت Polling استفاده کنید — صندوق ورودی همچنان هر دقیقه همگام می‌شود."

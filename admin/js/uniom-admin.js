@@ -393,10 +393,15 @@
                         });
                         $(document).on('click', '[data-cred-test]', function () {
                                 var $b = $(this);
+                                if ($b.prop('disabled')) { return; }
                                 buttonBusy($b, true);
-                                post('unium_accounts_test', { credential_id: $b.data('cred-test') }).done(function (d) {
-                                        $b.text('✓').delay(900).queue(function () { $b.text('Test').dequeue(); });
-                                }).fail(function (m) { alert(m); }).always(function () { buttonBusy($b, false); });
+                                post('unium_accounts_test', { credential_id: $b.data('cred-test') }).done(function () {
+                                        $b.text('✓');
+                                        setTimeout(function () { buttonBusy($b, false); }, 900);
+                                }).fail(function (m) {
+                                        alert(m);
+                                        buttonBusy($b, false);
+                                });
                         });
                         $(document).on('click', '[data-cred-delete]', function () {
                                 if (!window.confirm(i18n.confirmDel || 'Sure?')) { return; }
@@ -800,11 +805,21 @@
                 activeChat: null,
                 timer: null,
                 threadKey: null,
+                syncing: false,
 
                 init: function () {
                         if (!$('#uniom-threads').length) { return; }
 
                         Inbox.loadThreads();
+
+                        // WP-Cron waits for site traffic; nudge a poll when the
+                        // tab opens so a quiet store still shows new replies.
+                        if ($('input[name="inbox_mode"]:checked').val() === 'poll') {
+                                post('unium_inbox_sync', {}).always(function () {
+                                        Inbox.loadThreads();
+                                        if (Inbox.activeChat) { Inbox.openThread(Inbox.activeChat, true); }
+                                });
+                        }
 
                         $('input[name="inbox_mode"]').on('change', function () {
                                 var webhook = $('input[name="inbox_mode"]:checked').val() === 'webhook';
@@ -832,9 +847,12 @@
                         });
 
                         $('#uniom-webhook-copy').on('click', function () {
+                                var $b = $(this);
+                                var label = $b.text();
                                 var url = $('#uniom-webhook-url').text();
                                 if (navigator.clipboard) { navigator.clipboard.writeText(url); }
-                                $(this).text(i18n.copied || 'Copied').delay(1200).queue(function () { $(this).text('Copy').dequeue(); });
+                                $b.text(i18n.copied || 'Copied');
+                                setTimeout(function () { $b.text(label); }, 1200);
                         });
 
                         $('#uniom-webhook-activate').on('click', function () {
@@ -864,11 +882,21 @@
                                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Inbox.reply(); }
                         });
 
-                        // Light polling refresh: thread list + the open thread.
+                        // While the tab is open, pull from Uniom and refresh the
+                        // list + open thread once a minute (Polling mode only).
                         clearInterval(Inbox.timer);
                         Inbox.timer = setInterval(function () {
-                                Inbox.loadThreads();
-                                if (Inbox.activeChat) { Inbox.openThread(Inbox.activeChat, true); }
+                                if ($('input[name="inbox_mode"]:checked').val() === 'poll' && !Inbox.syncing) {
+                                        Inbox.syncing = true;
+                                        post('unium_inbox_sync', {}).always(function () {
+                                                Inbox.syncing = false;
+                                                Inbox.loadThreads();
+                                                if (Inbox.activeChat) { Inbox.openThread(Inbox.activeChat, true); }
+                                        });
+                                } else {
+                                        Inbox.loadThreads();
+                                        if (Inbox.activeChat) { Inbox.openThread(Inbox.activeChat, true); }
+                                }
                         }, 60000);
                 },
 

@@ -39,6 +39,7 @@ class Uniom_Connect_Wizard {
                 add_action( 'wp_ajax_unium_inbox_reply', array( __CLASS__, 'ajax_inbox_reply' ) );
                 add_action( 'wp_ajax_unium_webhook_set', array( __CLASS__, 'ajax_webhook_set' ) );
                 add_action( 'wp_ajax_unium_inbox_self_updates', array( __CLASS__, 'ajax_inbox_self_updates' ) );
+                add_action( 'wp_ajax_unium_inbox_sync', array( __CLASS__, 'ajax_inbox_sync' ) );
         }
 
         private static function guard() {
@@ -890,8 +891,12 @@ class Uniom_Connect_Wizard {
                         Uniom_Connect_Settings::set( 'inbox_mode', 'poll' );
                         $message = __( 'Webhook removed — polling is active again.', 'uniom-connect' );
                 } else {
+                        $webhook_url = Uniom_Connect_Inbox::webhook_url();
+                        if ( 0 !== strpos( strtolower( $webhook_url ), 'https://' ) ) {
+                                wp_send_json_error( array( 'message' => __( 'Webhook needs a public HTTPS address. This site is HTTP — use Polling, or enable HTTPS and try again.', 'uniom-connect' ) ) );
+                        }
                         $result = $api->set_webhook(
-                                Uniom_Connect_Inbox::webhook_url(),
+                                $webhook_url,
                                 Uniom_Connect_Inbox::webhook_secret_token(),
                                 array( 'message', 'edited_message', 'channel_post' )
                         );
@@ -902,6 +907,30 @@ class Uniom_Connect_Wizard {
                         $message = __( 'Webhook activated — replies now arrive instantly.', 'uniom-connect' );
                 }
                 wp_send_json_success( array( 'message' => $message ) );
+        }
+
+        /**
+         * Pull pending updates when the Inbox tab is opened. WP-Cron only runs
+         * on site traffic, so this keeps a quiet store's inbox current.
+         */
+        public static function ajax_inbox_sync() {
+                self::guard();
+
+                if ( 'poll' !== Uniom_Connect_Settings::get( 'inbox_mode', 'poll' ) ) {
+                        wp_send_json_success( array( 'synced' => false ) );
+                }
+                if ( get_transient( 'unium_connect_inbox_sync_lock' ) ) {
+                        wp_send_json_success( array( 'synced' => false ) );
+                }
+                set_transient( 'unium_connect_inbox_sync_lock', 1, 15 );
+
+                Uniom_Connect_Inbox::poll();
+                wp_send_json_success(
+                        array(
+                                'synced' => true,
+                                'unread' => Uniom_Connect_Inbox::unread_count(),
+                        )
+                );
         }
 
         /**
