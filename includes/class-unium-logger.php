@@ -205,7 +205,7 @@ $wpdb->insert(
 	public static function stats_24h() {
 		global $wpdb;
 		$table = self::table();
-		$since = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		$since = wp_date( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 
 		return array(
 			'sent'   => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status='sent' AND created >= %s", $since ) ),
@@ -231,7 +231,7 @@ $wpdb->insert(
 		global $wpdb;
 		$days = (int) apply_filters( 'uniom_connect_log_retention_days', 30 );
 		if ( $days > 0 ) {
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', wp_date( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
 		}
 	}
 }

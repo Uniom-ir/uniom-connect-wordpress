@@ -198,6 +198,12 @@ class Uniom_Connect_Admin {
                                         'messages'    => __( 'Messages', 'uniom-connect' ),
                                         'sent'        => __( 'Sent', 'uniom-connect' ),
                                         'received'    => __( 'Received', 'uniom-connect' ),
+                                        'softCap'     => __( 'soft cap', 'uniom-connect' ),
+                                        'noLimit'     => __( 'no fixed limit', 'uniom-connect' ),
+                                        'toman'       => __( 'Toman', 'uniom-connect' ),
+                                        'loadingChats' => __( 'Loading chats…', 'uniom-connect' ),
+                                        'noSendableChats' => __( 'No chats available to send to.', 'uniom-connect' ),
+                                        'viaPlugin'   => __( 'Sent via Uniom Connect', 'uniom-connect' ),
                                         'colTime'     => __( 'Time', 'uniom-connect' ),
                                         'colEvent'    => __( 'Event', 'uniom-connect' ),
                                         'colTo'       => __( 'To', 'uniom-connect' ),
@@ -430,7 +436,9 @@ class Uniom_Connect_Admin {
                                 <h2><?php esc_html_e( 'Send a test message', 'uniom-connect' ); ?></h2>
                                 <p class="uniom-muted"><?php esc_html_e( 'Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification.', 'uniom-connect' ); ?></p>
                                 <div class="uniom-test-form">
-                                        <select id="uniom-test-chat" class="uniom-select"></select>
+                                        <select id="uniom-test-chat" class="uniom-select" disabled>
+                                                <option><?php esc_html_e( 'Loading chats…', 'uniom-connect' ); ?></option>
+                                        </select>
                                         <button type="button" class="button button-primary" id="uniom-test-send"><?php esc_html_e( 'Send test', 'uniom-connect' ); ?></button>
                                 </div>
                                 <div class="uniom-inline-result" id="uniom-test-result" aria-live="polite"></div>
@@ -573,13 +581,20 @@ class Uniom_Connect_Admin {
                                                 <span><strong><?php esc_html_e( 'Webhook', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'instant push, needs a public HTTPS URL', 'uniom-connect' ); ?></span>
                                         </label>
                                 </div>
+                                <div class="uniom-field">
+                                        <label class="uniom-check">
+                                                <input type="checkbox" id="uniom-inbox-self-updates" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_self_updates', true ) ); ?>>
+                                                <span><?php esc_html_e( 'Show messages sent from my other devices as outgoing', 'uniom-connect' ); ?></span>
+                                        </label>
+                                        <span class="uniom-inline-result" id="uniom-inbox-self-result" aria-live="polite"></span>
+                                </div>
                                 <div class="uniom-inbox-webhook-row" id="uniom-webhook-row">
                                         <code id="uniom-webhook-url"><?php echo esc_html( Uniom_Connect_Inbox::webhook_url() ); ?></code>
                                         <button type="button" class="button" id="uniom-webhook-copy"><?php esc_html_e( 'Copy', 'uniom-connect' ); ?></button>
                                         <button type="button" class="button button-primary" id="uniom-webhook-activate"><?php esc_html_e( 'Activate webhook', 'uniom-connect' ); ?></button>
                                         <button type="button" class="button" id="uniom-webhook-remove" hidden><?php esc_html_e( 'Remove webhook', 'uniom-connect' ); ?></button>
                                 </div>
-                                <p class="uniom-hint"><?php esc_html_e( 'Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling.', 'uniom-connect' ); ?></p>
+                                <p class="uniom-hint"><?php esc_html_e( 'Activate registers the URL above with Uniom; replies then arrive instantly. Switching back to Polling removes it automatically.', 'uniom-connect' ); ?></p>
                         </section>
 
                         <section class="uniom-card uniom-inbox-panels">
@@ -765,15 +780,26 @@ class Uniom_Connect_Admin {
 
                 $text = $custom ? $custom : sprintf(
                         /* translators: 1: site name */
-                        __( "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat.", 'uniom-connect' ),
+                        __( '✅ Uniom Connect test from %1$s', 'uniom-connect' ),
                         get_bloginfo( 'name' )
-                );
+                ) . "\n\n" . __( 'If you can read this, notifications will reach this chat.', 'uniom-connect' );
 
-                $result = Uniom_Connect_Events::deliver_now( 'test', $chat_id, $text, Uniom_Connect_Events::send_extras() );
-                if ( false === $result ) {
+                $queued = Uniom_Connect_Queue::push(
+                        'test',
+                        $chat_id,
+                        $text,
+                        Uniom_Connect_Events::send_extras(),
+                        '',
+                        Uniom_Connect_Events::chat_label( $chat_id )
+                );
+                if ( false === $queued ) {
                         wp_send_json_error( array( 'message' => Uniom_Connect_Api::instance()->last_error() ) );
                 }
-                wp_send_json_success( array( 'message' => __( 'Test message delivered.', 'uniom-connect' ) ) );
+
+                $message = Uniom_Connect_Settings::get( 'queue_enabled', true )
+                        ? __( 'Test message queued. Delivery appears in Logs within a minute.', 'uniom-connect' )
+                        : __( 'Test message delivered.', 'uniom-connect' );
+                wp_send_json_success( array( 'message' => $message ) );
         }
 
         /**
@@ -783,6 +809,7 @@ class Uniom_Connect_Admin {
                 self::guard();
 
                 $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
+                $context = isset( $_POST['context'] ) ? sanitize_key( wp_unslash( $_POST['context'] ) ) : '';
                 $api   = Uniom_Connect_Api::instance();
                 $dialogs = $api->get_dialogs( 100, $query );
 
@@ -803,6 +830,25 @@ class Uniom_Connect_Admin {
                                 'name'     => trim( ( isset( $d['first_name'] ) ? $d['first_name'] : '' ) . ' ' . ( isset( $d['last_name'] ) ? $d['last_name'] : '' ) ),
                                 'username' => isset( $d['username'] ) ? (string) $d['username'] : '',
                         );
+                }
+
+                /*
+                 * Test-send picker: only chats the account can plausibly post to.
+                 * Channels the account merely follows are noise — they are only
+                 * kept when explicitly configured as a store target.
+                 */
+                if ( 'test' === $context ) {
+                        $targets = array_map( 'strval', (array) Uniom_Connect_Settings::get( 'admin_chats', array() ) );
+                        $default = (string) Uniom_Connect_Settings::get( 'default_channel', '' );
+                        $sendable = array();
+                        foreach ( $out as $row ) {
+                                if ( in_array( $row['type'], array( 'private', 'group', 'supergroup' ), true ) ) {
+                                        $sendable[] = $row;
+                                } elseif ( in_array( $row['id'], $targets, true ) || $row['id'] === $default ) {
+                                        $sendable[] = $row;
+                                }
+                        }
+                        $out = $sendable;
                 }
 
                 wp_send_json_success( array( 'dialogs' => $out ) );
@@ -881,6 +927,7 @@ class Uniom_Connect_Admin {
                         'usage'    => '/user/usage',
                         'wallet'   => '/user/wallet',
                         'accounts' => '/user/usage/accounts',
+                        'plans'    => '/plans',
                 );
 
                 $results = array();
@@ -900,11 +947,17 @@ class Uniom_Connect_Admin {
                         try {
                                 $multi = \WpOrg\Requests\Requests::request_multiple( $requests, array( 'timeout' => 8 ) );
                                 foreach ( $multi as $key => $response ) {
-                                        if ( is_object( $response ) && method_exists( $response, 'body' ) ) {
-                                                $decoded = json_decode( $response->body, true );
-                                                if ( is_array( $decoded ) ) {
-                                                        $results[ $key ] = $decoded;
-                                                }
+                                        if ( ! is_object( $response ) ) {
+                                                continue;
+                                        }
+                                        // body is a public property on every Requests version.
+                                        $body = isset( $response->body ) ? (string) $response->body : '';
+                                        if ( isset( $response->status_code ) && (int) $response->status_code >= 400 ) {
+                                                continue; // Let the sequential fallback report the error.
+                                        }
+                                        $decoded = json_decode( $body, true );
+                                        if ( is_array( $decoded ) ) {
+                                                $results[ $key ] = $decoded;
                                         }
                                 }
                         } catch ( Exception $e ) {
@@ -927,11 +980,64 @@ class Uniom_Connect_Admin {
                         wp_send_json_error( array( 'message' => __( 'Could not reach the Uniom API.', 'uniom-connect' ) ) );
                 }
 
+                $me       = $results['me'];
+                $plan_all = array();
+                if ( isset( $results['plans']['plans'] ) && is_array( $results['plans']['plans'] ) ) {
+                        $plan_all = $results['plans']['plans'];
+                } elseif ( isset( $results['plans'] ) && is_array( $results['plans'] ) ) {
+                        $plan_all = $results['plans'];
+                }
+
+                // Match the account's plan tier to the documented display name.
+                $plan = null;
+                foreach ( $plan_all as $candidate ) {
+                        if ( ! is_array( $candidate ) || empty( $candidate['name'] ) ) {
+                                continue;
+                        }
+                        if ( isset( $me['plan_name'] ) && (string) $me['plan_name'] === (string) $candidate['name'] ) {
+                                $plan = $candidate;
+                                break;
+                        }
+                        if ( empty( $me['plan_name'] ) && ! empty( $candidate['recommended'] ) ) {
+                                $plan = $candidate;
+                        }
+                }
+                if ( ! $plan ) {
+                        $fallback = array(
+                                'free'     => 'رایگان',
+                                'standard' => 'رشد',
+                        );
+                        $slug     = isset( $me['plan_name'] ) ? (string) $me['plan_name'] : '';
+                        $plan     = array(
+                                'name'         => $slug,
+                                'display_name' => isset( $fallback[ $slug ] ) ? $fallback[ $slug ] : $slug,
+                                'currency'     => 'تومان',
+                        );
+                }
+
+                $accounts = isset( $results['accounts']['accounts'] ) ? $results['accounts']['accounts'] : array();
+                foreach ( $accounts as &$account_row ) {
+                        if ( isset( $account_row['phone'] ) ) {
+                                $account_row['phone'] = Uniom_Connect_Api::mask_phone( $account_row['phone'] );
+                        }
+                }
+                unset( $account_row );
+
                 $data = array(
-                        'me'          => isset( $results['me'] ) ? $results['me'] : null,
+                        'me'          => $me,
                         'usage'       => isset( $results['usage'] ) ? $results['usage'] : null,
                         'wallet'      => isset( $results['wallet'] ) ? $results['wallet'] : null,
-                        'accounts'    => isset( $results['accounts']['accounts'] ) ? $results['accounts']['accounts'] : array(),
+                        'accounts'    => $accounts,
+                        'plan'        => array(
+                                'name'                  => isset( $plan['name'] ) ? (string) $plan['name'] : '',
+                                'display_name'          => isset( $plan['display_name'] ) ? (string) $plan['display_name'] : '',
+                                'currency'              => isset( $plan['currency'] ) ? (string) $plan['currency'] : '',
+                                'monthly_message_limit' => array_key_exists( 'monthly_message_limit', $plan ) ? $plan['monthly_message_limit'] : null,
+                                'message_normal_usage_cap' => isset( $plan['message_normal_usage_cap'] ) ? $plan['message_normal_usage_cap'] : null,
+                                'message_cap_is_soft'   => ! empty( $plan['message_cap_is_soft'] ),
+                                'pricing_model'         => isset( $plan['pricing_model'] ) ? (string) $plan['pricing_model'] : '',
+                                'price_display'         => isset( $plan['price_display'] ) ? (string) $plan['price_display'] : '',
+                        ),
                         'fetched_at'  => current_time( 'mysql' ),
                 );
 
