@@ -38,6 +38,7 @@ class Uniom_Connect_Wizard {
                 add_action( 'wp_ajax_unium_inbox_messages', array( __CLASS__, 'ajax_inbox_messages' ) );
                 add_action( 'wp_ajax_unium_inbox_reply', array( __CLASS__, 'ajax_inbox_reply' ) );
                 add_action( 'wp_ajax_unium_webhook_set', array( __CLASS__, 'ajax_webhook_set' ) );
+                add_action( 'wp_ajax_unium_inbox_self_updates', array( __CLASS__, 'ajax_inbox_self_updates' ) );
         }
 
         private static function guard() {
@@ -868,7 +869,7 @@ class Uniom_Connect_Wizard {
                         wp_send_json_error( array( 'message' => $result->get_error_message() ) );
                 }
 
-                Uniom_Connect_Inbox::record_outbound( $chat_id, $text );
+                Uniom_Connect_Inbox::record_outbound( $chat_id, $text, isset( $result['message_id'] ) ? (int) $result['message_id'] : 0 );
                 wp_send_json_success( array( 'message' => __( 'Sent.', 'uniom-connect' ) ) );
         }
 
@@ -899,6 +900,43 @@ class Uniom_Connect_Wizard {
                         }
                         Uniom_Connect_Settings::set( 'inbox_mode', 'webhook' );
                         $message = __( 'Webhook activated — replies now arrive instantly.', 'uniom-connect' );
+                }
+                wp_send_json_success( array( 'message' => $message ) );
+        }
+
+        /**
+         * Toggle "include messages sent from other devices" on the credential.
+         */
+        public static function ajax_inbox_self_updates() {
+                self::guard();
+
+                $enabled = ! empty( $_POST['enabled'] );
+                Uniom_Connect_Settings::set( 'inbox_self_updates', $enabled );
+
+                $credential_id = (int) Uniom_Connect_Settings::get( 'credential_id' );
+                if ( ! Uniom_Connect_Settings::has_account_access() || ! $credential_id ) {
+                        wp_send_json_success(
+                                array(
+                                        'message' => __( 'Saved on this site. Connect the account with phone login to apply it to Uniom.', 'uniom-connect' ),
+                                )
+                        );
+                }
+
+                delete_transient( 'unium_connect_self_updates_' . $credential_id );
+                $result = Uniom_Connect_Account::instance()->update_credential_settings(
+                        Uniom_Connect_Settings::get_pat(),
+                        $credential_id,
+                        array( 'include_self_updates' => $enabled )
+                );
+                if ( is_wp_error( $result ) ) {
+                        wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+                }
+
+                if ( $enabled ) {
+                        set_transient( 'unium_connect_self_updates_' . $credential_id, 1, DAY_IN_SECONDS );
+                        $message = __( 'Synced. Messages sent from your other devices will appear as outgoing.', 'uniom-connect' );
+                } else {
+                        $message = __( 'Synced. Messages from other devices are no longer sent to this inbox.', 'uniom-connect' );
                 }
                 wp_send_json_success( array( 'message' => $message ) );
         }

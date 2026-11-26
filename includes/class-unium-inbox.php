@@ -159,10 +159,41 @@ class Uniom_Connect_Inbox {
 			return new WP_REST_Response( array( 'ok' => true ) );
 		}
 
+		self::ensure_self_updates();
 		self::ingest_update( $update );
 
 		// Answer quickly; Uniom retries on timeouts.
 		return new WP_REST_Response( array( 'ok' => true ), 200 );
+	}
+
+	/**
+	 * Ask Uniom to also deliver messages sent by the account itself (other
+	 * devices) so the Inbox can show them as outgoing. Credential-level
+	 * setting, applied at most once a day.
+	 */
+	public static function ensure_self_updates() {
+		if ( ! Uniom_Connect_Settings::get( 'inbox_self_updates', true ) ) {
+			return;
+		}
+		if ( ! Uniom_Connect_Settings::has_account_access() ) {
+			return;
+		}
+		$credential_id = (int) Uniom_Connect_Settings::get( 'credential_id' );
+		if ( ! $credential_id ) {
+			return;
+		}
+		$key = 'unium_connect_self_updates_' . $credential_id;
+		if ( get_transient( $key ) ) {
+			return;
+		}
+		$result = Uniom_Connect_Account::instance()->update_credential_settings(
+			Uniom_Connect_Settings::get_pat(),
+			$credential_id,
+			array( 'include_self_updates' => true )
+		);
+		if ( ! is_wp_error( $result ) ) {
+			set_transient( $key, 1, DAY_IN_SECONDS );
+		}
 	}
 
 	/* ---------------------------------------------------------------------
@@ -179,6 +210,8 @@ class Uniom_Connect_Inbox {
 		if ( 'webhook' === Uniom_Connect_Settings::get( 'inbox_mode', 'poll' ) ) {
 			return; // Webhook mode handles delivery.
 		}
+
+		self::ensure_self_updates();
 
 		$api    = Uniom_Connect_Api::instance();
 		$result = $api->get_updates( 0 );
@@ -229,11 +262,10 @@ class Uniom_Connect_Inbox {
 			return false;
 		}
 
-		// Skip our own outgoing echoes (the linked account sending).
-		$me_id = Uniom_Connect_Settings::get( 'bot_identity_id' );
-		if ( $me_id && isset( $from['id'] ) && (int) $from['id'] === (int) $me_id ) {
-			return false;
-		}
+		// The account's own messages (sent from another device) arrive too
+		// when include_self_updates is on — store them as outgoing.
+		$me_id   = (int) Uniom_Connect_Settings::get( 'bot_identity_id' );
+		$is_self = $me_id && isset( $from['id'] ) && (int) $from['id'] === $me_id;
 
 		$text = '';
 		if ( isset( $message['text'] ) ) {
@@ -255,15 +287,27 @@ class Uniom_Connect_Inbox {
 		$update_id  = isset( $update['update_id'] ) ? (int) $update['update_id'] : 0;
 		$message_id = isset( $message['message_id'] ) ? (int) $message['message_id'] : 0;
 
-		// Idempotency: same update+message already stored?
-		$exists = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT id FROM ' . self::table() . ' WHERE update_id = %d AND message_id = %d AND chat_id = %s LIMIT 1',
-				$update_id,
-				$message_id,
-				$chat_id
-			)
-		);
+		// Idempotency: same update+message already stored. Outgoing echoes are
+		// matched by message id alone, so a plugin-sent reply (record_outbound,
+		// update_id 0) is not duplicated when its echo arrives.
+		if ( $is_self && $message_id > 0 ) {
+			$exists = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT id FROM ' . self::table() . ' WHERE message_id = %d AND chat_id = %s LIMIT 1',
+					$message_id,
+					$chat_id
+				)
+			);
+		} else {
+			$exists = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT id FROM ' . self::table() . ' WHERE update_id = %d AND message_id = %d AND chat_id = %s LIMIT 1',
+					$update_id,
+					$message_id,
+					$chat_id
+				)
+			);
+		}
 		if ( $exists ) {
 			return false;
 		}
@@ -288,10 +332,10 @@ class Uniom_Connect_Inbox {
 				'sender_id'      => isset( $from['id'] ) ? (string) $from['id'] : '',
 				'sender_name'    => mb_substr( sanitize_text_field( isset( $from['first_name'] ) ? (string) $from['first_name'] : '' ), 0, 190 ),
 				'sender_username' => mb_substr( sanitize_text_field( isset( $from['username'] ) ? (string) $from['username'] : '' ), 0, 120 ),
-				'direction'      => 'in',
+				'direction'      => $is_self ? 'out' : 'in',
 				'text'           => wp_check_invalid_utf8( $text ),
 				'created'        => current_time( 'mysql' ),
-				'is_read'        => 0,
+				'is_read'        => $is_self ? 1 : 0,
 			)
 		);
 
@@ -302,7 +346,7 @@ class Uniom_Connect_Inbox {
 		 * @param int   $row_id  Inbox row id.
 		 * @param array $update  Raw update payload.
 		 */
-		if ( $inserted ) {
+		if ( $inserted && ! $is_self ) {
 			do_action( 'uniom_connect_inbound_message', (int) $wpdb->insert_id, $update );
 		}
 
@@ -312,23 +356,44 @@ class Uniom_Connect_Inbox {
 	/**
 	 * Store an outbound reply (sent from the Inbox UI) so the thread reads correctly.
 	 *
-	 * @param string $chat_id Target chat.
-	 * @param string $text    Reply text.
+	 * @param string $chat_id    Target chat.
+	 * @param string $text       Reply text.
+	 * @param int    $message_id Remote message id (used to dedupe the echo).
+	 * @param array  $chat       Optional chat object from the API response.
 	 * @return bool
 	 */
-	public static function record_outbound( $chat_id, $text ) {
+	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array() ) {
 		global $wpdb;
 
 		$me = Uniom_Connect_Settings::get( 'bot_identity' );
+
+		// Keep the thread's real title/type (customer or group), not the bot name.
+		$thread = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT chat_type, chat_title FROM ' . self::table() . ' WHERE chat_id = %s ORDER BY id DESC LIMIT 1',
+				(string) $chat_id
+			),
+			ARRAY_A
+		);
+
+		$chat_title = '';
+		if ( isset( $chat['title'] ) ) {
+			$chat_title = (string) $chat['title'];
+		} elseif ( isset( $chat['first_name'] ) ) {
+			$chat_title = trim( (string) $chat['first_name'] . ' ' . ( isset( $chat['last_name'] ) ? $chat['last_name'] : '' ) );
+		}
+
+		$chat_type  = ! empty( $thread['chat_type'] ) ? (string) $thread['chat_type'] : ( isset( $chat['type'] ) ? (string) $chat['type'] : 'private' );
+		$chat_title = ! empty( $thread['chat_title'] ) ? (string) $thread['chat_title'] : ( '' !== $chat_title ? $chat_title : (string) $me );
 
 		return (bool) $wpdb->insert(
 			self::table(),
 			array(
 				'update_id'      => 0,
-				'message_id'     => 0,
+				'message_id'     => (int) $message_id,
 				'chat_id'        => (string) $chat_id,
-				'chat_type'      => 'private',
-				'chat_title'     => mb_substr( sanitize_text_field( (string) $me ), 0, 190 ),
+				'chat_type'      => $chat_type,
+				'chat_title'     => mb_substr( sanitize_text_field( $chat_title ), 0, 190 ),
 				'sender_id'      => (string) Uniom_Connect_Settings::get( 'bot_identity_id' ),
 				'sender_name'    => mb_substr( sanitize_text_field( (string) $me ), 0, 190 ),
 				'sender_username' => '',
@@ -417,7 +482,7 @@ class Uniom_Connect_Inbox {
 		global $wpdb;
 		$days = (int) apply_filters( 'uniom_connect_inbox_retention_days', 30 );
 		if ( $days > 0 ) {
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', wp_date( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
 		}
 	}
 }

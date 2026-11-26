@@ -269,14 +269,32 @@ class Uniom_Connect_Queue {
 					array( 'id' => $row->id )
 				);
 				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
-				Uniom_Connect_Logger::mark_sent( $log_id, isset( $result['message_id'] ) ? (int) $result['message_id'] : 0 );
+				$message_id = isset( $result['message_id'] ) ? (int) $result['message_id'] : 0;
+				Uniom_Connect_Logger::mark_sent( $log_id, $message_id );
+
+				// Show plugin-sent messages in the Inbox right away (chat
+				// threads only, not channel posts).
+				$sent_chat = isset( $result['chat'] ) && is_array( $result['chat'] ) ? $result['chat'] : array();
+				$sent_type = isset( $sent_chat['type'] ) ? (string) $sent_chat['type'] : '';
+				if ( Uniom_Connect_Settings::get( 'inbox_enabled', true ) && in_array( $sent_type, array( 'private', 'group', 'supergroup' ), true ) ) {
+					// Phone targets resolve to a real chat — file the row under it.
+					$sent_to = isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $row->chat_id;
+					Uniom_Connect_Inbox::record_outbound( $sent_to, $row->text, $message_id, $sent_chat );
+				}
+
 				$stats['sent']++;
 				continue;
 			}
 
 			// Failure path: retry with backoff, drop after 5 attempts.
-			$is_retryable = ! in_array( $result->get_error_code(), array( 'uniom_api_error' ), true )
-				|| in_array( (int) $result->get_error_data()['status'] ?? 0, array( 429, 500, 502, 503, 504 ), true );
+			// A send is not idempotent: transport timeouts and gateway 5xx
+			// may mean "delivered, answer lost", so never blind-resend them.
+			// Only clear pre-execution errors (throttle / unavailable) retry;
+			// anything else is left as a failed row for a manual retry.
+			$error_data   = $result->get_error_data();
+			$error_status = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 0;
+			$is_retryable = ( 'uniom_api_error' === $result->get_error_code() && in_array( $error_status, array( 429, 503 ), true ) )
+				|| 'uniom_circuit_open' === $result->get_error_code();
 
 			if ( $is_retryable && $attempts < 5 ) {
 				$delay = min( 3600, 60 * pow( 2, $attempts - 1 ) ); // 1m, 2m, 4m, 8m…

@@ -88,6 +88,7 @@ class Uniom_Connect_Settings {
 			'queue_enabled'       => true,
 			'inbox_enabled'       => true,
 			'inbox_mode'          => 'poll',  // poll|webhook.
+			'inbox_self_updates'  => true,    // include messages sent from the account's other devices.
 			'webhook_secret'      => '',
 			'send_on_error'       => false,   // when true, critical errors notify admins.
 			'delete_data_on_uninstall' => false, // wipe tables/options when the plugin is deleted.
@@ -133,7 +134,9 @@ class Uniom_Connect_Settings {
 				'customer'    => true,
 				'defaults'    => array(
 					'enabled'  => true,
-					'mode'     => 'both',
+					// Team-only by default: order_new + customer_invoice already
+					// cover the customer, and status transitions would duplicate them.
+					'mode'     => 'channel',
 					'chats'    => array(),
 					'template' => __( "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}", 'uniom-connect' ),
 				),
@@ -325,13 +328,30 @@ class Uniom_Connect_Settings {
 	 */
 	private static function merge_recursive( $base, $patch ) {
 		foreach ( $patch as $k => $v ) {
-			if ( is_array( $v ) && isset( $base[ $k ] ) && is_array( $base[ $k ] ) ) {
+			if ( is_array( $v ) && isset( $base[ $k ] ) && is_array( $base[ $k ] ) && ! self::is_list( $v ) ) {
 				$base[ $k ] = self::merge_recursive( $base[ $k ], $v );
 			} else {
 				$base[ $k ] = $v;
 			}
 		}
 		return $base;
+	}
+
+	/**
+	 * Sequential (list) array check — PHP 7.4 compatible array_is_list().
+	 *
+	 * @param array $arr Array.
+	 * @return bool
+	 */
+	private static function is_list( $arr ) {
+		$i = 0;
+		foreach ( $arr as $key => $unused ) {
+			if ( $key !== $i ) {
+				return false;
+			}
+			$i++;
+		}
+		return true;
 	}
 
 	/* ---------------------------------------------------------------------
@@ -544,6 +564,9 @@ class Uniom_Connect_Settings {
 		}
 		if ( isset( $input['inbox_mode'] ) ) {
 			$clean['inbox_mode'] = in_array( $input['inbox_mode'], array( 'poll', 'webhook' ), true ) ? $input['inbox_mode'] : 'poll';
+		}
+		if ( isset( $input['inbox_self_updates'] ) ) {
+			$clean['inbox_self_updates'] = (bool) $input['inbox_self_updates'];
 		}
 		if ( isset( $input['api_base'] ) ) {
 			$base = esc_url_raw( trim( (string) $input['api_base'] ) );
