@@ -799,6 +799,7 @@
 
                 activeChat: null,
                 timer: null,
+                threadKey: null,
 
                 init: function () {
                         if (!$('#uniom-threads').length) { return; }
@@ -863,9 +864,12 @@
                                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Inbox.reply(); }
                         });
 
-                        // Light polling refresh of the thread list.
+                        // Light polling refresh: thread list + the open thread.
                         clearInterval(Inbox.timer);
-                        Inbox.timer = setInterval(Inbox.loadThreads, 60000);
+                        Inbox.timer = setInterval(function () {
+                                Inbox.loadThreads();
+                                if (Inbox.activeChat) { Inbox.openThread(Inbox.activeChat, true); }
+                        }, 60000);
                 },
 
                 loadThreads: function () {
@@ -900,15 +904,27 @@
                         });
                 },
 
-                openThread: function (chatId) {
+                openThread: function (chatId, silent) {
+                        if (silent) {
+                                var $draft = $('#uniom-inbox-text');
+                                if ($draft.is(':focus') || $.trim($draft.val())) { return; }
+                        }
+                        var $old = $('#uniom-thread-view .uniom-inbox-thread-messages');
+                        var atBottom = !$old.length || ($old.scrollTop() + $old.outerHeight() >= $old[0].scrollHeight - 30);
+
                         post('unium_inbox_messages', { chat_id: chatId }).done(function (d) {
+                                var msgs = d.messages || [];
+                                var key = msgs.length ? (String(msgs[msgs.length - 1].id) + ':' + msgs.length) : '0';
+                                if (silent && key === Inbox.threadKey) { return; }
+                                Inbox.threadKey = key;
+
                                 var $view = $('#uniom-thread-view').html('<div class="uniom-inbox-thread-messages"></div><div class="uniom-inbox-reply-row">' +
                                         '<input type="text" class="uniom-input" id="uniom-inbox-text" placeholder="' + esc(i18n.replyPh || 'Write a reply…') + '">' +
                                         '<button type="button" class="button button-primary" id="uniom-inbox-send">' + esc(i18n.btnSend || 'Send') + '</button></div>');
 
                                 var $msgs = $view.find('.uniom-inbox-thread-messages');
                                 var lastSender = null;
-                                $.each(d.messages, function (i, m) {
+                                $.each(msgs, function (i, m) {
                                         var isOut = m.direction === 'out';
                                         var metaText = m.created;
                                         if (!isOut) {
@@ -938,7 +954,7 @@
                                                 )
                                         );
                                 });
-                                $msgs.scrollTop($msgs[0].scrollHeight);
+                                if (!silent || atBottom) { $msgs.scrollTop($msgs[0].scrollHeight); }
 
                                 $view.find('#uniom-inbox-send').on('click', Inbox.reply);
                                 $view.find('#uniom-inbox-text').on('keydown', function (e) {
