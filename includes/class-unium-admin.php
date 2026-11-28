@@ -230,6 +230,7 @@ class Uniom_Connect_Admin {
                                         'verifyCode'    => __( 'Verify code', 'uniom-connect' ),
                                         'linkedSel'     => __( 'Linked! Selecting it…', 'uniom-connect' ),
                                         'keyReady'      => __( 'Key ready — continue to the last step.', 'uniom-connect' ),
+                                        'acctNoKey'     => __( 'This account has no API key — replies are disabled.', 'uniom-connect' ),
                                 ),
                         )
                 );
@@ -569,8 +570,47 @@ class Uniom_Connect_Admin {
                 $mode          = Uniom_Connect_Settings::get( 'inbox_mode', 'poll' );
                 $webhook_url   = Uniom_Connect_Inbox::webhook_url();
                 $webhook_https = 0 === strpos( strtolower( $webhook_url ), 'https://' );
+                $views         = Uniom_Connect_Accounts::views();
+                $health        = Uniom_Connect_Accounts::health();
                 ?>
-                <div class="uniom-inbox">
+                <div class="uniom-inbox" data-inbox>
+                        <?php if ( $views ) : ?>
+                                <section class="uniom-card uniom-inbox-health<?php echo ( $health['missing_key'] || $health['reauth'] || $health['offline'] ) ? ' has-warning' : ''; ?>">
+                                        <div class="uniom-inbox-health-text">
+                                                <strong>
+                                                        <?php
+                                                        echo esc_html(
+                                                                sprintf(
+                                                                        /* translators: %d: linked account count */
+                                                                        _n( '%d messenger account linked', '%d messenger accounts linked', $health['total'], 'uniom-connect' ),
+                                                                        $health['total']
+                                                                )
+                                                        );
+                                                        ?>
+                                                </strong>
+                                                <span class="uniom-muted">
+                                                        <?php
+                                                        $bits = array();
+                                                        $bits[] = sprintf( /* translators: %d: ready count */ __( '%d ready', 'uniom-connect' ), $health['ready'] );
+                                                        if ( $health['missing_key'] ) {
+                                                                $bits[] = sprintf( /* translators: %d: count */ __( '%d need a key', 'uniom-connect' ), $health['missing_key'] );
+                                                        }
+                                                        if ( $health['offline'] ) {
+                                                                $bits[] = sprintf( /* translators: %d: count */ __( '%d offline', 'uniom-connect' ), $health['offline'] );
+                                                        }
+                                                        if ( $health['reauth'] ) {
+                                                                $bits[] = sprintf( /* translators: %d: count */ __( '%d need re-login', 'uniom-connect' ), $health['reauth'] );
+                                                        }
+                                                        echo esc_html( implode( ' · ', $bits ) );
+                                                        ?>
+                                                </span>
+                                        </div>
+                                        <?php if ( $health['missing_key'] && Uniom_Connect_Settings::has_account_access() ) : ?>
+                                                <button type="button" class="button button-primary" id="uniom-inbox-enable-all"><?php esc_html_e( 'Enable inbox for all accounts', 'uniom-connect' ); ?></button>
+                                        <?php endif; ?>
+                                </section>
+                        <?php endif; ?>
+
                         <section class="uniom-card uniom-inbox-setup">
                                 <h2><?php esc_html_e( 'Receiving replies', 'uniom-connect' ); ?></h2>
                                 <div class="uniom-inbox-modes">
@@ -599,7 +639,46 @@ class Uniom_Connect_Admin {
                                 <?php if ( ! $webhook_https ) : ?>
                                         <p class="uniom-inline-result is-warn"><?php esc_html_e( 'Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute.', 'uniom-connect' ); ?></p>
                                 <?php endif; ?>
-                                <p class="uniom-hint"><?php esc_html_e( 'Activate registers the URL above with Uniom; replies then arrive instantly. Switching back to Polling removes it automatically.', 'uniom-connect' ); ?></p>
+                                <p class="uniom-hint"><?php esc_html_e( 'Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically.', 'uniom-connect' ); ?></p>
+                        </section>
+
+                        <section class="uniom-card uniom-inbox-filters">
+                                <div class="uniom-inbox-filter-row">
+                                        <select id="uniom-inbox-account" class="uniom-select">
+                                                <option value=""><?php esc_html_e( 'All accounts', 'uniom-connect' ); ?></option>
+                                                <?php foreach ( $views as $view ) : ?>
+                                                        <option value="<?php echo esc_attr( (string) $view['id'] ); ?>" data-platform="<?php echo esc_attr( $view['platform'] ); ?>">
+                                                                <?php echo esc_html( Uniom_Connect_Accounts::filter_label( $view ) ); ?><?php echo $view['has_key'] ? '' : ' — ' . esc_html__( 'no key', 'uniom-connect' ); ?>
+                                                        </option>
+                                                <?php endforeach; ?>
+                                        </select>
+                                        <input type="search" id="uniom-inbox-search" class="uniom-input" placeholder="<?php esc_attr_e( 'Search name, text, chat id…', 'uniom-connect' ); ?>">
+                                        <label class="uniom-check">
+                                                <input type="checkbox" id="uniom-inbox-unread">
+                                                <span><?php esc_html_e( 'Unread only', 'uniom-connect' ); ?></span>
+                                        </label>
+                                        <label class="uniom-check">
+                                                <input type="checkbox" id="uniom-inbox-channels" checked>
+                                                <span><?php esc_html_e( 'Include channels', 'uniom-connect' ); ?></span>
+                                        </label>
+                                        <button type="button" class="button" id="uniom-inbox-refresh"><?php esc_html_e( 'Refresh', 'uniom-connect' ); ?></button>
+                                </div>
+                                <div class="uniom-inbox-platforms" id="uniom-inbox-platforms" role="group" aria-label="<?php esc_attr_e( 'Filter by platform', 'uniom-connect' ); ?>">
+                                        <button type="button" class="uniom-chip is-active" data-platform=""><?php esc_html_e( 'All platforms', 'uniom-connect' ); ?></button>
+                                        <?php
+                                        $platforms = array();
+                                        foreach ( $views as $view ) {
+                                                if ( $view['platform'] ) {
+                                                        $platforms[ $view['platform'] ] = Uniom_Connect_Accounts::platform_label( $view['platform'] );
+                                                }
+                                        }
+                                        foreach ( $platforms as $slug => $label ) :
+                                                ?>
+                                                <button type="button" class="uniom-chip" data-platform="<?php echo esc_attr( $slug ); ?>">
+                                                        <?php echo esc_html( $label ); ?> <span class="uniom-chip-count" data-count-for="<?php echo esc_attr( $slug ); ?>"></span>
+                                                </button>
+                                        <?php endforeach; ?>
+                                </div>
                         </section>
 
                         <section class="uniom-card uniom-inbox-panels">

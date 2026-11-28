@@ -47,6 +47,7 @@ class Uniom_Connect_Events {
 
                 $queued = 0;
                 $extra  = self::send_extras();
+                $credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
 
                 // Channel / group / private-admin chats.
                 if ( in_array( $config['mode'], array( 'channel', 'both' ), true ) ) {
@@ -57,7 +58,7 @@ class Uniom_Connect_Events {
 
                         foreach ( $chats as $chat_id ) {
                                 $label = self::chat_label( $chat_id );
-                                if ( false !== Uniom_Connect_Queue::push( $event, $chat_id, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] : '', $label ) ) {
+                                if ( false !== Uniom_Connect_Queue::push( $event, $chat_id, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] : '', $label, $credential_id ) ) {
                                         $queued++;
                                 }
                         }
@@ -70,7 +71,7 @@ class Uniom_Connect_Events {
                                 $text = isset( $opts['customer_text'] )
                                         ? $opts['customer_text']
                                         : Uniom_Connect_Templates::render( $config['template'], $data );
-                                Uniom_Connect_Queue::push( $event, $phone, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] . ':pv' : '', __( 'Customer private chat', 'uniom-connect' ) );
+                                Uniom_Connect_Queue::push( $event, $phone, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] . ':pv' : '', __( 'Customer private chat', 'uniom-connect' ), $credential_id );
                                 $queued++;
                         }
                 }
@@ -99,18 +100,36 @@ class Uniom_Connect_Events {
          * @param string $chat_id Target.
          * @param string $text    Rendered text.
          * @param array  $extra   sendMessage extras.
+         * @param int    $credential_id Account to send from (0 = default).
          * @return int|false Row id (queue-table compatible) or false.
          */
-        public static function deliver_now( $event, $chat_id, $text, $extra = array() ) {
-                $api    = Uniom_Connect_Api::instance();
-                $log_id = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'queued', self::chat_label( $chat_id ) );
-                $result = $api->send_message( $chat_id, $text, $extra );
+        public static function deliver_now( $event, $chat_id, $text, $extra = array(), $credential_id = 0 ) {
+                $credential_id = (int) $credential_id;
+                if ( ! $credential_id ) {
+                        $credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
+                }
+                $account  = $credential_id ? Uniom_Connect_Settings::get_account( $credential_id ) : array();
+                $platform = is_array( $account ) && ! empty( $account['platform'] ) ? (string) $account['platform'] : '';
+                $api      = $credential_id
+                        ? Uniom_Connect_Api::instance()->for_credential( $credential_id )
+                        : Uniom_Connect_Api::instance();
+                $log_id   = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'queued', self::chat_label( $chat_id ), $credential_id, $platform );
+                $result   = $api->send_message( $chat_id, $text, $extra );
 
                 if ( is_wp_error( $result ) ) {
                         Uniom_Connect_Logger::mark_failed( $log_id, $result->get_error_message() );
                         return false;
                 }
-                Uniom_Connect_Logger::mark_sent( $log_id, isset( $result['message_id'] ) ? (int) $result['message_id'] : 0 );
+                $message_id = isset( $result['message_id'] ) ? (int) $result['message_id'] : 0;
+                Uniom_Connect_Logger::mark_sent( $log_id, $message_id );
+
+                $sent_chat = isset( $result['chat'] ) && is_array( $result['chat'] ) ? $result['chat'] : array();
+                $sent_type = isset( $sent_chat['type'] ) ? (string) $sent_chat['type'] : '';
+                if ( Uniom_Connect_Settings::get( 'inbox_enabled', true ) && in_array( $sent_type, array( 'private', 'group', 'supergroup' ), true ) ) {
+                        $sent_to = isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $chat_id;
+                        Uniom_Connect_Inbox::record_outbound( $sent_to, $text, $message_id, $sent_chat, $credential_id );
+                }
+
                 return $log_id;
         }
 

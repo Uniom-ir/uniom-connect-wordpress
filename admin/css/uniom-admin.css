@@ -886,6 +886,70 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         font-size: 13px;
 }
 
+/* Account health banner above the inbox */
+.uniom-inbox-health {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+}
+.uniom-inbox-health.has-warning { border-color: #fcd34d; background: #fffbeb; }
+.uniom-inbox-health-text { display: flex; flex-direction: column; gap: 2px; }
+.uniom-inbox-health-text strong { color: var(--uniom-navy); font-size: 14px; }
+
+/* Inbox filters */
+.uniom-inbox-filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.uniom-inbox-filter-row .uniom-select { width: auto; min-width: 200px; max-width: 280px; }
+.uniom-inbox-filter-row .uniom-input { flex: 1; min-width: 180px; max-width: 320px; }
+.uniom-inbox-filter-row .uniom-check { margin: 0; }
+
+.uniom-inbox-platforms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+
+.uniom-chip {
+        border: 1px solid var(--uniom-line);
+        background: #fff;
+        color: var(--uniom-muted);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        line-height: 1.6;
+}
+.uniom-chip:hover { border-color: var(--uniom-blue); color: var(--uniom-blue); }
+.uniom-chip.is-active { background: var(--uniom-blue); border-color: var(--uniom-blue); color: #fff; }
+.uniom-chip-count {
+        display: inline-block;
+        min-width: 18px;
+        margin-inline-start: 4px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, .08);
+        font-size: 10.5px;
+        text-align: center;
+}
+.uniom-chip-count:empty { display: none; }
+.uniom-chip.is-active .uniom-chip-count { background: rgba(255, 255, 255, .25); }
+
+/* Account label inside thread list entries */
+.uniom-inbox-account {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--uniom-blue);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+}
+
+.uniom-inbox-thread-btn.is-offline { opacity: .55; }
+
+/* Accounts tab */
+.uniom-accounts-toolbar { margin-bottom: 12px; }
+.uniom-pill-key { background: #e0e7ff; color: #3730a3; }
+
 /* ---------- Logs ---------- */
 
 .uniom-logs-filters { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }

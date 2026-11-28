@@ -4,7 +4,7 @@ Tags: notifications, telegram, eitaa, bale, woocommerce, rtl, iran, messenger
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,13 @@ These live in the wordpress.org SVN `assets/` folder (screenshot-1.png … scree
 11. Setup wizard — connection step with phone login, PAT and API-key options (Persian, RTL)
 
 == Changelog ==
+
+= 2.2.0 =
+* New: one inbox for every linked account — filter by account or messenger and see unread counts per account
+* New: every linked account can have its own API key; enable keys one by one or all at once on the Accounts tab
+* New: replies, queued messages and logs now remember which account sent or received the message
+* New: webhooks are set per account; old single-account installs upgrade automatically
+* Improved: Persian translations for the new inbox and accounts screens
 
 = 2.1.1 =
 * Fix: RTL/bidi rendering — timestamps, usage numbers and masked phone numbers no longer scramble in Persian/Arabic admins

@@ -33,6 +33,8 @@ class Uniom_Connect_Wizard {
                 add_action( 'wp_ajax_unium_wizard_finish', array( __CLASS__, 'ajax_finish' ) );
                 add_action( 'wp_ajax_unium_accounts_delete', array( __CLASS__, 'ajax_accounts_delete' ) );
                 add_action( 'wp_ajax_unium_accounts_test', array( __CLASS__, 'ajax_accounts_test' ) );
+                add_action( 'wp_ajax_unium_accounts_enable', array( __CLASS__, 'ajax_accounts_enable' ) );
+                add_action( 'wp_ajax_unium_accounts_enable_all', array( __CLASS__, 'ajax_accounts_enable_all' ) );
                 add_action( 'wp_ajax_unium_disconnect', array( __CLASS__, 'ajax_disconnect' ) );
                 add_action( 'wp_ajax_unium_inbox_threads', array( __CLASS__, 'ajax_inbox_threads' ) );
                 add_action( 'wp_ajax_unium_inbox_messages', array( __CLASS__, 'ajax_inbox_messages' ) );
@@ -211,6 +213,10 @@ class Uniom_Connect_Wizard {
                 ?>
                 <section class="uniom-card">
                         <h2><?php esc_html_e( 'Linked messenger accounts', 'uniom-connect' ); ?></h2>
+                        <p class="uniom-muted"><?php esc_html_e( 'Every account with a key also feeds the Inbox. “Sending from this” is the account that WooCommerce alerts and channel posts use.', 'uniom-connect' ); ?></p>
+                        <div class="uniom-accounts-toolbar">
+                                <button type="button" class="button" id="uniom-accounts-enable-all"><?php esc_html_e( 'Enable inbox for all accounts', 'uniom-connect' ); ?></button>
+                        </div>
                         <div id="uniom-credentials-list" class="uniom-credentials">
                                 <p class="uniom-loading"><span class="spinner is-active"></span></p>
                         </div>
@@ -398,27 +404,23 @@ class Uniom_Connect_Wizard {
          * =================================================================== */
 
         /**
-         * Credential row card (shared by list rendering).
+         * Account card (shared by the wizard and the Accounts tab).
          *
-         * @param array $c Credential.
-         * @param bool  $selected Is this the active one?
+         * @param array $view     Account view from Uniom_Connect_Accounts::views().
+         * @param bool  $selected Is this the default sending account?
          * @return string HTML.
          */
-        private static function credential_card( $c, $selected ) {
-                $platform  = isset( $c['platform_name'] ) ? $c['platform_name'] : '';
-                $icon      = self::platform_badge( $platform );
-                /*
-                 * Prefer our own localized platform name ("بله (Bale)"); the API's
-                 * platform_display_name is raw backend data ("بله-حساب") and reads
-                 * like an internal label — use it only for unknown platforms.
-                 */
-                $display   = Uniom_Connect_Woo::platform_known( $platform )
-                        ? Uniom_Connect_Woo::platform_display_name( $platform )
-                        : ( isset( $c['platform_display_name'] ) && '' !== $c['platform_display_name'] ? $c['platform_display_name'] : Uniom_Connect_Woo::platform_display_name( $platform ) );
-                $phone     = isset( $c['phone'] ) ? Uniom_Connect_Api::mask_secret( (string) $c['phone'] ) : '';
-                $active    = ! empty( $c['is_active'] );
-                $on        = ! empty( $c['is_on'] );
-                $reauth    = ! empty( $c['needs_reauth'] );
+        private static function credential_card( $view, $selected ) {
+                $id       = isset( $view['id'] ) ? (int) $view['id'] : 0;
+                $platform = isset( $view['platform'] ) ? (string) $view['platform'] : '';
+                $icon     = self::platform_badge( $platform );
+                $display  = isset( $view['platform_label'] ) && '' !== $view['platform_label']
+                        ? $view['platform_label']
+                        : Uniom_Connect_Woo::platform_display_name( $platform );
+                $phone    = isset( $view['phone_masked'] ) ? (string) $view['phone_masked'] : '';
+                $on       = ! empty( $view['is_on'] );
+                $reauth   = ! empty( $view['needs_reauth'] );
+                $has_key  = ! empty( $view['has_key'] );
 
                 $badges = '';
                 if ( $selected ) {
@@ -427,17 +429,23 @@ class Uniom_Connect_Wizard {
                 $badges .= $on
                         ? '<span class="uniom-pill uniom-pill-on">' . esc_html__( 'online', 'uniom-connect' ) . '</span>'
                         : '<span class="uniom-pill uniom-pill-off">' . esc_html__( 'offline', 'uniom-connect' ) . '</span>';
+                $badges .= $has_key
+                        ? '<span class="uniom-pill uniom-pill-key">' . esc_html__( 'inbox on', 'uniom-connect' ) . '</span>'
+                        : '<span class="uniom-pill uniom-pill-warn">' . esc_html__( 'inbox off', 'uniom-connect' ) . '</span>';
                 if ( $reauth ) {
                         $badges .= '<span class="uniom-pill uniom-pill-warn">' . esc_html__( 'needs re-login', 'uniom-connect' ) . '</span>';
                 }
 
-                $actions = '<button type="button" class="button button-small" data-cred-test="' . esc_attr( (string) ( $c['id'] ?? 0 ) ) . '">' . esc_html__( 'Test', 'uniom-connect' ) . '</button>';
-                if ( ! $selected ) {
-                        $actions .= '<button type="button" class="button button-small" data-cred-select="' . esc_attr( (string) ( $c['id'] ?? 0 ) ) . '">' . esc_html__( 'Use this', 'uniom-connect' ) . '</button>';
+                $actions = '<button type="button" class="button button-small" data-cred-test="' . esc_attr( (string) $id ) . '">' . esc_html__( 'Test', 'uniom-connect' ) . '</button>';
+                if ( ! $has_key ) {
+                        $actions .= '<button type="button" class="button button-small" data-cred-enable="' . esc_attr( (string) $id ) . '">' . esc_html__( 'Enable inbox', 'uniom-connect' ) . '</button>';
                 }
-                $actions .= '<button type="button" class="button button-small button-link-delete" data-cred-delete="' . esc_attr( (string) ( $c['id'] ?? 0 ) ) . '">' . esc_html__( 'Unlink', 'uniom-connect' ) . '</button>';
+                if ( ! $selected ) {
+                        $actions .= '<button type="button" class="button button-small" data-cred-select="' . esc_attr( (string) $id ) . '">' . esc_html__( 'Use this', 'uniom-connect' ) . '</button>';
+                }
+                $actions .= '<button type="button" class="button button-small button-link-delete" data-cred-delete="' . esc_attr( (string) $id ) . '">' . esc_html__( 'Unlink', 'uniom-connect' ) . '</button>';
 
-                return '<div class="uniom-credential' . ( $selected ? ' is-selected' : '' ) . '" data-credential-id="' . esc_attr( (string) $c['id'] ) . '">'
+                return '<div class="uniom-credential' . ( $selected ? ' is-selected' : '' ) . '" data-credential-id="' . esc_attr( (string) $id ) . '">'
                         . $icon
                         . '<div class="uniom-credential-info">'
                         . '<strong>' . esc_html( $display ) . '</strong>'
@@ -485,22 +493,24 @@ class Uniom_Connect_Wizard {
         public static function ajax_credentials() {
                 self::guard();
 
-                $pat = Uniom_Connect_Settings::get_pat();
-                if ( ! $pat ) {
-                        wp_send_json_error( array( 'message' => __( 'No PAT connected — use phone login or paste a token.', 'uniom-connect' ) ) );
+                $pat   = Uniom_Connect_Settings::get_pat();
+                $error = '';
+
+                if ( $pat ) {
+                        $sync = Uniom_Connect_Accounts::sync_from_uniom( $pat );
+                        if ( is_wp_error( $sync ) ) {
+                                // Live call failed — still show the stored registry
+                                // so the tab stays usable during an outage.
+                                $error = $sync->get_error_message();
+                        }
                 }
 
-                $result = Uniom_Connect_Account::instance()->list_credentials( $pat );
-                if ( is_wp_error( $result ) ) {
-                        wp_send_json_error( array( 'message' => $result->get_error_message() ) );
-                }
-
-                $creds       = isset( $result['credentials'] ) ? (array) $result['credentials'] : array();
-                $selected_id = (int) Uniom_Connect_Settings::get( 'credential_id' );
+                $views       = Uniom_Connect_Accounts::views();
+                $selected_id = (int) Uniom_Connect_Settings::get_default_credential_id();
 
                 $html = '';
-                foreach ( $creds as $c ) {
-                        $html .= self::credential_card( $c, (int) $c['id'] === $selected_id );
+                foreach ( $views as $view ) {
+                        $html .= self::credential_card( $view, (int) $view['id'] === $selected_id );
                 }
                 if ( '' === $html ) {
                         $html = '<p class="uniom-muted">' . esc_html__( 'No messenger accounts linked yet — add one below.', 'uniom-connect' ) . '</p>';
@@ -509,15 +519,17 @@ class Uniom_Connect_Wizard {
                 // Whitelist what reaches the browser: ids, labels and states —
                 // phones masked, nothing else from the raw API payload.
                 $safe = array();
-                foreach ( $creds as $c ) {
+                foreach ( $views as $view ) {
                         $safe[] = array(
-                                'id'          => isset( $c['id'] ) ? (int) $c['id'] : 0,
-                                'platform'    => isset( $c['platform_name'] ) ? (string) $c['platform_name'] : '',
-                                'display'     => isset( $c['platform_display_name'] ) ? (string) $c['platform_display_name'] : '',
-                                'phone'       => isset( $c['phone'] ) ? Uniom_Connect_Api::mask_secret( (string) $c['phone'] ) : '',
-                                'is_active'   => ! empty( $c['is_active'] ),
-                                'is_on'       => ! empty( $c['is_on'] ),
-                                'needs_reauth' => ! empty( $c['needs_reauth'] ),
+                                'id'           => (int) $view['id'],
+                                'platform'     => (string) $view['platform'],
+                                'display'      => (string) $view['platform_label'],
+                                'phone'        => (string) $view['phone_masked'],
+                                'is_active'    => (bool) $view['is_active'],
+                                'is_on'        => (bool) $view['is_on'],
+                                'needs_reauth' => (bool) $view['needs_reauth'],
+                                'has_key'      => (bool) $view['has_key'],
+                                'is_default'   => (bool) $view['is_default'],
                         );
                 }
 
@@ -526,6 +538,9 @@ class Uniom_Connect_Wizard {
                                 'html'        => $html,
                                 'credentials' => $safe,
                                 'selected_id' => $selected_id,
+                                'health'      => Uniom_Connect_Accounts::health(),
+                                'warning'     => $error,
+                                'can_sync'    => (bool) $pat,
                         )
                 );
         }
@@ -602,6 +617,7 @@ class Uniom_Connect_Wizard {
                 $pat      = Uniom_Connect_Settings::get_pat();
                 $otp      = isset( $_POST['otp'] ) ? sanitize_text_field( wp_unslash( $_POST['otp'] ) ) : '';
                 $password = isset( $_POST['password'] ) ? (string) wp_unslash( $_POST['password'] ) : '';
+                $make_default = ! empty( $_POST['make_default'] );
                 $state    = get_transient( 'uniom_link_' . get_current_user_id() );
 
                 if ( ! $pat || ! is_array( $state ) || empty( $state['session_id'] ) ) {
@@ -616,6 +632,12 @@ class Uniom_Connect_Wizard {
                 $credential_id = ! empty( $result['credential_id'] ) ? (int) $result['credential_id'] : 0;
                 if ( $credential_id ) {
                         delete_transient( 'uniom_link_' . get_current_user_id() );
+
+                        Uniom_Connect_Accounts::sync_from_uniom( $pat );
+                        $key = Uniom_Connect_Accounts::ensure_key( $credential_id, $pat );
+                        if ( ! is_wp_error( $key ) && $make_default ) {
+                                Uniom_Connect_Settings::set_default_account( $credential_id );
+                        }
                 }
 
                 wp_send_json_success(
@@ -649,61 +671,26 @@ class Uniom_Connect_Wizard {
         }
 
         /**
-         * Select which credential sends (AJAX) — creates a fresh API key for it.
+         * Select which account sends events (AJAX). Existing keys are reused.
          */
         public static function ajax_select_credential() {
                 self::guard();
 
-                $pat            = Uniom_Connect_Settings::get_pat();
-                $credential_id  = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
-                if ( ! $pat || ! $credential_id ) {
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                if ( ! $credential_id ) {
                         wp_send_json_error( array( 'message' => __( 'Invalid selection.', 'uniom-connect' ) ) );
                 }
 
-                $account = Uniom_Connect_Account::instance();
-
-                // Fetch credential detail for platform/phone.
-                $detail = $account->get_credential( $pat, $credential_id );
-                if ( is_wp_error( $detail ) ) {
-                        wp_send_json_error( array( 'message' => $detail->get_error_message() ) );
-                }
-
-                $key_name = 'WordPress — ' . ( isset( $detail['platform_display_name'] ) && '' !== $detail['platform_display_name'] ? $detail['platform_display_name'] : $detail['platform_name'] );
-                $key      = $account->create_api_key( $pat, $key_name, $credential_id, array( 'read', 'write' ) );
-                if ( is_wp_error( $key ) || empty( $key['api_key'] ) ) {
-                        wp_send_json_error(
-                                array(
-                                        'message' => is_wp_error( $key ) ? $key->get_error_message() : __( 'Key creation failed.', 'uniom-connect' ),
-                                )
-                        );
-                }
-
-                Uniom_Connect_Settings::set_api_key( $key['api_key'], array( 'id' => isset( $key['id'] ) ? (int) $key['id'] : 0 ) );
-                Uniom_Connect_Settings::set(
-                        array(
-                                'credential_id'       => $credential_id,
-                                'credential_platform' => isset( $detail['platform_name'] ) ? (string) $detail['platform_name'] : '',
-                                'credential_phone'    => isset( $detail['phone'] ) ? (string) $detail['phone'] : '',
-                        )
-                );
-
-                // Verify with getMe and cache the identity.
-                $me = Uniom_Connect_Api::instance()->get_me();
+                $me = Uniom_Connect_Accounts::set_default( $credential_id );
                 if ( is_wp_error( $me ) ) {
                         wp_send_json_error( array( 'message' => $me->get_error_message() ) );
                 }
-                Uniom_Connect_Settings::set(
-                        array(
-                                'bot_identity'    => isset( $me['first_name'] ) ? $me['first_name'] : '',
-                                'bot_identity_id' => isset( $me['id'] ) ? (int) $me['id'] : 0,
-                        )
-                );
 
                 wp_send_json_success(
                         array(
-                                'message'  => __( 'Messenger selected and a dedicated key was created.', 'uniom-connect' ),
-                                'identity' => $me,
-                                'key_id'   => isset( $key['id'] ) ? (int) $key['id'] : 0,
+                                'message'     => __( 'Messenger selected — messages from this site use it now.', 'uniom-connect' ),
+                                'identity'    => $me,
+                                'selected_id' => $credential_id,
                         )
                 );
         }
@@ -771,7 +758,61 @@ class Uniom_Connect_Wizard {
                 if ( is_wp_error( $result ) ) {
                         wp_send_json_error( array( 'message' => $result->get_error_message() ) );
                 }
+                Uniom_Connect_Accounts::remove( $id );
                 wp_send_json_success( array( 'message' => __( 'Account unlinked.', 'uniom-connect' ) ) );
+        }
+
+        /**
+         * Create the API key for one account (AJAX) — turns its inbox on.
+         */
+        public static function ajax_accounts_enable() {
+                self::guard();
+
+                $id  = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                $pat = Uniom_Connect_Settings::get_pat();
+                if ( ! $pat || ! $id ) {
+                        wp_send_json_error( array( 'message' => __( 'Connect with phone login to manage account keys.', 'uniom-connect' ) ) );
+                }
+
+                $key = Uniom_Connect_Accounts::ensure_key( $id, $pat );
+                if ( is_wp_error( $key ) ) {
+                        wp_send_json_error( array( 'message' => $key->get_error_message() ) );
+                }
+
+                $message = ! empty( $key['created'] )
+                        ? __( 'Inbox enabled for this account.', 'uniom-connect' )
+                        : __( 'This account already has a key.', 'uniom-connect' );
+                wp_send_json_success( array( 'message' => $message, 'created' => ! empty( $key['created'] ) ) );
+        }
+
+        /**
+         * Create missing keys for every active account (AJAX).
+         */
+        public static function ajax_accounts_enable_all() {
+                self::guard();
+
+                if ( ! Uniom_Connect_Settings::has_account_access() ) {
+                        wp_send_json_error( array( 'message' => __( 'Connect with phone login to manage account keys.', 'uniom-connect' ) ) );
+                }
+
+                $sync = Uniom_Connect_Accounts::sync_from_uniom();
+                if ( is_wp_error( $sync ) ) {
+                        wp_send_json_error( array( 'message' => $sync->get_error_message() ) );
+                }
+
+                $out     = Uniom_Connect_Accounts::enable_all();
+                $created = count( $out['activated'] );
+                $reused  = count( $out['reused'] );
+                $message = sprintf(
+                        /* translators: 1: created count, 2: reused count */
+                        __( 'Inbox enabled — %1$d new key(s), %2$d already ready.', 'uniom-connect' ),
+                        $created,
+                        $reused
+                );
+                if ( $out['errors'] ) {
+                        $message .= ' ' . implode( ' | ', $out['errors'] );
+                }
+                wp_send_json_success( array( 'message' => $message, 'result' => $out ) );
         }
 
         /**
@@ -819,28 +860,43 @@ class Uniom_Connect_Wizard {
          * =================================================================== */
 
         /**
-         * Inbox threads (AJAX).
+         * Inbox threads (AJAX) with account/platform/read filters.
          */
         public static function ajax_inbox_threads() {
                 self::guard();
 
-                $threads = Uniom_Connect_Inbox::threads();
-                wp_send_json_success( array( 'threads' => $threads ) );
+                $args = array(
+                        'credential_id' => isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0,
+                        'platform'      => isset( $_POST['platform'] ) ? sanitize_key( wp_unslash( $_POST['platform'] ) ) : '',
+                        'unread'        => ! empty( $_POST['unread'] ),
+                        'channels'      => ! empty( $_POST['channels'] ),
+                        'search'        => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
+                );
+
+                wp_send_json_success(
+                        array(
+                                'threads'  => Uniom_Connect_Inbox::threads( $args ),
+                                'facets'   => Uniom_Connect_Inbox::facets(),
+                                'accounts' => array_values( Uniom_Connect_Accounts::views() ),
+                                'health'   => Uniom_Connect_Accounts::health(),
+                        )
+                );
         }
 
         /**
-         * Inbox messages for one chat (AJAX).
+         * Inbox messages for one account chat (AJAX).
          */
         public static function ajax_inbox_messages() {
                 self::guard();
 
-                $chat_id = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
+                $chat_id       = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
                 if ( '' === $chat_id ) {
                         wp_send_json_error( array( 'message' => __( 'No chat selected.', 'uniom-connect' ) ) );
                 }
 
-                $messages = Uniom_Connect_Inbox::messages( $chat_id );
-                Uniom_Connect_Inbox::mark_read( $chat_id );
+                $messages = Uniom_Connect_Inbox::messages( $credential_id, $chat_id );
+                Uniom_Connect_Inbox::mark_read( $credential_id, $chat_id );
 
                 wp_send_json_success(
                         array(
@@ -851,60 +907,104 @@ class Uniom_Connect_Wizard {
         }
 
         /**
-         * Reply from the inbox (AJAX).
+         * Reply from the inbox (AJAX) — sent from the account that owns the chat.
          */
         public static function ajax_inbox_reply() {
                 self::guard();
 
-                $chat_id = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
-                $text    = isset( $_POST['text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['text'] ) ) : '';
+                $chat_id       = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                $text          = isset( $_POST['text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['text'] ) ) : '';
 
                 if ( '' === $chat_id || '' === $text ) {
                         wp_send_json_error( array( 'message' => __( 'Write a message first.', 'uniom-connect' ) ) );
                 }
 
-                $api    = Uniom_Connect_Api::instance();
-                $result = $api->send_message( $chat_id, $text );
+                $api = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
+                if ( $credential_id && ! Uniom_Connect_Settings::has_account_key( $credential_id ) ) {
+                        wp_send_json_error( array( 'message' => __( 'This account has no API key. Enable it on the Accounts tab.', 'uniom-connect' ) ) );
+                }
 
+                $result = $api->send_message( $chat_id, $text );
                 if ( is_wp_error( $result ) ) {
                         wp_send_json_error( array( 'message' => $result->get_error_message() ) );
                 }
 
-                Uniom_Connect_Inbox::record_outbound( $chat_id, $text, isset( $result['message_id'] ) ? (int) $result['message_id'] : 0 );
+                $sent_chat = isset( $result['chat'] ) && is_array( $result['chat'] ) ? $result['chat'] : array();
+                Uniom_Connect_Inbox::record_outbound(
+                        isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $chat_id,
+                        $text,
+                        isset( $result['message_id'] ) ? (int) $result['message_id'] : 0,
+                        $sent_chat,
+                        $credential_id
+                );
                 wp_send_json_success( array( 'message' => __( 'Sent.', 'uniom-connect' ) ) );
         }
 
         /**
-         * Set / remove the receive webhook (AJAX).
+         * Set / remove the receive webhook for every enabled account (AJAX).
          */
         public static function ajax_webhook_set() {
                 self::guard();
 
                 $remove = ! empty( $_POST['remove'] );
 
-                $api = Uniom_Connect_Api::instance();
-                if ( $remove ) {
-                        $result = $api->set_webhook( '' );
-                        if ( is_wp_error( $result ) ) {
-                                wp_send_json_error( array( 'message' => $result->get_error_message() ) );
-                        }
-                        Uniom_Connect_Settings::set( 'inbox_mode', 'poll' );
-                        $message = __( 'Webhook removed — polling is active again.', 'uniom-connect' );
-                } else {
-                        $webhook_url = Uniom_Connect_Inbox::webhook_url();
-                        if ( 0 !== strpos( strtolower( $webhook_url ), 'https://' ) ) {
+                if ( ! $remove ) {
+                        $probe = Uniom_Connect_Inbox::webhook_url();
+                        if ( 0 !== strpos( strtolower( $probe ), 'https://' ) ) {
                                 wp_send_json_error( array( 'message' => __( 'Webhook needs a public HTTPS address. This site is HTTP — use Polling, or enable HTTPS and try again.', 'uniom-connect' ) ) );
                         }
-                        $result = $api->set_webhook(
-                                $webhook_url,
-                                Uniom_Connect_Inbox::webhook_secret_token(),
-                                array( 'message', 'edited_message', 'channel_post' )
-                        );
-                        if ( is_wp_error( $result ) ) {
-                                wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+                }
+
+                $targets = array();
+                foreach ( Uniom_Connect_Settings::get_accounts() as $id => $account ) {
+                        $id = (int) $id;
+                        if ( Uniom_Connect_Settings::has_account_key( $id ) ) {
+                                $targets[] = $id;
                         }
-                        Uniom_Connect_Settings::set( 'inbox_mode', 'webhook' );
-                        $message = __( 'Webhook activated — replies now arrive instantly.', 'uniom-connect' );
+                }
+                if ( ! $targets && Uniom_Connect_Settings::is_connected() ) {
+                        // Pre-registry install with only a raw key.
+                        $targets[] = 0;
+                }
+                if ( ! $targets ) {
+                        wp_send_json_error( array( 'message' => __( 'No account is ready yet — enable accounts first.', 'uniom-connect' ) ) );
+                }
+
+                $errors  = array();
+                $success = 0;
+                foreach ( $targets as $id ) {
+                        $api    = $id ? Uniom_Connect_Api::instance()->for_credential( $id ) : Uniom_Connect_Api::instance();
+                        $result = $remove
+                                ? $api->set_webhook( '' )
+                                : $api->set_webhook(
+                                        Uniom_Connect_Inbox::webhook_url( $id ),
+                                        Uniom_Connect_Inbox::webhook_secret_token( $id ),
+                                        array( 'message', 'edited_message', 'channel_post' )
+                                );
+                        if ( is_wp_error( $result ) ) {
+                                $view     = $id ? Uniom_Connect_Accounts::view( $id ) : null;
+                                $label    = $view ? Uniom_Connect_Accounts::filter_label( $view ) : __( 'Default account', 'uniom-connect' );
+                                $errors[] = $label . ': ' . $result->get_error_message();
+                                continue;
+                        }
+                        $success++;
+                }
+
+                if ( ! $success ) {
+                        wp_send_json_error( array( 'message' => implode( ' | ', $errors ) ) );
+                }
+
+                Uniom_Connect_Settings::set( 'inbox_mode', $remove ? 'poll' : 'webhook' );
+                $message = $remove
+                        ? __( 'Webhook removed — polling is active again.', 'uniom-connect' )
+                        : sprintf(
+                                /* translators: %d: number of accounts */
+                                __( 'Webhook activated for %d account(s) — replies now arrive instantly.', 'uniom-connect' ),
+                                $success
+                        );
+                if ( $errors ) {
+                        $message .= ' ' . implode( ' | ', $errors );
                 }
                 wp_send_json_success( array( 'message' => $message ) );
         }
@@ -924,17 +1024,20 @@ class Uniom_Connect_Wizard {
                 }
                 set_transient( 'unium_connect_inbox_sync_lock', 1, 15 );
 
-                Uniom_Connect_Inbox::poll();
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                $stats         = Uniom_Connect_Inbox::poll( $credential_id );
                 wp_send_json_success(
                         array(
-                                'synced' => true,
-                                'unread' => Uniom_Connect_Inbox::unread_count(),
+                                'synced'  => true,
+                                'stats'   => $stats,
+                                'unread'  => Uniom_Connect_Inbox::unread_count(),
+                                'facets'  => Uniom_Connect_Inbox::facets(),
                         )
                 );
         }
 
         /**
-         * Toggle "include messages sent from other devices" on the credential.
+         * Toggle "include messages sent from other devices" on every account.
          */
         public static function ajax_inbox_self_updates() {
                 self::guard();
@@ -942,8 +1045,7 @@ class Uniom_Connect_Wizard {
                 $enabled = ! empty( $_POST['enabled'] );
                 Uniom_Connect_Settings::set( 'inbox_self_updates', $enabled );
 
-                $credential_id = (int) Uniom_Connect_Settings::get( 'credential_id' );
-                if ( ! Uniom_Connect_Settings::has_account_access() || ! $credential_id ) {
+                if ( ! Uniom_Connect_Settings::has_account_access() ) {
                         wp_send_json_success(
                                 array(
                                         'message' => __( 'Saved on this site. Connect the account with phone login to apply it to Uniom.', 'uniom-connect' ),
@@ -951,22 +1053,42 @@ class Uniom_Connect_Wizard {
                         );
                 }
 
-                delete_transient( 'unium_connect_self_updates_' . $credential_id );
-                $result = Uniom_Connect_Account::instance()->update_credential_settings(
-                        Uniom_Connect_Settings::get_pat(),
-                        $credential_id,
-                        array( 'include_self_updates' => $enabled )
-                );
-                if ( is_wp_error( $result ) ) {
-                        wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+                $pat    = Uniom_Connect_Settings::get_pat();
+                $errors = array();
+                $done   = 0;
+                foreach ( Uniom_Connect_Settings::get_accounts() as $id => $account ) {
+                        $id = (int) $id;
+                        if ( ! Uniom_Connect_Settings::has_account_key( $id ) ) {
+                                continue;
+                        }
+                        delete_transient( 'unium_connect_self_updates_' . $id );
+                        $current = Uniom_Connect_Account::instance()->update_credential_settings(
+                                $pat,
+                                $id,
+                                array( 'include_self_updates' => $enabled )
+                        );
+                        if ( is_wp_error( $current ) ) {
+                                $errors[] = Uniom_Connect_Accounts::platform_label( isset( $account['platform'] ) ? $account['platform'] : '' ) . ': ' . $current->get_error_message();
+                                continue;
+                        }
+                        if ( $enabled ) {
+                                set_transient( 'unium_connect_self_updates_' . $id, 1, DAY_IN_SECONDS );
+                        }
+                        $done++;
+                }
+
+                if ( ! $done && $errors ) {
+                        wp_send_json_error( array( 'message' => implode( ' | ', $errors ) ) );
                 }
 
                 if ( $enabled ) {
-                        set_transient( 'unium_connect_self_updates_' . $credential_id, 1, DAY_IN_SECONDS );
                         $message = __( 'Synced. Messages sent from your other devices will appear as outgoing.', 'uniom-connect' );
                 } else {
                         $message = __( 'Synced. Messages from other devices are no longer sent to this inbox.', 'uniom-connect' );
                 }
-                wp_send_json_success( array( 'message' => $message ) );
+                if ( $errors ) {
+                        $message .= ' ' . implode( ' | ', $errors );
+                }
+                wp_send_json_success( array( 'message' => $message, 'accounts' => $done ) );
         }
 }

@@ -74,6 +74,7 @@ class Uniom_Connect_Settings {
 			'api_key_id'          => 0,
 			'bot_identity'        => '', // getMe first_name, cached for the UI.
 			'bot_identity_id'     => 0,
+			'accounts'            => array(), // Linked accounts keyed by credential id (no secrets).
 
 			// Targets.
 			'admin_chats'         => array(), // numeric chat ids for channel/group/private.
@@ -475,7 +476,20 @@ class Uniom_Connect_Settings {
 	 */
 	public static function set_api_key( $api_key, $meta = array() ) {
 		$secrets = self::instance()->secrets;
-		$secrets['api_key'] = self::encrypt( $api_key );
+		$enc     = self::encrypt( $api_key );
+		$id      = self::get_default_credential_id();
+
+		if ( $id ) {
+			$secrets['api_keys'][ $id ] = $enc;
+			self::instance()->secrets    = $secrets;
+			update_option( self::SECRET_OPTION, $secrets, false );
+			if ( isset( $meta['id'] ) ) {
+				self::save_account( $id, array( 'api_key_id' => (int) $meta['id'] ) );
+			}
+			return;
+		}
+
+		$secrets['api_key'] = $enc;
 		self::instance()->secrets = $secrets;
 		update_option( self::SECRET_OPTION, $secrets, false );
 		if ( isset( $meta['id'] ) ) {
@@ -484,13 +498,362 @@ class Uniom_Connect_Settings {
 	}
 
 	/**
-	 * Raw API key (decrypted) or ''.
+	 * Raw API key (decrypted) or '' — the default account's key.
 	 *
 	 * @return string
 	 */
 	public static function get_api_key() {
 		$secrets = self::instance()->secrets;
+		$id      = self::get_default_credential_id();
+
+		if ( $id ) {
+			if ( ! empty( $secrets['api_keys'][ $id ] ) ) {
+				return self::decrypt( $secrets['api_keys'][ $id ] );
+			}
+			/*
+			 * Pre-migration installs have the key in the legacy slot only.
+			 * Once the registry exists, never use that slot for another
+			 * account — one key is bound to one credential.
+			 */
+			if ( empty( self::stored_accounts() ) ) {
+				return isset( $secrets['api_key'] ) ? self::decrypt( $secrets['api_key'] ) : '';
+			}
+			return '';
+		}
+
 		return isset( $secrets['api_key'] ) ? self::decrypt( $secrets['api_key'] ) : '';
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Linked-account registry (one API key per account).
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Account registry as stored (no secrets).
+	 *
+	 * @return array
+	 */
+	private static function stored_accounts() {
+		$accounts = self::get( 'accounts', array() );
+		return is_array( $accounts ) ? $accounts : array();
+	}
+
+	/**
+	 * All linked accounts. A pre-migration install is represented by its
+	 * legacy single-account fields until the upgrade writes the registry.
+	 *
+	 * @return array Keyed by credential id.
+	 */
+	public static function get_accounts() {
+		$accounts = self::stored_accounts();
+		if ( $accounts ) {
+			return $accounts;
+		}
+
+		$legacy_id = (int) self::get( 'credential_id' );
+		if ( $legacy_id ) {
+			$accounts[ $legacy_id ] = array(
+				'id'             => $legacy_id,
+				'platform'       => (string) self::get( 'credential_platform' ),
+				'phone'          => (string) self::get( 'credential_phone' ),
+				'identity_name'  => (string) self::get( 'bot_identity' ),
+				'identity_id'    => (int) self::get( 'bot_identity_id' ),
+				'api_key_id'     => (int) self::get( 'api_key_id' ),
+				'is_active'      => true,
+				'is_on'          => true,
+				'needs_reauth'   => false,
+			);
+		}
+		return $accounts;
+	}
+
+	/**
+	 * One account or null.
+	 *
+	 * @param int $id Credential id.
+	 * @return array|null
+	 */
+	public static function get_account( $id ) {
+		$accounts = self::get_accounts();
+		$id       = (int) $id;
+		return isset( $accounts[ $id ] ) ? $accounts[ $id ] : null;
+	}
+
+	/**
+	 * Insert/update one account. Writes the whole registry so removals work
+	 * and the default-account legacy fields stay in sync.
+	 *
+	 * @param int   $id   Credential id.
+	 * @param array $data Account metadata (no secrets).
+	 * @return array|false
+	 */
+	public static function save_account( $id, $data ) {
+		$id = (int) $id;
+		if ( ! $id || ! is_array( $data ) ) {
+			return false;
+		}
+
+		$accounts = self::stored_accounts();
+		$existing = isset( $accounts[ $id ] ) && is_array( $accounts[ $id ] ) ? $accounts[ $id ] : array();
+		$account  = array_merge( $existing, $data, array( 'id' => $id ) );
+
+		foreach ( array( 'platform', 'phone', 'identity_name' ) as $key ) {
+			if ( isset( $account[ $key ] ) ) {
+				$account[ $key ] = sanitize_text_field( (string) $account[ $key ] );
+			}
+		}
+		foreach ( array( 'identity_id', 'api_key_id' ) as $key ) {
+			if ( isset( $account[ $key ] ) ) {
+				$account[ $key ] = (int) $account[ $key ];
+			}
+		}
+
+		$accounts[ $id ] = $account;
+		self::write_accounts( $accounts );
+
+		if ( $id === (int) self::get( 'credential_id' ) ) {
+			self::sync_default_fields( $account );
+		}
+		return $account;
+	}
+
+	/**
+	 * Remove one account and its secret key.
+	 *
+	 * @param int $id Credential id.
+	 */
+	public static function delete_account( $id ) {
+		$id       = (int) $id;
+		$accounts = self::stored_accounts();
+		unset( $accounts[ $id ] );
+		self::write_accounts( $accounts );
+		self::delete_account_api_key( $id );
+		delete_option( 'unium_connect_updates_offset_' . $id );
+
+		if ( $id !== (int) self::get( 'credential_id' ) ) {
+			return;
+		}
+
+		$next = $accounts ? (int) array_key_first( $accounts ) : 0;
+		self::set(
+			array(
+				'credential_id'       => $next,
+				'credential_platform' => '',
+				'credential_phone'    => '',
+				'api_key_id'          => 0,
+				'bot_identity'        => '',
+				'bot_identity_id'     => 0,
+			)
+		);
+		if ( $next && isset( $accounts[ $next ] ) ) {
+			self::sync_default_fields( $accounts[ $next ] );
+		}
+	}
+
+	/**
+	 * Replace the registry array (used by save/delete only).
+	 *
+	 * @param array $accounts Accounts.
+	 */
+	private static function write_accounts( $accounts ) {
+		$settings                 = self::instance()->settings;
+		$settings['accounts']     = array_filter( $accounts, 'is_array' );
+		self::instance()->settings = $settings;
+		update_option( self::OPTION, $settings, false );
+	}
+
+	/**
+	 * Copy account fields into the legacy single-account slots used by the
+	 * dashboard, events and older templates.
+	 *
+	 * @param array $account Account.
+	 */
+	private static function sync_default_fields( $account ) {
+		self::set(
+			array(
+				'credential_id'       => (int) $account['id'],
+				'credential_platform' => isset( $account['platform'] ) ? (string) $account['platform'] : '',
+				'credential_phone'    => isset( $account['phone'] ) ? (string) $account['phone'] : '',
+				'api_key_id'          => isset( $account['api_key_id'] ) ? (int) $account['api_key_id'] : 0,
+				'bot_identity'        => isset( $account['identity_name'] ) ? (string) $account['identity_name'] : '',
+				'bot_identity_id'     => isset( $account['identity_id'] ) ? (int) $account['identity_id'] : 0,
+			)
+		);
+	}
+
+	/**
+	 * Default account id used for outgoing events.
+	 *
+	 * @return int
+	 */
+	public static function get_default_credential_id() {
+		$accounts = self::get_accounts();
+		$id       = (int) self::get( 'credential_id' );
+		if ( $id && isset( $accounts[ $id ] ) ) {
+			return $id;
+		}
+		if ( $accounts ) {
+			return (int) array_key_first( $accounts );
+		}
+		return $id;
+	}
+
+	/**
+	 * Make one account the default sender.
+	 *
+	 * @param int $id Credential id.
+	 * @return bool
+	 */
+	public static function set_default_account( $id ) {
+		$account = self::get_account( $id );
+		if ( ! $account ) {
+			return false;
+		}
+		self::set( 'credential_id', (int) $id );
+		self::sync_default_fields( $account );
+		if ( ! empty( self::instance()->secrets['api_keys'][ (int) $id ] ) ) {
+			self::set( 'api_key_id', isset( $account['api_key_id'] ) ? (int) $account['api_key_id'] : 0 );
+		}
+		return true;
+	}
+
+	/**
+	 * Per-account key (decrypted) or ''.
+	 *
+	 * @param int $id Credential id.
+	 * @return string
+	 */
+	public static function get_account_api_key( $id ) {
+		$id      = (int) $id;
+		$secrets = self::instance()->secrets;
+		if ( ! empty( $secrets['api_keys'][ $id ] ) ) {
+			return self::decrypt( $secrets['api_keys'][ $id ] );
+		}
+		if ( $id && $id === (int) self::get( 'credential_id' ) && empty( self::stored_accounts() ) ) {
+			return isset( $secrets['api_key'] ) ? self::decrypt( $secrets['api_key'] ) : '';
+		}
+		return '';
+	}
+
+	/**
+	 * Store an account-bound key.
+	 *
+	 * @param int    $id      Credential id.
+	 * @param string $api_key Raw key.
+	 * @param array  $meta    { id: key id }.
+	 */
+	public static function set_account_api_key( $id, $api_key, $meta = array() ) {
+		$id = (int) $id;
+		if ( ! $id || '' === (string) $api_key ) {
+			return;
+		}
+		$secrets = self::instance()->secrets;
+		$secrets['api_keys'][ $id ] = self::encrypt( (string) $api_key );
+		self::instance()->secrets    = $secrets;
+		update_option( self::SECRET_OPTION, $secrets, false );
+
+		if ( isset( $meta['id'] ) ) {
+			self::save_account( $id, array( 'api_key_id' => (int) $meta['id'] ) );
+		}
+	}
+
+	/**
+	 * @param int $id Credential id.
+	 * @return bool
+	 */
+	public static function has_account_key( $id ) {
+		return '' !== self::get_account_api_key( $id );
+	}
+
+	/**
+	 * @param int $id Credential id.
+	 */
+	public static function delete_account_api_key( $id ) {
+		$id = (int) $id;
+		$secrets = self::instance()->secrets;
+		if ( isset( $secrets['api_keys'][ $id ] ) ) {
+			unset( $secrets['api_keys'][ $id ] );
+			self::instance()->secrets = $secrets;
+			update_option( self::SECRET_OPTION, $secrets, false );
+		}
+	}
+
+	/**
+	 * Move the one legacy key/account into the registry (idempotent).
+	 *
+	 * @return bool Changed?
+	 */
+	public static function migrate_legacy_account() {
+		$id = (int) self::get( 'credential_id' );
+		if ( ! $id ) {
+			return false;
+		}
+
+		$changed  = false;
+		$accounts = self::stored_accounts();
+		if ( ! isset( $accounts[ $id ] ) ) {
+			$accounts[ $id ] = array(
+				'id'            => $id,
+				'platform'      => (string) self::get( 'credential_platform' ),
+				'phone'         => (string) self::get( 'credential_phone' ),
+				'identity_name' => (string) self::get( 'bot_identity' ),
+				'identity_id'   => (int) self::get( 'bot_identity_id' ),
+				'api_key_id'    => (int) self::get( 'api_key_id' ),
+				'is_active'     => true,
+				'is_on'         => true,
+				'needs_reauth'  => false,
+			);
+			self::write_accounts( $accounts );
+			$changed = true;
+		}
+
+		$secrets = self::instance()->secrets;
+		if ( empty( $secrets['api_keys'][ $id ] ) && ! empty( $secrets['api_key'] ) ) {
+			$secrets['api_keys'][ $id ] = $secrets['api_key'];
+			self::instance()->secrets    = $secrets;
+			update_option( self::SECRET_OPTION, $secrets, false );
+			$changed = true;
+		}
+
+		$legacy_offset = get_option( 'unium_connect_updates_offset', null );
+		if ( null !== $legacy_offset && false === get_option( 'unium_connect_updates_offset_' . $id, false ) ) {
+			update_option( 'unium_connect_updates_offset_' . $id, (int) $legacy_offset, false );
+			$changed = true;
+		}
+
+		return $changed;
+	}
+
+	/**
+	 * Per-account getUpdates offset.
+	 *
+	 * @param int $id Credential id (0 = legacy/default).
+	 * @return int
+	 */
+	public static function get_update_offset( $id = 0 ) {
+		$id  = (int) $id;
+		$key = $id ? 'unium_connect_updates_offset_' . $id : 'unium_connect_updates_offset';
+		$val = get_option( $key, null );
+		if ( null === $val && $id && $id === (int) self::get( 'credential_id' ) ) {
+			$val = get_option( 'unium_connect_updates_offset', 0 );
+		}
+		return max( 0, (int) $val );
+	}
+
+	/**
+	 * Store a per-account offset. Mirrors the legacy option for the default
+	 * account so older code keeps working.
+	 *
+	 * @param int $id     Credential id (0 = legacy).
+	 * @param int $offset Last update id.
+	 */
+	public static function set_update_offset( $id, $offset ) {
+		$id  = (int) $id;
+		$key = $id ? 'unium_connect_updates_offset_' . $id : 'unium_connect_updates_offset';
+		update_option( $key, (int) $offset, false );
+		if ( $id && $id === (int) self::get( 'credential_id' ) ) {
+			update_option( 'unium_connect_updates_offset', (int) $offset, false );
+		}
 	}
 
 	/**
@@ -515,8 +878,13 @@ class Uniom_Connect_Settings {
 	 * Forget everything (Disconnect button).
 	 */
 	public static function reset() {
+		global $wpdb;
+
 		delete_option( self::SECRET_OPTION );
 		delete_option( 'unium_connect_updates_offset' );
+		$wpdb->query(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE 'unium_connect_updates_offset_%'"
+		);
 		self::instance()->secrets   = array();
 		self::instance()->settings  = self::defaults();
 		update_option( self::OPTION, self::instance()->settings, false );

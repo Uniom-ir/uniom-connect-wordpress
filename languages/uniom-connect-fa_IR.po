@@ -832,3 +832,122 @@ msgstr "برای وب‌هوک به یک آدرس عمومی HTTPS نیاز اس
 
 msgid "Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute."
 msgstr "وب‌هوک به یک آدرس عمومی HTTPS نیاز دارد. این سایت HTTP است؛ از حالت Polling استفاده کنید — صندوق ورودی همچنان هر دقیقه همگام می‌شود."
+
+msgid "%d need a key"
+msgstr "%d بدون کلید"
+
+msgid "%d need re-login"
+msgstr "%d نیازمند ورود دوباره"
+
+msgid "%d offline"
+msgstr "%d آفلاین"
+
+msgid "%d ready"
+msgstr "%d آماده"
+
+msgid "%d messenger account linked"
+msgid_plural "%d messenger accounts linked"
+msgstr[0] "%d حساب پیام‌رسان متصل است"
+msgstr[1] "%d حساب پیام‌رسان متصل است"
+
+msgid "Connect with phone login first."
+msgstr "ابتدا با ورود شماره موبایل متصل شوید."
+
+msgid "Connect with phone login to manage account keys."
+msgstr "برای مدیریت کلیدهای حساب، با ورود شماره موبایل متصل شوید."
+
+msgid "Connect with phone login to manage your messenger accounts."
+msgstr "برای مدیریت حساب‌های پیام‌رسان، با ورود شماره موبایل متصل شوید."
+
+msgid "Default account"
+msgstr "حساب پیش‌فرض"
+
+msgid "Enable inbox"
+msgstr "فعال‌سازی صندوق ورودی"
+
+msgid "Enable inbox for all accounts"
+msgstr "فعال‌سازی صندوق ورودی برای همهٔ حساب‌ها"
+
+msgid "Inbox enabled for this account."
+msgstr "صندوق ورودی برای این حساب فعال شد."
+
+msgid "Inbox enabled — %1$d new key(s), %2$d already ready."
+msgstr "صندوق ورودی فعال شد — %1$d کلید جدید، %2$d از قبل آماده."
+
+msgid "Messenger selected — messages from this site use it now."
+msgstr "پیام‌رسان انتخاب شد — پیام‌های این سایت از این پس با آن ارسال می‌شوند."
+
+msgid "No Uniom account is ready to send."
+msgstr "هیچ حساب یونیومی برای ارسال آماده نیست."
+
+msgid "No account is ready yet — enable accounts first."
+msgstr "هنوز هیچ حسابی آماده نیست — ابتدا حساب‌ها را فعال کنید."
+
+msgid "The selected account has no API key. Enable it on the Accounts tab."
+msgstr "حساب انتخاب‌شده کلید API ندارد. آن را در تب حساب‌ها فعال کنید."
+
+msgid "This account already has a key."
+msgstr "این حساب از قبل کلید دارد."
+
+msgid "This account has no API key yet. Enable it on the Accounts tab."
+msgstr "این حساب هنوز کلید API ندارد. آن را در تب حساب‌ها فعال کنید."
+
+msgid "This account has no API key. Enable it on the Accounts tab."
+msgstr "این حساب کلید API ندارد. آن را در تب حساب‌ها فعال کنید."
+
+msgid "This account has no API key — replies are disabled."
+msgstr "این حساب کلید API ندارد — پاسخ‌دهی غیرفعال است."
+
+msgid "This account is not linked to Uniom."
+msgstr "این حساب به یونیوم متصل نیست."
+
+msgid "Invalid account or PAT."
+msgstr "حساب یا توکن نامعتبر است."
+
+msgid "Not found in Uniom — it may have been unlinked there."
+msgstr "در یونیوم پیدا نشد — احتمالاً از آنجا حذف شده است."
+
+msgid "Uniom did not return the new API key."
+msgstr "یونیوم کلید API جدید را برنگرداند."
+
+msgid "Use this"
+msgstr "استفاده از این"
+
+msgid "Webhook activated for %d account(s) — replies now arrive instantly."
+msgstr "وب‌هوک برای %d حساب فعال شد — پاسخ‌ها اکنون آنی می‌رسند."
+
+msgid "Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically."
+msgstr "با فعال‌سازی، برای هر حساب یک وب‌هوک در یونیوم ثبت می‌شود (شناسهٔ حساب در آدرس هر وب‌هوک قرار دارد) و پاسخ‌ها آنی می‌رسند. با برگشت به حالت Polling، وب‌هوک‌ها خودکار حذف می‌شوند."
+
+msgid "inbox off"
+msgstr "صندوق ورودی خاموش"
+
+msgid "inbox on"
+msgstr "صندوق ورودی روشن"
+
+msgid "no key"
+msgstr "بدون کلید"
+
+msgid "All accounts"
+msgstr "همهٔ حساب‌ها"
+
+msgid "All platforms"
+msgstr "همهٔ پیام‌رسان‌ها"
+
+msgid "Filter by platform"
+msgstr "فیلتر بر اساس پیام‌رسان"
+
+msgid "Include channels"
+msgstr "شامل کانال‌ها"
+
+msgid "Unread only"
+msgstr "فقط خوانده‌نشده‌ها"
+
+msgid "Search name, text, chat id…"
+msgstr "جستجوی نام، متن، شناسهٔ گفت‌وگو…"
+
+msgid "Refresh"
+msgstr "به‌روزرسانی"
+
+msgid "Every account with a key also feeds the Inbox. “Sending from this” is the account that WooCommerce alerts and channel posts use."
+msgstr "هر حسابی که کلید داشته باشد در صندوق ورودی هم دیده می‌شود. «ارسال از این حساب» یعنی حسابی که اطلاع‌رسانی‌های ووکامرس و پست‌های کانال با آن ارسال می‌شوند."

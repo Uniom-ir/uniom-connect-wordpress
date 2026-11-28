@@ -3,7 +3,7 @@
  * Plugin Name:       Uniom Connect — یونیوم کانکت
  * Plugin URI:        https://uniom.ir
  * Description:       Connect WordPress & WooCommerce to Uniom (یونیوم) — the unified messaging platform. Send order, stock, content and user notifications to channels, groups and customers' private chats on Eitaa (ایتا), Bale (بله), Soroush Plus, Telegram, Rubika and more — from one connection. Includes guided setup, account management, usage & billing preview, and an inbox for customer replies.
- * Version:           2.1.1
+ * Version:           2.2.0
  * Author:            Uniom
  * Author URI:        https://uniom.ir
  * License:           GPL v2 or later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'UNIOM_CONNECT_VERSION', '2.1.1' );
+define( 'UNIOM_CONNECT_VERSION', '2.2.0' );
 define( 'UNIOM_CONNECT_FILE', __FILE__ );
 define( 'UNIOM_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UNIOM_CONNECT_URL', plugin_dir_url( __FILE__ ) );
@@ -70,9 +70,11 @@ require_once UNIOM_CONNECT_DIR . 'includes/class-unium-logger.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-account.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-api.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-settings.php';
+require_once UNIOM_CONNECT_DIR . 'includes/class-unium-accounts.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-templates.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-queue.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-inbox.php';
+require_once UNIOM_CONNECT_DIR . 'includes/class-unium-upgrade.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-events.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-woo.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-content.php';
@@ -90,6 +92,12 @@ function unium_connect() {
 }
 
 /*
+ * Upgrade tables/registry for installs that updated the plugin in place.
+ * Runs before the main boot so AJAX/cron handlers never see old schemas.
+ */
+add_action( 'plugins_loaded', array( 'Uniom_Connect_Upgrade', 'maybe_upgrade' ), 1 );
+
+/*
  * Boot on plugins_loaded, NOT at file-include time: WordPress loads plugins
  * in option order, so WooCommerce (or any other integration) may not be
  * loaded yet when this file runs. By plugins_loaded every active plugin's
@@ -100,9 +108,7 @@ add_action( 'plugins_loaded', 'unium_connect', 5 );
 register_activation_hook(
 	__FILE__,
 	static function () {
-		Uniom_Connect_Logger::install();
-		Uniom_Connect_Queue::install();
-		Uniom_Connect_Inbox::install();
+		Uniom_Connect_Upgrade::maybe_upgrade();
 		if ( ! wp_next_scheduled( 'unium_connect_daily_maintenance' ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'unium_connect_daily_maintenance' );
 		}

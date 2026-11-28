@@ -29,6 +29,9 @@ class Uniom_Connect_Api {
 	/** @var string */
 	private $api_key = '';
 
+	/** @var int Credential this client is bound to (0 = default). */
+	private $credential_id = 0;
+
 	/**
 	 * Singleton.
 	 */
@@ -45,10 +48,32 @@ class Uniom_Connect_Api {
 	 * @param string $api_key Uniom API key (uniom_…) or empty to use stored key.
 	 * @return self
 	 */
-	public function with_key( $api_key = '' ) {
-		$clone          = clone $this;
-		$clone->api_key = $api_key ? $api_key : Uniom_Connect_Settings::get_api_key();
+	public function with_key( $api_key = '', $credential_id = 0 ) {
+		$clone                = clone $this;
+		$clone->credential_id = (int) $credential_id;
+		if ( $clone->credential_id ) {
+			$clone->api_key = $api_key ? $api_key : Uniom_Connect_Settings::get_account_api_key( $clone->credential_id );
+		} else {
+			$clone->api_key = $api_key ? $api_key : Uniom_Connect_Settings::get_api_key();
+		}
 		return $clone;
+	}
+
+	/**
+	 * Client bound to one linked account.
+	 *
+	 * @param int $credential_id Credential id.
+	 * @return self
+	 */
+	public function for_credential( $credential_id ) {
+		return $this->with_key( '', (int) $credential_id );
+	}
+
+	/**
+	 * @return int
+	 */
+	public function credential_id() {
+		return $this->credential_id;
 	}
 
 	/**
@@ -91,15 +116,25 @@ class Uniom_Connect_Api {
 	 * @return array { failures: int, open_until: int }
 	 */
 	private function circuit() {
-		$state = get_transient( 'unium_connect_circuit' );
+		$state = get_transient( $this->circuit_key() );
 		return is_array( $state ) ? $state : array( 'failures' => 0, 'open_until' => 0 );
+	}
+
+	/**
+	 * One breaker per account so one failing messenger cannot pause the rest.
+	 *
+	 * @return string
+	 */
+	private function circuit_key() {
+		$id = $this->credential_id ? (int) $this->credential_id : (int) Uniom_Connect_Settings::get_default_credential_id();
+		return 'unium_connect_circuit' . ( $id ? '_' . $id : '' );
 	}
 
 	/**
 	 * @param array $state New circuit state.
 	 */
 	private function set_circuit( $state ) {
-		set_transient( 'unium_connect_circuit', $state, 10 * MINUTE_IN_SECONDS );
+		set_transient( $this->circuit_key(), $state, 10 * MINUTE_IN_SECONDS );
 	}
 
 	/**
@@ -145,11 +180,16 @@ class Uniom_Connect_Api {
 	public function call( $method, $params = array(), $opts = array() ) {
 		$this->last_error = null;
 
-		if ( ! $this->api_key ) {
+		if ( ! $this->api_key && ! $this->credential_id ) {
 			$this->api_key = Uniom_Connect_Settings::get_api_key();
 		}
 		if ( ! $this->api_key ) {
-			return new WP_Error( 'uniom_no_key', __( 'No Uniom API key is configured. Run the setup wizard.', 'uniom-connect' ) );
+			return new WP_Error(
+				'uniom_no_key',
+				$this->credential_id
+					? __( 'This account has no API key yet. Enable it on the Accounts tab.', 'uniom-connect' )
+					: __( 'No Uniom API key is configured. Run the setup wizard.', 'uniom-connect' )
+			);
 		}
 
 		$opts = wp_parse_args(
@@ -375,24 +415,28 @@ class Uniom_Connect_Api {
 	 * @param int $timeout Long-poll seconds (0 = immediate).
 	 * @return array|WP_Error List of updates.
 	 */
-	public function get_updates( $timeout = 0 ) {
-		$offset = (int) get_option( 'unium_connect_updates_offset', 0 );
+	public function get_updates( $timeout = 0, $offset = null ) {
+		$id     = $this->credential_id ? (int) $this->credential_id : (int) Uniom_Connect_Settings::get_default_credential_id();
+		$offset = null === $offset ? (int) Uniom_Connect_Settings::get_update_offset( $id ) : (int) $offset;
 		$params = array( 'limit' => 50, 'timeout' => (int) $timeout );
 		if ( $offset > 0 ) {
 			$params['offset'] = $offset;
 		}
-		$result = $this->call( 'getUpdates', $params, array( 'timeout' => 30, 'bypass_circuit' => true ) );
-		return $result;
+		return $this->call( 'getUpdates', $params, array( 'timeout' => 30, 'bypass_circuit' => true ) );
 	}
 
 	/**
 	 * Confirm processed updates so the API stops redelivering them.
 	 *
-	 * @param int $last_update_id Highest update_id handled.
+	 * @param int      $last_update_id Highest update_id handled.
+	 * @param int|null $credential_id  Account (null = this client's account).
 	 */
-	public function commit_updates_offset( $last_update_id ) {
+	public function commit_updates_offset( $last_update_id, $credential_id = null ) {
 		if ( $last_update_id > 0 ) {
-			update_option( 'unium_connect_updates_offset', (int) $last_update_id + 1, false );
+			$id = null === $credential_id
+				? ( $this->credential_id ? (int) $this->credential_id : (int) Uniom_Connect_Settings::get_default_credential_id() )
+				: (int) $credential_id;
+			Uniom_Connect_Settings::set_update_offset( $id, (int) $last_update_id + 1 );
 		}
 	}
 
