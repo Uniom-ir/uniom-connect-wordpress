@@ -17,6 +17,7 @@ defined( 'ABSPATH' ) || exit;
 class Uniom_Connect_Inbox {
 
 	const TABLE_SUFFIX = 'uniom_connect_inbox';
+	const TOPIC_OPTION = 'unium_connect_topic_titles';
 
 	/** @var Uniom_Connect_Inbox */
 	private static $instance = null;
@@ -56,6 +57,9 @@ class Uniom_Connect_Inbox {
  platform VARCHAR(24) NOT NULL DEFAULT '',
  chat_id VARCHAR(64) NOT NULL DEFAULT '',
  chat_type VARCHAR(24) NOT NULL DEFAULT '',
+ is_forum TINYINT(1) NOT NULL DEFAULT 0,
+ thread_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ topic_title VARCHAR(190) NOT NULL DEFAULT '',
  chat_title VARCHAR(190) NOT NULL DEFAULT '',
  sender_id VARCHAR(64) NOT NULL DEFAULT '',
  sender_name VARCHAR(190) NOT NULL DEFAULT '',
@@ -69,6 +73,7 @@ class Uniom_Connect_Inbox {
  KEY created (created),
  KEY is_read (is_read),
  KEY account_chat (credential_id, chat_id),
+ KEY account_thread (credential_id, chat_id, thread_id),
  KEY account_created (credential_id, created)
 			) {$charset};";
 
@@ -370,6 +375,17 @@ class Uniom_Connect_Inbox {
 			return false;
 		}
 
+		// Forum supergroup topic (Telegram "subgroup"): messages carry a thread id.
+		$thread_id = isset( $message['message_thread_id'] ) ? max( 0, (int) $message['message_thread_id'] ) : 0;
+		$is_forum  = ( ! empty( $chat['is_forum'] ) || $thread_id > 0 ) ? 1 : 0;
+
+		$topic_title = '';
+		if ( isset( $message['forum_topic_created']['name'] ) ) {
+			$topic_title = (string) $message['forum_topic_created']['name'];
+		} elseif ( isset( $message['forum_topic_edited']['name'] ) ) {
+			$topic_title = (string) $message['forum_topic_edited']['name'];
+		}
+
 		// The account's own messages (sent from another device) arrive too
 		// when include_self_updates is on — store them as outgoing.
 		$me_id = $account && ! empty( $account['identity_id'] ) ? (int) $account['identity_id'] : 0;
@@ -397,6 +413,26 @@ class Uniom_Connect_Inbox {
 
 		$update_id  = isset( $update['update_id'] ) ? (int) $update['update_id'] : 0;
 		$message_id = isset( $message['message_id'] ) ? (int) $message['message_id'] : 0;
+
+		/*
+		 * A topic created/renamed service message carries the display name.
+		 * Rename every stored row of that topic and skip the empty bubble.
+		 */
+		if ( '' !== $topic_title && $thread_id > 0 ) {
+			self::topic_title_remember( $credential_id, $chat_id, $thread_id, $topic_title );
+			$wpdb->update(
+				self::table(),
+				array( 'topic_title' => mb_substr( sanitize_text_field( $topic_title ), 0, 190 ) ),
+				array(
+					'credential_id' => $credential_id,
+					'chat_id'       => $chat_id,
+					'thread_id'     => $thread_id,
+				)
+			);
+			if ( '' === $text ) {
+				return true;
+			}
+		}
 
 		/*
 		 * An edit reuses the original message id. Update the stored text in
@@ -446,6 +482,11 @@ class Uniom_Connect_Inbox {
 			return false;
 		}
 
+		// Keep the topic name learned earlier for every new message in it.
+		if ( $thread_id > 0 && '' === $topic_title ) {
+			$topic_title = self::topic_title_for( $credential_id, $chat_id, $thread_id );
+		}
+
 		$chat_title = '';
 		if ( isset( $chat['title'] ) ) {
 			$chat_title = (string) $chat['title'];
@@ -469,6 +510,9 @@ class Uniom_Connect_Inbox {
 				'platform'       => $platform,
 				'chat_id'        => $chat_id,
 				'chat_type'      => isset( $chat['type'] ) ? (string) $chat['type'] : '',
+				'is_forum'       => $is_forum,
+				'thread_id'      => $thread_id,
+				'topic_title'    => mb_substr( sanitize_text_field( $topic_title ), 0, 190 ),
 				'chat_title'     => mb_substr( sanitize_text_field( $chat_title ), 0, 190 ),
 				'sender_id'      => isset( $from['id'] ) ? (string) $from['id'] : '',
 				'sender_name'    => mb_substr( sanitize_text_field( $sender_name ), 0, 190 ),
@@ -503,9 +547,11 @@ class Uniom_Connect_Inbox {
 	 * @param int    $message_id    Remote message id (used to dedupe the echo).
 	 * @param array  $chat          Optional chat object from the API response.
 	 * @param int    $credential_id Account that sent it (0 = default).
+	 * @param int    $thread_id     Forum topic id (0 = main chat / General).
+	 * @param string $topic_title   Topic name when known.
 	 * @return bool
 	 */
-	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0 ) {
+	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '' ) {
 		global $wpdb;
 
 		$credential_id = (int) $credential_id;
@@ -521,12 +567,20 @@ class Uniom_Connect_Inbox {
 		// Keep the thread's real title/type (customer or group), not the bot name.
 		$thread = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT chat_type, chat_title FROM ' . self::table() . ' WHERE credential_id = %d AND chat_id = %s ORDER BY id DESC LIMIT 1',
+				'SELECT chat_type, chat_title, is_forum FROM ' . self::table() . ' WHERE credential_id = %d AND chat_id = %s ORDER BY id DESC LIMIT 1',
 				$credential_id,
 				(string) $chat_id
 			),
 			ARRAY_A
 		);
+
+		$thread_id = max( 0, (int) $thread_id );
+		$is_forum  = ( ! empty( $thread['is_forum'] ) || ! empty( $chat['is_forum'] ) || $thread_id > 0 ) ? 1 : 0;
+		if ( $thread_id > 0 && '' === $topic_title ) {
+			$topic_title = self::topic_title_for( $credential_id, (string) $chat_id, $thread_id );
+		} elseif ( $thread_id > 0 ) {
+			self::topic_title_remember( $credential_id, (string) $chat_id, $thread_id, $topic_title );
+		}
 
 		$chat_title = '';
 		if ( isset( $chat['title'] ) ) {
@@ -547,6 +601,9 @@ class Uniom_Connect_Inbox {
 				'platform'       => $platform,
 				'chat_id'        => (string) $chat_id,
 				'chat_type'      => $chat_type,
+				'is_forum'       => $is_forum,
+				'thread_id'      => $thread_id,
+				'topic_title'    => mb_substr( sanitize_text_field( $topic_title ), 0, 190 ),
 				'chat_title'     => mb_substr( sanitize_text_field( $chat_title ), 0, 190 ),
 				'sender_id'      => (string) $sender_id,
 				'sender_name'    => mb_substr( sanitize_text_field( (string) $me ), 0, 190 ),
@@ -564,9 +621,87 @@ class Uniom_Connect_Inbox {
 	 * ------------------------------------------------------------------- */
 
 	/**
+	 * Remember a topic name separately from the message table: Telegram sends
+	 * the topic-created service message before the first real chat message, so
+	 * there is often no row yet to carry the title.
+	 *
+	 * @param int    $credential_id Account.
+	 * @param string $chat_id       Chat id.
+	 * @param int    $thread_id     Topic id.
+	 * @param string $title         Topic name.
+	 */
+	private static function topic_title_remember( $credential_id, $chat_id, $thread_id, $title ) {
+		$thread_id = (int) $thread_id;
+		$title     = mb_substr( sanitize_text_field( (string) $title ), 0, 190 );
+		if ( $thread_id <= 0 || '' === $title ) {
+			return;
+		}
+		$map = get_option( self::TOPIC_OPTION, array() );
+		if ( ! is_array( $map ) ) {
+			$map = array();
+		}
+		$map[ (int) $credential_id . '|' . (string) $chat_id . '|' . $thread_id ] = $title;
+		if ( count( $map ) > 500 ) {
+			$map = array_slice( $map, -500, null, true );
+		}
+		update_option( self::TOPIC_OPTION, $map, false );
+	}
+
+	/**
+	 * Latest known name of a forum topic.
+	 *
+	 * @param int    $credential_id Account.
+	 * @param string $chat_id       Chat id.
+	 * @param int    $thread_id     Topic id.
+	 * @return string
+	 */
+	private static function topic_title_for( $credential_id, $chat_id, $thread_id ) {
+		global $wpdb;
+		$thread_id = (int) $thread_id;
+		if ( $thread_id <= 0 ) {
+			return '';
+		}
+
+		$map = get_option( self::TOPIC_OPTION, array() );
+		$key = (int) $credential_id . '|' . (string) $chat_id . '|' . $thread_id;
+		if ( is_array( $map ) && ! empty( $map[ $key ] ) ) {
+			return (string) $map[ $key ];
+		}
+
+		return (string) $wpdb->get_var(
+			$wpdb->prepare(
+				'SELECT topic_title FROM ' . self::table() . " WHERE credential_id = %d AND chat_id = %s AND thread_id = %d AND topic_title <> '' ORDER BY id DESC LIMIT 1",
+				(int) $credential_id,
+				(string) $chat_id,
+				(int) $thread_id
+			)
+		);
+	}
+
+	/**
+	 * Classify a raw chat_type into the three UI groups.
+	 *
+	 * @param string $chat_type Raw Telegram chat type.
+	 * @return string private|group|channel|''
+	 */
+	public static function type_group( $chat_type ) {
+		$chat_type = (string) $chat_type;
+		if ( in_array( $chat_type, array( 'private', 'user' ), true ) ) {
+			return 'private';
+		}
+		if ( in_array( $chat_type, array( 'group', 'supergroup' ), true ) ) {
+			return 'group';
+		}
+		if ( 'channel' === $chat_type ) {
+			return 'channel';
+		}
+		return '';
+	}
+
+	/**
 	 * Thread list (latest message per account + chat) with filters.
 	 *
-	 * @param array $args { credential_id, platform, unread, channels, search, limit }
+	 * @param array $args { credential_id, platform, type, unread, search, limit }
 	 * @return array[]
 	 */
 	public static function threads( $args = array() ) {
@@ -578,8 +713,8 @@ class Uniom_Connect_Inbox {
 			array(
 				'credential_id' => 0,
 				'platform'      => '',
+				'type'          => '',
 				'unread'        => false,
-				'channels'      => true,
 				'search'        => '',
 				'limit'         => 100,
 			)
@@ -596,8 +731,13 @@ class Uniom_Connect_Inbox {
 			$where[]  = 't.platform = %s';
 			$params[] = sanitize_key( (string) $args['platform'] );
 		}
-		if ( empty( $args['channels'] ) ) {
-			$where[] = "t.chat_type <> 'channel'";
+		$type = (string) $args['type'];
+		if ( 'private' === $type ) {
+			$where[] = "t.chat_type IN ('private','user')";
+		} elseif ( 'group' === $type ) {
+			$where[] = "t.chat_type IN ('group','supergroup')";
+		} elseif ( 'channel' === $type ) {
+			$where[] = "t.chat_type = 'channel'";
 		}
 		if ( '' !== (string) $args['search'] ) {
 			$like     = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
@@ -611,7 +751,8 @@ class Uniom_Connect_Inbox {
 		$where_sql = implode( ' AND ', $where );
 		$limit     = max( 1, min( 200, (int) $args['limit'] ) );
 
-		$sql = "SELECT t.credential_id, t.platform, t.chat_id, t.chat_title, t.chat_type,
+		$sql = "SELECT t.credential_id, t.platform, t.chat_id, t.chat_title, t.chat_type, t.is_forum,
+					       (SELECT COUNT(DISTINCT tp.thread_id) FROM {$table} tp WHERE tp.credential_id = t.credential_id AND tp.chat_id = t.chat_id AND tp.thread_id > 0) AS topic_count,
 				       t.text AS last_text, t.created AS last_at, t.direction AS last_dir,
 				       (SELECT COUNT(*) FROM {$table} u WHERE u.credential_id = t.credential_id AND u.chat_id = t.chat_id AND u.is_read = 0 AND u.direction = 'in') AS unread
 				FROM {$table} t
@@ -632,6 +773,9 @@ class Uniom_Connect_Inbox {
 		foreach ( $rows as &$row ) {
 			$id   = (int) $row['credential_id'];
 			$view = isset( $accounts[ $id ] ) ? $accounts[ $id ] : null;
+			$row['topic_count'] = (int) $row['topic_count'];
+			$row['is_forum']    = (int) $row['is_forum'];
+			$row['type_group']  = self::type_group( (string) $row['chat_type'] );
 			if ( ! $row['platform'] && $view ) {
 				$row['platform'] = $view['platform'];
 			}
@@ -648,25 +792,31 @@ class Uniom_Connect_Inbox {
 	}
 
 	/**
-	 * Per-account / per-platform unread counters for the filter bar.
+	 * Filter-bar counters: unread totals plus conversation counts per
+	 * platform and chat type (the numbers shown on the filter chips).
 	 *
-	 * @return array{total_unread:int,platforms:array,accounts:array}
+	 * @return array{total_unread:int,platforms:array,accounts:array,types:array,chat_platforms:array,chat_types:array}
 	 */
 	public static function facets() {
 		global $wpdb;
 		$table = self::table();
 
 		$rows = $wpdb->get_results(
-			"SELECT credential_id, platform,
+			"SELECT credential_id, platform, chat_type,
 			        SUM(CASE WHEN is_read = 0 AND direction = 'in' THEN 1 ELSE 0 END) AS unread
 			 FROM {$table}
-			 GROUP BY credential_id, platform",
+			 GROUP BY credential_id, platform, chat_type",
 			ARRAY_A
 		);
 
 		$accounts  = Uniom_Connect_Accounts::views();
 		$platforms = array();
 		$by_acc    = array();
+		$types     = array(
+			'private' => 0,
+			'group'   => 0,
+			'channel' => 0,
+		);
 		$total     = 0;
 
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
@@ -679,35 +829,146 @@ class Uniom_Connect_Inbox {
 			if ( $slug ) {
 				$platforms[ $slug ] = isset( $platforms[ $slug ] ) ? $platforms[ $slug ] + $count : $count;
 			}
+			$type = self::type_group( (string) $row['chat_type'] );
+			if ( $type ) {
+				$types[ $type ] += $count;
+			}
 			$by_acc[ $id ] = isset( $by_acc[ $id ] ) ? $by_acc[ $id ] + $count : $count;
 			$total        += $count;
 		}
 
+		// Conversation counts per platform/type for the chip numbers.
+		$chat_rows = $wpdb->get_results(
+			"SELECT credential_id, platform, chat_type, COUNT(*) AS chats
+			 FROM ( SELECT credential_id, chat_id, MAX(platform) AS platform, MAX(chat_type) AS chat_type
+			        FROM {$table} GROUP BY credential_id, chat_id ) d
+			 GROUP BY credential_id, platform, chat_type",
+			ARRAY_A
+		);
+
+		$chat_platforms = array();
+		$chat_types     = array(
+			'private' => 0,
+			'group'   => 0,
+			'channel' => 0,
+		);
+		foreach ( is_array( $chat_rows ) ? $chat_rows : array() as $row ) {
+			$chats = (int) $row['chats'];
+			$id    = (int) $row['credential_id'];
+			$slug  = (string) $row['platform'];
+			if ( ! $slug && isset( $accounts[ $id ] ) ) {
+				$slug = $accounts[ $id ]['platform'];
+			}
+			if ( $slug ) {
+				$chat_platforms[ $slug ] = isset( $chat_platforms[ $slug ] ) ? $chat_platforms[ $slug ] + $chats : $chats;
+			}
+			$type = self::type_group( (string) $row['chat_type'] );
+			if ( $type ) {
+				$chat_types[ $type ] += $chats;
+			}
+		}
+
 		return array(
-			'total_unread' => $total,
-			'platforms'    => $platforms,
-			'accounts'     => $by_acc,
+			'total_unread'   => $total,
+			'platforms'      => $platforms,
+			'accounts'       => $by_acc,
+			'types'          => $types,
+			'chat_platforms' => $chat_platforms,
+			'chat_types'     => $chat_types,
 		);
 	}
 
 	/**
-	 * One account's chat messages.
+	 * Forum topics for one chat (thread_id 0 = General / non-topic messages).
 	 *
 	 * @param int    $credential_id Account.
 	 * @param string $chat_id       Chat id.
-	 * @param int    $limit         Max messages.
 	 * @return array[]
 	 */
-	public static function messages( $credential_id, $chat_id, $limit = 50 ) {
+	public static function topics( $credential_id, $chat_id ) {
 		global $wpdb;
 		$table = self::table();
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE credential_id = %d AND chat_id = %s ORDER BY id DESC LIMIT %d",
+				"SELECT t.thread_id, t.text AS last_text, t.created AS last_at, t.direction AS last_dir,
+				        (SELECT MAX(NULLIF(x.topic_title, '')) FROM {$table} x WHERE x.credential_id = t.credential_id AND x.chat_id = t.chat_id AND x.thread_id = t.thread_id) AS topic_title,
+				        (SELECT COUNT(*) FROM {$table} u WHERE u.credential_id = t.credential_id AND u.chat_id = t.chat_id AND u.thread_id = t.thread_id AND u.is_read = 0 AND u.direction = 'in') AS unread,
+				        (SELECT COUNT(*) FROM {$table} c WHERE c.credential_id = t.credential_id AND c.chat_id = t.chat_id AND c.thread_id = t.thread_id) AS total
+				 FROM {$table} t
+				 JOIN (SELECT thread_id, MAX(id) AS max_id FROM {$table} WHERE credential_id = %d AND chat_id = %s GROUP BY thread_id) m
+				   ON m.max_id = t.id
+				 ORDER BY CASE WHEN t.thread_id = 0 THEN 0 ELSE 1 END, m.max_id DESC",
 				(int) $credential_id,
-				(string) $chat_id,
-				(int) $limit
+				(string) $chat_id
+			),
+			ARRAY_A
+		);
+
+		$topics = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$topics[] = array(
+				'thread_id'  => (int) $row['thread_id'],
+				'title'      => (string) $row['topic_title'],
+				'unread'     => (int) $row['unread'],
+				'total'      => (int) $row['total'],
+				'last_text'  => (string) $row['last_text'],
+				'last_at'    => (string) $row['last_at'],
+				'last_dir'   => (string) $row['last_dir'],
+			);
+		}
+		return $topics;
+	}
+
+	/**
+	 * Latest known metadata for one chat.
+	 *
+	 * @param int    $credential_id Account.
+	 * @param string $chat_id       Chat id.
+	 * @return array{chat_type:string,chat_title:string,is_forum:int}
+	 */
+	public static function chat_meta( $credential_id, $chat_id ) {
+		global $wpdb;
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT chat_type, chat_title, is_forum FROM ' . self::table() . ' WHERE credential_id = %d AND chat_id = %s ORDER BY id DESC LIMIT 1',
+				(int) $credential_id,
+				(string) $chat_id
+			),
+			ARRAY_A
+		);
+		return array(
+			'chat_type'  => $row ? (string) $row['chat_type'] : '',
+			'chat_title' => $row ? (string) $row['chat_title'] : '',
+			'is_forum'   => $row ? (int) $row['is_forum'] : 0,
+		);
+	}
+
+	/**
+	 * One account's chat messages, optionally inside one forum topic.
+	 *
+	 * @param int      $credential_id Account.
+	 * @param string   $chat_id       Chat id.
+	 * @param int      $limit         Max messages.
+	 * @param int|null $thread_id     Topic id, or null for the whole chat.
+	 * @return array[]
+	 */
+	public static function messages( $credential_id, $chat_id, $limit = 50, $thread_id = null ) {
+		global $wpdb;
+		$table = self::table();
+
+		$where  = 'credential_id = %d AND chat_id = %s';
+		$params = array( (int) $credential_id, (string) $chat_id );
+		if ( null !== $thread_id ) {
+			$where   .= ' AND thread_id = %d';
+			$params[] = (int) $thread_id;
+		}
+		$params[] = (int) $limit;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$params
 			),
 			ARRAY_A
 		);
@@ -715,20 +976,25 @@ class Uniom_Connect_Inbox {
 	}
 
 	/**
-	 * Mark one account's chat read.
+	 * Mark one account's chat (or one topic) read.
 	 *
-	 * @param int    $credential_id Account.
-	 * @param string $chat_id       Chat id.
+	 * @param int      $credential_id Account.
+	 * @param string   $chat_id       Chat id.
+	 * @param int|null $thread_id     Topic id, or null for the whole chat.
 	 */
-	public static function mark_read( $credential_id, $chat_id ) {
+	public static function mark_read( $credential_id, $chat_id, $thread_id = null ) {
 		global $wpdb;
+		$where = array(
+			'credential_id' => (int) $credential_id,
+			'chat_id'       => (string) $chat_id,
+		);
+		if ( null !== $thread_id ) {
+			$where['thread_id'] = (int) $thread_id;
+		}
 		$wpdb->update(
 			self::table(),
 			array( 'is_read' => 1 ),
-			array(
-				'credential_id' => (int) $credential_id,
-				'chat_id'       => (string) $chat_id,
-			)
+			$where
 		);
 	}
 

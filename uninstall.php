@@ -23,6 +23,7 @@ function unium_connect_purge_site() {
 	delete_option( 'unium_connect_updates_offset' );
 	delete_option( 'unium_connect_webhook_path' );
 	delete_option( 'unium_connect_db_version' );
+	delete_option( 'unium_connect_topic_titles' );
 	// One offset per linked account.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'unium_connect_updates_offset_%'" );

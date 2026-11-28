@@ -951,3 +951,51 @@ msgstr "به‌روزرسانی"
 
 msgid "Every account with a key also feeds the Inbox. “Sending from this” is the account that WooCommerce alerts and channel posts use."
 msgstr "هر حسابی که کلید داشته باشد در صندوق ورودی هم دیده می‌شود. «ارسال از این حساب» یعنی حسابی که اطلاع‌رسانی‌های ووکامرس و پست‌های کانال با آن ارسال می‌شوند."
+
+msgid "Receiving: instant"
+msgstr "دریافت: فوری"
+
+msgid "Receiving: every minute"
+msgstr "دریافت: هر دقیقه"
+
+msgid "Receiving settings"
+msgstr "تنظیمات دریافت"
+
+msgid "Filter by chat type"
+msgstr "فیلتر بر اساس نوع گفت‌وگو"
+
+msgid "All"
+msgstr "همه"
+
+msgid "Private"
+msgstr "شخصی"
+
+msgid "Groups"
+msgstr "گروه‌ها"
+
+msgid "Channels"
+msgstr "کانال‌ها"
+
+msgid "All messages"
+msgstr "همهٔ پیام‌ها"
+
+msgid "General"
+msgstr "عمومی"
+
+msgid "Topic #"
+msgstr "موضوع #"
+
+msgid "1 topic"
+msgstr "۱ موضوع"
+
+msgid "%d topics"
+msgstr "%d موضوع"
+
+msgid "Pick a topic to reply."
+msgstr "برای پاسخ، یک موضوع انتخاب کنید."
+
+msgid "This is a channel — reply from the messenger app."
+msgstr "این یک کانال است — پاسخ را از خود پیام‌رسان بفرستید."
+
+msgid "You"
+msgstr "شما"

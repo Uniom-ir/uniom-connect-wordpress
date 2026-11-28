@@ -882,6 +882,7 @@ class Uniom_Connect_Settings {
 
 		delete_option( self::SECRET_OPTION );
 		delete_option( 'unium_connect_updates_offset' );
+		delete_option( 'unium_connect_topic_titles' );
 		$wpdb->query(
 			"DELETE FROM {$wpdb->options} WHERE option_name LIKE 'unium_connect_updates_offset_%'"
 		);

@@ -4,7 +4,7 @@ Tags: notifications, telegram, eitaa, bale, woocommerce, rtl, iran, messenger
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,13 @@ These live in the wordpress.org SVN `assets/` folder (screenshot-1.png … scree
 11. Setup wizard — connection step with phone login, PAT and API-key options (Persian, RTL)
 
 == Changelog ==
+
+= 2.3.0 =
+* New: redesigned Inbox — chat-type icons and filters (private, groups, channels), account and messenger filters in one toolbar, unread-only view and search
+* New: Telegram forum topics (subgroups) — pick a topic, read its messages and reply into the right topic; “All messages” shows the whole group
+* New: “Receiving replies” settings moved to Advanced; the Inbox shows the current receive mode with a link to change it
+* Improved: channels are read-only in the Inbox (post from the messenger app); accounts without an API key show a clear notice
+* Improved: taller message panel, friendlier empty states and Persian translations for the new Inbox
 
 = 2.2.0 =
 * New: one inbox for every linked account — filter by account or messenger and see unread counts per account

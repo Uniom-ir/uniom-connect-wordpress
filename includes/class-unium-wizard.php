@@ -869,7 +869,7 @@ class Uniom_Connect_Wizard {
                         'credential_id' => isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0,
                         'platform'      => isset( $_POST['platform'] ) ? sanitize_key( wp_unslash( $_POST['platform'] ) ) : '',
                         'unread'        => ! empty( $_POST['unread'] ),
-                        'channels'      => ! empty( $_POST['channels'] ),
+                        'type'          => isset( $_POST['type'] ) ? sanitize_key( wp_unslash( $_POST['type'] ) ) : '',
                         'search'        => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
                 );
 
@@ -895,12 +895,33 @@ class Uniom_Connect_Wizard {
                         wp_send_json_error( array( 'message' => __( 'No chat selected.', 'uniom-connect' ) ) );
                 }
 
-                $messages = Uniom_Connect_Inbox::messages( $credential_id, $chat_id );
-                Uniom_Connect_Inbox::mark_read( $credential_id, $chat_id );
+                $thread_id = null;
+                        if ( isset( $_POST['thread_id'] ) && '' !== $_POST['thread_id'] ) {
+                                $thread_id = max( 0, (int) $_POST['thread_id'] );
+                        }
+
+                        $meta     = Uniom_Connect_Inbox::chat_meta( $credential_id, $chat_id );
+                        $topics   = Uniom_Connect_Inbox::topics( $credential_id, $chat_id );
+                        $messages = Uniom_Connect_Inbox::messages( $credential_id, $chat_id, 50, $thread_id );
+
+                        // A forum chat with topics: read only the topic the admin opened.
+                        $has_topic_rail = count( $topics ) > 1 || ( $topics && (int) $topics[0]['thread_id'] > 0 );
+                        if ( null !== $thread_id ) {
+                                Uniom_Connect_Inbox::mark_read( $credential_id, $chat_id, $thread_id );
+                        } elseif ( ! $has_topic_rail ) {
+                                Uniom_Connect_Inbox::mark_read( $credential_id, $chat_id );
+                        }
+                        if ( $has_topic_rail ) {
+                                $topics = Uniom_Connect_Inbox::topics( $credential_id, $chat_id );
+                        }
+
+                        $meta['type_group'] = Uniom_Connect_Inbox::type_group( $meta['chat_type'] );
 
                 wp_send_json_success(
                         array(
                                 'messages' => $messages,
+                                        'topics'   => $topics,
+                                        'chat'     => $meta,
                                 'unread'   => Uniom_Connect_Inbox::unread_count(),
                         )
                 );
@@ -925,7 +946,18 @@ class Uniom_Connect_Wizard {
                         wp_send_json_error( array( 'message' => __( 'This account has no API key. Enable it on the Accounts tab.', 'uniom-connect' ) ) );
                 }
 
-                $result = $api->send_message( $chat_id, $text );
+                $thread_id = null;
+                if ( isset( $_POST['thread_id'] ) && '' !== $_POST['thread_id'] ) {
+                        $thread_id = max( 0, (int) $_POST['thread_id'] );
+                }
+
+                $meta = Uniom_Connect_Inbox::chat_meta( $credential_id, $chat_id );
+                if ( 'channel' === Uniom_Connect_Inbox::type_group( $meta['chat_type'] ) ) {
+                        wp_send_json_error( array( 'message' => __( 'Channels are read-only here — post from the messenger app.', 'uniom-connect' ) ) );
+                }
+
+                $extra  = ( null !== $thread_id && $thread_id > 0 ) ? array( 'message_thread_id' => $thread_id ) : array();
+                $result = $api->send_message( $chat_id, $text, $extra );
                 if ( is_wp_error( $result ) ) {
                         wp_send_json_error( array( 'message' => $result->get_error_message() ) );
                 }
@@ -936,7 +968,8 @@ class Uniom_Connect_Wizard {
                         $text,
                         isset( $result['message_id'] ) ? (int) $result['message_id'] : 0,
                         $sent_chat,
-                        $credential_id
+                        $credential_id,
+                        isset( $result['message_thread_id'] ) ? (int) $result['message_thread_id'] : ( null !== $thread_id ? $thread_id : 0 )
                 );
                 wp_send_json_success( array( 'message' => __( 'Sent.', 'uniom-connect' ) ) );
         }
