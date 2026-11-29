@@ -782,16 +782,27 @@
                                 page: Logs.page
                         }).done(function (d) {
                                 var rows = '';
+                                var kindLabels = {
+                                        customer: i18n.kindCustomer || 'Customer',
+                                        group: i18n.kindGroup || 'Group',
+                                        channel: i18n.kindChannel || 'Channel',
+                                        private: i18n.typePrivate || 'Private'
+                                };
                                 $.each(d.items, function (i, r) {
                                         var retry = (r.status === 'failed' || r.status === 'retrying') && r.queue_id
                                                 ? ' <button type="button" class="button button-small" data-retry="' + r.queue_id + '">' + esc(i18n.btnRetry || 'Retry') + '</button>'
                                                 : '';
                                         var statusLabel = r.status === 'sent' ? (i18n.statusSent || 'sent') : r.status;
+                                        var toCell = '<td class="uniom-log-to">' +
+                                                '<span class="uniom-to-name">' + esc(r.to_label || r.chat_label || r.chat_id) + '</span>' +
+                                                (r.to_kind ? '<span class="uniom-to-kind">' + esc(kindLabels[r.to_kind] || r.to_kind) + '</span>' : '') +
+                                                (r.to_detail ? '<span class="uniom-to-id" dir="ltr">' + esc(r.to_detail) + '</span>' : '') +
+                                                '</td>';
                                         rows +=
                                                 '<tr>' +
                                                 '<td class="uniom-log-time">' + esc(r.created) + '</td>' +
                                                 '<td>' + esc(r.event) + '</td>' +
-                                                '<td style="direction:ltr">' + esc(r.chat_label || r.chat_id) + '</td>' +
+                                                toCell +
                                                 '<td><span class="uniom-status uniom-status-' + esc(r.status) + '">' + esc(statusLabel) + '</span></td>' +
                                                 '<td class="uniom-log-text" data-toggle>' + esc(r.text) + '</td>' +
                                                 '<td>' + retry + '</td>' +
@@ -839,6 +850,10 @@
                 syncing: false,
                 searchTimer: null,
                 mode: String(Ajax.inboxMode || 'poll'),
+                showAccount: Ajax.showAccount === true || Ajax.showAccount === 1 || Ajax.showAccount === '1',
+                siteToday: String(Ajax.siteToday || ''),
+                siteYear: Number(Ajax.siteYear || 0),
+                locale: String(Ajax.locale || ''),
 
                 filters: {
                         credential_id: 0,
@@ -995,13 +1010,53 @@
                         if (Inbox.activeThread) { Inbox.openThread(Inbox.activeThread, true); }
                 },
 
+                /** Split a stored 'Y-m-d H:i:s' wall-clock value (site timezone). */
+                parseWall: function (raw) {
+                        var m = String(raw || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+                        if (!m) { return null; }
+                        return { key: m[1] + '-' + m[2] + '-' + m[3], y: +m[1], mo: +m[2], d: +m[3], h: m[4], mi: m[5] };
+                },
+
+                pad2: function (n) { return (n < 10 ? '0' : '') + n; },
+
+                localToday: function () {
+                        var n = new Date();
+                        return n.getFullYear() + '-' + Inbox.pad2(n.getMonth() + 1) + '-' + Inbox.pad2(n.getDate());
+                },
+
+                /** "Today" / "Yesterday" / date; year only when it is not this year. */
+                dayLabel: function (raw) {
+                        var p = Inbox.parseWall(raw);
+                        if (!p) { return String(raw || ''); }
+                        var today = Inbox.siteToday || Inbox.localToday();
+                        if (p.key === today) { return i18n.today || 'Today'; }
+                        var t = Inbox.parseWall(today);
+                        if (t) {
+                                var y = new Date(t.y, t.mo - 1, t.d);
+                                y.setDate(y.getDate() - 1);
+                                var yk = y.getFullYear() + '-' + Inbox.pad2(y.getMonth() + 1) + '-' + Inbox.pad2(y.getDate());
+                                if (p.key === yk) { return i18n.yesterday || 'Yesterday'; }
+                        }
+                        var year = Inbox.siteYear || new Date().getFullYear();
+                        var opts = { day: 'numeric', month: 'long' };
+                        if (p.y !== year) { opts.year = 'numeric'; }
+                        return new Date(p.y, p.mo - 1, p.d).toLocaleDateString(Inbox.locale || undefined, opts);
+                },
+
+                /** HH:MM — messenger style, no seconds. */
+                clockTime: function (raw) {
+                        var p = Inbox.parseWall(raw);
+                        if (!p) { return String(raw || ''); }
+                        return new Date(p.y, p.mo - 1, p.d, +p.h, +p.mi)
+                                .toLocaleTimeString(Inbox.locale ? [Inbox.locale] : [], { hour: '2-digit', minute: '2-digit', hour12: false });
+                },
+
                 when: function (raw) {
                         if (!raw) { return ''; }
-                        var d = new Date(String(raw).replace(' ', 'T'));
-                        if (isNaN(d.getTime())) { return String(raw); }
-                        return d.toDateString() === new Date().toDateString()
-                                ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                                : d.toLocaleDateString();
+                        var p = Inbox.parseWall(raw);
+                        if (!p) { return String(raw); }
+                        var today = Inbox.siteToday || Inbox.localToday();
+                        return p.key === today ? Inbox.clockTime(raw) : Inbox.dayLabel(raw);
                 },
 
                 typeLabel: function (group) {
@@ -1130,22 +1185,23 @@
                                                 $side.append($('<span class="uniom-topic-pill">').text(Inbox.topicCountLabel(t.topic_count)));
                                         }
 
+                                        var $main = $('<span class="uniom-thread-main">').append(
+                                                        $('<span class="uniom-thread-head">').append(
+                                                                $('<strong class="uniom-thread-title">').text(t.chat_title || t.chat_id)
+                                                        )
+                                                );
+                                        var accountLine = Inbox.showAccount ? (t.account_label || t.platform_label || '') : '';
+                                        if (accountLine) {
+                                                $main.append($('<span class="uniom-thread-sub">').text(accountLine));
+                                        }
+                                        $main.append($('<span class="uniom-inbox-preview">').text((t.last_dir === 'out' ? (i18n.you || 'You') + ': ' : '') + (t.last_text || '')));
+
                                         var $btn = $('<button type="button" class="uniom-inbox-thread-btn">')
                                                 .toggleClass('is-active', Inbox.isActive(t))
                                                 .attr('aria-pressed', Inbox.isActive(t) ? 'true' : 'false')
                                                 .attr('data-chat', t.chat_id)
                                                 .attr('data-credential', t.credential_id)
-                                                .append(
-                                                        $avatar,
-                                                        $('<span class="uniom-thread-main">').append(
-                                                                $('<span class="uniom-thread-head">').append(
-                                                                        $('<strong class="uniom-thread-title">').text(t.chat_title || t.chat_id)
-                                                                ),
-                                                                $('<span class="uniom-thread-sub">').text([t.platform_label, t.account_label].filter(Boolean).join(' · ')),
-                                                                $('<span class="uniom-inbox-preview">').text((t.last_dir === 'out' ? (i18n.you || 'You') + ': ' : '') + (t.last_text || ''))
-                                                        ),
-                                                        $side
-                                                );
+                                                .append($avatar, $main, $side);
                                         if (t.account_missing) {
                                                 $btn.addClass('is-offline').attr('title', i18n.acctNoKey || 'This account has no API key — replies are disabled.');
                                         }
@@ -1208,12 +1264,16 @@
 
                                 var $view = $('#uniom-thread-view').empty();
 
+                                var convSub = Inbox.showAccount ? (thread.account_label || thread.platform_label || '') : '';
+                                var $titleWrap = $('<div class="uniom-conv-title">').append(
+                                        $('<strong>').text(thread.chat_title || thread.chat_id)
+                                );
+                                if (convSub) {
+                                        $titleWrap.append($('<span class="uniom-conv-sub">').text(convSub));
+                                }
                                 $view.append(
                                         $('<div class="uniom-conv-head">').append(
-                                                $('<div class="uniom-conv-title">').append(
-                                                        $('<strong>').text(thread.chat_title || thread.chat_id),
-                                                        $('<span class="uniom-conv-sub">').text([Inbox.typeLabel(thread.type_group), thread.platform_label, thread.account_label].filter(Boolean).join(' · '))
-                                                ),
+                                                $titleWrap,
                                                 $('<span class="uniom-conv-type">').addClass('type-' + thread.type_group).attr('title', Inbox.typeLabel(thread.type_group)).attr('aria-label', Inbox.typeLabel(thread.type_group))
                                         )
                                 );
@@ -1253,16 +1313,22 @@
                                         $msgs.append('<p class="uniom-inbox-nothing">' + esc(i18n.noMessages || 'No messages yet.') + '</p>');
                                 }
                                 var lastSender = null;
+                                var lastDay = '';
                                 $.each(msgs, function (i, m) {
                                         var isOut = m.direction === 'out';
-                                        var metaText = m.created;
+                                        var parsed = Inbox.parseWall(m.created);
+                                        if (parsed && parsed.key !== lastDay) {
+                                                $msgs.append($('<div class="uniom-day-sep">').append($('<span>').text(Inbox.dayLabel(m.created))));
+                                                lastDay = parsed.key;
+                                        }
+                                        var metaText = Inbox.clockTime(m.created);
                                         if (!isOut) {
                                                 var who = m.sender_name || m.sender_username || m.sender_id || '';
                                                 if (m.chat_type === 'private') {
                                                         who = '';
                                                 }
                                                 if (who && who !== lastSender) {
-                                                        metaText = who + ' · ' + m.created;
+                                                        metaText = who + ' · ' + Inbox.clockTime(m.created);
                                                 }
                                                 lastSender = who;
                                         } else {
@@ -1373,6 +1439,7 @@
                                         parse_mode: $('[name="parse_mode"]').val(),
                                         disable_preview: $('input[name="disable_preview"]').is(':checked') ? 1 : 0,
                                         queue_enabled: $('input[name="queue_enabled"]').is(':checked') ? 1 : 0,
+                                        inbox_show_account: $('input[name="inbox_show_account"]').is(':checked') ? 1 : 0,
                                         delete_data_on_uninstall: $('input[name="delete_data_on_uninstall"]').is(':checked') ? 1 : 0,
                                         api_base: $('[name="api_base"]').val()
                                 };

@@ -90,6 +90,7 @@ class Uniom_Connect_Settings {
 			'inbox_enabled'       => true,
 			'inbox_mode'          => 'poll',  // poll|webhook.
 			'inbox_self_updates'  => true,    // include messages sent from the account's other devices.
+			'inbox_show_account'  => true,    // show platform + account line under conversations.
 			'webhook_secret'      => '',
 			'send_on_error'       => false,   // when true, critical errors notify admins.
 			'delete_data_on_uninstall' => false, // wipe tables/options when the plugin is deleted.
@@ -936,6 +937,9 @@ class Uniom_Connect_Settings {
 		}
 		if ( isset( $input['inbox_self_updates'] ) ) {
 			$clean['inbox_self_updates'] = (bool) $input['inbox_self_updates'];
+		}
+		if ( isset( $input['inbox_show_account'] ) ) {
+			$clean['inbox_show_account'] = (bool) $input['inbox_show_account'];
 		}
 		if ( isset( $input['api_base'] ) ) {
 			$base = esc_url_raw( trim( (string) $input['api_base'] ) );

@@ -163,6 +163,9 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
         font-weight: 700;
 }
 
+/* The tab counter shares the deep blue of the receive-mode pill. */
+.uniom-tabs .nav-tab .uniom-badge-unread { background: #1e40af; }
+
 .uniom-content {
         background: var(--uniom-bg);
         border: 1px solid var(--uniom-line);
@@ -1128,6 +1131,19 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
 
 .uniom-msg-meta { display: block; font-size: 10.5px; opacity: .7; margin-top: 4px; }
 
+/* Messenger-style day divider before each day's messages. */
+.uniom-day-sep {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 8px 2px 2px;
+        color: var(--uniom-muted);
+        font-size: 11.5px;
+        font-weight: 600;
+}
+.uniom-day-sep::before,
+.uniom-day-sep::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--uniom-line); }
+
 /* Topic label prepended to a message shown in the "All messages" view. */
 .uniom-msg-topic {
         display: inline-block;
@@ -1285,6 +1301,21 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
 .uniom-log-text.is-open { white-space: pre-wrap; word-break: break-word; }
 
 .uniom-log-time { white-space: nowrap; color: var(--uniom-muted); }
+
+/* "To" column: readable name + kind + raw id. */
+.uniom-log-to { min-width: 140px; }
+.uniom-to-name { display: block; font-weight: 600; }
+.uniom-to-kind {
+        display: inline-block;
+        margin-top: 3px;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, .08);
+        color: #1d4ed8;
+        font-size: 10px;
+        font-weight: 600;
+}
+.uniom-to-id { display: block; margin-top: 2px; color: var(--uniom-muted); font-size: 10.5px; }
 
 .uniom-status {
         font-size: 11px;

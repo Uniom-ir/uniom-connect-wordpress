@@ -176,6 +176,10 @@ class Uniom_Connect_Admin {
                                 'nonce'   => wp_create_nonce( 'uniom_admin' ),
                                 'connected' => Uniom_Connect_Settings::is_connected(),
                                 'inboxMode' => Uniom_Connect_Settings::get( 'inbox_mode', 'poll' ),
+                                'showAccount' => (bool) Uniom_Connect_Settings::get( 'inbox_show_account', true ),
+                                'siteToday' => current_time( 'Y-m-d' ),
+                                'siteYear'  => (int) current_time( 'Y' ),
+                                'locale'    => str_replace( '_', '-', get_user_locale() ),
                                 'logoUrl'   => self::brand_logo_url(),
                                 'icons'     => self::platform_icons(),
                                 'i18n'    => array(
@@ -243,6 +247,11 @@ class Uniom_Connect_Admin {
                                         'pickTopic'     => __( 'Pick a topic to reply.', 'uniom-connect' ),
                                         'channelReadOnly' => __( 'This is a channel — reply from the messenger app.', 'uniom-connect' ),
                                         'you'           => __( 'You', 'uniom-connect' ),
+                                        'today'         => __( 'Today', 'uniom-connect' ),
+                                        'yesterday'     => __( 'Yesterday', 'uniom-connect' ),
+                                        'kindCustomer'  => __( 'Customer', 'uniom-connect' ),
+                                        'kindGroup'     => __( 'Group', 'uniom-connect' ),
+                                        'kindChannel'   => __( 'Channel', 'uniom-connect' ),
                                 ),
                         )
                 );
@@ -821,6 +830,17 @@ class Uniom_Connect_Admin {
                                 <p class="uniom-hint"><?php esc_html_e( 'Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically.', 'uniom-connect' ); ?></p>
                         </section>
 
+                        <section class="uniom-card">
+                                <h2><?php esc_html_e( 'Inbox display', 'uniom-connect' ); ?></h2>
+                                <div class="uniom-field">
+                                        <label class="uniom-check">
+                                                <input type="checkbox" name="inbox_show_account" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_show_account', true ) ); ?>>
+                                                <span><?php esc_html_e( 'Show the messenger and account name under each conversation', 'uniom-connect' ); ?></span>
+                                        </label>
+                                        <p class="uniom-hint"><?php esc_html_e( 'Turn this off if you only care about the message itself — the messenger icon still shows where it came from.', 'uniom-connect' ); ?></p>
+                                </div>
+                        </section>
+
                         <section class="uniom-card uniom-card-danger">
                                 <h2><?php esc_html_e( 'Connection management', 'uniom-connect' ); ?></h2>
                                 <p class="uniom-muted"><?php esc_html_e( 'Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched.', 'uniom-connect' ); ?></p>
@@ -978,11 +998,43 @@ class Uniom_Connect_Admin {
                         )
                 );
 
-                // Attach queue row ids so failed items can be retried.
+                // Attach queue row ids so failed items can be retried, and readable
+                // recipient info so the "To" column makes sense.
                 global $wpdb;
+                $titles = array();
                 foreach ( $result['items'] as &$row ) {
                         $queue_id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . Uniom_Connect_Queue::table() . ' WHERE log_id = %d', $row['id'] ) );
                         $row['queue_id'] = $queue_id ? (int) $queue_id : 0;
+
+                        $chat_id = isset( $row['chat_id'] ) ? (string) $row['chat_id'] : '';
+                        $title   = '';
+                        $ctype   = '';
+                        if ( '' !== $chat_id && 0 !== strpos( $chat_id, '+' ) ) {
+                                $cache_key = (int) $row['credential_id'] . '|' . $chat_id;
+                                if ( ! isset( $titles[ $cache_key ] ) ) {
+                                        $titles[ $cache_key ] = $wpdb->get_row(
+                                                $wpdb->prepare(
+                                                        'SELECT chat_title, chat_type FROM ' . Uniom_Connect_Inbox::table() . " WHERE credential_id = %d AND chat_id = %s AND chat_title <> '' ORDER BY id DESC LIMIT 1",
+                                                        (int) $row['credential_id'],
+                                                        $chat_id
+                                                ),
+                                                ARRAY_A
+                                        );
+                                }
+                                $found = $titles[ $cache_key ];
+                                $title = $found ? (string) $found['chat_title'] : '';
+                                $ctype = $found ? (string) $found['chat_type'] : '';
+                        }
+
+                        if ( '' !== $chat_id && preg_match( '/^\+\d{7,}$/', $chat_id ) ) {
+                                $row['to_label']  = Uniom_Connect_Api::mask_phone( $chat_id );
+                                $row['to_kind']   = 'customer';
+                                $row['to_detail'] = '';
+                        } else {
+                                $row['to_label']  = '' !== $title ? $title : ( ! empty( $row['chat_label'] ) ? $row['chat_label'] : $chat_id );
+                                $row['to_kind']   = in_array( $ctype, array( 'group', 'supergroup' ), true ) ? 'group' : ( 'channel' === $ctype ? 'channel' : 'private' );
+                                $row['to_detail'] = '' !== $title ? $chat_id : '';
+                        }
                 }
                 unset( $row );
 

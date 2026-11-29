@@ -1042,3 +1042,24 @@ msgstr ""
 
 msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
 msgstr ""
+
+msgid "Yesterday"
+msgstr ""
+
+msgid "Customer"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Channel"
+msgstr ""
+
+msgid "Inbox display"
+msgstr ""
+
+msgid "Show the messenger and account name under each conversation"
+msgstr ""
+
+msgid "Turn this off if you only care about the message itself — the messenger icon still shows where it came from."
+msgstr ""

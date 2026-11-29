@@ -407,6 +407,7 @@ class Uniom_Connect_Accounts {
 	public static function filter_label( $view ) {
 		$label = $view['platform_label'];
 		$name  = $view['identity_name'] ? $view['identity_name'] : $view['phone_masked'];
-		return $name ? $label . ' — ' . $name : $label;
+		// Do not repeat the platform name when it is also the account identity.
+		return ( $name && $name !== $label ) ? $label . ' — ' . $name : $label;
 	}
 }

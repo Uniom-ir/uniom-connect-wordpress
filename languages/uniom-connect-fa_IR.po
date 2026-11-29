@@ -999,3 +999,24 @@ msgstr "این یک کانال است — پاسخ را از خود پیام‌�
 
 msgid "You"
 msgstr "شما"
+
+msgid "Yesterday"
+msgstr "دیروز"
+
+msgid "Customer"
+msgstr "مشتری"
+
+msgid "Group"
+msgstr "گروه"
+
+msgid "Channel"
+msgstr "کانال"
+
+msgid "Inbox display"
+msgstr "نمایش اینباکس"
+
+msgid "Show the messenger and account name under each conversation"
+msgstr "نمایش نام پیام‌رسان و حساب زیر هر گفت‌وگو"
+
+msgid "Turn this off if you only care about the message itself — the messenger icon still shows where it came from."
+msgstr "اگر فقط خود پیام برایتان مهم است این گزینه را خاموش کنید — آیکون پیام‌رسان همچنان مبدأ پیام را نشان می‌دهد."
