@@ -1026,10 +1026,13 @@ class Uniom_Connect_Inbox {
 
 	/**
 	 * Prune old inbox rows (daily).
+	 *
+	 * Text rows are small, so they are kept forever by default. Hosts that
+	 * need a limit can set uniom_connect_inbox_retention_days to a day count.
 	 */
 	public static function prune() {
 		global $wpdb;
-		$days = (int) apply_filters( 'uniom_connect_inbox_retention_days', 30 );
+		$days = (int) apply_filters( 'uniom_connect_inbox_retention_days', 0 );
 		if ( $days > 0 ) {
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', wp_date( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
 		}
