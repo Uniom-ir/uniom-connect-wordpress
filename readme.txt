@@ -95,6 +95,14 @@ These live in the wordpress.org SVN `assets/` folder (screenshot-1.png … scree
 
 == Changelog ==
 
+= 2.3.1 =
+* Improved: cleaner conversation lines — the messenger name is not repeated and the type text is gone (the icon shows it)
+* New: Advanced → “Inbox display” toggle to hide the messenger/account line under conversations
+* Improved: messenger-style message times (HH:MM) with a day separator; the year shows only for older messages
+* Improved: the Inbox tab unread counter is now deep blue
+* Fixed: the logs “To” column now shows a readable name, a kind chip (customer/group/channel/private) and the chat id
+* Improved: received message text is now kept forever by default (no 30-day cleanup)
+
 = 2.3.0 =
 * New: redesigned Inbox — chat-type icons and filters (private, groups, channels), account and messenger filters in one toolbar, unread-only view and search
 * New: Telegram forum topics (subgroups) — pick a topic, read its messages and reply into the right topic; “All messages” shows the whole group
