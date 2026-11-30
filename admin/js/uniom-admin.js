@@ -841,8 +841,7 @@
                 searchTimer: null,
                 mode: String(Ajax.inboxMode || 'poll'),
                 showAccount: Ajax.showAccount === true || Ajax.showAccount === 1 || Ajax.showAccount === '1',
-                siteToday: String(Ajax.siteToday || ''),
-                siteYear: Number(Ajax.siteYear || 0),
+                siteOffset: (Ajax.siteOffset === undefined || Ajax.siteOffset === null) ? null : Number(Ajax.siteOffset),
                 locale: String(Ajax.locale || ''),
 
                 filters: {
@@ -1014,20 +1013,34 @@
                         return n.getFullYear() + '-' + Inbox.pad2(n.getMonth() + 1) + '-' + Inbox.pad2(n.getDate());
                 },
 
+                /** Site wall clock, recomputed on every call so "today" rolls over at midnight. */
+                siteNow: function () {
+                        if (Inbox.siteOffset === null) { return null; }
+                        return new Date(Date.now() + Inbox.siteOffset * 1000);
+                },
+
+                todayKey: function () {
+                        var n = Inbox.siteNow();
+                        if (!n) { return Inbox.localToday(); }
+                        return n.getUTCFullYear() + '-' + Inbox.pad2(n.getUTCMonth() + 1) + '-' + Inbox.pad2(n.getUTCDate());
+                },
+
                 /** "Today" / "Yesterday" / date; year only when it is not this year. */
                 dayLabel: function (raw) {
                         var p = Inbox.parseWall(raw);
                         if (!p) { return String(raw || ''); }
-                        var today = Inbox.siteToday || Inbox.localToday();
+                        var today = Inbox.todayKey();
                         if (p.key === today) { return i18n.today || 'Today'; }
-                        var t = Inbox.parseWall(today);
+                        // todayKey is 'Y-m-d' without a clock, so parse it apart.
+                        var t = String(today).match(/^(\d{4})-(\d{2})-(\d{2})/);
                         if (t) {
-                                var y = new Date(t.y, t.mo - 1, t.d);
+                                var y = new Date(+t[1], +t[2] - 1, +t[3]);
                                 y.setDate(y.getDate() - 1);
                                 var yk = y.getFullYear() + '-' + Inbox.pad2(y.getMonth() + 1) + '-' + Inbox.pad2(y.getDate());
                                 if (p.key === yk) { return i18n.yesterday || 'Yesterday'; }
                         }
-                        var year = Inbox.siteYear || new Date().getFullYear();
+                        var siteNow = Inbox.siteNow();
+                        var year = siteNow ? siteNow.getUTCFullYear() : new Date().getFullYear();
                         var opts = { day: 'numeric', month: 'long' };
                         if (p.y !== year) { opts.year = 'numeric'; }
                         return new Date(p.y, p.mo - 1, p.d).toLocaleDateString(Inbox.locale || undefined, opts);
@@ -1045,8 +1058,7 @@
                         if (!raw) { return ''; }
                         var p = Inbox.parseWall(raw);
                         if (!p) { return String(raw); }
-                        var today = Inbox.siteToday || Inbox.localToday();
-                        return p.key === today ? Inbox.clockTime(raw) : Inbox.dayLabel(raw);
+                        return p.key === Inbox.todayKey() ? Inbox.clockTime(raw) : Inbox.dayLabel(raw);
                 },
 
                 typeLabel: function (group) {
@@ -1247,7 +1259,9 @@
 
                                 var rail = Inbox.hasRail(topics);
                                 var last = msgs.length ? msgs[msgs.length - 1] : null;
-                                var key = (thread.topic_id === null ? 'all' : String(thread.topic_id)) + ':' +
+                                // todayKey in the key forces a re-render when the
+                                // clock crosses midnight while the page stays open.
+                                var key = Inbox.todayKey() + ':' + (thread.topic_id === null ? 'all' : String(thread.topic_id)) + ':' +
                                         (last ? String(last.id) + ':' + msgs.length : '0') + ':' + topics.length;
                                 if (silent && key === Inbox.threadKey) { return; }
                                 Inbox.threadKey = key;

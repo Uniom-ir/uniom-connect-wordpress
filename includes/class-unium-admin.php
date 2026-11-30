@@ -177,8 +177,7 @@ class Uniom_Connect_Admin {
                                 'connected' => Uniom_Connect_Settings::is_connected(),
                                 'inboxMode' => Uniom_Connect_Settings::get( 'inbox_mode', 'poll' ),
                                 'showAccount' => (bool) Uniom_Connect_Settings::get( 'inbox_show_account', true ),
-                                'siteToday' => current_time( 'Y-m-d' ),
-                                'siteYear'  => (int) current_time( 'Y' ),
+                                'siteOffset' => (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS,
                                 'locale'    => str_replace( '_', '-', get_user_locale() ),
                                 'logoUrl'   => self::brand_logo_url(),
                                 'icons'     => self::platform_icons(),
@@ -649,12 +648,27 @@ class Uniom_Connect_Admin {
                                                 <button type="button" class="button" id="uniom-inbox-refresh"><?php esc_html_e( 'Refresh', 'uniom-connect' ); ?></button>
                                         </div>
                                         <div class="uniom-inbox-toolbar-row is-secondary">
+                                                <?php $visible_types = Uniom_Connect_Inbox::visible_types(); ?>
+                                                <?php if ( count( $visible_types ) > 1 ) : ?>
                                                 <div class="uniom-inbox-types" id="uniom-inbox-types" role="group" aria-label="<?php esc_attr_e( 'Filter by chat type', 'uniom-connect' ); ?>">
                                                         <button type="button" class="uniom-type-chip is-active" data-type="" aria-pressed="true"><?php esc_html_e( 'All', 'uniom-connect' ); ?></button>
-                                                        <button type="button" class="uniom-type-chip" data-type="private" aria-pressed="false"><span class="uniom-type-glyph is-private" aria-hidden="true"></span><?php esc_html_e( 'Private', 'uniom-connect' ); ?> <span class="uniom-chip-count" data-type-count="private"></span></button>
-                                                        <button type="button" class="uniom-type-chip" data-type="group" aria-pressed="false"><span class="uniom-type-glyph is-group" aria-hidden="true"></span><?php esc_html_e( 'Groups', 'uniom-connect' ); ?> <span class="uniom-chip-count" data-type-count="group"></span></button>
-                                                        <button type="button" class="uniom-type-chip" data-type="channel" aria-pressed="false"><span class="uniom-type-glyph is-channel" aria-hidden="true"></span><?php esc_html_e( 'Channels', 'uniom-connect' ); ?> <span class="uniom-chip-count" data-type-count="channel"></span></button>
+                                                        <?php
+                                                        $type_chips = array(
+                                                                'private' => __( 'Private', 'uniom-connect' ),
+                                                                'group'   => __( 'Groups', 'uniom-connect' ),
+                                                                'channel' => __( 'Channels', 'uniom-connect' ),
+                                                                'bot'     => __( 'Bots', 'uniom-connect' ),
+                                                        );
+                                                        foreach ( $visible_types as $visible_type ) :
+                                                                if ( ! isset( $type_chips[ $visible_type ] ) ) {
+                                                                        continue;
+                                                                }
+                                                                $glyph = 'bot' === $visible_type ? 'private' : $visible_type;
+                                                                ?>
+                                                                <button type="button" class="uniom-type-chip" data-type="<?php echo esc_attr( $visible_type ); ?>" aria-pressed="false"><span class="uniom-type-glyph is-<?php echo esc_attr( $glyph ); ?>" aria-hidden="true"></span><?php echo esc_html( $type_chips[ $visible_type ] ); ?> <span class="uniom-chip-count" data-type-count="<?php echo esc_attr( $visible_type ); ?>"></span></button>
+                                                        <?php endforeach; ?>
                                                 </div>
+                                                <?php endif; ?>
                                                 <div class="uniom-inbox-platforms" id="uniom-inbox-platforms" role="group" aria-label="<?php esc_attr_e( 'Filter by platform', 'uniom-connect' ); ?>">
                                                         <button type="button" class="uniom-chip is-active" data-platform=""><?php esc_html_e( 'All platforms', 'uniom-connect' ); ?></button>
                                                         <?php

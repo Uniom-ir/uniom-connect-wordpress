@@ -501,6 +501,17 @@ class Uniom_Connect_Inbox {
 			$sender_name = trim( (string) $from['first_name'] . ' ' . ( isset( $from['last_name'] ) ? (string) $from['last_name'] : '' ) );
 		}
 
+		$chat_type = isset( $chat['type'] ) ? (string) $chat['type'] : '';
+		if ( 'private' === $chat_type && ! $is_self && ! empty( $from['is_bot'] ) ) {
+			// A DM with another bot is not a customer chat.
+			$chat_type = 'bot';
+		}
+
+		// The messenger timestamp, not the poll time: messages fetched late
+		// (quiet site, sleeping laptop) keep their true order and date.
+		$posted_at = isset( $message['date'] ) ? (int) $message['date'] : 0;
+		$created   = $posted_at > 0 ? wp_date( 'Y-m-d H:i:s', $posted_at ) : current_time( 'mysql' );
+
 		$inserted = $wpdb->insert(
 			self::table(),
 			array(
@@ -509,7 +520,7 @@ class Uniom_Connect_Inbox {
 				'credential_id'  => $credential_id,
 				'platform'       => $platform,
 				'chat_id'        => $chat_id,
-				'chat_type'      => isset( $chat['type'] ) ? (string) $chat['type'] : '',
+				'chat_type'      => $chat_type,
 				'is_forum'       => $is_forum,
 				'thread_id'      => $thread_id,
 				'topic_title'    => mb_substr( sanitize_text_field( $topic_title ), 0, 190 ),
@@ -519,7 +530,7 @@ class Uniom_Connect_Inbox {
 				'sender_username' => mb_substr( sanitize_text_field( isset( $from['username'] ) ? (string) $from['username'] : '' ), 0, 120 ),
 				'direction'      => $is_self ? 'out' : 'in',
 				'text'           => wp_check_invalid_utf8( $text ),
-				'created'        => current_time( 'mysql' ),
+				'created'        => $created,
 				'is_read'        => $is_self ? 1 : 0,
 			)
 		);
@@ -679,10 +690,10 @@ class Uniom_Connect_Inbox {
 	}
 
 	/**
-	 * Classify a raw chat_type into the three UI groups.
+	 * Classify a raw chat_type into the UI groups.
 	 *
 	 * @param string $chat_type Raw Telegram chat type.
-	 * @return string private|group|channel|''
+	 * @return string private|group|channel|bot|''
 	 */
 	public static function type_group( $chat_type ) {
 		$chat_type = (string) $chat_type;
@@ -695,7 +706,45 @@ class Uniom_Connect_Inbox {
 		if ( 'channel' === $chat_type ) {
 			return 'channel';
 		}
+		if ( 'bot' === $chat_type ) {
+			return 'bot';
+		}
 		return '';
+	}
+
+	/**
+	 * Chat types the inbox shows. A shop answers customers in private chats,
+	 * so groups, channels and bots stay in the code but out of the UI until
+	 * a developer opts them back in through this filter.
+	 *
+	 * @return string[] private|group|channel|bot
+	 */
+	public static function visible_types() {
+		$types = apply_filters( 'unium_inbox_visible_types', array( 'private' ) );
+		$types = array_values( array_intersect( array( 'private', 'group', 'channel', 'bot' ), (array) $types ) );
+		return $types ? $types : array( 'private' );
+	}
+
+	/**
+	 * SQL condition matching rows of the given type groups.
+	 *
+	 * @param string[] $groups private|group|channel|bot
+	 * @return string
+	 */
+	private static function type_sql( $groups ) {
+		$map   = array(
+			'private' => "t.chat_type IN ('private','user')",
+			'group'   => "t.chat_type IN ('group','supergroup')",
+			'channel' => "t.chat_type = 'channel'",
+			'bot'     => "t.chat_type = 'bot'",
+		);
+		$parts = array();
+		foreach ( (array) $groups as $group ) {
+			if ( isset( $map[ $group ] ) ) {
+				$parts[] = $map[ $group ];
+			}
+		}
+		return $parts ? '(' . implode( ' OR ', $parts ) . ')' : '1=0';
 	}
 
 	/**
@@ -731,14 +780,12 @@ class Uniom_Connect_Inbox {
 			$where[]  = 't.platform = %s';
 			$params[] = sanitize_key( (string) $args['platform'] );
 		}
-		$type = (string) $args['type'];
-		if ( 'private' === $type ) {
-			$where[] = "t.chat_type IN ('private','user')";
-		} elseif ( 'group' === $type ) {
-			$where[] = "t.chat_type IN ('group','supergroup')";
-		} elseif ( 'channel' === $type ) {
-			$where[] = "t.chat_type = 'channel'";
+		$visible = self::visible_types();
+		$type    = (string) $args['type'];
+		if ( ! in_array( $type, $visible, true ) ) {
+			$type = ''; // Hidden or unknown type → stay on the visible set.
 		}
+		$where[] = self::type_sql( $type ? array( $type ) : $visible );
 		if ( '' !== (string) $args['search'] ) {
 			$like     = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
 			$where[]  = "EXISTS (SELECT 1 FROM {$table} s WHERE s.credential_id = t.credential_id AND s.chat_id = t.chat_id AND (s.text LIKE %s OR s.chat_title LIKE %s OR s.chat_id LIKE %s))";
@@ -810,16 +857,17 @@ class Uniom_Connect_Inbox {
 		);
 
 		$accounts  = Uniom_Connect_Accounts::views();
+		$visible   = self::visible_types();
 		$platforms = array();
 		$by_acc    = array();
-		$types     = array(
-			'private' => 0,
-			'group'   => 0,
-			'channel' => 0,
-		);
+		$types     = array_fill_keys( $visible, 0 );
 		$total     = 0;
 
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			$type = self::type_group( (string) $row['chat_type'] );
+			if ( ! in_array( $type, $visible, true ) ) {
+				continue; // Hidden type → keep it out of every counter.
+			}
 			$count = (int) $row['unread'];
 			$id    = (int) $row['credential_id'];
 			$slug  = (string) $row['platform'];
@@ -829,30 +877,28 @@ class Uniom_Connect_Inbox {
 			if ( $slug ) {
 				$platforms[ $slug ] = isset( $platforms[ $slug ] ) ? $platforms[ $slug ] + $count : $count;
 			}
-			$type = self::type_group( (string) $row['chat_type'] );
-			if ( $type ) {
-				$types[ $type ] += $count;
-			}
+			$types[ $type ] += $count;
 			$by_acc[ $id ] = isset( $by_acc[ $id ] ) ? $by_acc[ $id ] + $count : $count;
 			$total        += $count;
 		}
 
 		// Conversation counts per platform/type for the chip numbers.
 		$chat_rows = $wpdb->get_results(
-			"SELECT credential_id, platform, chat_type, COUNT(*) AS chats
-			 FROM ( SELECT credential_id, chat_id, MAX(platform) AS platform, MAX(chat_type) AS chat_type
-			        FROM {$table} GROUP BY credential_id, chat_id ) d
-			 GROUP BY credential_id, platform, chat_type",
+			"SELECT t.credential_id, t.platform, t.chat_type, COUNT(*) AS chats
+			 FROM {$table} t
+			 JOIN ( SELECT credential_id, chat_id, MAX(id) AS max_id FROM {$table} GROUP BY credential_id, chat_id ) m
+			   ON m.credential_id = t.credential_id AND m.chat_id = t.chat_id AND m.max_id = t.id
+			 GROUP BY t.credential_id, t.platform, t.chat_type",
 			ARRAY_A
 		);
 
 		$chat_platforms = array();
-		$chat_types     = array(
-			'private' => 0,
-			'group'   => 0,
-			'channel' => 0,
-		);
+		$chat_types     = array_fill_keys( $visible, 0 );
 		foreach ( is_array( $chat_rows ) ? $chat_rows : array() as $row ) {
+			$type = self::type_group( (string) $row['chat_type'] );
+			if ( ! in_array( $type, $visible, true ) ) {
+				continue;
+			}
 			$chats = (int) $row['chats'];
 			$id    = (int) $row['credential_id'];
 			$slug  = (string) $row['platform'];
@@ -862,10 +908,7 @@ class Uniom_Connect_Inbox {
 			if ( $slug ) {
 				$chat_platforms[ $slug ] = isset( $chat_platforms[ $slug ] ) ? $chat_platforms[ $slug ] + $chats : $chats;
 			}
-			$type = self::type_group( (string) $row['chat_type'] );
-			if ( $type ) {
-				$chat_types[ $type ] += $chats;
-			}
+			$chat_types[ $type ] += $chats;
 		}
 
 		return array(
@@ -1007,17 +1050,18 @@ class Uniom_Connect_Inbox {
 	 */
 	public static function unread_count( $credential_id = 0, $platform = '' ) {
 		global $wpdb;
-		$where  = array( "is_read = 0", "direction = 'in'" );
+		$where  = array( 't.is_read = 0', "t.direction = 'in'" );
 		$params = array();
 		if ( $credential_id ) {
-			$where[]  = 'credential_id = %d';
+			$where[]  = 't.credential_id = %d';
 			$params[] = (int) $credential_id;
 		}
 		if ( '' !== (string) $platform ) {
-			$where[]  = 'platform = %s';
+			$where[]  = 't.platform = %s';
 			$params[] = sanitize_key( (string) $platform );
 		}
-		$sql = 'SELECT COUNT(*) FROM ' . self::table() . ' WHERE ' . implode( ' AND ', $where );
+		$where[] = self::type_sql( self::visible_types() );
+		$sql     = 'SELECT COUNT(*) FROM ' . self::table() . ' t WHERE ' . implode( ' AND ', $where );
 		if ( $params ) {
 			$sql = $wpdb->prepare( $sql, $params );
 		}
