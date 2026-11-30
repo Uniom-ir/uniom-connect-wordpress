@@ -1302,21 +1302,6 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
 
 .uniom-log-time { white-space: nowrap; color: var(--uniom-muted); }
 
-/* "To" column: readable name + kind + raw id. */
-.uniom-log-to { min-width: 140px; }
-.uniom-to-name { display: block; font-weight: 600; }
-.uniom-to-kind {
-        display: inline-block;
-        margin-top: 3px;
-        padding: 0 6px;
-        border-radius: 999px;
-        background: rgba(37, 99, 235, .08);
-        color: #1d4ed8;
-        font-size: 10px;
-        font-weight: 600;
-}
-.uniom-to-id { display: block; margin-top: 2px; color: var(--uniom-muted); font-size: 10.5px; }
-
 .uniom-status {
         font-size: 11px;
         font-weight: 700;

@@ -249,9 +249,6 @@ class Uniom_Connect_Admin {
                                         'you'           => __( 'You', 'uniom-connect' ),
                                         'today'         => __( 'Today', 'uniom-connect' ),
                                         'yesterday'     => __( 'Yesterday', 'uniom-connect' ),
-                                        'kindCustomer'  => __( 'Customer', 'uniom-connect' ),
-                                        'kindGroup'     => __( 'Group', 'uniom-connect' ),
-                                        'kindChannel'   => __( 'Channel', 'uniom-connect' ),
                                 ),
                         )
                 );
@@ -998,8 +995,8 @@ class Uniom_Connect_Admin {
                         )
                 );
 
-                // Attach queue row ids so failed items can be retried, and readable
-                // recipient info so the "To" column makes sense.
+                // Attach queue row ids so failed items can be retried, and a
+                // readable recipient label so the "To" column makes sense.
                 global $wpdb;
                 $titles = array();
                 foreach ( $result['items'] as &$row ) {
@@ -1008,32 +1005,24 @@ class Uniom_Connect_Admin {
 
                         $chat_id = isset( $row['chat_id'] ) ? (string) $row['chat_id'] : '';
                         $title   = '';
-                        $ctype   = '';
                         if ( '' !== $chat_id && 0 !== strpos( $chat_id, '+' ) ) {
                                 $cache_key = (int) $row['credential_id'] . '|' . $chat_id;
                                 if ( ! isset( $titles[ $cache_key ] ) ) {
-                                        $titles[ $cache_key ] = $wpdb->get_row(
+                                        $titles[ $cache_key ] = $wpdb->get_var(
                                                 $wpdb->prepare(
-                                                        'SELECT chat_title, chat_type FROM ' . Uniom_Connect_Inbox::table() . " WHERE credential_id = %d AND chat_id = %s AND chat_title <> '' ORDER BY id DESC LIMIT 1",
+                                                        'SELECT chat_title FROM ' . Uniom_Connect_Inbox::table() . " WHERE credential_id = %d AND chat_id = %s AND chat_title <> '' ORDER BY id DESC LIMIT 1",
                                                         (int) $row['credential_id'],
                                                         $chat_id
-                                                ),
-                                                ARRAY_A
+                                                )
                                         );
                                 }
-                                $found = $titles[ $cache_key ];
-                                $title = $found ? (string) $found['chat_title'] : '';
-                                $ctype = $found ? (string) $found['chat_type'] : '';
+                                $title = (string) $titles[ $cache_key ];
                         }
 
                         if ( '' !== $chat_id && preg_match( '/^\+\d{7,}$/', $chat_id ) ) {
-                                $row['to_label']  = Uniom_Connect_Api::mask_phone( $chat_id );
-                                $row['to_kind']   = 'customer';
-                                $row['to_detail'] = '';
+                                $row['to_label'] = Uniom_Connect_Api::mask_phone( $chat_id );
                         } else {
-                                $row['to_label']  = '' !== $title ? $title : ( ! empty( $row['chat_label'] ) ? $row['chat_label'] : $chat_id );
-                                $row['to_kind']   = in_array( $ctype, array( 'group', 'supergroup' ), true ) ? 'group' : ( 'channel' === $ctype ? 'channel' : 'private' );
-                                $row['to_detail'] = '' !== $title ? $chat_id : '';
+                                $row['to_label'] = '' !== $title ? $title : ( ! empty( $row['chat_label'] ) ? $row['chat_label'] : $chat_id );
                         }
                 }
                 unset( $row );

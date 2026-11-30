@@ -782,22 +782,12 @@
                                 page: Logs.page
                         }).done(function (d) {
                                 var rows = '';
-                                var kindLabels = {
-                                        customer: i18n.kindCustomer || 'Customer',
-                                        group: i18n.kindGroup || 'Group',
-                                        channel: i18n.kindChannel || 'Channel',
-                                        private: i18n.typePrivate || 'Private'
-                                };
                                 $.each(d.items, function (i, r) {
                                         var retry = (r.status === 'failed' || r.status === 'retrying') && r.queue_id
                                                 ? ' <button type="button" class="button button-small" data-retry="' + r.queue_id + '">' + esc(i18n.btnRetry || 'Retry') + '</button>'
                                                 : '';
                                         var statusLabel = r.status === 'sent' ? (i18n.statusSent || 'sent') : r.status;
-                                        var toCell = '<td class="uniom-log-to">' +
-                                                '<span class="uniom-to-name">' + esc(r.to_label || r.chat_label || r.chat_id) + '</span>' +
-                                                (r.to_kind ? '<span class="uniom-to-kind">' + esc(kindLabels[r.to_kind] || r.to_kind) + '</span>' : '') +
-                                                (r.to_detail ? '<span class="uniom-to-id" dir="ltr">' + esc(r.to_detail) + '</span>' : '') +
-                                                '</td>';
+                                        var toCell = '<td style="direction:ltr;white-space:nowrap">' + esc(r.to_label || r.chat_label || r.chat_id) + '</td>';
                                         rows +=
                                                 '<tr>' +
                                                 '<td class="uniom-log-time">' + esc(r.created) + '</td>' +
