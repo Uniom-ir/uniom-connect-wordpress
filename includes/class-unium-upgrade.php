@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Uniom_Connect_Upgrade {
 
-	const DB_VERSION = 4;
+	const DB_VERSION = 5;
 	const OPTION     = 'unium_connect_db_version';
 
 	/**

@@ -66,6 +66,9 @@ class Uniom_Connect_Inbox {
  sender_username VARCHAR(120) NOT NULL DEFAULT '',
  direction VARCHAR(8) NOT NULL DEFAULT 'in',
  text LONGTEXT NULL,
+ media LONGTEXT NULL,
+ reply_mid BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ reactions LONGTEXT NULL,
  created DATETIME NOT NULL,
  is_read TINYINT(1) NOT NULL DEFAULT 0,
  PRIMARY KEY  (id),
@@ -414,6 +417,9 @@ class Uniom_Connect_Inbox {
 			}
 		}
 
+		$media     = self::extract_media( $message );
+		$reply_mid = isset( $message['reply_to_message']['message_id'] ) ? (int) $message['reply_to_message']['message_id'] : 0;
+
 		$update_id  = isset( $update['update_id'] ) ? (int) $update['update_id'] : 0;
 		$message_id = isset( $message['message_id'] ) ? (int) $message['message_id'] : 0;
 
@@ -484,6 +490,18 @@ class Uniom_Connect_Inbox {
 			);
 		}
 		if ( $exists ) {
+			// The outbound row written at send time may lack the server file
+			// ids; the echo update carries them, so enrich instead of ignoring.
+			if ( $media ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->query(
+					$wpdb->prepare(
+						'UPDATE ' . self::table() . " SET media = %s WHERE id = %d AND ( media IS NULL OR media = '' )",
+						wp_json_encode( $media ),
+						(int) $exists
+					)
+				);
+			}
 			return false;
 		}
 
@@ -549,6 +567,8 @@ class Uniom_Connect_Inbox {
 				'sender_username' => mb_substr( sanitize_text_field( isset( $from['username'] ) ? (string) $from['username'] : '' ), 0, 120 ),
 				'direction'      => $is_self ? 'out' : 'in',
 				'text'           => wp_check_invalid_utf8( $text ),
+				'media'          => $media ? wp_json_encode( $media ) : null,
+				'reply_mid'      => $reply_mid,
 				'created'        => $created,
 				'is_read'        => $is_self ? 1 : 0,
 			)
@@ -585,6 +605,109 @@ class Uniom_Connect_Inbox {
 	}
 
 	/**
+	 * Normalize the media part of a Telegram-shaped message into a small
+	 * JSON-safe array (file ids, sizes, names) the inbox UI can render.
+	 *
+	 * @param array $message Raw message object.
+	 * @return array|null
+	 */
+	public static function extract_media( $message ) {
+		if ( ! is_array( $message ) ) {
+			return null;
+		}
+
+		$s = function ( $v ) {
+			return wp_check_invalid_utf8( (string) $v );
+		};
+		$i = function ( $v ) {
+			return (int) $v;
+		};
+
+		if ( ! empty( $message['photo'] ) && is_array( $message['photo'] ) ) {
+			$sizes = array();
+			foreach ( $message['photo'] as $p ) {
+				if ( ! is_array( $p ) || empty( $p['file_id'] ) ) {
+					continue;
+				}
+				$sizes[] = array(
+					'file_id'        => $s( $p['file_id'] ),
+					'file_unique_id' => isset( $p['file_unique_id'] ) ? $s( $p['file_unique_id'] ) : '',
+					'width'          => isset( $p['width'] ) ? $i( $p['width'] ) : 0,
+					'height'         => isset( $p['height'] ) ? $i( $p['height'] ) : 0,
+					'file_size'      => isset( $p['file_size'] ) ? $i( $p['file_size'] ) : 0,
+				);
+			}
+			if ( $sizes ) {
+				$big = end( $sizes );
+				return array(
+					'kind'      => 'photo',
+					'file_id'   => $big['file_id'],
+					'width'     => $big['width'],
+					'height'    => $big['height'],
+					'file_size' => $big['file_size'],
+					'sizes'     => $sizes,
+				);
+			}
+		}
+
+		$single = array(
+			'voice'      => array( 'duration', 'mime_type', 'file_size' ),
+			'video'      => array( 'duration', 'mime_type', 'file_size', 'width', 'height', 'file_name' ),
+			'video_note' => array( 'duration', 'file_size', 'length' ),
+			'audio'      => array( 'duration', 'mime_type', 'file_size', 'title', 'performer', 'file_name' ),
+			'animation'  => array( 'duration', 'mime_type', 'file_size', 'width', 'height', 'file_name' ),
+			'document'   => array( 'mime_type', 'file_size', 'file_name' ),
+			'sticker'    => array( 'emoji', 'file_size', 'width', 'height' ),
+		);
+		foreach ( $single as $kind => $keys ) {
+			if ( empty( $message[ $kind ] ) || ! is_array( $message[ $kind ] ) || empty( $message[ $kind ]['file_id'] ) ) {
+				continue;
+			}
+			$src   = $message[ $kind ];
+			$media = array(
+				'kind'           => $kind,
+				'file_id'        => $s( $src['file_id'] ),
+				'file_unique_id' => isset( $src['file_unique_id'] ) ? $s( $src['file_unique_id'] ) : '',
+			);
+			foreach ( $keys as $key ) {
+				if ( ! isset( $src[ $key ] ) ) {
+					continue;
+				}
+				$media[ $key ] = in_array( $key, array( 'duration', 'file_size', 'width', 'height', 'length' ), true )
+					? $i( $src[ $key ] )
+					: $s( $src[ $key ] );
+			}
+			if ( 'sticker' === $kind ) {
+				$media['is_animated'] = ! empty( $src['is_animated'] ) ? 1 : 0;
+				$media['is_video']    = ! empty( $src['is_video'] ) ? 1 : 0;
+			}
+			if ( ! empty( $src['thumb']['file_id'] ) ) {
+				$media['thumb'] = $s( $src['thumb']['file_id'] );
+			}
+			return $media;
+		}
+
+		if ( ! empty( $message['location'] ) && is_array( $message['location'] ) ) {
+			return array(
+				'kind'      => 'location',
+				'latitude'  => isset( $message['location']['latitude'] ) ? (float) $message['location']['latitude'] : 0,
+				'longitude' => isset( $message['location']['longitude'] ) ? (float) $message['location']['longitude'] : 0,
+			);
+		}
+
+		if ( ! empty( $message['contact'] ) && is_array( $message['contact'] ) ) {
+			return array(
+				'kind'         => 'contact',
+				'phone_number' => isset( $message['contact']['phone_number'] ) ? $s( $message['contact']['phone_number'] ) : '',
+				'first_name'   => isset( $message['contact']['first_name'] ) ? $s( $message['contact']['first_name'] ) : '',
+				'last_name'    => isset( $message['contact']['last_name'] ) ? $s( $message['contact']['last_name'] ) : '',
+			);
+		}
+
+		return null;
+	}
+
+	/**
 	 * Store an outbound reply (sent from the Inbox UI) so the thread reads correctly.
 	 *
 	 * @param string $chat_id       Target chat.
@@ -594,9 +717,11 @@ class Uniom_Connect_Inbox {
 	 * @param int    $credential_id Account that sent it (0 = default).
 	 * @param int    $thread_id     Forum topic id (0 = main chat / General).
 	 * @param string $topic_title   Topic name when known.
+	 * @param array|null $media     Normalized media (see extract_media).
+	 * @param int        $reply_mid Remote message id this reply quotes.
 	 * @return bool
 	 */
-	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '' ) {
+	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0 ) {
 		global $wpdb;
 
 		$credential_id = (int) $credential_id;
@@ -635,8 +760,36 @@ class Uniom_Connect_Inbox {
 			$chat_title = trim( (string) $chat['first_name'] . ' ' . ( isset( $chat['last_name'] ) ? $chat['last_name'] : '' ) );
 		}
 
-		$chat_type  = ! empty( $thread['chat_type'] ) ? (string) $thread['chat_type'] : ( isset( $chat['type'] ) ? (string) $chat['type'] : 'private' );
-		$chat_title = ! empty( $thread['chat_title'] ) ? (string) $thread['chat_title'] : ( '' !== $chat_title ? $chat_title : (string) $me );
+		// Bridges sometimes echo a channel/group send back as the bot's own
+		// private chat ("DM", type private). The synced directory knows better.
+		$dir_row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT chat_type, title FROM ' . Uniom_Connect_Directory::table() . ' WHERE credential_id = %d AND chat_id = %s LIMIT 1',
+				$credential_id,
+				(string) $chat_id
+			),
+			ARRAY_A
+		);
+
+		$chat_type = ! empty( $thread['chat_type'] ) ? (string) $thread['chat_type'] : '';
+		if ( '' === $chat_type && $dir_row && ! empty( $dir_row['chat_type'] ) ) {
+			$chat_type = (string) $dir_row['chat_type'];
+		}
+		if ( '' === $chat_type ) {
+			$chat_type = isset( $chat['type'] ) ? (string) $chat['type'] : 'private';
+		}
+
+		$title_from_chat = $chat_title;
+		$chat_title      = ! empty( $thread['chat_title'] ) ? (string) $thread['chat_title'] : '';
+		if ( '' === $chat_title ) {
+			$chat_title = '' !== $title_from_chat ? $title_from_chat : '';
+		}
+		if ( '' === $chat_title && $dir_row && ! empty( $dir_row['title'] ) ) {
+			$chat_title = (string) $dir_row['title'];
+		}
+		if ( '' === $chat_title ) {
+			$chat_title = (string) $me;
+		}
 
 		return (bool) $wpdb->insert(
 			self::table(),
@@ -656,6 +809,8 @@ class Uniom_Connect_Inbox {
 				'sender_username' => '',
 				'direction'      => 'out',
 				'text'           => wp_check_invalid_utf8( $text ),
+				'media'          => $media ? wp_json_encode( $media ) : null,
+				'reply_mid'      => (int) $reply_mid,
 				'created'        => current_time( 'mysql' ),
 				'is_read'        => 1,
 			)
@@ -1128,6 +1283,30 @@ class Uniom_Connect_Inbox {
 				(string) $chat_id
 			)
 		);
+
+		// Heal rows saved before the mislabelled bridge echo was ignored.
+		$dir_row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT chat_type, title FROM ' . Uniom_Connect_Directory::table() . ' WHERE credential_id = %d AND chat_id = %s LIMIT 1',
+				(int) $credential_id,
+				(string) $chat_id
+			),
+			ARRAY_A
+		);
+		$dir_type = $dir_row ? (string) $dir_row['chat_type'] : '';
+		$row_type = $row ? (string) $row['chat_type'] : '';
+		if ( in_array( $dir_type, array( 'group', 'supergroup', 'channel' ), true ) ) {
+			if ( ! in_array( $row_type, array( 'group', 'supergroup', 'channel' ), true ) ) {
+				$row = array(
+					'chat_type' => $dir_type,
+					'is_forum'  => $row ? (int) $row['is_forum'] : 0,
+				);
+			}
+			if ( ! empty( $dir_row['title'] ) ) {
+				$title = (string) $dir_row['title'];
+			}
+		}
+
 		if ( '' === $title ) {
 			$title = (string) $wpdb->get_var(
 				$wpdb->prepare(
@@ -1164,8 +1343,25 @@ class Uniom_Connect_Inbox {
 	 * @return array[]
 	 */
 	public static function messages( $credential_id, $chat_id, $limit = 50, $thread_id = null ) {
+		$page = self::messages_page( $credential_id, $chat_id, $thread_id, 0, $limit );
+		return $page['messages'];
+	}
+
+	/**
+	 * One page of messages, newest page first in the UI but returned oldest-first.
+	 * Paging walks backwards with the auto-increment row id as cursor.
+	 *
+	 * @param int      $credential_id Account.
+	 * @param string   $chat_id       Chat id.
+	 * @param int|null $thread_id     Topic id, or null for the whole chat.
+	 * @param int      $before_id     Return rows older than this inbox row id (0 = newest).
+	 * @param int      $limit         Page size (max 100).
+	 * @return array { messages: array[], has_more: bool }
+	 */
+	public static function messages_page( $credential_id, $chat_id, $thread_id = null, $before_id = 0, $limit = 50 ) {
 		global $wpdb;
 		$table = self::table();
+		$limit = min( 100, max( 1, (int) $limit ) );
 
 		$where  = 'credential_id = %d AND chat_id = %s';
 		$params = array( (int) $credential_id, (string) $chat_id );
@@ -1173,16 +1369,157 @@ class Uniom_Connect_Inbox {
 			$where   .= ' AND thread_id = %d';
 			$params[] = (int) $thread_id;
 		}
-		$params[] = (int) $limit;
+		if ( $before_id > 0 ) {
+			$where   .= ' AND id < %d';
+			$params[] = (int) $before_id;
+		}
+		$params[] = $limit + 1;
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$where} ORDER BY created DESC, id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$params
 			),
 			ARRAY_A
 		);
-		return array_reverse( is_array( $rows ) ? $rows : array() );
+		$rows     = is_array( $rows ) ? $rows : array();
+		$has_more = count( $rows ) > $limit;
+		if ( $has_more ) {
+			$rows = array_slice( $rows, 0, $limit );
+		}
+
+		return array(
+			'messages' => array_reverse( $rows ),
+			'has_more' => $has_more,
+		);
+	}
+
+	/**
+	 * Messages around one row id (used to jump to a search hit).
+	 *
+	 * @param int      $credential_id Account.
+	 * @param string   $chat_id       Chat id.
+	 * @param int      $row_id        Inbox row id to center on.
+	 * @param int|null $thread_id     Topic id, or null.
+	 * @param int      $span          Rows to take on each side.
+	 * @return array { messages: array[], has_more: bool, has_newer: bool, focus: int }
+	 */
+	public static function around( $credential_id, $chat_id, $row_id, $thread_id = null, $span = 25 ) {
+		global $wpdb;
+		$table = self::table();
+		$span  = min( 100, max( 1, (int) $span ) );
+
+		$base = 'credential_id = %d AND chat_id = %s';
+		$args = array( (int) $credential_id, (string) $chat_id );
+		if ( null !== $thread_id ) {
+			$base  .= ' AND thread_id = %d';
+			$args[] = (int) $thread_id;
+		}
+
+		$older = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE {$base} AND id <= %d ORDER BY id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array_merge( $args, array( (int) $row_id, $span + 1 ) )
+			),
+			ARRAY_A
+		);
+		$older = is_array( $older ) ? $older : array();
+
+		$newer = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$table} WHERE {$base} AND id > %d ORDER BY id ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				array_merge( $args, array( (int) $row_id, $span + 1 ) )
+			),
+			ARRAY_A
+		);
+		$newer = is_array( $newer ) ? $newer : array();
+
+		$has_more  = count( $older ) > $span;
+		$has_newer = count( $newer ) > $span;
+		if ( $has_more ) {
+			$older = array_slice( $older, 0, $span );
+		}
+		if ( $has_newer ) {
+			$newer = array_slice( $newer, 0, $span );
+		}
+
+		$rows = array_merge( array_reverse( $older ), $newer );
+		return array(
+			'messages'  => $rows,
+			'has_more'  => $has_more,
+			'has_newer' => $has_newer,
+			'focus'     => (int) $row_id,
+		);
+	}
+
+	/**
+	 * Full-text-ish search inside one chat (local table only).
+	 *
+	 * @param int      $credential_id Account.
+	 * @param string   $chat_id       Chat id.
+	 * @param string   $term          Search term.
+	 * @param int|null $thread_id     Topic id, or null.
+	 * @param int      $limit         Max hits.
+	 * @return array[]
+	 */
+	public static function search( $credential_id, $chat_id, $term, $thread_id = null, $limit = 50 ) {
+		global $wpdb;
+		$term = trim( (string) $term );
+		if ( '' === $term ) {
+			return array();
+		}
+		$table  = self::table();
+		$where  = 'credential_id = %d AND chat_id = %s AND text LIKE %s';
+		$params = array( (int) $credential_id, (string) $chat_id, '%' . $wpdb->esc_like( $term ) . '%' );
+		if ( null !== $thread_id ) {
+			$where   .= ' AND thread_id = %d';
+			$params[] = (int) $thread_id;
+		}
+		$params[] = min( 100, max( 1, (int) $limit ) );
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT id, message_id, direction, sender_name, text, created FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$params
+			),
+			ARRAY_A
+		);
+		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * Cache the reaction list fetched via getMessageStates.
+	 *
+	 * @param array $map inbox row id => reactions array.
+	 */
+	public static function set_reactions( $map ) {
+		global $wpdb;
+		foreach ( $map as $row_id => $reactions ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->update(
+				self::table(),
+				array( 'reactions' => wp_json_encode( array_values( (array) $reactions ) ) ),
+				array( 'id' => (int) $row_id )
+			);
+		}
+	}
+
+	/**
+	 * Media cache directory under uploads (served through an AJAX proxy only).
+	 *
+	 * @return string Absolute path with trailing slash.
+	 */
+	public static function media_cache_dir() {
+		$uploads = wp_upload_dir( null, false );
+		$dir     = trailingslashit( $uploads['basedir'] ) . 'uniom-connect-media';
+		if ( ! is_dir( $dir ) ) {
+			wp_mkdir_p( $dir );
+		}
+		if ( ! file_exists( $dir . '/index.php' ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions
+			@file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
+		}
+		return trailingslashit( $dir );
 	}
 
 	/**

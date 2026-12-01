@@ -406,7 +406,8 @@ class Uniom_Connect_Api {
 			),
 			$extra
 		);
-		return $this->call( 'sendMessage', $params, array( 'retry_safe' => false ) );
+		// A slow bridge can need >15s; a timeout here is not retried, so be generous.
+		return $this->call( 'sendMessage', $params, array( 'retry_safe' => false, 'timeout' => 30 ) );
 	}
 
 	/**
@@ -445,6 +446,288 @@ class Uniom_Connect_Api {
 				'chat_id'    => (string) $chat_id,
 				'message_id' => (int) $message_id,
 			)
+		);
+	}
+
+	/**
+	 * Get up-to-date info about a chat (bio, description, pinned message …).
+	 *
+	 * @param string|int $chat_id Chat to inspect.
+	 * @return array|WP_Error
+	 */
+	public function get_chat( $chat_id ) {
+		return $this->call( 'getChat', array( 'chat_id' => (string) $chat_id ), array( 'timeout' => 15, 'retries' => 1, 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * Member count of a group/channel.
+	 *
+	 * @param string|int $chat_id Chat to inspect.
+	 * @return array|WP_Error
+	 */
+	public function get_chat_member_count( $chat_id ) {
+		return $this->call( 'getChatMemberCount', array( 'chat_id' => (string) $chat_id ), array( 'timeout' => 15, 'retries' => 1, 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * Batch message states (Uniom extension): reactions, edits, deletions,
+	 * seen/views capabilities. This endpoint is read-only.
+	 *
+	 * @param array $items List of { chat_id, message_id } pairs (max 100).
+	 * @param array $opts  { include_reactors: bool }
+	 * @return array|WP_Error
+	 */
+	public function get_message_states( $items, $opts = array() ) {
+		$messages = array();
+		foreach ( (array) $items as $item ) {
+			if ( empty( $item['chat_id'] ) || empty( $item['message_id'] ) ) {
+				continue;
+			}
+			$messages[] = (string) $item['chat_id'] . '/' . (string) $item['message_id'];
+		}
+		if ( ! $messages ) {
+			return array();
+		}
+		$params = array( 'messages' => $messages );
+		if ( ! empty( $opts['include_reactors'] ) ) {
+			$params['include_reactors'] = true;
+		}
+		return $this->call( 'getMessageStates', $params, array( 'timeout' => 12, 'retries' => 0, 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * Resolve a file_id to a downloadable path on the API host.
+	 *
+	 * @param string $file_id Remote file id.
+	 * @return array|WP_Error { file_id, file_path, file_size … }
+	 */
+	public function get_file( $file_id ) {
+		return $this->call( 'getFile', array( 'file_id' => (string) $file_id ), array( 'timeout' => 20, 'retries' => 1, 'bypass_circuit' => true ) );
+	}
+
+	/**
+	 * Public download URL for a resolved file path.
+	 *
+	 * @param string $file_path Value from getFile.
+	 * @return string
+	 */
+	public function download_url( $file_path ) {
+		return $this->base_url() . '/file/bot' . $this->api_key . '/' . ltrim( (string) $file_path, '/' );
+	}
+
+	/**
+	 * Download a file to disk (streamed, never kept in memory).
+	 *
+	 * @param string $file_path getFile file_path.
+	 * @param string $dest      Absolute destination path.
+	 * @return true|WP_Error
+	 */
+	public function download_file( $file_path, $dest ) {
+		$response = wp_remote_get(
+			$this->download_url( $file_path ),
+			array(
+				'timeout'     => 60,
+				'redirection' => 2,
+				'stream'      => true,
+				'filename'    => $dest,
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			if ( file_exists( $dest ) ) {
+				@unlink( $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+			return $response;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( $code >= 400 || ! file_exists( $dest ) || 0 === (int) filesize( $dest ) ) {
+			if ( file_exists( $dest ) ) {
+				@unlink( $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			}
+			return new WP_Error( 'uniom_download', sprintf( 'Download failed (HTTP %d).', $code ) );
+		}
+		return true;
+	}
+
+	/**
+	 * Send a media file (multipart upload). cURL streams from disk when
+	 * available; otherwise a raw multipart body is posted.
+	 *
+	 * @param string $method    sendPhoto|sendDocument|sendVideo|sendAudio|sendVoice|sendAnimation|sendSticker.
+	 * @param string $chat_id   Target chat.
+	 * @param string $file_path Local file path.
+	 * @param string $file_name Display filename.
+	 * @param string $mime      MIME type.
+	 * @param array  $fields    Extra Bot API fields (caption, reply_to_message_id …).
+	 * @return array|WP_Error Parsed result.
+	 */
+	public function send_media( $method, $chat_id, $file_path, $file_name, $mime, $fields = array() ) {
+		$this->last_error = null;
+
+		if ( ! $this->api_key && ! $this->credential_id ) {
+			$this->api_key = Uniom_Connect_Settings::get_api_key();
+		}
+		if ( ! $this->api_key ) {
+			return new WP_Error( 'uniom_no_key', __( 'This account has no API key yet. Enable it on the Accounts tab.', 'uniom-connect' ) );
+		}
+		if ( ! is_readable( $file_path ) ) {
+			return new WP_Error( 'uniom_media_missing', __( 'The selected file could not be read.', 'uniom-connect' ) );
+		}
+
+		$method_fields = array(
+			'sendPhoto'     => 'photo',
+			'sendDocument'  => 'document',
+			'sendVideo'     => 'video',
+			'sendAudio'     => 'audio',
+			'sendVoice'     => 'voice',
+			'sendAnimation' => 'animation',
+			'sendSticker'   => 'sticker',
+		);
+		$file_field = isset( $method_fields[ $method ] ) ? $method_fields[ $method ] : 'document';
+
+		$url  = $this->base_url() . '/bot' . $this->api_key . '/' . $method;
+		$post = array( 'chat_id' => (string) $chat_id );
+		foreach ( $fields as $key => $value ) {
+			if ( null === $value || '' === $value || false === $value ) {
+				continue;
+			}
+			$post[ $key ] = true === $value ? 'true' : (string) $value;
+		}
+		if ( '' !== $file_name ) {
+			$post['file_name'] = $file_name;
+		}
+
+		if ( function_exists( 'curl_init' ) && class_exists( 'CURLFile' ) ) {
+			$ch = curl_init( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( ! $ch ) {
+				return new WP_Error( 'uniom_transport', __( 'Could not initialise the upload.', 'uniom-connect' ) );
+			}
+			$body = $post;
+			$body[ $file_field ] = new CURLFile( $file_path, '' !== $mime ? $mime : 'application/octet-stream', '' !== $file_name ? $file_name : 'file' );
+			curl_setopt_array( // phpcs:ignore WordPress.WP.AlternativeFunctions
+				$ch,
+				array(
+					CURLOPT_POST           => true,
+					CURLOPT_POSTFIELDS     => $body,
+					CURLOPT_RETURNTRANSFER => true,
+					CURLOPT_TIMEOUT        => 180,
+					CURLOPT_FOLLOWLOCATION => false,
+					CURLOPT_SSL_VERIFYPEER => true,
+					CURLOPT_SSL_VERIFYHOST => 2,
+				)
+			);
+			$raw  = curl_exec( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$code = (int) curl_getinfo( $ch, CURLINFO_RESPONSE_CODE ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			$err  = curl_error( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			curl_close( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( false === $raw ) {
+				$this->record_call( true );
+				$this->last_error = $err ? $err : __( 'Upload failed.', 'uniom-connect' );
+				return new WP_Error( 'uniom_transport', $this->last_error );
+			}
+		} else {
+			$content = file_get_contents( $file_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( false === $content ) {
+				return new WP_Error( 'uniom_media_missing', __( 'The selected file could not be read.', 'uniom-connect' ) );
+			}
+			$boundary = '----Uniom' . wp_generate_password( 28, false, false );
+			$raw      = '';
+			foreach ( $post as $name => $value ) {
+				$raw .= '--' . $boundary . "\r\n";
+				$raw .= 'Content-Disposition: form-data; name="' . str_replace( '"', '', $name ) . '"' . "\r\n\r\n";
+				$raw .= $value . "\r\n";
+			}
+			$safe_name = str_replace( array( '"', "\r", "\n" ), '', $file_name ? $file_name : 'file' );
+			$raw      .= '--' . $boundary . "\r\n";
+			$raw      .= 'Content-Disposition: form-data; name="' . $file_field . '"; filename="' . $safe_name . '"' . "\r\n";
+			$raw      .= 'Content-Type: ' . ( '' !== $mime ? $mime : 'application/octet-stream' ) . "\r\n\r\n";
+			$raw      .= $content . "\r\n--" . $boundary . "--\r\n";
+
+			$response = wp_remote_post(
+				$url,
+				array(
+					'headers'     => array( 'Content-Type' => 'multipart/form-data; boundary=' . $boundary ),
+					'body'        => $raw,
+					'timeout'     => 180,
+					'redirection' => 0,
+				)
+			);
+			if ( is_wp_error( $response ) ) {
+				$this->record_call( true );
+				$this->last_error = $response->get_error_message();
+				return new WP_Error( 'uniom_transport', $this->last_error );
+			}
+			$code = (int) wp_remote_retrieve_response_code( $response );
+			$raw  = wp_remote_retrieve_body( $response );
+		}
+
+		$body = json_decode( (string) $raw, true );
+		if ( $code >= 400 || ! is_array( $body ) || empty( $body['ok'] ) ) {
+			$this->record_call( true );
+			$msg              = is_array( $body ) && isset( $body['description'] ) ? $body['description'] : __( 'Unknown API error', 'uniom-connect' );
+			$this->last_error = sprintf( '%s (HTTP %d)', $msg, $code );
+			$error_data       = array( 'status' => $code );
+			if ( 402 === $code ) {
+				$error_data['billing'] = true;
+			}
+			return new WP_Error( 'uniom_api_error', $this->last_error, $error_data );
+		}
+
+		$this->record_call( false );
+		return isset( $body['result'] ) ? $body['result'] : array();
+	}
+
+	/**
+	 * Pin a message in a chat (owner/admin only on most platforms).
+	 *
+	 * @param string|int $chat_id    Chat.
+	 * @param int        $message_id Message to pin.
+	 * @param bool       $notify     Notify members.
+	 * @return array|WP_Error
+	 */
+	public function pin_message( $chat_id, $message_id, $notify = false ) {
+		return $this->call(
+			'pinChatMessage',
+			array(
+				'chat_id'              => (string) $chat_id,
+				'message_id'           => (int) $message_id,
+				'disable_notification' => ! $notify,
+			),
+			array( 'bypass_circuit' => true, 'retries' => 0 )
+		);
+	}
+
+	/**
+	 * Unpin a message (omit message_id to clear the whole pin).
+	 *
+	 * @param string|int $chat_id    Chat.
+	 * @param int        $message_id Message to unpin (0 = all).
+	 * @return array|WP_Error
+	 */
+	public function unpin_message( $chat_id, $message_id = 0 ) {
+		$params = array( 'chat_id' => (string) $chat_id );
+		if ( $message_id > 0 ) {
+			$params['message_id'] = (int) $message_id;
+		}
+		return $this->call( 'unpinChatMessage', $params, array( 'bypass_circuit' => true, 'retries' => 0 ) );
+	}
+
+	/**
+	 * Forward a message to another chat (same platform only).
+	 *
+	 * @param string|int $chat_id      Destination.
+	 * @param string|int $from_chat_id Source chat.
+	 * @param int        $message_id   Source message.
+	 * @return array|WP_Error
+	 */
+	public function forward_message( $chat_id, $from_chat_id, $message_id ) {
+		return $this->call(
+			'forwardMessage',
+			array(
+				'chat_id'      => (string) $chat_id,
+				'from_chat_id' => (string) $from_chat_id,
+				'message_id'   => (int) $message_id,
+			),
+			array( 'retries' => 0 )
 		);
 	}
 

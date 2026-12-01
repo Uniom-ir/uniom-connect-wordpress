@@ -1119,3 +1119,99 @@ msgstr "%1$s: %2$s"
 
 msgid "%1$d chats, %2$d contacts, %3$d owned chats. %4$d history messages stored."
 msgstr "%1$d چت، %2$d مخاطب، %3$d چتِ متعلق به شما. %4$d پیام تاریخچه ذخیره شد."
+
+msgid "Search in chat"
+msgstr "جستجو در گفتگو"
+
+msgid "Search in this chat…"
+msgstr "جستجو در این گفتگو…"
+
+msgid "No matches."
+msgstr "موردی پیدا نشد."
+
+msgid "Jump to latest"
+msgstr "رفتن به آخرین پیام‌ها"
+
+msgid "Attach file"
+msgstr "پیوست فایل"
+
+msgid "File"
+msgstr "فایل"
+
+msgid "Location"
+msgstr "موقعیت"
+
+msgid "Contact"
+msgstr "مخاطب"
+
+msgid "Play"
+msgstr "پخش"
+
+msgid "Reply to"
+msgstr "پاسخ به"
+
+msgid "Reply"
+msgstr "پاسخ"
+
+msgid "Copy text"
+msgstr "کپی متن"
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Forward"
+msgstr "بازفرست"
+
+msgid "Pin"
+msgstr "سنجاق"
+
+msgid "Unpin"
+msgstr "برداشتن سنجاق"
+
+msgid "Delete this message for everyone?"
+msgstr "این پیام برای همه حذف شود؟"
+
+msgid "Forward to…"
+msgstr "بازفرست به…"
+
+msgid "Forwarded."
+msgstr "بازفرست شد."
+
+msgid "Open another chat of this account first, then try again."
+msgstr "اول گفتگوی دیگری از همین حساب را باز کنید و دوباره تلاش کنید."
+
+msgid "Save"
+msgstr "ذخیره"
+
+msgid "Cancel"
+msgstr "انصراف"
+
+msgid "edited"
+msgstr "ویرایش‌شده"
+
+msgid "Close"
+msgstr "بستن"
+
+msgid "Type"
+msgstr "نوع"
+
+msgid "Chat id"
+msgstr "شناسه گفتگو"
+
+msgid "Members"
+msgstr "اعضا"
+
+msgid "Bio"
+msgstr "بیوگرافی"
+
+msgid "Description"
+msgstr "توضیحات"
+
+msgid "Pinned message"
+msgstr "پیام سنجاق‌شده"
+
+msgid "Only text messages can be edited here."
+msgstr "فقط پیام‌های متنی را می‌توان اینجا ویرایش کرد."
