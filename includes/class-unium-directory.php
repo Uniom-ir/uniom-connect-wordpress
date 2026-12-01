@@ -316,6 +316,10 @@ class Uniom_Connect_Directory {
 		$states        = self::states();
 		$last_ts       = isset( $states[ $credential_id ]['last_sync_ts'] ) ? (int) $states[ $credential_id ]['last_sync_ts'] : 0;
 		$refresh_lists = isset( $opts['refresh_lists'] ) ? (bool) $opts['refresh_lists'] : ! ( $last_ts && ( time() - $last_ts ) < 5 * MINUTE_IN_SECONDS );
+		// Once the first entry has resolved every group/channel, the account
+		// only keeps the ones it owns; later syncs skip channels and groups
+		// entirely instead of re-listing and re-checking hundreds of them.
+		$entry_done = ! empty( $states[ $credential_id ]['entry_done'] );
 
 		try {
 			// 1. Dialogs, paged up to the API cap.
@@ -331,6 +335,10 @@ class Uniom_Connect_Directory {
 						break;
 					}
 					foreach ( $dialogs as $dialog ) {
+						$dtype = isset( $dialog['type'] ) ? strtolower( (string) $dialog['type'] ) : '';
+						if ( $entry_done && in_array( $dtype, array( 'group', 'supergroup', 'channel' ), true ) ) {
+							continue;
+						}
 						if ( self::upsert_dialog( $credential_id, $stats['platform'], $dialog ) ) {
 							$stats['dialogs']++;
 						}
@@ -371,6 +379,25 @@ class Uniom_Connect_Directory {
 				}
 			} else {
 				$stats['errors'][] = __( 'The account identity is unknown on this site, so ownership checks were skipped.', 'uniom-connect' );
+			}
+
+			// 2b. Drop every group/channel the account definitively does not
+			//     own, and close the first entry once no row is still waiting
+			//     for its first ownership answer.
+			$wpdb->query(
+				$wpdb->prepare(
+					'DELETE FROM ' . self::table() . " WHERE credential_id = %d AND chat_type IN ('group','supergroup','channel') AND is_admin = 0 AND member_status NOT IN ('', 'unknown')",
+					$credential_id
+				)
+			);
+			$unasked = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT COUNT(*) FROM ' . self::table() . " WHERE credential_id = %d AND chat_type IN ('group','supergroup','channel') AND member_status = ''",
+					$credential_id
+				)
+			);
+			if ( $me_id && 0 === $unasked ) {
+				$entry_done = true;
 			}
 
 			// 3. Contacts (platforms that expose them; Bale returns an empty list).
@@ -418,6 +445,7 @@ class Uniom_Connect_Directory {
 				'last_sync_ts' => time(),
 				'status'       => $stats['status'],
 				'error'        => implode( ' | ', array_slice( $stats['errors'], 0, 3 ) ),
+				'entry_done'   => $entry_done,
 				'counts'       => array(
 					'dialogs'  => (int) $wpdb->get_var(
 						$wpdb->prepare( 'SELECT COUNT(*) FROM ' . self::table() . " WHERE credential_id = %d AND chat_type <> 'bot'", $credential_id )
@@ -697,10 +725,15 @@ class Uniom_Connect_Directory {
 
 		$result = $api->get_chat_member( $row['chat_id'], $me_id );
 		if ( is_wp_error( $result ) ) {
-			// "Member lookup inconclusive" (hidden channel) is not fatal: the
-			// chat stays read-only and will be retried on a later sync.
-			$status = 'unknown';
-			$admin  = 0;
+			$msg = strtolower( (string) $result->get_error_message() );
+			// A missing, invalid, or unpageable chat is a final answer ("not
+			// owned"); any other error is inconclusive and retried later.
+			if ( false !== strpos( $msg, 'chat not found' ) || false !== strpos( $msg, 'peer_id_invalid' ) || false !== strpos( $msg, 'inconclusive' ) ) {
+				$status = 'notfound';
+			} else {
+				$status = 'unknown';
+			}
+			$admin = 0;
 		} else {
 			$member = isset( $result['member'] ) && is_array( $result['member'] ) ? $result['member'] : $result;
 			$status = isset( $member['status'] ) ? strtolower( (string) $member['status'] ) : 'unknown';

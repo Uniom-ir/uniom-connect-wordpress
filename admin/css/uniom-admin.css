@@ -1295,6 +1295,7 @@ textarea.uniom-reply-input {
 .uniom-send-btn:focus-visible { outline: 2px solid var(--uniom-blue-dark); outline-offset: 2px; }
 .uniom-send-icon { display: grid; place-items: center; }
 .uniom-send-icon svg { width: 18px; height: 18px; fill: #fff; }
+[dir="rtl"] .uniom-send-icon svg { transform: scaleX(-1); }
 
 .uniom-inbox-notice {
         flex: 0 0 auto;
