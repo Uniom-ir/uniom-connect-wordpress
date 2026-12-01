@@ -843,6 +843,13 @@
                 showAccount: Ajax.showAccount === true || Ajax.showAccount === 1 || Ajax.showAccount === '1',
                 siteOffset: (Ajax.siteOffset === undefined || Ajax.siteOffset === null) ? null : Number(Ajax.siteOffset),
                 locale: String(Ajax.locale || ''),
+                quickReplies: Array.isArray(Ajax.quickReplies) ? Ajax.quickReplies : [],
+
+                /** Display name for a thread; numeric ids only as a last resort. */
+                titleOf: function (t) {
+                        if (!t) { return ''; }
+                        return String(t.chat_title || '') || ((i18n.chatFallback || 'Chat') + ' ' + String(t.chat_id));
+                },
 
                 filters: {
                         credential_id: 0,
@@ -910,6 +917,10 @@
                         $(document).on('click', '#uniom-inbox-send', Inbox.reply);
                         $(document).on('keydown', '#uniom-inbox-text', function (e) {
                                 if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Inbox.reply(); }
+                        });
+                        $(document).on('input', '#uniom-inbox-text', function () {
+                                this.style.height = 'auto';
+                                this.style.height = Math.min(this.scrollHeight, 110) + 'px';
                         });
 
                         clearInterval(Inbox.timer);
@@ -1151,11 +1162,12 @@
                                         var type = t.type_group || 'private';
                                         var icon = platformIcon(t.platform);
 
+                                        var title = Inbox.titleOf(t);
                                         var $avatar = $('<span class="uniom-thread-avatar">');
                                         if (icon) {
                                                 $avatar.append($('<img class="uniom-mini-logo" loading="lazy" alt="">').attr('src', icon));
                                         } else {
-                                                $avatar.append($('<span class="uniom-avatar-fallback" aria-hidden="true">').text(String(t.chat_title || t.chat_id).slice(0, 1)));
+                                                $avatar.append($('<span class="uniom-avatar-fallback" aria-hidden="true">').text(title.slice(0, 1)));
                                         }
                                         $avatar.append(
                                                 $('<span class="uniom-type-badge">')
@@ -1176,7 +1188,7 @@
 
                                         var $main = $('<span class="uniom-thread-main">').append(
                                                         $('<span class="uniom-thread-head">').append(
-                                                                $('<strong class="uniom-thread-title">').text(t.chat_title || t.chat_id)
+                                                                $('<strong class="uniom-thread-title">').text(title)
                                                         )
                                                 );
                                         var accountLine = Inbox.showAccount ? (t.account_label || t.platform_label || '') : '';
@@ -1199,7 +1211,7 @@
                                                 Inbox.activeThread = {
                                                         credential_id: parseInt(t.credential_id, 10) || 0,
                                                         chat_id: String(t.chat_id),
-                                                        chat_title: t.chat_title || String(t.chat_id),
+                                                        chat_title: title === String(t.chat_id) ? '' : title,
                                                         account_label: t.account_label || '',
                                                         platform_label: t.platform_label || '',
                                                         chat_type: t.chat_type || '',
@@ -1231,17 +1243,17 @@
                                 var results = d.results || [];
                                 if (!results.length) { return; }
                                 var $wrap = $('<div class="uniom-dir-results">').append(
-                                        $('<p class="uniom-dir-head">').text(i18n.directory || 'Contacts and chats'),
-                                        $('<p class="uniom-dir-hint">').text(i18n.directoryHint || 'From the synced directory — search by name, username or id.')
+                                        $('<p class="uniom-dir-head">').text(i18n.directory || 'Contacts and chats')
                                 );
                                 $.each(results, function (i, r) {
                                         var type = r.type_group || 'private';
+                                        var title = Inbox.titleOf(r);
                                         var icon = platformIcon(r.platform);
                                         var $avatar = $('<span class="uniom-thread-avatar">');
                                         if (icon) {
                                                 $avatar.append($('<img class="uniom-mini-logo" loading="lazy" alt="">').attr('src', icon));
                                         } else {
-                                                $avatar.append($('<span class="uniom-avatar-fallback" aria-hidden="true">').text(String(r.chat_title || r.chat_id).slice(0, 1)));
+                                                $avatar.append($('<span class="uniom-avatar-fallback" aria-hidden="true">').text(title.slice(0, 1)));
                                         }
                                         $avatar.append(
                                                 $('<span class="uniom-type-badge">')
@@ -1261,7 +1273,7 @@
                                         }
                                         var $main = $('<span class="uniom-thread-main">').append(
                                                 $('<span class="uniom-thread-head">').append(
-                                                        $('<strong class="uniom-thread-title">').text(r.chat_title || r.chat_id)
+                                                        $('<strong class="uniom-thread-title">').text(title)
                                                 ),
                                                 $('<span class="uniom-thread-sub">').text(tags.join(' · '))
                                         );
@@ -1274,7 +1286,7 @@
                                                 Inbox.activeThread = {
                                                         credential_id: parseInt(r.credential_id, 10) || 0,
                                                         chat_id: String(r.chat_id),
-                                                        chat_title: r.chat_title || String(r.chat_id),
+                                                        chat_title: String(r.chat_title || ''),
                                                         account_label: r.account_label || '',
                                                         platform_label: r.platform_label || '',
                                                         chat_type: r.chat_type || '',
@@ -1331,7 +1343,7 @@
 
                                 var convSub = Inbox.showAccount ? (thread.account_label || thread.platform_label || '') : '';
                                 var $titleWrap = $('<div class="uniom-conv-title">').append(
-                                        $('<strong>').text(thread.chat_title || thread.chat_id)
+                                        $('<strong>').text(Inbox.titleOf(thread))
                                 );
                                 if (convSub) {
                                         $titleWrap.append($('<span class="uniom-conv-sub">').text(convSub));
@@ -1411,8 +1423,10 @@
                                                 );
                                         }
                                         $msgs.append(
-                                                $('<div class="uniom-msg uniom-msg-' + (isOut ? 'out' : 'in') + '">').append(
-                                                        $('<span>').text(m.text),
+                                                $('<div class="uniom-msg-row uniom-msg-row-' + (isOut ? 'out' : 'in') + '">').append(
+                                                        $('<div class="uniom-msg uniom-msg-' + (isOut ? 'out' : 'in') + '">').append(
+                                                                $('<span class="uniom-msg-text">').text(m.text)
+                                                        ),
                                                         $meta
                                                 )
                                         );
@@ -1424,10 +1438,38 @@
                                 } else if (rail && thread.topic_id === null) {
                                         $view.append($('<div class="uniom-inbox-notice">').text(i18n.pickTopic || 'Pick a topic to reply.'));
                                 } else {
+                                        if (Inbox.quickReplies.length) {
+                                                var $quickRow = $('<div class="uniom-quick-row">');
+                                                $.each(Inbox.quickReplies, function (i, q) {
+                                                        var reply = String(q);
+                                                        $('<button type="button" class="uniom-quick-chip">')
+                                                                .text(reply)
+                                                                .attr('title', reply)
+                                                                .on('click', function () {
+                                                                        var ta = document.getElementById('uniom-inbox-text');
+                                                                        if (!ta) { return; }
+                                                                        var start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+                                                                        var end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+                                                                        ta.value = ta.value.slice(0, start) + reply + ta.value.slice(end);
+                                                                        ta.focus();
+                                                                        var pos = start + reply.length;
+                                                                        try { ta.setSelectionRange(pos, pos); } catch (e) {}
+                                                                        $(ta).trigger('input');
+                                                                })
+                                                                .appendTo($quickRow);
+                                                });
+                                                $view.append($quickRow);
+                                        }
                                         $view.append(
                                                 $('<div class="uniom-inbox-reply-row">').append(
-                                                        $('<input type="text" class="uniom-input" id="uniom-inbox-text">').attr('placeholder', i18n.replyPh || 'Write a reply…'),
-                                                        $('<button type="button" class="button button-primary" id="uniom-inbox-send">').text(i18n.btnSend || 'Send')
+                                                        $('<textarea rows="1" class="uniom-input uniom-reply-input" id="uniom-inbox-text">').attr('placeholder', i18n.replyPh || 'Write a reply…'),
+                                                        $('<button type="button" class="uniom-send-btn" id="uniom-inbox-send">')
+                                                                .attr('title', i18n.btnSend || 'Send')
+                                                                .attr('aria-label', i18n.btnSend || 'Send')
+                                                                .append(
+                                                                        $('<span class="uniom-send-icon" aria-hidden="true">')
+                                                                                .html('<svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2v6z"/></svg>')
+                                                                )
                                                 )
                                         );
                                 }
@@ -1500,6 +1542,7 @@
                                         queue_enabled: $('input[name="queue_enabled"]').is(':checked') ? 1 : 0,
                                         inbox_show_account: $('input[name="inbox_show_account"]').is(':checked') ? 1 : 0,
                                         inbox_show_admin_chats: $('input[name="inbox_show_admin_chats"]').is(':checked') ? 1 : 0,
+                                        quick_replies: $('[name="quick_replies"]').val(),
                                         delete_data_on_uninstall: $('input[name="delete_data_on_uninstall"]').is(':checked') ? 1 : 0,
                                         api_base: $('[name="api_base"]').val()
                                 };

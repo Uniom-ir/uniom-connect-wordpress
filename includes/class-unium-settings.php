@@ -91,6 +91,7 @@ class Uniom_Connect_Settings {
 			'inbox_mode'          => 'poll',  // poll|webhook.
 			'inbox_self_updates'  => true,    // include messages sent from the account's other devices.
 			'inbox_show_account'  => true,    // show platform + account line under conversations.
+			'quick_replies'       => '',      // one canned reply per line (see quick_replies()).
 			'webhook_secret'      => '',
 			'send_on_error'       => false,   // when true, critical errors notify admins.
 			'delete_data_on_uninstall' => false, // wipe tables/options when the plugin is deleted.
@@ -104,6 +105,42 @@ class Uniom_Connect_Settings {
 		}
 
 		return $defaults;
+	}
+
+	/**
+	 * Canned replies shown above the Inbox composer.
+	 *
+	 * @return string[]
+	 */
+	public static function quick_replies() {
+		return self::normalize_quick_replies( (string) self::get( 'quick_replies', '' ) );
+	}
+
+	/**
+	 * Split and cap a raw quick-replies textarea value (one reply per line).
+	 * The caps keep the chip row from ever overflowing the layout:
+	 * at most 8 replies, 60 characters each, 400 characters in total.
+	 *
+	 * @param string $raw Raw textarea value.
+	 * @return string[]
+	 */
+	public static function normalize_quick_replies( $raw ) {
+		$lines = preg_split( '/\r\n|\r|\n/', (string) $raw );
+		$clean = array();
+		$total = 0;
+		foreach ( is_array( $lines ) ? $lines : array() as $line ) {
+			$line = trim( sanitize_text_field( $line ) );
+			if ( '' === $line ) {
+				continue;
+			}
+			$line = mb_substr( $line, 0, 60 );
+			if ( count( $clean ) >= 8 || $total + mb_strlen( $line ) > 400 ) {
+				break;
+			}
+			$clean[] = $line;
+			$total  += mb_strlen( $line );
+		}
+		return $clean;
 	}
 
 	/**
@@ -943,6 +980,9 @@ class Uniom_Connect_Settings {
 		}
 		if ( isset( $input['inbox_show_admin_chats'] ) ) {
 			$clean['inbox_show_admin_chats'] = (bool) $input['inbox_show_admin_chats'];
+		}
+		if ( isset( $input['quick_replies'] ) ) {
+			$clean['quick_replies'] = implode( "\n", self::normalize_quick_replies( (string) $input['quick_replies'] ) );
 		}
 		if ( isset( $input['api_base'] ) ) {
 			$base = esc_url_raw( trim( (string) $input['api_base'] ) );

@@ -460,8 +460,10 @@ class Uniom_Connect_Inbox {
 			}
 		}
 
-		// Idempotency: same account + update + message already stored.
-		if ( $is_self && $message_id > 0 ) {
+		// Idempotency: the same message is stored once per chat. History
+		// backfill wraps messages that have no update id, so the update id
+		// must not be part of the identity check.
+		if ( $message_id > 0 ) {
 			$exists = (int) $wpdb->get_var(
 				$wpdb->prepare(
 					'SELECT id FROM ' . self::table() . ' WHERE credential_id = %d AND message_id = %d AND chat_id = %s LIMIT 1',
@@ -828,21 +830,107 @@ class Uniom_Connect_Inbox {
 		$where_sql = implode( ' AND ', $where );
 		$limit     = max( 1, min( 200, (int) $args['limit'] ) );
 
-		$sql = "SELECT t.credential_id, t.platform, t.chat_id, t.chat_title, t.chat_type, t.is_forum,
+		// The per-chat "latest" row is chosen by real message time (created),
+		// not insertion id: backfilled history rows get high ids but old
+		// timestamps, and must not jump above today's messages.
+		$sql = "SELECT t.credential_id, t.platform, t.chat_id, t.chat_type, t.is_forum,
+					       COALESCE( NULLIF( t.chat_title, '' ), ti.best_title, '' ) AS chat_title,
 					       (SELECT COUNT(DISTINCT tp.thread_id) FROM {$table} tp WHERE tp.credential_id = t.credential_id AND tp.chat_id = t.chat_id AND tp.thread_id > 0) AS topic_count,
 				       t.text AS last_text, t.created AS last_at, t.direction AS last_dir,
 				       (SELECT COUNT(*) FROM {$table} u WHERE u.credential_id = t.credential_id AND u.chat_id = t.chat_id AND u.is_read = 0 AND u.direction = 'in') AS unread
 				FROM {$table} t
-				JOIN (SELECT credential_id, chat_id, MAX(id) AS max_id FROM {$table} GROUP BY credential_id, chat_id) m
-				  ON m.credential_id = t.credential_id AND m.chat_id = t.chat_id AND m.max_id = t.id
+				JOIN ( SELECT credential_id, chat_id, MAX( CONCAT( created, '|', LPAD( id, 20, '0' ) ) ) AS last_key FROM {$table} GROUP BY credential_id, chat_id ) m
+				  ON m.credential_id = t.credential_id AND m.chat_id = t.chat_id AND m.last_key = CONCAT( t.created, '|', LPAD( t.id, 20, '0' ) )
+				LEFT JOIN ( SELECT credential_id, chat_id, SUBSTRING_INDEX( GROUP_CONCAT( chat_title ORDER BY created DESC, id DESC SEPARATOR '\x1F' ), '\x1F', 1 ) AS best_title FROM {$table} WHERE chat_title <> '' GROUP BY credential_id, chat_id ) ti
+				  ON ti.credential_id = t.credential_id AND ti.chat_id = t.chat_id
 				WHERE {$where_sql}
-				ORDER BY t.id DESC
+				ORDER BY t.created DESC, t.id DESC
 				LIMIT %d";
 
 		$params[] = $limit;
 		$rows     = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		if ( ! is_array( $rows ) ) {
 			return array();
+		}
+
+		// Sparse private updates carry no chat object, so chat_title can be
+		// empty on every row. Fall back to the synced directory name, then to
+		// the latest inbound sender (e.g. a Bale bot that sends no title).
+		$untitled = array();
+		foreach ( $rows as $i => $row ) {
+			if ( '' === trim( (string) $row['chat_title'] ) ) {
+				$untitled[ $i ] = true;
+			}
+		}
+		if ( $untitled ) {
+			$dir = Uniom_Connect_Directory::table();
+
+			$pair_sql = array();
+			$pair_par = array();
+			foreach ( array_keys( $untitled ) as $i ) {
+				$pair_sql[] = '( credential_id = %d AND chat_id = %s )';
+				$pair_par[] = (int) $rows[ $i ]['credential_id'];
+				$pair_par[] = (string) $rows[ $i ]['chat_id'];
+			}
+
+			$dir_rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT credential_id, chat_id, title FROM {$dir} WHERE title <> '' AND ( " . implode( ' OR ', $pair_sql ) . ' )', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$pair_par
+				),
+				ARRAY_A
+			);
+			$dir_titles = array();
+			foreach ( is_array( $dir_rows ) ? $dir_rows : array() as $dr ) {
+				$dir_titles[ (int) $dr['credential_id'] . '|' . (string) $dr['chat_id'] ] = (string) $dr['title'];
+			}
+			foreach ( array_keys( $untitled ) as $i ) {
+				$key = (int) $rows[ $i ]['credential_id'] . '|' . (string) $rows[ $i ]['chat_id'];
+				if ( isset( $dir_titles[ $key ] ) && '' !== $dir_titles[ $key ] ) {
+					$rows[ $i ]['chat_title'] = $dir_titles[ $key ];
+					unset( $untitled[ $i ] );
+				}
+			}
+
+			$pair_sql = array();
+			$pair_par = array();
+			foreach ( array_keys( $untitled ) as $i ) {
+				if ( ! in_array( (string) $rows[ $i ]['chat_type'], array( 'private', 'user' ), true ) ) {
+					continue;
+				}
+				$pair_sql[] = '( i.credential_id = %d AND i.chat_id = %s )';
+				$pair_par[] = (int) $rows[ $i ]['credential_id'];
+				$pair_par[] = (string) $rows[ $i ]['chat_id'];
+			}
+			if ( $pair_sql ) {
+				$sender_rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT i.credential_id, i.chat_id, i.sender_name, i.sender_username
+						 FROM {$table} i
+						 JOIN ( SELECT credential_id, chat_id, MAX( CONCAT( created, '|', LPAD( id, 20, '0' ) ) ) AS last_key
+						        FROM {$table} WHERE direction = 'in' GROUP BY credential_id, chat_id ) li
+						   ON li.credential_id = i.credential_id AND li.chat_id = i.chat_id AND li.last_key = CONCAT( i.created, '|', LPAD( i.id, 20, '0' ) )
+						 WHERE ( " . implode( ' OR ', $pair_sql ) . ' )', // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+						$pair_par
+					),
+					ARRAY_A
+				);
+				foreach ( is_array( $sender_rows ) ? $sender_rows : array() as $sr ) {
+					$name = trim( (string) $sr['sender_name'] );
+					if ( '' === $name && '' !== (string) $sr['sender_username'] ) {
+						$name = '@' . $sr['sender_username'];
+					}
+					if ( '' === $name ) {
+						continue;
+					}
+					foreach ( array_keys( $untitled ) as $i ) {
+						if ( (int) $rows[ $i ]['credential_id'] === (int) $sr['credential_id'] && (string) $rows[ $i ]['chat_id'] === (string) $sr['chat_id'] ) {
+							$rows[ $i ]['chat_title'] = $name;
+							unset( $untitled[ $i ] );
+						}
+					}
+				}
+			}
 		}
 
 		$accounts = Uniom_Connect_Accounts::views();
@@ -970,9 +1058,13 @@ class Uniom_Connect_Inbox {
 				        (SELECT COUNT(*) FROM {$table} u WHERE u.credential_id = t.credential_id AND u.chat_id = t.chat_id AND u.thread_id = t.thread_id AND u.is_read = 0 AND u.direction = 'in') AS unread,
 				        (SELECT COUNT(*) FROM {$table} c WHERE c.credential_id = t.credential_id AND c.chat_id = t.chat_id AND c.thread_id = t.thread_id) AS total
 				 FROM {$table} t
-				 JOIN (SELECT thread_id, MAX(id) AS max_id FROM {$table} WHERE credential_id = %d AND chat_id = %s GROUP BY thread_id) m
-				   ON m.max_id = t.id
-				 ORDER BY CASE WHEN t.thread_id = 0 THEN 0 ELSE 1 END, m.max_id DESC",
+				 JOIN ( SELECT thread_id, MAX( CONCAT( created, '|', LPAD( id, 20, '0' ) ) ) AS last_key
+				        FROM {$table} WHERE credential_id = %d AND chat_id = %s GROUP BY thread_id ) m
+				   ON m.thread_id = t.thread_id AND m.last_key = CONCAT( t.created, '|', LPAD( t.id, 20, '0' ) )
+				 WHERE t.credential_id = %d AND t.chat_id = %s
+				 ORDER BY CASE WHEN t.thread_id = 0 THEN 0 ELSE 1 END, t.created DESC, t.id DESC",
+				(int) $credential_id,
+				(string) $chat_id,
 				(int) $credential_id,
 				(string) $chat_id
 			),
@@ -1003,17 +1095,46 @@ class Uniom_Connect_Inbox {
 	 */
 	public static function chat_meta( $credential_id, $chat_id ) {
 		global $wpdb;
+		$table = self::table();
+
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				'SELECT chat_type, chat_title, is_forum FROM ' . self::table() . ' WHERE credential_id = %d AND chat_id = %s ORDER BY id DESC LIMIT 1',
+				"SELECT chat_type, is_forum FROM {$table} WHERE credential_id = %d AND chat_id = %s ORDER BY created DESC, id DESC LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				(int) $credential_id,
 				(string) $chat_id
 			),
 			ARRAY_A
 		);
+
+		$title = (string) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT chat_title FROM {$table} WHERE credential_id = %d AND chat_id = %s AND chat_title <> '' ORDER BY created DESC, id DESC LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				(int) $credential_id,
+				(string) $chat_id
+			)
+		);
+		if ( '' === $title ) {
+			$title = (string) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT title FROM ' . Uniom_Connect_Directory::table() . ' WHERE credential_id = %d AND chat_id = %s LIMIT 1',
+					(int) $credential_id,
+					(string) $chat_id
+				)
+			);
+		}
+		if ( '' === $title ) {
+			$title = (string) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COALESCE( NULLIF( sender_name, '' ), sender_username ) FROM {$table} WHERE credential_id = %d AND chat_id = %s AND direction = 'in' ORDER BY created DESC, id DESC LIMIT 1", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					(int) $credential_id,
+					(string) $chat_id
+				)
+			);
+		}
+
 		return array(
 			'chat_type'  => $row ? (string) $row['chat_type'] : '',
-			'chat_title' => $row ? (string) $row['chat_title'] : '',
+			'chat_title' => $title,
 			'is_forum'   => $row ? (int) $row['is_forum'] : 0,
 		);
 	}
@@ -1041,7 +1162,7 @@ class Uniom_Connect_Inbox {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT * FROM {$table} WHERE {$where} ORDER BY created DESC, id DESC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$params
 			),
 			ARRAY_A

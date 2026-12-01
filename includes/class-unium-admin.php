@@ -179,6 +179,7 @@ class Uniom_Connect_Admin {
                                 'showAccount' => (bool) Uniom_Connect_Settings::get( 'inbox_show_account', true ),
                                 'siteOffset' => (float) get_option( 'gmt_offset' ) * HOUR_IN_SECONDS,
                                 'locale'    => str_replace( '_', '-', get_user_locale() ),
+                                'quickReplies' => array_values( Uniom_Connect_Settings::quick_replies() ),
                                 'logoUrl'   => self::brand_logo_url(),
                                 'icons'     => self::platform_icons(),
                                 'i18n'    => array(
@@ -245,7 +246,7 @@ class Uniom_Connect_Admin {
                                         'topics'        => __( '%d topics', 'uniom-connect' ),
                                         'pickTopic'     => __( 'Pick a topic to reply.', 'uniom-connect' ),
                                         'directory'     => __( 'Contacts and chats', 'uniom-connect' ),
-                                        'directoryHint' => __( 'From the synced directory — search by name, username or id.', 'uniom-connect' ),
+                                        'chatFallback'  => __( 'Chat', 'uniom-connect' ),
                                         'owned'         => __( 'You can post', 'uniom-connect' ),
                                         'newConv'       => __( 'New conversation', 'uniom-connect' ),
                                         'syncing'       => __( 'Syncing…', 'uniom-connect' ),
@@ -844,6 +845,11 @@ class Uniom_Connect_Admin {
                                                 <span><?php esc_html_e( 'Show my groups and channels in the Inbox', 'uniom-connect' ); ?></span>
                                         </label>
                                         <p class="uniom-hint"><?php esc_html_e( 'Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <div class="uniom-field">
+                                        <label class="uniom-label" for="uniom-quick-replies"><?php esc_html_e( 'Quick replies', 'uniom-connect' ); ?></label>
+                                        <textarea id="uniom-quick-replies" name="quick_replies" class="uniom-input uniom-quick-replies-input" rows="3" placeholder="<?php esc_attr_e( 'Hello! How can I help?', 'uniom-connect' ); ?>"><?php echo esc_textarea( (string) Uniom_Connect_Settings::get( 'quick_replies', '' ) ); ?></textarea>
+                                        <p class="uniom-hint"><?php esc_html_e( 'One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each.', 'uniom-connect' ); ?></p>
                                 </div>
                                 <div class="uniom-field uniom-directory">
                                         <span class="uniom-label"><?php esc_html_e( 'Contacts & chat directory', 'uniom-connect' ); ?></span>

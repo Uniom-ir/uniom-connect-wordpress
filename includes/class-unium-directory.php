@@ -359,7 +359,11 @@ class Uniom_Connect_Directory {
 					ARRAY_A
 				);
 				foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-					if ( microtime( true ) - $started > $opts['time_budget'] * 0.75 ) {
+					// Stop early enough to leave a guaranteed slice for the
+					// history backfill below: member checks used to eat the
+					// whole budget, so backfill never ran and recent messages
+					// stayed missing from the inbox.
+					if ( microtime( true ) - $started > $opts['time_budget'] * 0.55 ) {
 						break;
 					}
 					self::refresh_member( $api, $row, $me_id );
@@ -736,14 +740,21 @@ class Uniom_Connect_Directory {
 			'errors'   => array(),
 		);
 
-		$rows = $wpdb->get_results(
+		// Chats that already have rows in the inbox come first, newest
+		// activity first: those are the conversations the operator sees, so
+		// their missing history gets repaired before the long tail of
+		// never-opened channels is paged through.
+		$inbox = Uniom_Connect_Inbox::table();
+		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT * FROM ' . self::table() . "
-				 WHERE credential_id = %d
-				   AND chat_type <> 'bot'
-				   AND ( chat_type IN ('private','user') OR ( chat_type IN ('group','supergroup','channel') AND is_admin = 1 ) )
-				   AND ( backfilled_at IS NULL OR backfilled_at < %s )
-				 ORDER BY (backfilled_at IS NOT NULL), id ASC
+				'SELECT d.* FROM ' . self::table() . " d
+				 LEFT JOIN ( SELECT credential_id, chat_id, MAX(created) AS last_at FROM {$inbox} GROUP BY credential_id, chat_id ) i
+				   ON i.credential_id = d.credential_id AND i.chat_id = d.chat_id
+				 WHERE d.credential_id = %d
+				   AND d.chat_type <> 'bot'
+				   AND ( d.chat_type IN ('private','user') OR ( d.chat_type IN ('group','supergroup','channel') AND d.is_admin = 1 ) )
+				   AND ( d.backfilled_at IS NULL OR d.backfilled_at < %s )
+				 ORDER BY (i.last_at IS NULL), i.last_at DESC, d.id ASC
 				 LIMIT %d",
 				(int) $credential_id,
 				gmdate( 'Y-m-d H:i:s', time() - 20 * HOUR_IN_SECONDS ),

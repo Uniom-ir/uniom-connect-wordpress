@@ -1020,3 +1020,102 @@ msgstr "نمایش نام پیام‌رسان و حساب زیر هر گفت‌�
 
 msgid "Turn this off if you only care about the message itself — the messenger icon still shows where it came from."
 msgstr "اگر فقط خود پیام برایتان مهم است این گزینه را خاموش کنید — آیکون پیام‌رسان همچنان مبدأ پیام را نشان می‌دهد."
+
+msgid "Contacts and chats"
+msgstr "مخاطبین و چت‌ها"
+
+msgid "Chat"
+msgstr "چت"
+
+msgid "Quick replies"
+msgstr "پاسخ‌های آماده"
+
+msgid "One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each."
+msgstr "هر پاسخ در یک خط بنویسید. این پاسخ‌ها بالای کادر پاسخ در صندوق ورودی به شکل دکمه‌های کوچک نمایش داده می‌شوند. حداکثر ۸ پاسخ و هر پاسخ تا ۶۰ نویسه."
+
+msgid "Hello! How can I help?"
+msgstr "سلام! چطور می‌توانم کمک کنم؟"
+
+msgid "Uniom Connect — یونیوم کانکت"
+msgstr "یونیوم کانکت — اتصال وردپرس به پیام‌رسان‌ها"
+
+msgid "https://uniom.ir"
+msgstr "https://uniom.ir"
+
+msgid "Connect WordPress & WooCommerce to Uniom (یونیوم) — the unified messaging platform. Send order, stock, content and user notifications to channels, groups and customers' private chats on Eitaa (ایتا), Bale (بله), Soroush Plus, Telegram, Rubika and more — from one connection. Includes guided setup, account management, usage & billing preview, and an inbox for customer replies."
+msgstr "وردپرس و ووکامرس را به یونیوم وصل کنید — پلتفرم یکپارچه پیام‌رسانی. اعلان سفارش، موجودی، محتوا و کاربران را از یک اتصال به کانال‌ها، گروه‌ها و چت خصوصی مشتریان در ایتا، بله، سروش پلاس، تلگرام، روبیکا و بیشتر بفرستید. شامل راه‌اندازی گام‌به‌گام، مدیریت حساب، پیش‌نمایش مصرف و صورتحساب، و صندوق پیامی برای پاسخ به مشتریان."
+
+msgid "Uniom"
+msgstr "یونیوم"
+
+msgid "You can post"
+msgstr "می‌توانید پست بفرستید"
+
+msgid "New conversation"
+msgstr "گفتگوی جدید"
+
+msgid "Syncing…"
+msgstr "در حال همگام‌سازی…"
+
+msgid "Syncing more…"
+msgstr "همگام‌سازی ادامه دارد…"
+
+msgid "Syncing every account — this can take a minute…"
+msgstr "همگام‌سازی همه حساب‌ها — ممکن است یک دقیقه طول بکشد…"
+
+msgid "All accounts synced."
+msgstr "همه حساب‌ها همگام شدند."
+
+msgid "Show my groups and channels in the Inbox"
+msgstr "نمایش گروه‌ها و کانال‌های من در صندوق پیام"
+
+msgid "Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored."
+msgstr "چت‌های خصوصی همیشه نمایش داده می‌شوند. گروه‌ها و کانال‌ها فقط جایی نمایش داده می‌شوند که این حساب سازنده یا مدیر آن‌ها باشد — در همان‌جا می‌توانید از صندوق پیام هم پست بفرستید. پیام‌های چت‌هایی که مالکشان نیستید هرگز ذخیره نمی‌شوند."
+
+msgid "Contacts & chat directory"
+msgstr "فهرست مخاطبین و چت‌ها"
+
+msgid "No API key yet"
+msgstr "هنوز کلید API ندارد"
+
+msgid "Synced %s ago"
+msgstr "%s پیش همگام‌سازی شد"
+
+msgid "%1$d chats, %2$d contacts, %3$d owned"
+msgstr "%1$d چت، %2$d مخاطب، %3$d متعلق به شما"
+
+msgid "some items could not be read"
+msgstr "برخی موارد خوانده نشدند"
+
+msgid "Never synced"
+msgstr "هرگز همگام نشده"
+
+msgid "this messenger does not expose a contact list — its directory is built from chats"
+msgstr "این پیام‌رسان فهرست مخاطبین ارائه نمی‌دهد — فهرست آن از روی چت‌ها ساخته می‌شود"
+
+msgid "history will be fetched once the messenger service is reachable"
+msgstr "به‌محض در دسترس بودن سرویس پیام‌رسان، تاریخچه دریافت می‌شود"
+
+msgid "Sync now"
+msgstr "همگام‌سازی اکنون"
+
+msgid "Sync all accounts"
+msgstr "همگام‌سازی همه حساب‌ها"
+
+msgid "The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to."
+msgstr "فهرست هر روز به‌صورت خودکار به‌روزرسانی می‌شود. همگام‌سازی همچنین پیام‌های دو روز گذشتهٔ چت‌های خصوصی و چت‌هایی که مالکشان هستید را می‌آورد و مشخص می‌کند در کدام گروه‌ها و کانال‌ها می‌توانید پست بفرستید."
+
+msgid "This account has no API key yet."
+msgstr "این حساب هنوز کلید API ندارد."
+
+msgid "A directory sync is already running for this account."
+msgstr "همگام‌سازی فهرست برای این حساب در حال اجراست."
+
+msgid "The account identity is unknown on this site, so ownership checks were skipped."
+msgstr "هویت این حساب در این سایت شناخته‌شده نیست، بنابراین بررسی مالکیت انجام نشد."
+
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+msgid "%1$d chats, %2$d contacts, %3$d owned chats. %4$d history messages stored."
+msgstr "%1$d چت، %2$d مخاطب، %3$d چتِ متعلق به شما. %4$d پیام تاریخچه ذخیره شد."
