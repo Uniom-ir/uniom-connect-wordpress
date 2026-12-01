@@ -155,7 +155,7 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
         height: 18px;
         padding: 0 5px;
         border-radius: 9px;
-        background: var(--uniom-bad);
+        background: var(--uniom-blue);
         color: #fff;
         font-size: 11px;
         line-height: 18px;
@@ -965,6 +965,7 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         margin: 0 0 2px;
         padding: 9px 10px;
         border: 0;
+        border-inline-start: 3px solid transparent;
         border-radius: 10px;
         background: none;
         font-family: inherit;
@@ -972,7 +973,10 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         cursor: pointer;
 }
 .uniom-inbox-thread-btn:hover { background: var(--uniom-bg); }
-.uniom-inbox-thread-btn.is-active { background: rgba(34, 113, 177, .08); }
+.uniom-inbox-thread-btn.is-active {
+        background: #f0f6fc;
+        border-inline-start-color: #72aee6;
+}
 .uniom-inbox-thread-btn.is-offline { opacity: .55; }
 
 .uniom-thread-avatar {
@@ -982,9 +986,10 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         flex: 0 0 40px;
         width: 40px;
         height: 40px;
-        border: 1px solid var(--uniom-line);
-        border-radius: 12px;
-        background: #fff;
+        border: 1px solid #dce5ef;
+        border-radius: 50%;
+        background: #dce5ef;
+        color: #3c434a;
 }
 .uniom-thread-avatar .uniom-mini-logo { width: 24px; height: 24px; margin: 0; vertical-align: 0; }
 .uniom-avatar-fallback { font-size: 15px; font-weight: 700; color: var(--uniom-muted); }
@@ -1205,8 +1210,7 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
 
 .uniom-msg-in {
         align-self: flex-start;
-        background: #fff;
-        border: 1px solid var(--uniom-line);
+        background: #e9ebee;
         border-start-start-radius: 4px;
 }
 
@@ -1258,7 +1262,9 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         border-top: 1px solid var(--uniom-line);
         background: #fff;
 }
-.uniom-reply-input {
+/* Needs the same specificity as textarea.uniom-input (0-1-1) and to come
+ * later in the file, otherwise the composer keeps min-height:76px. */
+textarea.uniom-reply-input {
         flex: 1 1 auto;
         width: auto;
         max-width: none;

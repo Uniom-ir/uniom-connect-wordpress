@@ -31,7 +31,7 @@ class Uniom_Connect_Directory {
 	const DAYS_HISTORY     = 2;   // Backfill window.
 	const MAX_DIALOGS      = 500; // Same cap the API exposes.
 	const MEMBER_BUDGET    = 40;  // getChatMember calls per sync run.
-	const BACKFILL_CHATS   = 15;  // Chats refreshed per run.
+	const BACKFILL_CHATS   = 30;  // Chats refreshed per run.
 	const BACKFILL_DEPTH   = 200; // Messages per chat, newest first.
 	const TIME_BUDGET      = 22;  // Seconds per sync run (PHP-safe).
 
@@ -743,7 +743,10 @@ class Uniom_Connect_Directory {
 		// Chats that already have rows in the inbox come first, newest
 		// activity first: those are the conversations the operator sees, so
 		// their missing history gets repaired before the long tail of
-		// never-opened channels is paged through.
+		// never-opened channels is paged through. Among chats with no inbox
+		// activity, private conversations win over channels and groups so a
+		// big account's personal chats are not stuck behind hundreds of
+		// broadcast channels.
 		$inbox = Uniom_Connect_Inbox::table();
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
@@ -754,7 +757,7 @@ class Uniom_Connect_Directory {
 				   AND d.chat_type <> 'bot'
 				   AND ( d.chat_type IN ('private','user') OR ( d.chat_type IN ('group','supergroup','channel') AND d.is_admin = 1 ) )
 				   AND ( d.backfilled_at IS NULL OR d.backfilled_at < %s )
-				 ORDER BY (i.last_at IS NULL), i.last_at DESC, d.id ASC
+				 ORDER BY (i.last_at IS NULL), i.last_at DESC, (d.chat_type NOT IN ('private','user')), d.id ASC
 				 LIMIT %d",
 				(int) $credential_id,
 				gmdate( 'Y-m-d H:i:s', time() - 20 * HOUR_IN_SECONDS ),

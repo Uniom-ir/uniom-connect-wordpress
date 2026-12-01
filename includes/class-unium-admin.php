@@ -154,17 +154,24 @@ class Uniom_Connect_Admin {
                         return;
                 }
 
+                // Version each asset by its mtime: a bumped plugin version is
+                // not enough to evict a stale cached stylesheet from browsers.
+                $css_file = UNIOM_CONNECT_DIR . 'admin/css/uniom-admin.css';
+                $js_file  = UNIOM_CONNECT_DIR . 'admin/js/uniom-admin.js';
+                $css_ver  = file_exists( $css_file ) ? (string) filemtime( $css_file ) : UNIOM_CONNECT_VERSION;
+                $js_ver   = file_exists( $js_file ) ? (string) filemtime( $js_file ) : UNIOM_CONNECT_VERSION;
+
                 wp_enqueue_style(
                         'uniom-connect-admin',
                         UNIOM_CONNECT_URL . 'admin/css/uniom-admin.css',
                         array(),
-                        UNIOM_CONNECT_VERSION
+                        $css_ver
                 );
                 wp_enqueue_script(
                         'uniom-connect-admin',
                         UNIOM_CONNECT_URL . 'admin/js/uniom-admin.js',
                         array(),
-                        UNIOM_CONNECT_VERSION,
+                        $js_ver,
                         true
                 );
 

@@ -554,6 +554,21 @@ class Uniom_Connect_Inbox {
 			)
 		);
 
+		// Webhook and polling can deliver the same message at the same moment:
+		// both pass the existence check above and both insert. Keep only the
+		// newest row for this identity.
+		if ( $inserted && $message_id > 0 ) {
+			$wpdb->query(
+				$wpdb->prepare(
+					'DELETE FROM ' . self::table() . ' WHERE credential_id = %d AND chat_id = %s AND message_id = %d AND id < %d',
+					$credential_id,
+					$chat_id,
+					$message_id,
+					(int) $wpdb->insert_id
+				)
+			);
+		}
+
 		/**
 		 * Fires after an inbound message is stored — handy for custom
 		 * automations (auto-reply, ticket creation, …).
