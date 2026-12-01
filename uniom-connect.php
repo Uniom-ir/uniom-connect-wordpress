@@ -3,7 +3,7 @@
  * Plugin Name:       Uniom Connect — یونیوم کانکت
  * Plugin URI:        https://uniom.ir
  * Description:       Connect WordPress & WooCommerce to Uniom (یونیوم) — the unified messaging platform. Send order, stock, content and user notifications to channels, groups and customers' private chats on Eitaa (ایتا), Bale (بله), Soroush Plus, Telegram, Rubika and more — from one connection. Includes guided setup, account management, usage & billing preview, and an inbox for customer replies.
- * Version:           2.3.1
+ * Version:           2.4.0
  * Author:            Uniom
  * Author URI:        https://uniom.ir
  * License:           GPL v2 or later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'UNIOM_CONNECT_VERSION', '2.3.1' );
+define( 'UNIOM_CONNECT_VERSION', '2.4.0' );
 define( 'UNIOM_CONNECT_FILE', __FILE__ );
 define( 'UNIOM_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UNIOM_CONNECT_URL', plugin_dir_url( __FILE__ ) );
@@ -74,6 +74,7 @@ require_once UNIOM_CONNECT_DIR . 'includes/class-unium-accounts.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-templates.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-queue.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-inbox.php';
+require_once UNIOM_CONNECT_DIR . 'includes/class-unium-directory.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-upgrade.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-events.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-woo.php';
@@ -123,6 +124,10 @@ register_activation_hook(
 		if ( ! wp_next_scheduled( 'unium_connect_inbox_poll' ) ) {
 			wp_schedule_event( time() + 2 * MINUTE_IN_SECONDS, 'unium_connect_minute', 'unium_connect_inbox_poll' );
 		}
+		// Daily contacts/chats directory refresh + two-day history backfill.
+		if ( ! wp_next_scheduled( 'unium_connect_directory_sync' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'unium_connect_directory_sync' );
+		}
 		set_transient( 'unium_connect_just_activated', 1, 5 * MINUTE_IN_SECONDS );
 	}
 );
@@ -134,6 +139,8 @@ register_deactivation_hook(
 		wp_clear_scheduled_hook( 'unium_connect_process_queue' );
 		wp_clear_scheduled_hook( 'unium_connect_queue_tick' );
 		wp_clear_scheduled_hook( 'unium_connect_inbox_poll' );
+		wp_clear_scheduled_hook( 'unium_connect_directory_sync' );
+		wp_clear_scheduled_hook( 'unium_connect_directory_continue' );
 	}
 );
 

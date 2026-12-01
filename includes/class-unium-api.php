@@ -303,12 +303,16 @@ class Uniom_Connect_Api {
 	 *
 	 * @param int    $limit  Max dialogs (1-100).
 	 * @param string $query  Optional name filter.
+	 * @param int    $offset Paging offset (the API caps at the first 500).
 	 * @return array|WP_Error
 	 */
-	public function get_dialogs( $limit = 100, $query = '' ) {
+	public function get_dialogs( $limit = 100, $query = '', $offset = 0 ) {
 		$params = array( 'limit' => min( 100, max( 1, (int) $limit ) ) );
 		if ( '' !== $query ) {
 			$params['query'] = $query;
+		}
+		if ( $offset > 0 ) {
+			$params['offset'] = (int) $offset;
 		}
 		$result = $this->call( 'getDialogs', $params, array( 'timeout' => 25, 'bypass_circuit' => true ) );
 		if ( is_wp_error( $result ) ) {
@@ -319,6 +323,69 @@ class Uniom_Connect_Api {
 		}
 		if ( isset( $result['items'] ) && is_array( $result['items'] ) ) {
 			return $result['items'];
+		}
+		return is_array( $result ) ? $result : array();
+	}
+
+	/**
+	 * The account's contacts (platforms that expose them; some return none).
+	 *
+	 * @return array|WP_Error List of user objects.
+	 */
+	public function get_contacts() {
+		$result = $this->call( 'getContacts', array(), array( 'timeout' => 35, 'retries' => 1, 'bypass_circuit' => true ) );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( isset( $result['users'] ) && is_array( $result['users'] ) ) {
+			return $result['users'];
+		}
+		if ( isset( $result['contacts'] ) && is_array( $result['contacts'] ) ) {
+			return $result['contacts'];
+		}
+		return is_array( $result ) ? $result : array();
+	}
+
+	/**
+	 * The account's membership (and with it, ownership) in a chat.
+	 *
+	 * @param string|int $chat_id Chat to inspect.
+	 * @param int        $user_id The account's own user id.
+	 * @return array|WP_Error ChatMember payload (status: creator/administrator/…).
+	 */
+	public function get_chat_member( $chat_id, $user_id ) {
+		return $this->call(
+			'getChatMember',
+			array(
+				'chat_id' => (string) $chat_id,
+				'user_id' => (int) $user_id,
+			),
+			array( 'timeout' => 15, 'retries' => 0, 'bypass_circuit' => true )
+		);
+	}
+
+	/**
+	 * Chat history, newest first (used to backfill the last two days).
+	 *
+	 * @param string|int $chat_id   Chat to read.
+	 * @param int        $limit     Page size (1-200; Rubika allows 500).
+	 * @param int        $offset_id Page back from this message id (0 = newest).
+	 * @return array|WP_Error List of message objects.
+	 */
+	public function get_chat_history( $chat_id, $limit = 100, $offset_id = 0 ) {
+		$params = array(
+			'chat_id' => (string) $chat_id,
+			'limit'   => min( 200, max( 1, (int) $limit ) ),
+		);
+		if ( $offset_id > 0 ) {
+			$params['offset_id'] = (int) $offset_id;
+		}
+		$result = $this->call( 'getChatHistory', $params, array( 'timeout' => 30, 'bypass_circuit' => true ) );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( isset( $result['messages'] ) && is_array( $result['messages'] ) ) {
+			return $result['messages'];
 		}
 		return is_array( $result ) ? $result : array();
 	}

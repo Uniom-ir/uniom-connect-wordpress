@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Uniom_Connect_Upgrade {
 
-	const DB_VERSION = 3;
+	const DB_VERSION = 4;
 	const OPTION     = 'unium_connect_db_version';
 
 	/**
@@ -27,8 +27,14 @@ class Uniom_Connect_Upgrade {
 		Uniom_Connect_Logger::install();
 		Uniom_Connect_Queue::install();
 		Uniom_Connect_Inbox::install();
+		Uniom_Connect_Directory::install();
 		Uniom_Connect_Settings::migrate_legacy_account();
 		self::backfill_credential_columns();
+
+		// Directory sync runs daily; the manual button covers the first run.
+		if ( ! wp_next_scheduled( 'unium_connect_directory_sync' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'unium_connect_directory_sync' );
+		}
 
 		update_option( self::OPTION, self::DB_VERSION, false );
 	}

@@ -374,6 +374,9 @@ class Uniom_Connect_Inbox {
 		if ( '' === $chat_id ) {
 			return false;
 		}
+		// One stored id form per chat so a live update and the same chat read
+		// back from the directory (history) share a single thread.
+		$chat_id = Uniom_Connect_Directory::canonical_chat_id( $credential_id, $chat_id );
 
 		// Forum supergroup topic (Telegram "subgroup"): messages carry a thread id.
 		$thread_id = isset( $message['message_thread_id'] ) ? max( 0, (int) $message['message_thread_id'] ) : 0;
@@ -507,6 +510,20 @@ class Uniom_Connect_Inbox {
 			$chat_type = 'bot';
 		}
 
+		/*
+		 * Store only chats the site actually works with: private chats, and
+		 * groups/channels this account owns (creator or administrator). Bot
+		 * DMs are noise. Ownership comes from the directory, which the daily
+		 * sync keeps current.
+		 */
+		$type_group = self::type_group( $chat_type );
+		if ( 'bot' === $type_group ) {
+			return false;
+		}
+		if ( '' !== $type_group && 'private' !== $type_group && ! Uniom_Connect_Directory::is_admin_chat( $credential_id, $chat_id ) ) {
+			return false;
+		}
+
 		// The messenger timestamp, not the poll time: messages fetched late
 		// (quiet site, sleeping laptop) keep their true order and date.
 		$posted_at = isset( $message['date'] ) ? (int) $message['date'] : 0;
@@ -569,6 +586,7 @@ class Uniom_Connect_Inbox {
 		if ( ! $credential_id ) {
 			$credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
 		}
+		$chat_id = Uniom_Connect_Directory::canonical_chat_id( $credential_id, (string) $chat_id );
 		$account = $credential_id ? Uniom_Connect_Settings::get_account( $credential_id ) : null;
 
 		$me        = $account && ! empty( $account['identity_name'] ) ? (string) $account['identity_name'] : (string) Uniom_Connect_Settings::get( 'bot_identity' );
@@ -713,14 +731,21 @@ class Uniom_Connect_Inbox {
 	}
 
 	/**
-	 * Chat types the inbox shows. A shop answers customers in private chats,
-	 * so groups, channels and bots stay in the code but out of the UI until
-	 * a developer opts them back in through this filter.
+	 * Chat types the inbox shows. Private chats are always included; groups
+	 * and channels the account owns join in when the store enables them
+	 * (Settings → Inbox display), because a shop may answer customers in
+	 * private chats only. Bots stay out. A developer can still override the
+	 * whole set through this filter.
 	 *
 	 * @return string[] private|group|channel|bot
 	 */
 	public static function visible_types() {
-		$types = apply_filters( 'unium_inbox_visible_types', array( 'private' ) );
+		$types = array( 'private' );
+		if ( Uniom_Connect_Settings::get( 'inbox_show_admin_chats', false ) ) {
+			$types[] = 'group';
+			$types[] = 'channel';
+		}
+		$types = apply_filters( 'unium_inbox_visible_types', $types );
 		$types = array_values( array_intersect( array( 'private', 'group', 'channel', 'bot' ), (array) $types ) );
 		return $types ? $types : array( 'private' );
 	}
@@ -794,6 +819,11 @@ class Uniom_Connect_Inbox {
 		if ( ! empty( $args['unread'] ) ) {
 			$where[] = "(SELECT COUNT(*) FROM {$table} u2 WHERE u2.credential_id = t.credential_id AND u2.chat_id = t.chat_id AND u2.is_read = 0 AND u2.direction = 'in') > 0";
 		}
+		if ( array_intersect( array( 'group', 'channel' ), $visible ) ) {
+			// Only chats this account owns; hides rows stored before the gate existed.
+			$dir     = Uniom_Connect_Directory::table();
+			$where[] = "( t.chat_type IN ('private','user') OR EXISTS ( SELECT 1 FROM {$dir} d WHERE d.credential_id = t.credential_id AND d.chat_id = t.chat_id AND d.is_admin = 1 ) )";
+		}
 
 		$where_sql = implode( ' AND ', $where );
 		$limit     = max( 1, min( 200, (int) $args['limit'] ) );
@@ -851,7 +881,8 @@ class Uniom_Connect_Inbox {
 		$rows = $wpdb->get_results(
 			"SELECT credential_id, platform, chat_type,
 			        SUM(CASE WHEN is_read = 0 AND direction = 'in' THEN 1 ELSE 0 END) AS unread
-			 FROM {$table}
+			 FROM {$table} t
+			 WHERE ( t.chat_type IN ('private','user') OR EXISTS ( SELECT 1 FROM " . Uniom_Connect_Directory::table() . " d WHERE d.credential_id = t.credential_id AND d.chat_id = t.chat_id AND d.is_admin = 1 ) )
 			 GROUP BY credential_id, platform, chat_type",
 			ARRAY_A
 		);

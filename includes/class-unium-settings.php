@@ -941,6 +941,9 @@ class Uniom_Connect_Settings {
 		if ( isset( $input['inbox_show_account'] ) ) {
 			$clean['inbox_show_account'] = (bool) $input['inbox_show_account'];
 		}
+		if ( isset( $input['inbox_show_admin_chats'] ) ) {
+			$clean['inbox_show_admin_chats'] = (bool) $input['inbox_show_admin_chats'];
+		}
 		if ( isset( $input['api_base'] ) ) {
 			$base = esc_url_raw( trim( (string) $input['api_base'] ) );
 			// HTTPS only — the API key travels in every request header.

@@ -868,13 +868,6 @@
                                 Inbox.filters.credential_id = parseInt($(this).val(), 10) || 0;
                                 Inbox.loadThreads();
                         });
-                        $('#uniom-inbox-types').on('click', '.uniom-type-chip', function () {
-                                var type = String($(this).data('type') || '');
-                                $('#uniom-inbox-types .uniom-type-chip').removeClass('is-active').attr('aria-pressed', 'false');
-                                $(this).addClass('is-active').attr('aria-pressed', 'true');
-                                Inbox.filters.type = type;
-                                Inbox.loadThreads();
-                        });
                         $('#uniom-inbox-platforms').on('click', '.uniom-chip', function () {
                                 var slug = String($(this).data('platform') || '');
                                 $('#uniom-inbox-platforms .uniom-chip').removeClass('is-active');
@@ -1137,15 +1130,9 @@
                 applyFacets: function (facets) {
                         if (!facets) { return; }
                         var perPlatform = facets.chat_platforms || facets.platforms || {};
-                        var perType = facets.chat_types || facets.types || {};
                         $('#uniom-inbox-platforms [data-count-for]').each(function () {
                                 var slug = String($(this).data('count-for'));
                                 var n = perPlatform[slug] ? Number(perPlatform[slug]) : 0;
-                                $(this).text(n ? n : '');
-                        });
-                        $('#uniom-inbox-types [data-type-count]').each(function () {
-                                var type = String($(this).data('type-count'));
-                                var n = perType[type] ? Number(perType[type]) : 0;
                                 $(this).text(n ? n : '');
                         });
                         Inbox.setTabBadge(Number(facets.total_unread || 0));
@@ -1156,9 +1143,9 @@
                                 Inbox.applyFacets(d.facets);
 
                                 var $list = $('#uniom-threads').empty();
+                                Inbox.dirSeq = (Inbox.dirSeq || 0) + 1;
                                 if (!d.threads.length) {
                                         $list.append('<p class="uniom-inbox-nothing">' + esc(i18n.noConv || 'No conversations yet. Customer replies will appear here.') + '</p>');
-                                        return;
                                 }
                                 $.each(d.threads, function (i, t) {
                                         var type = t.type_group || 'private';
@@ -1228,8 +1215,82 @@
                                         });
                                         $list.append($btn);
                                 });
+                                Inbox.directoryResults($list);
                         }).fail(function (m) {
                                 $('#uniom-threads').html('<p class="uniom-hint" style="padding:16px">' + esc(m) + '</p>');
+                        });
+                },
+
+                directoryResults: function ($list) {
+                        var term = $.trim(Inbox.filters.search || '');
+                        if (term.length < 2) { return; }
+                        var seq = Inbox.dirSeq;
+                        var credentialId = parseInt(Inbox.filters.credential_id, 10) || 0;
+                        post('unium_directory_search', { search: term, credential_id: credentialId }).done(function (d) {
+                                if (seq !== Inbox.dirSeq || !$('#uniom-threads').length) { return; }
+                                var results = d.results || [];
+                                if (!results.length) { return; }
+                                var $wrap = $('<div class="uniom-dir-results">').append(
+                                        $('<p class="uniom-dir-head">').text(i18n.directory || 'Contacts and chats'),
+                                        $('<p class="uniom-dir-hint">').text(i18n.directoryHint || 'From the synced directory — search by name, username or id.')
+                                );
+                                $.each(results, function (i, r) {
+                                        var type = r.type_group || 'private';
+                                        var icon = platformIcon(r.platform);
+                                        var $avatar = $('<span class="uniom-thread-avatar">');
+                                        if (icon) {
+                                                $avatar.append($('<img class="uniom-mini-logo" loading="lazy" alt="">').attr('src', icon));
+                                        } else {
+                                                $avatar.append($('<span class="uniom-avatar-fallback" aria-hidden="true">').text(String(r.chat_title || r.chat_id).slice(0, 1)));
+                                        }
+                                        $avatar.append(
+                                                $('<span class="uniom-type-badge">')
+                                                        .addClass('type-' + type)
+                                                        .attr('title', Inbox.typeLabel(type))
+                                                        .attr('aria-label', Inbox.typeLabel(type))
+                                        );
+                                        var tags = [];
+                                        if (Inbox.showAccount && (r.account_label || r.platform_label)) {
+                                                tags.push(r.account_label || r.platform_label);
+                                        }
+                                        if (parseInt(r.is_admin, 10)) {
+                                                tags.push(i18n.owned || 'You can post');
+                                        }
+                                        if (!r.has_thread) {
+                                                tags.push(i18n.newConv || 'New conversation');
+                                        }
+                                        var $main = $('<span class="uniom-thread-main">').append(
+                                                $('<span class="uniom-thread-head">').append(
+                                                        $('<strong class="uniom-thread-title">').text(r.chat_title || r.chat_id)
+                                                ),
+                                                $('<span class="uniom-thread-sub">').text(tags.join(' · '))
+                                        );
+                                        var $btn = $('<button type="button" class="uniom-inbox-thread-btn uniom-dir-result">')
+                                                .attr('data-chat', r.chat_id)
+                                                .attr('data-credential', r.credential_id)
+                                                .append($avatar, $main);
+                                        $btn.on('click', function () {
+                                                Inbox.threadKey = null;
+                                                Inbox.activeThread = {
+                                                        credential_id: parseInt(r.credential_id, 10) || 0,
+                                                        chat_id: String(r.chat_id),
+                                                        chat_title: r.chat_title || String(r.chat_id),
+                                                        account_label: r.account_label || '',
+                                                        platform_label: r.platform_label || '',
+                                                        chat_type: r.chat_type || '',
+                                                        type_group: type,
+                                                        is_forum: false,
+                                                        topic_count: 0,
+                                                        account_missing: false,
+                                                        topic_id: null
+                                                };
+                                                $('#uniom-threads .uniom-inbox-thread-btn').removeClass('is-active').attr('aria-pressed', 'false');
+                                                $btn.addClass('is-active').attr('aria-pressed', 'true');
+                                                Inbox.openThread(Inbox.activeThread);
+                                        });
+                                        $wrap.append($btn);
+                                });
+                                $list.append($wrap);
                         });
                 },
 
@@ -1360,8 +1421,6 @@
 
                                 if (thread.account_missing) {
                                         $view.append($('<div class="uniom-inbox-notice">').text(i18n.acctNoKey || 'This account has no API key — replies are disabled.'));
-                                } else if (thread.type_group === 'channel') {
-                                        $view.append($('<div class="uniom-inbox-notice is-readonly">').text(i18n.channelReadOnly || 'This is a channel — reply from the messenger app.'));
                                 } else if (rail && thread.topic_id === null) {
                                         $view.append($('<div class="uniom-inbox-notice">').text(i18n.pickTopic || 'Pick a topic to reply.'));
                                 } else {
@@ -1397,10 +1456,6 @@
                         if (!text || !thread) { return; }
                         if (thread.account_missing) {
                                 alert(i18n.acctNoKey || 'This account has no API key — replies are disabled.');
-                                return;
-                        }
-                        if (thread.type_group === 'channel') {
-                                alert(i18n.channelReadOnly || 'This is a channel — reply from the messenger app.');
                                 return;
                         }
                         if (thread.topic_id === null && $('#uniom-thread-view .uniom-topic-rail').length) {
@@ -1444,6 +1499,7 @@
                                         disable_preview: $('input[name="disable_preview"]').is(':checked') ? 1 : 0,
                                         queue_enabled: $('input[name="queue_enabled"]').is(':checked') ? 1 : 0,
                                         inbox_show_account: $('input[name="inbox_show_account"]').is(':checked') ? 1 : 0,
+                                        inbox_show_admin_chats: $('input[name="inbox_show_admin_chats"]').is(':checked') ? 1 : 0,
                                         delete_data_on_uninstall: $('input[name="delete_data_on_uninstall"]').is(':checked') ? 1 : 0,
                                         api_base: $('[name="api_base"]').val()
                                 };
@@ -1459,6 +1515,53 @@
                                         window.location.href = d.redirect;
                                 }).fail(function (m) { alert(m); });
                         });
+
+                        $('.uniom-dir-sync').on('click', function () {
+                                Advanced.syncDirectory($(this), null);
+                        });
+
+                        $('#uniom-directory-sync-all').on('click', function () {
+                                var $all = $(this);
+                                var $btns = $('.uniom-dir-sync').filter(function () { return !$(this).prop('disabled'); });
+                                if (!$btns.length) { return; }
+                                var $result = $('#uniom-directory-result').text(i18n.syncingAll || 'Syncing every account — this can take a minute…');
+                                $all.prop('disabled', true);
+                                var i = 0;
+                                var next = function () {
+                                        if (i >= $btns.length) {
+                                                $all.prop('disabled', false);
+                                                $result.text(i18n.syncedAll || 'All accounts synced.');
+                                                return;
+                                        }
+                                        Advanced.syncDirectory($btns.eq(i++), next);
+                                };
+                                next();
+                        });
+                },
+
+                syncDirectory: function ($btn, done) {
+                        var id = parseInt($btn.data('credential'), 10) || 0;
+                        var $state = $('#uniom-dir-accounts li[data-credential="' + id + '"] [data-dir-state]');
+                        var rounds = 0;
+                        $btn.prop('disabled', true);
+                        $state.text(i18n.syncing || 'Syncing…');
+                        var step = function () {
+                                post('unium_directory_sync', { credential_id: id }).done(function (d) {
+                                        if (d.pending && rounds++ < 10) {
+                                                $state.text(i18n.syncingMore || 'Syncing more…');
+                                                step();
+                                                return;
+                                        }
+                                        $state.text(d.message || i18n.saved || 'Synced');
+                                        $btn.prop('disabled', false);
+                                        if (done) { done(); }
+                                }).fail(function (m) {
+                                        $state.text(m);
+                                        $btn.prop('disabled', false);
+                                        if (done) { done(); }
+                                });
+                        };
+                        step();
                 }
         };
 

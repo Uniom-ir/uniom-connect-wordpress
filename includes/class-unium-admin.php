@@ -244,7 +244,14 @@ class Uniom_Connect_Admin {
                                         'topicOne'      => __( '1 topic', 'uniom-connect' ),
                                         'topics'        => __( '%d topics', 'uniom-connect' ),
                                         'pickTopic'     => __( 'Pick a topic to reply.', 'uniom-connect' ),
-                                        'channelReadOnly' => __( 'This is a channel — reply from the messenger app.', 'uniom-connect' ),
+                                        'directory'     => __( 'Contacts and chats', 'uniom-connect' ),
+                                        'directoryHint' => __( 'From the synced directory — search by name, username or id.', 'uniom-connect' ),
+                                        'owned'         => __( 'You can post', 'uniom-connect' ),
+                                        'newConv'       => __( 'New conversation', 'uniom-connect' ),
+                                        'syncing'       => __( 'Syncing…', 'uniom-connect' ),
+                                        'syncingMore'   => __( 'Syncing more…', 'uniom-connect' ),
+                                        'syncingAll'    => __( 'Syncing every account — this can take a minute…', 'uniom-connect' ),
+                                        'syncedAll'     => __( 'All accounts synced.', 'uniom-connect' ),
                                         'you'           => __( 'You', 'uniom-connect' ),
                                         'today'         => __( 'Today', 'uniom-connect' ),
                                         'yesterday'     => __( 'Yesterday', 'uniom-connect' ),
@@ -648,27 +655,6 @@ class Uniom_Connect_Admin {
                                                 <button type="button" class="button" id="uniom-inbox-refresh"><?php esc_html_e( 'Refresh', 'uniom-connect' ); ?></button>
                                         </div>
                                         <div class="uniom-inbox-toolbar-row is-secondary">
-                                                <?php $visible_types = Uniom_Connect_Inbox::visible_types(); ?>
-                                                <?php if ( count( $visible_types ) > 1 ) : ?>
-                                                <div class="uniom-inbox-types" id="uniom-inbox-types" role="group" aria-label="<?php esc_attr_e( 'Filter by chat type', 'uniom-connect' ); ?>">
-                                                        <button type="button" class="uniom-type-chip is-active" data-type="" aria-pressed="true"><?php esc_html_e( 'All', 'uniom-connect' ); ?></button>
-                                                        <?php
-                                                        $type_chips = array(
-                                                                'private' => __( 'Private', 'uniom-connect' ),
-                                                                'group'   => __( 'Groups', 'uniom-connect' ),
-                                                                'channel' => __( 'Channels', 'uniom-connect' ),
-                                                                'bot'     => __( 'Bots', 'uniom-connect' ),
-                                                        );
-                                                        foreach ( $visible_types as $visible_type ) :
-                                                                if ( ! isset( $type_chips[ $visible_type ] ) ) {
-                                                                        continue;
-                                                                }
-                                                                $glyph = 'bot' === $visible_type ? 'private' : $visible_type;
-                                                                ?>
-                                                                <button type="button" class="uniom-type-chip" data-type="<?php echo esc_attr( $visible_type ); ?>" aria-pressed="false"><span class="uniom-type-glyph is-<?php echo esc_attr( $glyph ); ?>" aria-hidden="true"></span><?php echo esc_html( $type_chips[ $visible_type ] ); ?> <span class="uniom-chip-count" data-type-count="<?php echo esc_attr( $visible_type ); ?>"></span></button>
-                                                        <?php endforeach; ?>
-                                                </div>
-                                                <?php endif; ?>
                                                 <div class="uniom-inbox-platforms" id="uniom-inbox-platforms" role="group" aria-label="<?php esc_attr_e( 'Filter by platform', 'uniom-connect' ); ?>">
                                                         <button type="button" class="uniom-chip is-active" data-platform=""><?php esc_html_e( 'All platforms', 'uniom-connect' ); ?></button>
                                                         <?php
@@ -748,6 +734,8 @@ class Uniom_Connect_Admin {
                 $mode          = Uniom_Connect_Settings::get( 'inbox_mode', 'poll' );
                 $webhook_url   = Uniom_Connect_Inbox::webhook_url();
                 $webhook_https = 0 === strpos( strtolower( $webhook_url ), 'https://' );
+                $views         = Uniom_Connect_Accounts::views();
+                $dir_states    = Uniom_Connect_Directory::states();
                 ?>
                 <div class="uniom-grid">
                         <section class="uniom-card">
@@ -849,6 +837,72 @@ class Uniom_Connect_Admin {
                                                 <span><?php esc_html_e( 'Show the messenger and account name under each conversation', 'uniom-connect' ); ?></span>
                                         </label>
                                         <p class="uniom-hint"><?php esc_html_e( 'Turn this off if you only care about the message itself — the messenger icon still shows where it came from.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <div class="uniom-field">
+                                        <label class="uniom-check">
+                                                <input type="checkbox" name="inbox_show_admin_chats" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_show_admin_chats', false ) ); ?>>
+                                                <span><?php esc_html_e( 'Show my groups and channels in the Inbox', 'uniom-connect' ); ?></span>
+                                        </label>
+                                        <p class="uniom-hint"><?php esc_html_e( 'Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <div class="uniom-field uniom-directory">
+                                        <span class="uniom-label"><?php esc_html_e( 'Contacts & chat directory', 'uniom-connect' ); ?></span>
+                                        <ul class="uniom-dir-accounts" id="uniom-dir-accounts">
+                                                <?php foreach ( $views as $view ) : ?>
+                                                        <?php
+                                                        $vid    = (int) $view['id'];
+                                                        $state  = isset( $dir_states[ $vid ] ) ? $dir_states[ $vid ] : null;
+                                                        $caps   = Uniom_Connect_Directory::platform_capabilities( $view['platform'] );
+
+                                                        if ( ! $view['has_key'] ) {
+                                                                $line = __( 'No API key yet', 'uniom-connect' );
+                                                        } elseif ( $state && ! empty( $state['last_sync_ts'] ) ) {
+                                                                $line = sprintf(
+                                                                        /* translators: %s: human time diff, e.g. "2 hours" */
+                                                                        __( 'Synced %s ago', 'uniom-connect' ),
+                                                                        human_time_diff( (int) $state['last_sync_ts'] )
+                                                                );
+                                                                if ( ! empty( $state['counts'] ) ) {
+                                                                        $line .= ' · ' . sprintf(
+                                                                                /* translators: 1: chat count, 2: contact count, 3: owned chat count */
+                                                                                __( '%1$d chats, %2$d contacts, %3$d owned', 'uniom-connect' ),
+                                                                                (int) $state['counts']['dialogs'],
+                                                                                (int) $state['counts']['contacts'],
+                                                                                (int) $state['counts']['admins']
+                                                                        );
+                                                                }
+                                                                if ( isset( $state['status'] ) && 'ok' !== $state['status'] ) {
+                                                                        $line .= ' · ' . __( 'some items could not be read', 'uniom-connect' );
+                                                                }
+                                                        } else {
+                                                                $line = __( 'Never synced', 'uniom-connect' );
+                                                        }
+
+                                                        $cap_bits = array();
+                                                        if ( ! $caps['contacts'] ) {
+                                                                $cap_bits[] = __( 'this messenger does not expose a contact list — its directory is built from chats', 'uniom-connect' );
+                                                        }
+                                                        if ( ! $caps['history'] ) {
+                                                                $cap_bits[] = __( 'history will be fetched once the messenger service is reachable', 'uniom-connect' );
+                                                        }
+                                                        ?>
+                                                        <li class="uniom-dir-account" data-credential="<?php echo esc_attr( (string) $vid ); ?>">
+                                                                <span class="uniom-dir-name"><?php echo esc_html( Uniom_Connect_Accounts::filter_label( $view ) ); ?></span>
+                                                                <span class="uniom-dir-state" data-dir-state>
+                                                                        <?php echo esc_html( $line ); ?>
+                                                                        <?php if ( $cap_bits ) : ?>
+                                                                                <span class="uniom-muted"> — <?php echo esc_html( implode( '; ', $cap_bits ) ); ?></span>
+                                                                        <?php endif; ?>
+                                                                </span>
+                                                                <button type="button" class="button button-small uniom-dir-sync" data-credential="<?php echo esc_attr( (string) $vid ); ?>" <?php disabled( ! $view['has_key'] ); ?>><?php esc_html_e( 'Sync now', 'uniom-connect' ); ?></button>
+                                                        </li>
+                                                <?php endforeach; ?>
+                                        </ul>
+                                        <div class="uniom-field-row">
+                                                <button type="button" class="button" id="uniom-directory-sync-all"><?php esc_html_e( 'Sync all accounts', 'uniom-connect' ); ?></button>
+                                                <span class="uniom-inline-result" id="uniom-directory-result" aria-live="polite"></span>
+                                        </div>
+                                        <p class="uniom-hint"><?php esc_html_e( 'The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to.', 'uniom-connect' ); ?></p>
                                 </div>
                         </section>
 

@@ -42,6 +42,8 @@ class Uniom_Connect_Wizard {
                 add_action( 'wp_ajax_unium_webhook_set', array( __CLASS__, 'ajax_webhook_set' ) );
                 add_action( 'wp_ajax_unium_inbox_self_updates', array( __CLASS__, 'ajax_inbox_self_updates' ) );
                 add_action( 'wp_ajax_unium_inbox_sync', array( __CLASS__, 'ajax_inbox_sync' ) );
+                add_action( 'wp_ajax_unium_directory_sync', array( __CLASS__, 'ajax_directory_sync' ) );
+                add_action( 'wp_ajax_unium_directory_search', array( __CLASS__, 'ajax_directory_search' ) );
         }
 
         private static function guard() {
@@ -951,11 +953,6 @@ class Uniom_Connect_Wizard {
                         $thread_id = max( 0, (int) $_POST['thread_id'] );
                 }
 
-                $meta = Uniom_Connect_Inbox::chat_meta( $credential_id, $chat_id );
-                if ( 'channel' === Uniom_Connect_Inbox::type_group( $meta['chat_type'] ) ) {
-                        wp_send_json_error( array( 'message' => __( 'Channels are read-only here — post from the messenger app.', 'uniom-connect' ) ) );
-                }
-
                 $extra  = ( null !== $thread_id && $thread_id > 0 ) ? array( 'message_thread_id' => $thread_id ) : array();
                 $result = $api->send_message( $chat_id, $text, $extra );
                 if ( is_wp_error( $result ) ) {
@@ -972,6 +969,64 @@ class Uniom_Connect_Wizard {
                         isset( $result['message_thread_id'] ) ? (int) $result['message_thread_id'] : ( null !== $thread_id ? $thread_id : 0 )
                 );
                 wp_send_json_success( array( 'message' => __( 'Sent.', 'uniom-connect' ) ) );
+        }
+
+        /**
+         * Sync one account's directory (chats, contacts, ownership) and
+         * backfill its last two days of history. One account per request so
+         * a site with many accounts never hits a PHP timeout; the UI loops.
+         */
+        public static function ajax_directory_sync() {
+                self::guard();
+
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                $backfill      = ! isset( $_POST['backfill'] ) || ! empty( $_POST['backfill'] );
+
+                $result = Uniom_Connect_Directory::sync( $credential_id, array( 'backfill' => $backfill ) );
+                if ( is_wp_error( $result ) ) {
+                        wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+                }
+
+                $states = Uniom_Connect_Directory::states();
+                $state  = isset( $states[ $credential_id ] ) ? $states[ $credential_id ] : array();
+
+                wp_send_json_success(
+                        array(
+                                'message' => sprintf(
+                                        /* translators: 1: chat count, 2: contact count, 3: owned chat count, 4: backfilled message count */
+                                        __( '%1$d chats, %2$d contacts, %3$d owned chats. %4$d history messages stored.', 'uniom-connect' ),
+                                        (int) $result['dialogs'],
+                                        (int) $result['contacts'],
+                                        (int) $result['admins'],
+                                        (int) $result['backfill_messages']
+                                ),
+                                'state'   => $state,
+                                'stats'   => $result,
+                                'pending' => ! empty( $result['pending'] ),
+                        )
+                );
+        }
+
+        /**
+         * Directory search (contacts + every chat, labeled by account).
+         */
+        public static function ajax_directory_search() {
+                self::guard();
+
+                $search        = isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '';
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+
+                wp_send_json_success(
+                        array(
+                                'results' => Uniom_Connect_Directory::search(
+                                        array(
+                                                'search'        => $search,
+                                                'credential_id' => $credential_id,
+                                                'limit'         => 30,
+                                        )
+                                ),
+                        )
+                );
         }
 
         /**
