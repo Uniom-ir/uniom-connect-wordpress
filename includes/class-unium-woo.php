@@ -27,6 +27,9 @@ class Uniom_Connect_Woo {
                 // New order — creation paths (classic, blocks, admin, REST).
                 add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'order_created' ), 10, 3 );
                 add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'order_created_blocks' ) );
+                // REST/API orders (e.g. a mobile app) fire none of the checkout/admin
+                // hooks above; this one runs after the order is fully built.
+                add_action( 'woocommerce_rest_insert_shop_order_object', array( __CLASS__, 'order_created_rest' ), 10, 3 );
                 // Creation marker: lets the admin-save hook tell a brand-new order
                 // apart from an edit of an existing one (no fake "new order" on edit).
                 add_action( 'woocommerce_new_order', array( __CLASS__, 'mark_new_order' ), 10, 1 );
@@ -104,6 +107,22 @@ class Uniom_Connect_Woo {
                 }
                 delete_transient( $key );
                 self::fire_new_order( $order_id );
+        }
+
+        /**
+         * REST/API-created orders (mobile app, external integration). Runs after
+         * the order is fully saved, so totals/items/status are present. Idempotent
+         * via fire_new_order's flag + dedupe; checkout/admin paths never hit this.
+         *
+         * @param WC_Order $order    Order.
+         * @param array    $request  REST request.
+         * @param bool     $creating True on create, false on update.
+         */
+        public static function order_created_rest( $order, $request, $creating ) {
+                if ( ! $creating || ! ( $order instanceof WC_Order ) ) {
+                        return;
+                }
+                self::fire_new_order( $order->get_id() );
         }
 
         /**

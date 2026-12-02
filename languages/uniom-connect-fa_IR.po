@@ -1435,3 +1435,6 @@ msgstr "در انتظار تأیید است"
 
 msgid "ناموفق بود"
 msgstr "ناموفق بود"
+
+msgid "No channel configured — announcement skipped"
+msgstr "کانالی تنظیم نشده — اعلان رد شد"
