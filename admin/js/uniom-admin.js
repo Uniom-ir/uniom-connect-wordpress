@@ -476,6 +476,7 @@
                         });
 
                         // Search.
+                        $(document).off('focus', '[data-chat-search]').on('focus', '[data-chat-search]', function () { var $inp = $(this); var $res = $inp.closest('.uniom-chat-picker').find('[data-chat-results]'); if (!$.trim($inp.val()) && !$res.children().length) { ChatPicker.search($inp); } });
                         $(document).off('input', '[data-chat-search]').on('input', '[data-chat-search]', function () {
                                 var $input = $(this);
                                 clearTimeout(ChatPicker.debounceTimer);
@@ -490,29 +491,38 @@
                         var $results = $picker.find('[data-chat-results]');
                         var q = $.trim($input.val());
 
-                        if (q.length < 1) { $results.hide().empty(); return; }
+                        $results.empty().show().append($('<p class="uniom-hint" style="padding:10px 12px">').text(i18n.loadingChats || 'Loading chats…'));
 
                         post('unium_dialogs', { query: q }).done(function (d) {
-                                $results.empty().show();
+                                $results.empty();
                                 var existing = ChatPicker.selectedIds($picker);
-                                $.each(d.dialogs.slice(0, 12), function (i, dg) {
-                                        var label = dg.title || dg.name || ('@' + dg.username) || dg.id;
+                                var rows = d.dialogs || [];
+                                $.each(rows.slice(0, 30), function (i, dg) {
+                                        var label = dg.title || dg.name || (dg.username ? '@' + dg.username : '') || dg.id;
+                                        var allowed = dg.access !== false;
                                         var $opt = $('<button type="button" class="uniom-chat-option">')
                                                 .toggleClass('is-in', existing.indexOf(String(dg.id)) !== -1)
+                                                .toggleClass('is-disabled', !allowed)
                                                 .append(
                                                         $('<strong>').text(label),
                                                         $('<span class="uniom-chat-option-type">').text(dg.type)
                                                 );
-                                        $opt.on('click', function () {
-                                                ChatPicker.add($picker, String(dg.id), label);
-                                                $results.hide();
-                                                $input.val('');
-                                        });
+                                        if (!allowed) {
+                                                $opt.append($('<span class="uniom-chat-noaccess">').text(i18n.noAccess || 'No send access')).prop('disabled', true);
+                                        } else {
+                                                $opt.on('click', function () {
+                                                        ChatPicker.add($picker, String(dg.id), label);
+                                                        $results.hide();
+                                                        $input.val('');
+                                                });
+                                        }
                                         $results.append($opt);
                                 });
-                                if (!d.dialogs.length) {
+                                if (!rows.length) {
                                         $results.append($('<p class="uniom-hint" style="padding:10px 12px">').text(i18n.noChats || 'No chats found'));
                                 }
+                        }).fail(function (m) {
+                                $results.empty().show().append($('<p class="uniom-hint uniom-bad" style="padding:10px 12px">').text(m || i18n.failed || 'Request failed'));
                         });
                 },
 
@@ -578,12 +588,12 @@
                         // Mode chip live update + disable "private" for non-customer events.
                         $(document).on('change', '.uniom-event input[name$="[mode]"]', function () {
                                 var $ev = $(this).closest('.uniom-event');
-                                var label = $(this).next('span').text();
+                                var on = $ev.find('input[name$="[enabled]"]').is(':checked'); var labels = $ev.data('mode-labels') || {}; var label = on ? $(this).next('span').text() : (labels.off || 'Off');
                                 $ev.find('[data-mode-label]').text(label);
                                 var mode = $(this).val();
                                 $ev.find('.uniom-event-chats').toggle(mode === 'channel' || mode === 'both');
                         });
-                        $('.uniom-event input[name$="[mode]"]:checked').trigger('change');
+                        $(document).on('change', '.uniom-event:not(.uniom-event-dual) input[name$="[enabled]"]', function () { var $ev = $(this).closest('.uniom-event'); var on = $(this).is(':checked'); var $m = $ev.find('input[name$="[mode]"]:checked'); var labels = $ev.data('mode-labels') || {}; $ev.find('[data-mode-label]').text(on ? ($m.next('span').text() || labels.channel || 'Channel') : (labels.off || 'Off')); }); $('.uniom-event input[name$="[mode]"]:checked').trigger('change');
 
                         // Placeholder chips → insert at cursor (scoped to the owning template panel).
                         $(document).on('click', '.uniom-chips [data-insert]', function () {

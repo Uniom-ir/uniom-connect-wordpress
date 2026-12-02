@@ -270,7 +270,13 @@ class Uniom_Connect_Api {
 			}
 
 			if ( $code >= 400 || ! is_array( $body ) || empty( $body['ok'] ) ) {
-				$this->record_call( true );
+				// A 4xx client error (bad request, forbidden, chat not found…) is
+				// a per-request problem, not a gateway outage, so it must not trip
+				// the account-wide circuit breaker. Only transport/5xx/429 do.
+				$client_error = $code >= 400 && $code < 500 && 429 !== $code;
+				if ( ! $client_error ) {
+					$this->record_call( true );
+				}
 				$msg              = is_array( $body ) && isset( $body['description'] ) ? $body['description'] : __( 'Unknown API error', 'uniom-connect' );
 				$this->last_error = sprintf( '%s (HTTP %d)', $msg, $code );
 				$error_data       = array( 'status' => $code );

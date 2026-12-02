@@ -67,7 +67,7 @@ class Uniom_Connect_Content {
 		}
 
 		$config = Uniom_Connect_Settings::get_event( $event );
-		if ( empty( $config['enabled'] ) ) {
+		if ( empty( $config['enabled'] ) || 'off' === $config['mode'] ) {
 			return;
 		}
 
@@ -139,6 +139,9 @@ class Uniom_Connect_Content {
 		}
 
 		$config = Uniom_Connect_Settings::get_event( $event );
+		if ( empty( $config['enabled'] ) || 'off' === $config['mode'] ) {
+			return;
+		}
 		$data   = array_merge(
 			'product' === $after->post_type && function_exists( 'wc_get_product' )
 				? Uniom_Connect_Templates::product_data( wc_get_product( $post_id ) )

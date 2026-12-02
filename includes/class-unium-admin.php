@@ -199,6 +199,7 @@ class Uniom_Connect_Admin {
                                         'sentOk'      => __( 'Message delivered', 'uniom-connect' ),
                                         'searchChats' => __( 'Search chats…', 'uniom-connect' ),
                                         'noChats'     => __( 'No chats found', 'uniom-connect' ),
+                                        'noAccess'    => __( 'No send access', 'uniom-connect' ),
                                         'testSent'    => __( 'Test message sent — check your messenger', 'uniom-connect' ),
                                         'connected'   => __( 'connected', 'uniom-connect' ),
                                         'problem'     => __( 'problem', 'uniom-connect' ),
@@ -547,13 +548,13 @@ class Uniom_Connect_Admin {
                                                 $config    = Uniom_Connect_Settings::get_event( $event_key );
                                                 $is_dual   = ! empty( $event['dual'] );
                                                 $context   = 'woo' === $event['group'] ? 'order' : ( 'content' === $event['group'] ? 'post' : 'user' );
-                                                $ctx_label = array( 'site' => __( 'Site', 'uniom-connect' ), $context => ucfirst( $context ) );
+                                                $ctx_label = array( 'site' => __( 'Site', 'uniom-connect' ), $context => ucfirst( $context ) ); $is_on = ! empty( $config['enabled'] ) && 'off' !== $config['mode']; $sel_mode = ( isset( $modes[ $config['mode'] ] ) && 'off' !== $config['mode'] ) ? $config['mode'] : $event['defaults']['mode'];
                                                 ?>
-                                                <div class="uniom-event<?php echo $is_dual ? ' uniom-event-dual' : ''; ?>" data-event="<?php echo esc_attr( $event_key ); ?>"<?php echo $is_dual ? ' data-mode-labels="' . esc_attr( wp_json_encode( $modes ) ) . '"' : ''; ?>>
+                                                <div class="uniom-event<?php echo $is_dual ? ' uniom-event-dual' : ''; ?>" data-event="<?php echo esc_attr( $event_key ); ?>" data-mode-labels="<?php echo esc_attr( wp_json_encode( $modes ) ); ?>">
                                                         <div class="uniom-event-head">
                                                                 <?php if ( ! $is_dual ) : ?>
                                                                 <label class="uniom-switch">
-                                                                        <input type="checkbox" name="events[<?php echo esc_attr( $event_key ); ?>][enabled]" value="1" <?php checked( ! empty( $config['enabled'] ) ); ?>>
+                                                                        <input type="checkbox" name="events[<?php echo esc_attr( $event_key ); ?>][enabled]" value="1" <?php checked( $is_on ); ?>>
                                                                         <span class="uniom-slider" aria-hidden="true"></span>
                                                                 </label>
                                                                 <?php endif; ?>
@@ -561,7 +562,7 @@ class Uniom_Connect_Admin {
                                                                         <strong><?php echo esc_html( $event['label'] ); ?></strong>
                                                                         <span class="uniom-event-desc"><?php echo esc_html( $event['description'] ); ?></span>
                                                                 </button>
-                                                                <span class="uniom-event-mode-chip" data-mode-label><?php echo esc_html( isset( $modes[ $config['mode'] ] ) ? $modes[ $config['mode'] ] : $modes['off'] ); ?></span>
+                                                                <span class="uniom-event-mode-chip" data-mode-label><?php echo esc_html( $is_on ? ( isset( $modes[ $sel_mode ] ) ? $modes[ $sel_mode ] : $modes['channel'] ) : $modes['off'] ); ?></span>
                                                                 <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span>
                                                         </div>
                                                         <div class="uniom-event-body">
@@ -648,9 +649,9 @@ class Uniom_Connect_Admin {
                                                                 <div class="uniom-event-mode">
                                                                         <span class="uniom-label"><?php esc_html_e( 'Delivery mode', 'uniom-connect' ); ?></span>
                                                                         <div class="uniom-radios" role="radiogroup">
-                                                                                <?php foreach ( $modes as $mode_key => $mode_label ) : ?>
+                                                                                <?php foreach ( $modes as $mode_key => $mode_label ) : if ( 'off' === $mode_key ) { continue; } ?>
                                                                                         <label class="uniom-radio">
-                                                                                                <input type="radio" name="events[<?php echo esc_attr( $event_key ); ?>][mode]" value="<?php echo esc_attr( $mode_key ); ?>" <?php checked( $config['mode'], $mode_key ); ?>>
+                                                                                                <input type="radio" name="events[<?php echo esc_attr( $event_key ); ?>][mode]" value="<?php echo esc_attr( $mode_key ); ?>" <?php checked( $sel_mode, $mode_key ); ?>>
                                                                                                 <span><?php echo esc_html( $mode_label ); ?></span>
                                                                                         </label>
                                                                                 <?php endforeach; ?>
@@ -891,6 +892,7 @@ class Uniom_Connect_Admin {
                                                 <input type="checkbox" name="checkout_field" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'checkout_field', true ) ); ?>>
                                                 <span><?php esc_html_e( 'Show the opt-in checkbox at checkout (opt-in mode only)', 'uniom-connect' ); ?></span>
                                         </label>
+                                        <p class="uniom-hint uniom-consent-warning"><?php esc_html_e( 'Turning this off hides the consent field at checkout, so messages go to every customer without their explicit opt-in. To respect your customers’ privacy, we recommend keeping it on, or choosing “Never” above.', 'uniom-connect' ); ?></p>
                                 </div>
                         </section>
 
@@ -1147,14 +1149,33 @@ class Uniom_Connect_Admin {
                         Uniom_Connect_Events::cache_chat_index( $dialogs );
                 }
 
+                // Ownership map: flag channels the account definitively cannot post to.
+                $cred       = (int) Uniom_Connect_Settings::get_default_credential_id();
+                $access_map = Uniom_Connect_Directory::access_map( $cred );
+
                 $out = array();
                 foreach ( (array) $dialogs as $d ) {
+                        $id     = isset( $d['id'] ) ? (string) $d['id'] : '';
+                        $type   = isset( $d['type'] ) ? strtolower( (string) $d['type'] ) : '';
+                        $access = true;
+                        if ( 'channel' === $type ) {
+                                $key = Uniom_Connect_Directory::id_key( $id );
+                                if ( isset( $access_map[ $key ] ) ) {
+                                        $m = $access_map[ $key ];
+                                        if ( 1 === $m['is_admin'] ) {
+                                                $access = true;
+                                        } elseif ( in_array( $m['member_status'], array( 'member', 'left', 'kicked', 'notfound', 'restricted' ), true ) ) {
+                                                $access = false;
+                                        }
+                                }
+                        }
                         $out[] = array(
-                                'id'       => isset( $d['id'] ) ? (string) $d['id'] : '',
-                                'type'     => isset( $d['type'] ) ? (string) $d['type'] : '',
+                                'id'       => $id,
+                                'type'     => $type,
                                 'title'    => isset( $d['title'] ) ? (string) $d['title'] : '',
                                 'name'     => trim( ( isset( $d['first_name'] ) ? $d['first_name'] : '' ) . ' ' . ( isset( $d['last_name'] ) ? $d['last_name'] : '' ) ),
                                 'username' => isset( $d['username'] ) ? (string) $d['username'] : '',
+                                'access'   => $access,
                         );
                 }
 

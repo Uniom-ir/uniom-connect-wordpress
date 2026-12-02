@@ -185,6 +185,33 @@ class Uniom_Connect_Directory {
 	}
 
 	/**
+	 * Ownership map for an account's groups/channels: chat_key => {is_admin,
+	 * member_status}. The send-target picker uses it to flag channels the
+	 * account definitively cannot post to. One cheap query.
+	 *
+	 * @param int $credential_id Account.
+	 * @return array<string,array{is_admin:int,member_status:string}>
+	 */
+	public static function access_map( $credential_id ) {
+		global $wpdb;
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT chat_key, is_admin, member_status FROM ' . self::table() . " WHERE credential_id = %d AND chat_type IN ('group','supergroup','channel')",
+				(int) $credential_id
+			),
+			ARRAY_A
+		);
+		$map = array();
+		foreach ( is_array( $rows ) ? $rows : array() as $r ) {
+			$map[ (string) $r['chat_key'] ] = array(
+				'is_admin'      => (int) $r['is_admin'],
+				'member_status' => (string) $r['member_status'],
+			);
+		}
+		return $map;
+	}
+
+	/**
 	 * @param string $status ChatMember status.
 	 * @return bool
 	 */

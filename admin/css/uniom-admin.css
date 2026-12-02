@@ -774,6 +774,27 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
 .uniom-chat-option strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .uniom-chat-option.is-in { opacity: .55; }
 
+.uniom-chat-option.is-disabled { opacity: .5; cursor: not-allowed; }
+.uniom-chat-option.is-disabled:hover { background: none; }
+.uniom-chat-noaccess {
+        font-size: 10.5px;
+        color: #b91c1c;
+        border: 1px solid rgba(185, 28, 28, .35);
+        background: rgba(185, 28, 28, .06);
+        padding: 1px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+}
+
+.uniom-consent-warning {
+        color: #92400e;
+        background: rgba(245, 158, 11, .08);
+        border: 1px solid rgba(245, 158, 11, .35);
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-top: 8px;
+}
+
 /* ---------- Inbox ---------- */
 
 /* Receiving card (relocated to the Advanced tab). */
