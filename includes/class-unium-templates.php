@@ -108,8 +108,28 @@ class Uniom_Connect_Templates {
 			'currency'          => $order->get_currency(),
 			'order_url'         => $order->get_view_order_url(),
 			'order_admin_url'   => $order->get_edit_order_url(),
+			'status_message'    => self::status_message( $raw_status ),
 			'note'              => $order->get_customer_note(),
 		);
+	}
+
+	/**
+	 * Customer-facing phrase for an order status (used by the status template).
+	 *
+	 * @param string $raw_status WooCommerce status slug (without the wc- prefix).
+	 * @return string
+	 */
+	public static function status_message( $raw_status ) {
+		$map = array(
+			'completed'  => __( 'تکمیل و ارسال شد', 'uniom-connect' ),
+			'cancelled'  => __( 'لغو شد', 'uniom-connect' ),
+			'refunded'   => __( 'عودت داده شد', 'uniom-connect' ),
+			'processing' => __( 'در حال انجام است', 'uniom-connect' ),
+			'pending'    => __( 'در انتظار پرداخت است', 'uniom-connect' ),
+			'on-hold'    => __( 'در انتظار تأیید است', 'uniom-connect' ),
+			'failed'     => __( 'ناموفق بود', 'uniom-connect' ),
+		);
+		return isset( $map[ $raw_status ] ) ? $map[ $raw_status ] : (string) $raw_status;
 	}
 
 	/**
@@ -197,7 +217,7 @@ class Uniom_Connect_Templates {
 			'order'  => array(
 				'order_id', 'order_number', 'order_status', 'order_total', 'customer_name', 'first_name',
 				'customer_phone', 'customer_email', 'customer_city', 'payment_method', 'shipping_method',
-				'order_items', 'order_items_count', 'currency', 'order_url', 'order_admin_url', 'note',
+				'order_items', 'order_items_count', 'currency', 'order_url', 'order_admin_url', 'status_message', 'note',
 			),
 			'product' => array( 'product_id', 'product_name', 'product_price', 'product_url', 'sku', 'stock_quantity', 'stock_status' ),
 			'post'   => array( 'post_id', 'post_title', 'post_excerpt', 'post_url', 'post_type', 'author', 'post_date' ),

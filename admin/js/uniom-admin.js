@@ -229,6 +229,16 @@
                                 if (d.can_sync !== false) {
                                         Accounts.loadPlatformOptions();
                                 }
+                                // Wizard: a single (already-default) account has no "Use this"
+                                // button, so offer Continue to advance instead of dead-ending.
+                                var $cont = $('#uniom-step3-continue');
+                                if ($cont.length) {
+                                        if (d.selected_id) {
+                                                $cont.prop('hidden', false).prop('disabled', false).data('cred-id', d.selected_id);
+                                        } else {
+                                                $cont.prop('hidden', true);
+                                        }
+                                }
                         }).fail(function (m) {
                                 $('#uniom-credentials-list').html('<p class="uniom-muted">' + esc(m) + '</p>');
                         });
@@ -396,6 +406,10 @@
                 bindCredentialActions: function () {
                         $(document).on('click', '[data-cred-select]', function () {
                                 Accounts.select($(this).data('cred-select'), null);
+                        });
+                        $(document).on('click', '#uniom-step3-continue', function () {
+                                var id = $(this).data('cred-id');
+                                if (id) { Accounts.select(id, $('#uniom-step3-result')); }
                         });
                         $(document).on('click', '[data-cred-enable]', function () {
                                 var $b = $(this);
@@ -571,14 +585,34 @@
                         });
                         $('.uniom-event input[name$="[mode]"]:checked').trigger('change');
 
-                        // Placeholder chips → insert at cursor.
+                        // Placeholder chips → insert at cursor (scoped to the owning template panel).
                         $(document).on('click', '.uniom-chips [data-insert]', function () {
                                 var token = $(this).data('insert');
-                                var $ta = $(this).closest('.uniom-event').find('textarea');
+                                var $ta = $(this).closest('.uniom-tpl').find('textarea');
+                                if (!$ta.length) { $ta = $(this).closest('.uniom-event').find('textarea').first(); }
                                 var pos = $ta[0].selectionStart || $ta.val().length;
                                 var val = $ta.val();
                                 $ta.val(val.slice(0, pos) + token + val.slice(pos)).trigger('change').focus();
                                 $ta[0].selectionStart = $ta[0].selectionEnd = pos + token.length;
+                        });
+
+                        // Dual-template events (order_status): add/remove the team panel.
+                        $(document).on('click', '[data-add-team]', function () {
+                                var $ev = $(this).closest('.uniom-event');
+                                $ev.find('.uniom-dual-team').prop('hidden', false);
+                                $ev.find('input[name$="[team_enabled]"]').prop('checked', true);
+                                $(this).prop('hidden', true);
+                                Events.syncDualChip($ev);
+                        });
+                        $(document).on('click', '[data-remove-team]', function () {
+                                var $ev = $(this).closest('.uniom-event');
+                                $ev.find('.uniom-dual-team').prop('hidden', true);
+                                $ev.find('input[name$="[team_enabled]"]').prop('checked', false);
+                                $ev.find('[data-add-team]').prop('hidden', false);
+                                Events.syncDualChip($ev);
+                        });
+                        $(document).on('change', '.uniom-event-dual input[name$="[team_enabled]"], .uniom-event-dual input[name$="[customer_enabled]"]', function () {
+                                Events.syncDualChip($(this).closest('.uniom-event'));
                         });
 
                         // Save.
@@ -591,23 +625,32 @@
                                 // Build the payload object.
                                 var payload = { events: {} };
                                 $.each($form.serializeArray(), function (i, fld) {
-                                        var m = fld.name.match(/^events\[([a-z_]+)\]\[(enabled|mode|template)\]$/);
+                                        var m = fld.name.match(/^events\[([a-z_]+)\]\[(enabled|mode|template|customer_template|team_enabled|customer_enabled)\]$/);
                                         if (m) {
                                                 payload.events[m[1]] = payload.events[m[1]] || {};
                                                 payload.events[m[1]][m[2]] = fld.value;
                                                 return;
                                         }
-                                        m = fld.name.match(/^events\[([a-z_]+)\]\[chats\]\[\]$/);
+                                        m = fld.name.match(/^events\[([a-z_]+)\]\[(chats|customer_statuses)\]\[\]$/);
                                         if (m) {
                                                 payload.events[m[1]] = payload.events[m[1]] || {};
-                                                payload.events[m[1]].chats = payload.events[m[1]].chats || [];
-                                                payload.events[m[1]].chats.push(fld.value);
+                                                payload.events[m[1]][m[2]] = payload.events[m[1]][m[2]] || [];
+                                                payload.events[m[1]][m[2]].push(fld.value);
                                         }
                                 });
                                 // Checkboxes need explicit handling (absent when unchecked).
-                                $form.find('input[name$="[enabled]"]').each(function () {
-                                        var m = this.name.match(/^events\[([a-z_]+)\]\[enabled\]$/);
-                                        if (m) { payload.events[m[1]].enabled = $(this).is(':checked') ? 1 : 0; }
+                                $form.find('input[name$="[enabled]"], input[name$="[team_enabled]"], input[name$="[customer_enabled]"]').each(function () {
+                                        var m = this.name.match(/^events\[([a-z_]+)\]\[(enabled|team_enabled|customer_enabled)\]$/);
+                                        if (m) {
+                                                payload.events[m[1]] = payload.events[m[1]] || {};
+                                                payload.events[m[1]][m[2]] = $(this).is(':checked') ? 1 : 0;
+                                        }
+                                });
+                                // Dual events always carry a customer_statuses array (even when empty).
+                                $form.find('.uniom-event-dual').each(function () {
+                                        var key = $(this).data('event');
+                                        payload.events[key] = payload.events[key] || {};
+                                        payload.events[key].customer_statuses = payload.events[key].customer_statuses || [];
                                 });
 
                                 post('unium_save_settings', { settings: JSON.stringify(payload) }).done(function () {
@@ -615,6 +658,15 @@
                                         setTimeout(function () { $status.text(''); }, 2000);
                                 }).fail(function (m) { $status.text(m); });
                         });
+                },
+
+                // Reflect the derived delivery mode on a dual-template event's chip.
+                syncDualChip: function ($ev) {
+                        var team = $ev.find('input[name$="[team_enabled]"]').is(':checked');
+                        var cust = $ev.find('input[name$="[customer_enabled]"]').is(':checked');
+                        var key = team && cust ? 'both' : (team ? 'channel' : (cust ? 'private' : 'off'));
+                        var labels = $ev.data('mode-labels') || {};
+                        $ev.find('[data-mode-label]').text(labels[key] || key);
                 }
         };
 

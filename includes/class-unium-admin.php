@@ -543,21 +543,108 @@ class Uniom_Connect_Admin {
                                 <section class="uniom-card">
                                         <h2><?php echo esc_html( $group_label ); ?></h2>
                                         <?php foreach ( $group_events as $event_key => $event ) : ?>
-                                                <?php $config = Uniom_Connect_Settings::get_event( $event_key ); ?>
-                                                <div class="uniom-event" data-event="<?php echo esc_attr( $event_key ); ?>">
+                                                <?php
+                                                $config    = Uniom_Connect_Settings::get_event( $event_key );
+                                                $is_dual   = ! empty( $event['dual'] );
+                                                $context   = 'woo' === $event['group'] ? 'order' : ( 'content' === $event['group'] ? 'post' : 'user' );
+                                                $ctx_label = array( 'site' => __( 'Site', 'uniom-connect' ), $context => ucfirst( $context ) );
+                                                ?>
+                                                <div class="uniom-event<?php echo $is_dual ? ' uniom-event-dual' : ''; ?>" data-event="<?php echo esc_attr( $event_key ); ?>"<?php echo $is_dual ? ' data-mode-labels="' . esc_attr( wp_json_encode( $modes ) ) . '"' : ''; ?>>
                                                         <div class="uniom-event-head">
+                                                                <?php if ( ! $is_dual ) : ?>
                                                                 <label class="uniom-switch">
                                                                         <input type="checkbox" name="events[<?php echo esc_attr( $event_key ); ?>][enabled]" value="1" <?php checked( ! empty( $config['enabled'] ) ); ?>>
                                                                         <span class="uniom-slider" aria-hidden="true"></span>
                                                                 </label>
+                                                                <?php endif; ?>
                                                                 <button type="button" class="uniom-event-title" aria-expanded="false">
                                                                         <strong><?php echo esc_html( $event['label'] ); ?></strong>
                                                                         <span class="uniom-event-desc"><?php echo esc_html( $event['description'] ); ?></span>
                                                                 </button>
-                                                                <span class="uniom-event-mode-chip" data-mode-label><?php echo esc_html( $modes[ $config['mode'] ] ); ?></span>
+                                                                <span class="uniom-event-mode-chip" data-mode-label><?php echo esc_html( isset( $modes[ $config['mode'] ] ) ? $modes[ $config['mode'] ] : $modes['off'] ); ?></span>
                                                                 <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span>
                                                         </div>
                                                         <div class="uniom-event-body">
+                                                                <?php if ( $is_dual ) : ?>
+                                                                        <?php
+                                                                        $team_on     = ! empty( $config['team_enabled'] );
+                                                                        $cust_on     = ! empty( $config['customer_enabled'] );
+                                                                        $cust_status = isset( $config['customer_statuses'] ) ? (array) $config['customer_statuses'] : array();
+                                                                        $status_opts = array( 'completed', 'cancelled', 'refunded', 'processing', 'on-hold', 'pending', 'failed' );
+                                                                        ?>
+                                                                        <!-- Customer panel (top): no admin link. -->
+                                                                        <div class="uniom-dual-panel uniom-dual-customer">
+                                                                                <div class="uniom-dual-head">
+                                                                                        <label class="uniom-switch">
+                                                                                                <input type="checkbox" name="events[<?php echo esc_attr( $event_key ); ?>][customer_enabled]" value="1" <?php checked( $cust_on ); ?>>
+                                                                                                <span class="uniom-slider" aria-hidden="true"></span>
+                                                                                        </label>
+                                                                                        <strong><?php esc_html_e( 'Customer message', 'uniom-connect' ); ?></strong>
+                                                                                        <span class="uniom-hint"><?php esc_html_e( 'Sent to the customer — no admin link.', 'uniom-connect' ); ?></span>
+                                                                                </div>
+                                                                                <div class="uniom-dual-body">
+                                                                                        <span class="uniom-label"><?php esc_html_e( 'Notify the customer on these statuses', 'uniom-connect' ); ?></span>
+                                                                                        <div class="uniom-checks">
+                                                                                                <?php foreach ( $status_opts as $st ) : ?>
+                                                                                                        <label class="uniom-check">
+                                                                                                                <input type="checkbox" name="events[<?php echo esc_attr( $event_key ); ?>][customer_statuses][]" value="<?php echo esc_attr( $st ); ?>" <?php checked( in_array( $st, $cust_status, true ) ); ?>>
+                                                                                                                <span><?php echo esc_html( Uniom_Connect_Templates::status_message( $st ) ); ?></span>
+                                                                                                        </label>
+                                                                                                <?php endforeach; ?>
+                                                                                        </div>
+                                                                                        <div class="uniom-event-template uniom-tpl">
+                                                                                                <span class="uniom-label"><?php esc_html_e( 'Customer template', 'uniom-connect' ); ?></span>
+                                                                                                <textarea class="uniom-textarea" rows="4" name="events[<?php echo esc_attr( $event_key ); ?>][customer_template]"><?php echo esc_textarea( $config['customer_template'] ); ?></textarea>
+                                                                                                <div class="uniom-chips">
+                                                                                                        <?php foreach ( $ctx_label as $ctx_key => $ctx_name ) : ?>
+                                                                                                                <?php foreach ( $catalog[ $ctx_key ] as $ph ) : ?>
+                                                                                                                        <?php if ( in_array( $ph, array( 'admin_url', 'order_admin_url' ), true ) ) { continue; } ?>
+                                                                                                                        <button type="button" class="button button-small" data-insert="{<?php echo esc_attr( $ph ); ?>}">{<?php echo esc_html( $ph ); ?>}</button>
+                                                                                                                <?php endforeach; ?>
+                                                                                                        <?php endforeach; ?>
+                                                                                                </div>
+                                                                                        </div>
+                                                                                </div>
+                                                                        </div>
+
+                                                                        <button type="button" class="button uniom-add-team" data-add-team <?php echo $team_on ? 'hidden' : ''; ?>>+ <?php esc_html_e( 'Add team template (with link)', 'uniom-connect' ); ?></button>
+
+                                                                        <!-- Team panel (bottom): chats + admin link. -->
+                                                                        <div class="uniom-dual-panel uniom-dual-team" <?php echo $team_on ? '' : 'hidden'; ?>>
+                                                                                <div class="uniom-dual-head">
+                                                                                        <label class="uniom-switch">
+                                                                                                <input type="checkbox" name="events[<?php echo esc_attr( $event_key ); ?>][team_enabled]" value="1" <?php checked( $team_on ); ?>>
+                                                                                                <span class="uniom-slider" aria-hidden="true"></span>
+                                                                                        </label>
+                                                                                        <strong><?php esc_html_e( 'Team message', 'uniom-connect' ); ?></strong>
+                                                                                        <button type="button" class="button-link uniom-remove-team" data-remove-team><?php esc_html_e( 'Remove', 'uniom-connect' ); ?></button>
+                                                                                </div>
+                                                                                <div class="uniom-dual-body">
+                                                                                        <div class="uniom-event-chats">
+                                                                                                <span class="uniom-label"><?php esc_html_e( 'Send to chats', 'uniom-connect' ); ?></span>
+                                                                                                <div class="uniom-chat-picker" data-picker="<?php echo esc_attr( $event_key ); ?>">
+                                                                                                        <div class="uniom-chat-picker-selected" data-selected-chats="<?php echo esc_attr( wp_json_encode( $config['chats'] ) ); ?>"></div>
+                                                                                                        <div class="uniom-chat-picker-controls">
+                                                                                                                <input type="search" class="uniom-input" data-chat-search placeholder="<?php esc_attr_e( 'Search your channels & groups…', 'uniom-connect' ); ?>">
+                                                                                                                <div class="uniom-chat-picker-results" data-chat-results hidden></div>
+                                                                                                        </div>
+                                                                                                        <p class="uniom-hint"><?php esc_html_e( 'Leave empty to use the default team chats.', 'uniom-connect' ); ?></p>
+                                                                                                </div>
+                                                                                        </div>
+                                                                                        <div class="uniom-event-template uniom-tpl">
+                                                                                                <span class="uniom-label"><?php esc_html_e( 'Team template', 'uniom-connect' ); ?></span>
+                                                                                                <textarea class="uniom-textarea" rows="4" name="events[<?php echo esc_attr( $event_key ); ?>][template]"><?php echo esc_textarea( $config['template'] ); ?></textarea>
+                                                                                                <div class="uniom-chips">
+                                                                                                        <?php foreach ( $ctx_label as $ctx_key => $ctx_name ) : ?>
+                                                                                                                <?php foreach ( $catalog[ $ctx_key ] as $ph ) : ?>
+                                                                                                                        <button type="button" class="button button-small" data-insert="{<?php echo esc_attr( $ph ); ?>}">{<?php echo esc_html( $ph ); ?>}</button>
+                                                                                                                <?php endforeach; ?>
+                                                                                                        <?php endforeach; ?>
+                                                                                                </div>
+                                                                                        </div>
+                                                                                </div>
+                                                                        </div>
+                                                                <?php else : ?>
                                                                 <div class="uniom-event-mode">
                                                                         <span class="uniom-label"><?php esc_html_e( 'Delivery mode', 'uniom-connect' ); ?></span>
                                                                         <div class="uniom-radios" role="radiogroup">
@@ -587,13 +674,12 @@ class Uniom_Connect_Admin {
                                                                         </div>
                                                                 </div>
 
-                                                                <div class="uniom-event-template">
+                                                                <div class="uniom-event-template uniom-tpl">
                                                                         <span class="uniom-label"><?php esc_html_e( 'Message template', 'uniom-connect' ); ?></span>
                                                                         <textarea class="uniom-textarea" rows="5" name="events[<?php echo esc_attr( $event_key ); ?>][template]"><?php echo esc_textarea( $config['template'] ); ?></textarea>
                                                                         <div class="uniom-chips" data-chips-for="<?php echo esc_attr( $event_key ); ?>">
                                                                                 <?php
-                                                                                $context = 'woo' === $event['group'] ? 'order' : ( 'content' === $event['group'] ? 'post' : 'user' );
-                                                                                foreach ( array( 'site' => __( 'Site', 'uniom-connect' ), $context => ucfirst( $context ) ) as $ctx_key => $ctx_label ) :
+                                                                                foreach ( $ctx_label as $ctx_key => $ctx_name ) :
                                                                                         foreach ( $catalog[ $ctx_key ] as $ph ) :
                                                                                                 ?>
                                                                                                 <button type="button" class="button button-small" data-insert="{<?php echo esc_attr( $ph ); ?>}">{<?php echo esc_html( $ph ); ?>}</button>
@@ -610,6 +696,7 @@ class Uniom_Connect_Admin {
                                                                                 ?>
                                                                         </div>
                                                                 </div>
+                                                                <?php endif; ?>
                                                         </div>
                                                 </div>
                                         <?php endforeach; ?>

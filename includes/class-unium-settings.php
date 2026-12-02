@@ -161,9 +161,11 @@ class Uniom_Connect_Settings {
 				'customer'    => true,
 				'defaults'    => array(
 					'enabled'  => true,
-					'mode'     => 'both',
+					// Team-only by default: the customer gets the payment receipt
+					// (customer_invoice) instead of a duplicate "new order" DM.
+					'mode'     => 'channel',
 					'chats'    => array(),
-					'template' => __( "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}", 'uniom-connect' ),
+					'template' => __( "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{order_admin_url}", 'uniom-connect' ),
 				),
 			),
 			'order_status'       => array(
@@ -171,13 +173,18 @@ class Uniom_Connect_Settings {
 				'group'       => 'woo',
 				'description' => __( 'Any status transition (processing, completed, cancelled …).', 'uniom-connect' ),
 				'customer'    => true,
+				'dual'        => true,
 				'defaults'    => array(
-					'enabled'  => true,
-					// Team-only by default: order_new + customer_invoice already
-					// cover the customer, and status transitions would duplicate them.
-					'mode'     => 'channel',
-					'chats'    => array(),
-					'template' => __( "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}", 'uniom-connect' ),
+					'enabled'           => true,
+					'mode'              => 'both',
+					'chats'             => array(),
+					// Team copy carries the order edit link.
+					'template'          => __( "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{order_admin_url}", 'uniom-connect' ),
+					'team_enabled'      => true,
+					'customer_enabled'  => true,
+					// Customer copy: no admin link, only the statuses the shop picks.
+					'customer_statuses' => array( 'completed', 'cancelled', 'refunded' ),
+					'customer_template' => __( "📦 سفارش #{order_id} {status_message}\nبا تشکر، {site_name}", 'uniom-connect' ),
 				),
 			),
 			'customer_invoice'   => array(
@@ -189,7 +196,7 @@ class Uniom_Connect_Settings {
 					'enabled'  => true,
 					'mode'     => 'private',
 					'chats'    => array(),
-					'template' => __( "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!", 'uniom-connect' ),
+					'template' => __( "🧾 رسید پرداخت — سفارش #{order_id}\n{order_items}\n💰 مبلغ پرداخت‌شده: {order_total}\n\nپرداخت شما انجام شد و سفارش شما ثبت شد.\nبا تشکر، {site_name}", 'uniom-connect' ),
 				),
 			),
 			'order_note'         => array(
@@ -355,7 +362,18 @@ class Uniom_Connect_Settings {
 		}
 		$stored = self::get( 'events' );
 		$config = isset( $stored[ $event ] ) && is_array( $stored[ $event ] ) ? $stored[ $event ] : array();
-		return wp_parse_args( $config, $schema[ $event ]['defaults'] );
+		$config = wp_parse_args( $config, $schema[ $event ]['defaults'] );
+
+		// Dual-template events derive their mode from the two leg toggles, so an
+		// older stored mode never contradicts the customer/team switches.
+		if ( ! empty( $schema[ $event ]['dual'] ) ) {
+			$team = ! empty( $config['team_enabled'] );
+			$cust = ! empty( $config['customer_enabled'] );
+			$config['mode']    = $team && $cust ? 'both' : ( $team ? 'channel' : ( $cust ? 'private' : 'off' ) );
+			$config['enabled'] = $team || $cust;
+		}
+
+		return $config;
 	}
 
 	/**
@@ -1007,11 +1025,45 @@ class Uniom_Connect_Settings {
 				}
 				$e = $input['events'][ $key ];
 
+				$chats    = isset( $e['chats'] ) ? array_values( array_filter( array_map( 'strval', (array) $e['chats'] ) ) ) : array();
+				$template = isset( $e['template'] ) ? wp_check_invalid_utf8( (string) $e['template'] ) : $schema['defaults']['template'];
+
+				if ( ! empty( $schema['dual'] ) ) {
+					// Dual-template event (order_status): independent team + customer legs.
+					$team_enabled     = ! empty( $e['team_enabled'] );
+					$customer_enabled = ! empty( $e['customer_enabled'] );
+					if ( $team_enabled && $customer_enabled ) {
+						$mode = 'both';
+					} elseif ( $team_enabled ) {
+						$mode = 'channel';
+					} elseif ( $customer_enabled ) {
+						$mode = 'private';
+					} else {
+						$mode = 'off';
+					}
+
+					$allowed_statuses = array( 'pending', 'processing', 'on-hold', 'completed', 'cancelled', 'refunded', 'failed' );
+					$statuses         = isset( $e['customer_statuses'] ) ? (array) $e['customer_statuses'] : array();
+					$statuses         = array_values( array_intersect( $allowed_statuses, array_map( 'strval', $statuses ) ) );
+
+					$events[ $key ] = array(
+						'enabled'           => $team_enabled || $customer_enabled,
+						'mode'              => $mode,
+						'chats'             => $chats,
+						'template'          => $template,
+						'team_enabled'      => $team_enabled,
+						'customer_enabled'  => $customer_enabled,
+						'customer_statuses' => $statuses,
+						'customer_template' => isset( $e['customer_template'] ) ? wp_check_invalid_utf8( (string) $e['customer_template'] ) : $schema['defaults']['customer_template'],
+					);
+					continue;
+				}
+
 				$events[ $key ] = array(
 					'enabled'  => ! empty( $e['enabled'] ),
 					'mode'     => isset( $e['mode'] ) && in_array( $e['mode'], array( 'off', 'channel', 'private', 'both' ), true ) ? $e['mode'] : $schema['defaults']['mode'],
-					'chats'    => isset( $e['chats'] ) ? array_values( array_filter( array_map( 'strval', (array) $e['chats'] ) ) ) : array(),
-					'template' => isset( $e['template'] ) ? wp_check_invalid_utf8( (string) $e['template'] ) : $schema['defaults']['template'],
+					'chats'    => $chats,
+					'template' => $template,
 				);
 			}
 			$clean['events'] = $events;

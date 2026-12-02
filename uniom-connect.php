@@ -13,7 +13,7 @@
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * WC requires at least: 8.0
- * WC tested up to:   9.9
+ * WC tested up to:   11.3
  *
  * @package UniomConnect
  */

@@ -169,6 +169,11 @@ class Uniom_Connect_Wizard {
                                                 </div>
                                         </details>
                                         <div class="uniom-inline-result" id="uniom-step3-result" aria-live="polite"></div>
+                                        <div class="uniom-actions">
+                                                <button type="button" class="button button-primary" id="uniom-step3-continue" hidden>
+                                                        <?php esc_html_e( 'Continue with this account', 'uniom-connect' ); ?>
+                                                </button>
+                                        </div>
                                 </section>
 
                                 <!-- Step 4: API key -->
@@ -712,12 +717,17 @@ class Uniom_Connect_Wizard {
         public static function ajax_finish() {
                 self::guard();
 
-                $chats   = isset( $_POST['chats'] ) ? array_map( 'strval', (array) $_POST['chats'] ) : array();
+                $raw   = isset( $_POST['chats'] ) ? (array) wp_unslash( $_POST['chats'] ) : array();
+                $chats = array_values( array_filter( array_map( 'strval', $raw ) ) );
                 $channel = isset( $_POST['default_channel'] ) ? sanitize_text_field( wp_unslash( $_POST['default_channel'] ) ) : '';
+
+                // An empty finish (user skipped the picker) must not wipe the chats
+                // already configured — keep the existing list in that case.
+                $save_chats = $chats ? $chats : (array) Uniom_Connect_Settings::get( 'admin_chats', array() );
 
                 Uniom_Connect_Settings::set(
                         array(
-                                'admin_chats'     => array_values( array_filter( $chats ) ),
+                                'admin_chats'     => array_values( array_filter( $save_chats ) ),
                                 'default_channel' => $channel,
                         )
                 );

@@ -24,9 +24,12 @@ class Uniom_Connect_Woo {
                         return;
                 }
 
-                // New order — all creation paths (classic, blocks, admin, REST).
+                // New order — creation paths (classic, blocks, admin, REST).
                 add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'order_created' ), 10, 3 );
                 add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'order_created_blocks' ) );
+                // Creation marker: lets the admin-save hook tell a brand-new order
+                // apart from an edit of an existing one (no fake "new order" on edit).
+                add_action( 'woocommerce_new_order', array( __CLASS__, 'mark_new_order' ), 10, 1 );
                 add_action( 'woocommerce_process_shop_order_meta', array( __CLASS__, 'order_created_admin' ), 10, 2 );
 
                 // Status transitions.
@@ -75,15 +78,31 @@ class Uniom_Connect_Woo {
         }
 
         /**
+         * Mark a freshly created order so the admin-save hook can distinguish
+         * creation from a later edit. Short-lived; consumed on first admin save.
+         *
+         * @param int $order_id Order id.
+         */
+        public static function mark_new_order( $order_id ) {
+                if ( $order_id ) {
+                        set_transient( 'uniom_new_order_' . (int) $order_id, 1, 5 * MINUTE_IN_SECONDS );
+                }
+        }
+
+        /**
          * Admin-created orders (manual / phone orders).
          *
-         * woocommerce_process_shop_order_meta fires on every admin order save;
-         * fire_new_order()'s idempotency flag guarantees one notification per
-         * order, and lets a failed dispatch retry on the next save.
+         * Only fires when the order was just created (creation marker present);
+         * editing an existing order never sends a fake "new order" alert.
          *
          * @param int $order_id Order id (post id in classic, order id in HPOS).
          */
         public static function order_created_admin( $order_id ) {
+                $key = 'uniom_new_order_' . (int) $order_id;
+                if ( false === get_transient( $key ) ) {
+                        return; // Existing order being edited — not a new order.
+                }
+                delete_transient( $key );
                 self::fire_new_order( $order_id );
         }
 
@@ -135,10 +154,16 @@ class Uniom_Connect_Woo {
                         )
                 );
 
-                // Mark AFTER dispatch. This also marks disabled events, so
-                // enabling an event later never sends old orders as "new".
-                $order->update_meta_data( '_unium_new_order_sent', current_time( 'mysql' ) );
-                $order->save_meta_data();
+                // Only latch when something was actually accepted by the queue.
+                // A rejected dispatch (not connected / no targets) stays retryable
+                // and is logged as a failure, so it never silently disappears.
+                if ( ! empty( $result['queued'] ) ) {
+                        $order->update_meta_data( '_unium_new_order_sent', current_time( 'mysql' ) );
+                        if ( ! empty( $result['customer_queued'] ) ) {
+                                $order->update_meta_data( '_unium_customer_dm_at', time() );
+                        }
+                        $order->save_meta_data();
+                }
         }
 
         /* ---------------------------------------------------------------------
@@ -164,35 +189,64 @@ class Uniom_Connect_Woo {
                         Uniom_Connect_Templates::site_data()
                 );
 
-                $opts = array(
-                        'customer_phone' => $order->get_billing_phone(),
-                        'customer_optin' => self::customer_optin_value( $order ),
-                        'dedupe'         => 'status_' . $order->get_id() . '_' . $to,
-                );
-
-                Uniom_Connect_Events::dispatch( 'order_status', $data, $opts );
+                $config = Uniom_Connect_Settings::get_event( 'order_status' );
+                $optin  = self::customer_optin_value( $order );
+                $phone  = $order->get_billing_phone();
+                $dm_at  = (int) $order->get_meta( '_unium_customer_dm_at' );
+                $recent_dm = $dm_at && ( time() - $dm_at ) < 10 * MINUTE_IN_SECONDS;
 
                 /*
-                 * Invoice only on payment-completing transitions, and only when this
-                 * isn't the checkout request that just created the order (the new-order
-                 * DM already reached the customer — v1 double-message bug).
+                 * Payment receipt on the transition that actually completes payment
+                 * (pending/on-hold/failed → processing/completed), not on a later
+                 * processing → completed shipping step. Suppressed when the customer
+                 * was already DM'd recently; the window lives on the order (not the
+                 * request), so redirect-gateway callbacks — a separate request — no
+                 * longer double-message the customer.
                  */
-                if ( 'processing' === $to || 'completed' === $to ) {
-                        $is_checkout_completion = $order->get_meta( '_unium_new_order_sent' )
-                                && ( time() - ( $order->get_date_modified() ? $order->get_date_modified()->getTimestamp() : 0 ) ) < 60
-                                && did_action( 'woocommerce_checkout_order_processed' ) + did_action( 'woocommerce_store_api_checkout_order_processed' ) > 0;
-
-                        if ( ! $is_checkout_completion ) {
-                                Uniom_Connect_Events::dispatch(
-                                        'customer_invoice',
-                                        $data,
-                                        array(
-                                                'customer_phone' => $order->get_billing_phone(),
-                                                'customer_optin' => self::customer_optin_value( $order ),
-                                                'dedupe'         => 'invoice_' . $order->get_id() . '_' . $to,
-                                        )
-                                );
+                $invoice_sent       = false;
+                $payment_completing = in_array( $to, array( 'processing', 'completed' ), true )
+                        && ! in_array( $from, array( 'processing', 'completed' ), true );
+                if ( $payment_completing && ! $recent_dm ) {
+                        $res = Uniom_Connect_Events::dispatch(
+                                'customer_invoice',
+                                $data,
+                                array(
+                                        'customer_phone' => $phone,
+                                        'customer_optin' => $optin,
+                                        'dedupe'         => 'invoice_' . $order->get_id() . '_' . $to,
+                                )
+                        );
+                        if ( ! empty( $res['customer_queued'] ) ) {
+                                $invoice_sent = true;
+                                $recent_dm    = true;
+                                $order->update_meta_data( '_unium_customer_dm_at', time() );
+                                $order->save_meta_data();
                         }
+                }
+
+                /*
+                 * Status event: team leg always; customer leg only for the statuses
+                 * the shop selected, and never duplicating the receipt just sent for
+                 * this same payment-completing transition.
+                 */
+                $cust_statuses = isset( $config['customer_statuses'] )
+                        ? (array) $config['customer_statuses']
+                        : array( 'completed', 'cancelled', 'refunded' );
+                $allow_customer = in_array( $to, $cust_statuses, true )
+                        && ! ( $invoice_sent && in_array( $to, array( 'processing', 'completed' ), true ) );
+
+                $res = Uniom_Connect_Events::dispatch(
+                        'order_status',
+                        $data,
+                        array(
+                                'customer_phone' => $allow_customer ? $phone : '',
+                                'customer_optin' => $optin,
+                                'dedupe'         => 'status_' . $order->get_id() . '_' . $to,
+                        )
+                );
+                if ( ! empty( $res['customer_queued'] ) ) {
+                        $order->update_meta_data( '_unium_customer_dm_at', time() );
+                        $order->save_meta_data();
                 }
         }
 

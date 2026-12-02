@@ -31,7 +31,7 @@ class Uniom_Connect_Events {
          *   @type string $customer_text  Private template override (rendered separately).
          *   @type string $channel_text   Channel template override.
          * }
-         * @return array{queued:int, skipped:bool}
+         * @return array{queued:int, skipped:bool, customer_queued:int}
          */
         public static function dispatch( $event, $data, $opts = array() ) {
                 $config = Uniom_Connect_Settings::get_event( $event );
@@ -45,9 +45,11 @@ class Uniom_Connect_Events {
                         return array( 'queued' => 0, 'skipped' => true );
                 }
 
-                $queued = 0;
-                $extra  = self::send_extras();
-                $credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
+                $queued          = 0;
+                $customer_queued = 0;
+                $extra           = self::send_extras();
+                $credential_id   = (int) Uniom_Connect_Settings::get_default_credential_id();
+                $dedupe          = isset( $opts['dedupe'] ) ? $opts['dedupe'] : '';
 
                 // Channel / group / private-admin chats.
                 if ( in_array( $config['mode'], array( 'channel', 'both' ), true ) ) {
@@ -58,8 +60,13 @@ class Uniom_Connect_Events {
 
                         foreach ( $chats as $chat_id ) {
                                 $label = self::chat_label( $chat_id );
-                                if ( false !== Uniom_Connect_Queue::push( $event, $chat_id, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] : '', $label, $credential_id ) ) {
+                                $row   = Uniom_Connect_Queue::push( $event, $chat_id, $text, $extra, $dedupe, $label, $credential_id );
+                                if ( false !== $row ) {
                                         $queued++;
+                                } elseif ( '' !== Uniom_Connect_Queue::last_error() ) {
+                                        // Producer refused (no key / not connected): surface it in the log
+                                        // instead of silently dropping the alert. Dedupe skips leave no error.
+                                        self::log_producer_failure( $event, $chat_id, $text, $label, $credential_id );
                                 }
                         }
                 }
@@ -68,16 +75,30 @@ class Uniom_Connect_Events {
                 if ( in_array( $config['mode'], array( 'private', 'both' ), true ) && ! empty( $opts['customer_phone'] ) ) {
                         $phone = Uniom_Connect_Api::normalize_phone( $opts['customer_phone'] );
                         if ( $phone && self::customer_allows_dm( $opts ) ) {
+                                // Customer-facing copy: explicit override, else the dedicated customer
+                                // template, else the shared template. Never leak the team template
+                                // (which carries the admin link) when a customer template exists.
+                                $customer_template = isset( $config['customer_template'] ) && '' !== $config['customer_template']
+                                        ? $config['customer_template']
+                                        : $config['template'];
                                 $text = isset( $opts['customer_text'] )
                                         ? $opts['customer_text']
-                                        : Uniom_Connect_Templates::render( $config['template'], $data );
-                                Uniom_Connect_Queue::push( $event, $phone, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] . ':pv' : '', __( 'Customer private chat', 'uniom-connect' ), $credential_id );
-                                $queued++;
+                                        : Uniom_Connect_Templates::render( $customer_template, $data );
+                                $label = __( 'Customer private chat', 'uniom-connect' );
+                                $row   = Uniom_Connect_Queue::push( $event, $phone, $text, $extra, $dedupe ? $dedupe . ':pv' : '', $label, $credential_id );
+                                if ( false !== $row ) {
+                                        $queued++;
+                                        $customer_queued++;
+                                } elseif ( '' !== Uniom_Connect_Queue::last_error() ) {
+                                        self::log_producer_failure( $event, $phone, $text, $label, $credential_id );
+                                }
                         }
                 }
 
-                if ( isset( $opts['dedupe'] ) ) {
-                        self::mark_dispatched( $event, $opts['dedupe'] );
+                // Only latch the dedupe window when something was actually queued, so a
+                // producer refusal can be retried on the next hook instead of being lost.
+                if ( $dedupe && $queued > 0 ) {
+                        self::mark_dispatched( $event, $dedupe );
                 }
 
                 /**
@@ -90,7 +111,28 @@ class Uniom_Connect_Events {
                  */
                 do_action( 'unium_connect_dispatched', $event, $queued, $data );
 
-                return array( 'queued' => $queued, 'skipped' => 0 === $queued );
+                return array(
+                        'queued'          => $queued,
+                        'skipped'         => 0 === $queued,
+                        'customer_queued' => $customer_queued,
+                );
+        }
+
+        /**
+         * Record a producer refusal (account not ready / no key) as a failed log row
+         * so the shop owner sees the dropped alert instead of it vanishing silently.
+         *
+         * @param string $event         Event key.
+         * @param string $chat_id       Target chat id or phone.
+         * @param string $text          Rendered message.
+         * @param string $label         Pretty chat label.
+         * @param int    $credential_id Account id.
+         */
+        private static function log_producer_failure( $event, $chat_id, $text, $label, $credential_id ) {
+                $account  = $credential_id ? Uniom_Connect_Settings::get_account( $credential_id ) : array();
+                $platform = is_array( $account ) && ! empty( $account['platform'] ) ? (string) $account['platform'] : '';
+                $log_id   = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'failed', $label, $credential_id, $platform );
+                Uniom_Connect_Logger::mark_failed( $log_id, Uniom_Connect_Queue::last_error() );
         }
 
         /**
