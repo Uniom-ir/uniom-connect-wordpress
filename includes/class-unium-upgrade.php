@@ -1,0 +1,78 @@
+<?php
+/**
+ * Schema upgrades for existing installs.
+ *
+ * dbDelta runs on every upgrade so the inbox/queue/log tables gain the
+ * per-account columns, the legacy single key moves into the registry, and
+ * old rows are attributed to the account they actually used.
+ *
+ * @package UniomConnect
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+class Uniom_Connect_Upgrade {
+
+	const DB_VERSION = 5;
+	const OPTION     = 'unium_connect_db_version';
+
+	/**
+	 * Run pending upgrades once per DB version.
+	 */
+	public static function maybe_upgrade() {
+		if ( (int) get_option( self::OPTION, 0 ) >= self::DB_VERSION ) {
+			return;
+		}
+
+		Uniom_Connect_Logger::install();
+		Uniom_Connect_Queue::install();
+		Uniom_Connect_Inbox::install();
+		Uniom_Connect_Directory::install();
+		Uniom_Connect_Settings::migrate_legacy_account();
+		self::backfill_credential_columns();
+
+		// Directory sync runs daily; the manual button covers the first run.
+		if ( ! wp_next_scheduled( 'unium_connect_directory_sync' ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'unium_connect_directory_sync' );
+		}
+
+		update_option( self::OPTION, self::DB_VERSION, false );
+	}
+
+	/**
+	 * Rows written before the registry existed used credential 0. That was
+	 * the one legacy account, which is the default account after migration.
+	 */
+	private static function backfill_credential_columns() {
+		global $wpdb;
+
+		$default = (int) Uniom_Connect_Settings::get_default_credential_id();
+		if ( ! $default ) {
+			// Bare-key install: 0 is a real routing value, leave it alone.
+			return;
+		}
+
+		$account  = Uniom_Connect_Settings::get_account( $default );
+		$platform = is_array( $account ) && ! empty( $account['platform'] ) ? (string) $account['platform'] : '';
+
+		$queue = Uniom_Connect_Queue::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "UPDATE {$queue} SET credential_id = %d WHERE credential_id = 0", $default ) );
+
+		$logs = Uniom_Connect_Logger::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "UPDATE {$logs} SET credential_id = %d WHERE credential_id = 0", $default ) );
+		if ( $platform ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( $wpdb->prepare( "UPDATE {$logs} SET platform = %s WHERE credential_id = %d AND platform = ''", $platform, $default ) );
+		}
+
+		$inbox = Uniom_Connect_Inbox::table();
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( $wpdb->prepare( "UPDATE {$inbox} SET credential_id = %d WHERE credential_id = 0", $default ) );
+		if ( $platform ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+			$wpdb->query( $wpdb->prepare( "UPDATE {$inbox} SET platform = %s WHERE credential_id = %d AND platform = ''", $platform, $default ) );
+		}
+	}
+}

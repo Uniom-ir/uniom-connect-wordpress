@@ -1,1044 +1,1541 @@
-# Uniom Connect translation template.
+# Copyright (C) 2026 Uniom
+# This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Uniom Connect 2.1.1\n"
-"POT-Creation-Date: 2026-10-29 01:05+0000\n"
+"Project-Id-Version: Uniom Connect — یونیوم کانکت 2.4.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/uniom-connect\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: uniom-build 2.0\n"
+"POT-Creation-Date: 2026-12-01T09:55:57+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: uniom-connect\n"
 
-msgctxt "uniom-connect"
-msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
+#. Plugin Name of the plugin
+#: uniom-connect.php
+msgid "Uniom Connect — یونیوم کانکت"
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "Every minute (Uniom Connect)"
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: uniom-connect.php
+msgid "https://uniom.ir"
 msgstr ""
 
-msgctxt "uniom-connect"
+#. Description of the plugin
+#: uniom-connect.php
+msgid "Connect WordPress & WooCommerce to Uniom (یونیوم) — the unified messaging platform. Send order, stock, content and user notifications to channels, groups and customers' private chats on Eitaa (ایتا), Bale (بله), Soroush Plus, Telegram, Rubika and more — from one connection. Includes guided setup, account management, usage & billing preview, and an inbox for customer replies."
+msgstr ""
+
+#. Author of the plugin
+#: uniom-connect.php
+msgid "Uniom"
+msgstr ""
+
+#. translators: 1: HTTP status code, 2: API error message
+#: includes/class-unium-account.php:161
+#, php-format
 msgid "Uniom API error %1$d: %2$s"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-account.php:163
 msgid "Unknown error"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-account.php:556
 msgid "No Uniom PAT is connected."
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "Uniom Connect"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Sending…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Saved"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Saving…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Copied"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Request failed"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Remove this item? This cannot be undone."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message delivered"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Search chats…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No chats found"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Test message sent — check your messenger"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "connected"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "problem"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Receiving via webhook"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Plan:"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Wallet"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Account"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "API calls"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Messages"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Sent"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Received"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Time"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Event"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "To"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Status"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "sent"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No messages yet."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Retry"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Write a reply…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Conversations"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No conversations yet. Customer replies will appear here."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Select a conversation to read it and reply."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Bot token"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Link bot"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send code"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Account phone number"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Scan this QR in the messenger app:"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "I scanned it — refresh"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Enter this pairing code in WhatsApp → Linked devices:"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "I entered it — refresh"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Two-factor password"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Verify password"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Verify code"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Linked! Selecting it…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Key ready — continue to the last step."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect is almost ready."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Run the setup wizard"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "View logs"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connect account"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "You do not have permission to access this page."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Dashboard"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Accounts"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Notifications"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Inbox"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Logs"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Advanced"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Refresh status"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connection"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Checking…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Messenger account"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Identity"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom account"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connected since"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Usage & billing"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Loading from Uniom…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Today"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Delivered"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "In queue"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Failed"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "24h errors"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send a test message"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send test"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "WooCommerce"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Content"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Users & security"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Off"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Channel / team chats"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Customer private chat"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Channel + customer"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Delivery mode"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "This event has no customer-facing variant — private mode is disabled for it."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send to chats"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Search your channels & groups…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Leave empty to use the default team chats."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message template"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Site"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Save notifications"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Receiving replies"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Polling"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "checks every minute, works on any host"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Webhook"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "instant push, needs a public HTTPS URL"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Copy"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Activate webhook"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Remove webhook"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "All statuses"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Queued"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Retrying"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "All events"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Search text, chat…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Customer messages"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "How to message customers"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Opt-in"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "checkout checkbox decides"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Direct"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "always message the billing phone"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Never"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "team chats only"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message formatting"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Parse mode"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "HTML (recommended)"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Plain text"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Disable link previews in messages"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send through the background queue (recommended — never slows checkout)"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "API endpoint"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom API base URL"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Change only if you run a proxy or a private Uniom instance."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connection management"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Disconnect Uniom"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Save settings"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Permission denied."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Invalid payload."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Settings saved."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Pick a chat first."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Test message delivered."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Not retryable."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Queued for retry."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Could not retry."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No PAT connected."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Could not reach the Uniom API."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No Uniom API key is configured. Run the setup wizard."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Unknown API error"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "%s attachment"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "New order"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Fires the moment an order is created (checkout, admin, REST)."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Order status changed"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Any status transition (processing, completed, cancelled …)."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Customer invoice / receipt"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "A clean receipt note sent to the customer when payment completes."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Order note added"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Admin/staff notes on an order."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "📝 Note on order #{order_id}\n{note_text}\n— {note_author}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Low stock"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Product stock fell below its threshold."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "⚠️ Low stock: {product_name}\nRemaining: {stock_quantity}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Out of stock"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Product went out of stock."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "❌ OUT OF STOCK: {product_name}\n{admin_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Post published → channel"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Announce new content in your channel; edits are synced automatically."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Product published → channel"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Announce new products; price edits keep the channel post in sync."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🏷️ New product: {product_name}\n💰 {product_price}\n\n{product_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "New user registered"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "A new customer account was created."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "👤 New user: {user_name} ({user_email})\nRole: {user_role}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Failed login attempts"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Security alert for repeated failed logins."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🔐 Failed login: {user_name}\nIP: {user_ip} — {site_name}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "In stock"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connect"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Secure token"
-msgstr ""
-
-msgctxt "uniom-connect"
+#: includes/class-unium-accounts.php:83
+#: includes/class-unium-wizard.php:83
 msgid "Messenger"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-accounts.php:99
+msgid "Connect with phone login to manage your messenger accounts."
+msgstr ""
+
+#: includes/class-unium-accounts.php:154
+msgid "Not found in Uniom — it may have been unlinked there."
+msgstr ""
+
+#: includes/class-unium-accounts.php:182
+msgid "Invalid account or PAT."
+msgstr ""
+
+#: includes/class-unium-accounts.php:194
+#: includes/class-unium-accounts.php:271
+msgid "This account is not linked to Uniom."
+msgstr ""
+
+#: includes/class-unium-accounts.php:222
+msgid "Uniom did not return the new API key."
+msgstr ""
+
+#: includes/class-unium-accounts.php:309
+msgid "Connect with phone login first."
+msgstr ""
+
+#: includes/class-unium-admin.php:47
+#: includes/class-unium-admin.php:48
+#: includes/class-unium-admin.php:332
+#: includes/class-unium-wizard.php:71
+#: includes/class-unium-woo.php:434
+#: includes/class-unium-woo.php:445
+msgid "Uniom Connect"
+msgstr ""
+
+#: includes/class-unium-admin.php:186
+msgid "Sending…"
+msgstr ""
+
+#: includes/class-unium-admin.php:187
+msgid "Saved"
+msgstr ""
+
+#: includes/class-unium-admin.php:188
+msgid "Saving…"
+msgstr ""
+
+#: includes/class-unium-admin.php:189
+msgid "Copied"
+msgstr ""
+
+#: includes/class-unium-admin.php:190
+msgid "Request failed"
+msgstr ""
+
+#: includes/class-unium-admin.php:191
+msgid "Remove this item? This cannot be undone."
+msgstr ""
+
+#: includes/class-unium-admin.php:192
+msgid "Message delivered"
+msgstr ""
+
+#: includes/class-unium-admin.php:193
+msgid "Search chats…"
+msgstr ""
+
+#: includes/class-unium-admin.php:194
+msgid "No chats found"
+msgstr ""
+
+#: includes/class-unium-admin.php:195
+msgid "Test message sent — check your messenger"
+msgstr ""
+
+#: includes/class-unium-admin.php:196
+msgid "connected"
+msgstr ""
+
+#: includes/class-unium-admin.php:197
+msgid "problem"
+msgstr ""
+
+#: includes/class-unium-admin.php:198
+msgid "Receiving via webhook"
+msgstr ""
+
+#: includes/class-unium-admin.php:199
+msgid "Plan:"
+msgstr ""
+
+#: includes/class-unium-admin.php:200
+msgid "Wallet"
+msgstr ""
+
+#: includes/class-unium-admin.php:201
+#: includes/class-unium-admin.php:642
+msgid "Account"
+msgstr ""
+
+#: includes/class-unium-admin.php:202
+msgid "API calls"
+msgstr ""
+
+#: includes/class-unium-admin.php:203
+msgid "Messages"
+msgstr ""
+
+#: includes/class-unium-admin.php:204
+#: includes/class-unium-admin.php:708
+msgid "Sent"
+msgstr ""
+
+#: includes/class-unium-admin.php:205
+msgid "Received"
+msgstr ""
+
+#: includes/class-unium-admin.php:206
+msgid "soft cap"
+msgstr ""
+
+#: includes/class-unium-admin.php:207
+msgid "no fixed limit"
+msgstr ""
+
+#: includes/class-unium-admin.php:208
+msgid "Toman"
+msgstr ""
+
+#: includes/class-unium-admin.php:209
+#: includes/class-unium-admin.php:466
+msgid "Loading chats…"
+msgstr ""
+
+#: includes/class-unium-admin.php:210
+msgid "No chats available to send to."
+msgstr ""
+
+#: includes/class-unium-admin.php:211
+msgid "Sent via Uniom Connect"
+msgstr ""
+
+#: includes/class-unium-admin.php:212
+msgid "Time"
+msgstr ""
+
+#: includes/class-unium-admin.php:213
+msgid "Event"
+msgstr ""
+
+#: includes/class-unium-admin.php:214
+msgid "To"
+msgstr ""
+
+#: includes/class-unium-admin.php:215
+msgid "Status"
+msgstr ""
+
+#: includes/class-unium-admin.php:216
+msgid "Message"
+msgstr ""
+
+#: includes/class-unium-admin.php:217
+msgid "sent"
+msgstr ""
+
+#: includes/class-unium-admin.php:218
+msgid "No messages yet."
+msgstr ""
+
+#: includes/class-unium-admin.php:219
+msgid "Retry"
+msgstr ""
+
+#: includes/class-unium-admin.php:220
+msgid "Write a reply…"
+msgstr ""
+
+#: includes/class-unium-admin.php:221
+msgid "Send"
+msgstr ""
+
+#: includes/class-unium-admin.php:222
+#: includes/class-unium-admin.php:679
+msgid "Conversations"
+msgstr ""
+
+#: includes/class-unium-admin.php:223
+msgid "No conversations yet. Customer replies will appear here."
+msgstr ""
+
+#: includes/class-unium-admin.php:224
+#: includes/class-unium-admin.php:686
+msgid "Select a conversation to read it and reply."
+msgstr ""
+
+#: includes/class-unium-admin.php:225
+msgid "Bot token"
+msgstr ""
+
+#: includes/class-unium-admin.php:226
+msgid "Link bot"
+msgstr ""
+
+#: includes/class-unium-admin.php:227
+msgid "Send code"
+msgstr ""
+
+#: includes/class-unium-admin.php:228
+msgid "Account phone number"
+msgstr ""
+
+#: includes/class-unium-admin.php:229
+msgid "Scan this QR in the messenger app:"
+msgstr ""
+
+#: includes/class-unium-admin.php:230
+msgid "I scanned it — refresh"
+msgstr ""
+
+#: includes/class-unium-admin.php:231
+msgid "Enter this pairing code in WhatsApp → Linked devices:"
+msgstr ""
+
+#: includes/class-unium-admin.php:232
+msgid "I entered it — refresh"
+msgstr ""
+
+#: includes/class-unium-admin.php:233
+msgid "Two-factor password"
+msgstr ""
+
+#: includes/class-unium-admin.php:234
+msgid "Verify password"
+msgstr ""
+
+#: includes/class-unium-admin.php:235
+msgid "Verify code"
+msgstr ""
+
+#: includes/class-unium-admin.php:236
+msgid "Linked! Selecting it…"
+msgstr ""
+
+#: includes/class-unium-admin.php:237
+msgid "Key ready — continue to the last step."
+msgstr ""
+
+#: includes/class-unium-admin.php:238
+msgid "This account has no API key — replies are disabled."
+msgstr ""
+
+#: includes/class-unium-admin.php:239
+msgid "Private"
+msgstr ""
+
+#: includes/class-unium-admin.php:240
+msgid "Groups"
+msgstr ""
+
+#: includes/class-unium-admin.php:241
+msgid "Channels"
+msgstr ""
+
+#: includes/class-unium-admin.php:242
+msgid "All messages"
+msgstr ""
+
+#: includes/class-unium-admin.php:243
+msgid "General"
+msgstr ""
+
+#: includes/class-unium-admin.php:244
+msgid "Topic #"
+msgstr ""
+
+#: includes/class-unium-admin.php:245
+msgid "1 topic"
+msgstr ""
+
+#: includes/class-unium-admin.php:246
+#, php-format
+msgid "%d topics"
+msgstr ""
+
+#: includes/class-unium-admin.php:247
+msgid "Pick a topic to reply."
+msgstr ""
+
+#: includes/class-unium-admin.php:248
+msgid "Contacts and chats"
+msgstr ""
+
+#: includes/class-unium-admin.php:249
+msgid "Chat"
+msgstr ""
+
+#: includes/class-unium-admin.php:250
+msgid "You can post"
+msgstr ""
+
+#: includes/class-unium-admin.php:251
+msgid "New conversation"
+msgstr ""
+
+#: includes/class-unium-admin.php:252
+msgid "Syncing…"
+msgstr ""
+
+#: includes/class-unium-admin.php:253
+msgid "Syncing more…"
+msgstr ""
+
+#: includes/class-unium-admin.php:254
+msgid "Syncing every account — this can take a minute…"
+msgstr ""
+
+#: includes/class-unium-admin.php:255
+msgid "All accounts synced."
+msgstr ""
+
+#: includes/class-unium-admin.php:256
+msgid "You"
+msgstr ""
+
+#: includes/class-unium-admin.php:257
+#: includes/class-unium-admin.php:440
+msgid "Today"
+msgstr ""
+
+#: includes/class-unium-admin.php:258
+msgid "Yesterday"
+msgstr ""
+
+#: includes/class-unium-admin.php:274
+msgid "Uniom Connect is almost ready."
+msgstr ""
+
+#: includes/class-unium-admin.php:276
+msgid "Run the setup wizard"
+msgstr ""
+
+#: includes/class-unium-admin.php:284
+msgid "View logs"
+msgstr ""
+
+#: includes/class-unium-admin.php:289
+msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
+msgstr ""
+
+#: includes/class-unium-admin.php:291
+msgid "Connect account"
+msgstr ""
+
+#: includes/class-unium-admin.php:304
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/class-unium-admin.php:316
+msgid "Dashboard"
+msgstr ""
+
+#: includes/class-unium-admin.php:317
+msgid "Accounts"
+msgstr ""
+
+#: includes/class-unium-admin.php:318
+msgid "Notifications"
+msgstr ""
+
+#: includes/class-unium-admin.php:319
+msgid "Inbox"
+msgstr ""
+
+#: includes/class-unium-admin.php:320
+msgid "Logs"
+msgstr ""
+
+#: includes/class-unium-admin.php:321
+msgid "Advanced"
+msgstr ""
+
+#: includes/class-unium-admin.php:341
+msgid "Refresh status"
+msgstr ""
+
+#: includes/class-unium-admin.php:400
+msgid "Connection"
+msgstr ""
+
+#: includes/class-unium-admin.php:402
+msgid "Checking…"
+msgstr ""
+
+#: includes/class-unium-admin.php:406
+msgid "Messenger account"
+msgstr ""
+
+#: includes/class-unium-admin.php:410
+msgid "Identity"
+msgstr ""
+
+#: includes/class-unium-admin.php:415
+msgid "Uniom account"
+msgstr ""
+
+#: includes/class-unium-admin.php:420
+msgid "Connected since"
+msgstr ""
+
+#: includes/class-unium-admin.php:427
+msgid "Usage & billing"
+msgstr ""
+
+#: includes/class-unium-admin.php:430
+msgid "Loading from Uniom…"
+msgstr ""
+
+#: includes/class-unium-admin.php:433
+msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
+msgstr ""
+
+#: includes/class-unium-admin.php:444
+msgid "Delivered"
+msgstr ""
+
+#: includes/class-unium-admin.php:448
+msgid "In queue"
+msgstr ""
+
+#: includes/class-unium-admin.php:452
+#: includes/class-unium-admin.php:711
+msgid "Failed"
+msgstr ""
+
+#: includes/class-unium-admin.php:456
+msgid "24h errors"
+msgstr ""
+
+#: includes/class-unium-admin.php:462
+msgid "Send a test message"
+msgstr ""
+
+#: includes/class-unium-admin.php:463
+msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
+msgstr ""
+
+#: includes/class-unium-admin.php:468
+msgid "Send test"
+msgstr ""
+
+#: includes/class-unium-admin.php:488
+msgid "WooCommerce"
+msgstr ""
+
+#: includes/class-unium-admin.php:489
+msgid "Content"
+msgstr ""
+
+#: includes/class-unium-admin.php:490
+msgid "Users & security"
+msgstr ""
+
+#: includes/class-unium-admin.php:493
+msgid "Off"
+msgstr ""
+
+#: includes/class-unium-admin.php:494
+msgid "Channel / team chats"
+msgstr ""
+
+#: includes/class-unium-admin.php:495
+#: includes/class-unium-events.php:74
+#: includes/class-unium-events.php:220
+msgid "Customer private chat"
+msgstr ""
+
+#: includes/class-unium-admin.php:496
+msgid "Channel + customer"
+msgstr ""
+
+#: includes/class-unium-admin.php:522
+msgid "Delivery mode"
+msgstr ""
+
+#: includes/class-unium-admin.php:532
+msgid "This event has no customer-facing variant — private mode is disabled for it."
+msgstr ""
+
+#: includes/class-unium-admin.php:537
+msgid "Send to chats"
+msgstr ""
+
+#: includes/class-unium-admin.php:543
+msgid "Search your channels & groups…"
+msgstr ""
+
+#: includes/class-unium-admin.php:546
+msgid "Leave empty to use the default team chats."
+msgstr ""
+
+#: includes/class-unium-admin.php:551
+msgid "Message template"
+msgstr ""
+
+#: includes/class-unium-admin.php:556
+msgid "Site"
+msgstr ""
+
+#: includes/class-unium-admin.php:580
+msgid "Save notifications"
+msgstr ""
+
+#: includes/class-unium-admin.php:605
+msgid "Receiving: instant"
+msgstr ""
+
+#: includes/class-unium-admin.php:605
+msgid "Receiving: every minute"
+msgstr ""
+
+#: includes/class-unium-admin.php:607
+msgid "Receiving settings"
+msgstr ""
+
+#. translators: %d: linked account count
+#: includes/class-unium-admin.php:614
+#, php-format
+msgid "%d messenger account linked"
+msgid_plural "%d messenger accounts linked"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: ready count
+#: includes/class-unium-admin.php:619
+#, php-format
+msgid "%d ready"
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-unium-admin.php:621
+#, php-format
+msgid "%d need a key"
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-unium-admin.php:624
+#, php-format
+msgid "%d offline"
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-unium-admin.php:627
+#, php-format
+msgid "%d need re-login"
+msgstr ""
+
+#: includes/class-unium-admin.php:634
+#: includes/class-unium-wizard.php:220
+msgid "Enable inbox for all accounts"
+msgstr ""
+
+#: includes/class-unium-admin.php:644
+msgid "All accounts"
+msgstr ""
+
+#: includes/class-unium-admin.php:647
+msgid "no key"
+msgstr ""
+
+#: includes/class-unium-admin.php:651
+msgid "Search name, text, chat id…"
+msgstr ""
+
+#: includes/class-unium-admin.php:654
+msgid "Unread only"
+msgstr ""
+
+#: includes/class-unium-admin.php:656
+msgid "Refresh"
+msgstr ""
+
+#: includes/class-unium-admin.php:659
+msgid "Filter by platform"
+msgstr ""
+
+#: includes/class-unium-admin.php:660
+msgid "All platforms"
+msgstr ""
+
+#: includes/class-unium-admin.php:707
+msgid "All statuses"
+msgstr ""
+
+#: includes/class-unium-admin.php:709
+msgid "Queued"
+msgstr ""
+
+#: includes/class-unium-admin.php:710
+msgid "Retrying"
+msgstr ""
+
+#: includes/class-unium-admin.php:714
+msgid "All events"
+msgstr ""
+
+#: includes/class-unium-admin.php:719
+msgid "Search text, chat…"
+msgstr ""
+
+#: includes/class-unium-admin.php:743
+msgid "Customer messages"
+msgstr ""
+
+#: includes/class-unium-admin.php:745
+msgid "How to message customers"
+msgstr ""
+
+#: includes/class-unium-admin.php:749
+msgid "Opt-in"
+msgstr ""
+
+#: includes/class-unium-admin.php:749
+msgid "checkout checkbox decides"
+msgstr ""
+
+#: includes/class-unium-admin.php:753
+msgid "Direct"
+msgstr ""
+
+#: includes/class-unium-admin.php:753
+msgid "always message the billing phone"
+msgstr ""
+
+#: includes/class-unium-admin.php:757
+msgid "Never"
+msgstr ""
+
+#: includes/class-unium-admin.php:757
+msgid "team chats only"
+msgstr ""
+
+#: includes/class-unium-admin.php:760
+msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
+msgstr ""
+
+#: includes/class-unium-admin.php:765
+msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
+msgstr ""
+
+#: includes/class-unium-admin.php:771
+msgid "Message formatting"
+msgstr ""
+
+#: includes/class-unium-admin.php:773
+msgid "Parse mode"
+msgstr ""
+
+#: includes/class-unium-admin.php:775
+msgid "HTML (recommended)"
+msgstr ""
+
+#: includes/class-unium-admin.php:776
+msgid "Plain text"
+msgstr ""
+
+#: includes/class-unium-admin.php:782
+msgid "Disable link previews in messages"
+msgstr ""
+
+#: includes/class-unium-admin.php:788
+msgid "Send through the background queue (recommended — never slows checkout)"
+msgstr ""
+
+#: includes/class-unium-admin.php:794
+msgid "API endpoint"
+msgstr ""
+
+#: includes/class-unium-admin.php:796
+msgid "Uniom API base URL"
+msgstr ""
+
+#: includes/class-unium-admin.php:798
+msgid "Change only if you run a proxy or a private Uniom instance."
+msgstr ""
+
+#: includes/class-unium-admin.php:803
+msgid "Receiving replies"
+msgstr ""
+
+#: includes/class-unium-admin.php:807
+msgid "Polling"
+msgstr ""
+
+#: includes/class-unium-admin.php:807
+msgid "checks every minute, works on any host"
+msgstr ""
+
+#: includes/class-unium-admin.php:811
+msgid "Webhook"
+msgstr ""
+
+#: includes/class-unium-admin.php:811
+msgid "instant push, needs a public HTTPS URL"
+msgstr ""
+
+#: includes/class-unium-admin.php:817
+msgid "Show messages sent from my other devices as outgoing"
+msgstr ""
+
+#: includes/class-unium-admin.php:823
+msgid "Copy"
+msgstr ""
+
+#: includes/class-unium-admin.php:824
+msgid "Activate webhook"
+msgstr ""
+
+#: includes/class-unium-admin.php:825
+msgid "Remove webhook"
+msgstr ""
+
+#: includes/class-unium-admin.php:828
+msgid "Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute."
+msgstr ""
+
+#: includes/class-unium-admin.php:830
+msgid "Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically."
+msgstr ""
+
+#: includes/class-unium-admin.php:834
+msgid "Inbox display"
+msgstr ""
+
+#: includes/class-unium-admin.php:838
+msgid "Show the messenger and account name under each conversation"
+msgstr ""
+
+#: includes/class-unium-admin.php:840
+msgid "Turn this off if you only care about the message itself — the messenger icon still shows where it came from."
+msgstr ""
+
+#: includes/class-unium-admin.php:845
+msgid "Show my groups and channels in the Inbox"
+msgstr ""
+
+#: includes/class-unium-admin.php:847
+msgid "Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored."
+msgstr ""
+
+#: includes/class-unium-admin.php:850
+msgid "Quick replies"
+msgstr ""
+
+#: includes/class-unium-admin.php:851
+msgid "Hello! How can I help?"
+msgstr ""
+
+#: includes/class-unium-admin.php:852
+msgid "One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each."
+msgstr ""
+
+#: includes/class-unium-admin.php:855
+msgid "Contacts & chat directory"
+msgstr ""
+
+#: includes/class-unium-admin.php:864
+msgid "No API key yet"
+msgstr ""
+
+#. translators: %s: human time diff, e.g. "2 hours"
+#: includes/class-unium-admin.php:868
+#, php-format
+msgid "Synced %s ago"
+msgstr ""
+
+#. translators: 1: chat count, 2: contact count, 3: owned chat count
+#: includes/class-unium-admin.php:874
+#, php-format
+msgid "%1$d chats, %2$d contacts, %3$d owned"
+msgstr ""
+
+#: includes/class-unium-admin.php:881
+msgid "some items could not be read"
+msgstr ""
+
+#: includes/class-unium-admin.php:884
+msgid "Never synced"
+msgstr ""
+
+#: includes/class-unium-admin.php:889
+msgid "this messenger does not expose a contact list — its directory is built from chats"
+msgstr ""
+
+#: includes/class-unium-admin.php:892
+msgid "history will be fetched once the messenger service is reachable"
+msgstr ""
+
+#: includes/class-unium-admin.php:903
+msgid "Sync now"
+msgstr ""
+
+#: includes/class-unium-admin.php:908
+msgid "Sync all accounts"
+msgstr ""
+
+#: includes/class-unium-admin.php:911
+msgid "The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to."
+msgstr ""
+
+#: includes/class-unium-admin.php:916
+msgid "Connection management"
+msgstr ""
+
+#: includes/class-unium-admin.php:917
+msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
+msgstr ""
+
+#: includes/class-unium-admin.php:921
+msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
+msgstr ""
+
+#: includes/class-unium-admin.php:924
+msgid "Disconnect Uniom"
+msgstr ""
+
+#: includes/class-unium-admin.php:928
+msgid "Save settings"
+msgstr ""
+
+#: includes/class-unium-admin.php:946
+#: includes/class-unium-wizard.php:52
+msgid "Permission denied."
+msgstr ""
+
+#: includes/class-unium-admin.php:958
+msgid "Invalid payload."
+msgstr ""
+
+#: includes/class-unium-admin.php:964
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-unium-admin.php:977
+msgid "Pick a chat first."
+msgstr ""
+
+#. translators: 1: site name
+#: includes/class-unium-admin.php:982
+#, php-format
+msgid "✅ Uniom Connect test from %1$s"
+msgstr ""
+
+#: includes/class-unium-admin.php:984
+msgid "If you can read this, notifications will reach this chat."
+msgstr ""
+
+#: includes/class-unium-admin.php:999
+msgid "Test message queued. Delivery appears in Logs within a minute."
+msgstr ""
+
+#: includes/class-unium-admin.php:1000
+msgid "Test message delivered."
+msgstr ""
+
+#: includes/class-unium-admin.php:1115
+msgid "Not retryable."
+msgstr ""
+
+#: includes/class-unium-admin.php:1118
+msgid "Queued for retry."
+msgstr ""
+
+#: includes/class-unium-admin.php:1118
+msgid "Could not retry."
+msgstr ""
+
+#: includes/class-unium-admin.php:1132
+msgid "No PAT connected."
+msgstr ""
+
+#: includes/class-unium-admin.php:1203
+msgid "Could not reach the Uniom API."
+msgstr ""
+
+#: includes/class-unium-api.php:190
+#: includes/class-unium-queue.php:279
+msgid "This account has no API key yet. Enable it on the Accounts tab."
+msgstr ""
+
+#: includes/class-unium-api.php:191
+msgid "No Uniom API key is configured. Run the setup wizard."
+msgstr ""
+
+#: includes/class-unium-api.php:210
+msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
+msgstr ""
+
+#: includes/class-unium-api.php:260
+#: includes/class-unium-api.php:274
+msgid "Unknown API error"
+msgstr ""
+
+#. translators: 1: failed count, 2: total count
+#: includes/class-unium-connect.php:111
+#, php-format
+msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
+msgstr ""
+
+#: includes/class-unium-directory.php:287
+msgid "This account has no API key yet."
+msgstr ""
+
+#: includes/class-unium-directory.php:291
+msgid "A directory sync is already running for this account."
+msgstr ""
+
+#: includes/class-unium-directory.php:373
+msgid "The account identity is unknown on this site, so ownership checks were skipped."
+msgstr ""
+
+#. translators: 1: chat title, 2: error message
+#: includes/class-unium-directory.php:804
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#. translators: %s: message content kind (photo, voice, …)
+#: includes/class-unium-inbox.php:411
+#, php-format
+msgid "%s attachment"
+msgstr ""
+
+#: includes/class-unium-queue.php:133
+msgid "The selected account has no API key. Enable it on the Accounts tab."
+msgstr ""
+
+#: includes/class-unium-queue.php:137
+msgid "No Uniom account is ready to send."
+msgstr ""
+
+#: includes/class-unium-settings.php:158
+msgid "New order"
+msgstr ""
+
+#: includes/class-unium-settings.php:160
+msgid "Fires the moment an order is created (checkout, admin, REST)."
+msgstr ""
+
+#: includes/class-unium-settings.php:166
+msgid ""
+"🛒 New order #{order_id}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"🧾 Total: {order_total}\n"
+"{order_items}\n"
+"{admin_url}"
+msgstr ""
+
+#: includes/class-unium-settings.php:170
+msgid "Order status changed"
+msgstr ""
+
+#: includes/class-unium-settings.php:172
+msgid "Any status transition (processing, completed, cancelled …)."
+msgstr ""
+
+#: includes/class-unium-settings.php:180
+msgid ""
+"📦 Order #{order_id} → {order_status}\n"
+"👤 {customer_name}\n"
+"{admin_url}"
+msgstr ""
+
+#: includes/class-unium-settings.php:184
+msgid "Customer invoice / receipt"
+msgstr ""
+
+#: includes/class-unium-settings.php:186
+msgid "A clean receipt note sent to the customer when payment completes."
+msgstr ""
+
+#: includes/class-unium-settings.php:192
+msgid ""
+"🧾 Payment receipt — Order #{order_id}\n"
+"{order_items}\n"
+"💰 Paid: {order_total}\n"
+"\n"
+"Thank you, {site_name}!"
+msgstr ""
+
+#: includes/class-unium-settings.php:196
+msgid "Order note added"
+msgstr ""
+
+#: includes/class-unium-settings.php:198
+msgid "Admin/staff notes on an order."
+msgstr ""
+
+#: includes/class-unium-settings.php:204
+msgid ""
+"📝 Note on order #{order_id}\n"
+"{note_text}\n"
+"— {note_author}"
+msgstr ""
+
+#: includes/class-unium-settings.php:208
+msgid "Low stock"
+msgstr ""
+
+#: includes/class-unium-settings.php:210
+msgid "Product stock fell below its threshold."
+msgstr ""
+
+#: includes/class-unium-settings.php:216
+msgid ""
+"⚠️ Low stock: {product_name}\n"
+"Remaining: {stock_quantity}"
+msgstr ""
+
+#: includes/class-unium-settings.php:220
+#: includes/class-unium-templates.php:133
+msgid "Out of stock"
+msgstr ""
+
+#: includes/class-unium-settings.php:222
+msgid "Product went out of stock."
+msgstr ""
+
+#: includes/class-unium-settings.php:228
+msgid ""
+"❌ OUT OF STOCK: {product_name}\n"
+"{admin_url}"
+msgstr ""
+
+#: includes/class-unium-settings.php:232
+msgid "Post published → channel"
+msgstr ""
+
+#: includes/class-unium-settings.php:234
+msgid "Announce new content in your channel; edits are synced automatically."
+msgstr ""
+
+#: includes/class-unium-settings.php:240
+msgid ""
+"✨ {post_title}\n"
+"\n"
+"{post_excerpt}\n"
+"\n"
+"🔗 {post_url}"
+msgstr ""
+
+#: includes/class-unium-settings.php:244
+msgid "Product published → channel"
+msgstr ""
+
+#: includes/class-unium-settings.php:246
+msgid "Announce new products; price edits keep the channel post in sync."
+msgstr ""
+
+#: includes/class-unium-settings.php:252
+msgid ""
+"🏷️ New product: {product_name}\n"
+"💰 {product_price}\n"
+"\n"
+"{product_url}"
+msgstr ""
+
+#: includes/class-unium-settings.php:256
+msgid "New user registered"
+msgstr ""
+
+#: includes/class-unium-settings.php:258
+msgid "A new customer account was created."
+msgstr ""
+
+#: includes/class-unium-settings.php:264
+msgid ""
+"👤 New user: {user_name} ({user_email})\n"
+"Role: {user_role}"
+msgstr ""
+
+#: includes/class-unium-settings.php:268
+msgid "Failed login attempts"
+msgstr ""
+
+#: includes/class-unium-settings.php:270
+msgid "Security alert for repeated failed logins."
+msgstr ""
+
+#: includes/class-unium-settings.php:276
+msgid ""
+"🔐 Failed login: {user_name}\n"
+"IP: {user_ip} — {site_name}"
+msgstr ""
+
+#: includes/class-unium-templates.php:133
+msgid "In stock"
+msgstr ""
+
+#: includes/class-unium-wizard.php:81
+msgid "Connect"
+msgstr ""
+
+#: includes/class-unium-wizard.php:82
+msgid "Secure token"
+msgstr ""
+
+#: includes/class-unium-wizard.php:84
+#: includes/class-unium-wizard.php:132
 msgid "API key"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:85
 msgid "Targets"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:91
 msgid "How do you want to connect?"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:94
 msgid "Log in with phone"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:95
 msgid "Receive a verification code by SMS — we create everything for you automatically. Full features."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:98
 msgid "Paste a personal token (PAT)"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:99
 msgid "Created in the Uniom dashboard → Settings → API tokens. Full features."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:102
 msgid "Paste an API key"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:103
 msgid "Already have a uniom_… key? Fastest, but account & billing panels stay off."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:109
 msgid "Your Uniom phone number"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:112
 msgid "Send verification code"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:115
 msgid "Verification code"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:118
 msgid "Verify & continue"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:124
 msgid "Personal access token"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:127
 msgid "Save token & continue"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:135
 msgid "Save key & finish"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:143
 msgid "Secure site token"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:145
 msgid "A dedicated personal token is being created for this website — it can be revoked independently of your other sessions."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:151
 msgid "Which messenger should send your notifications?"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:156
+#: includes/class-unium-wizard.php:226
 msgid "+ Link another messenger account"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:167
 msgid "Messaging key"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:169
 msgid "A dedicated uniom_ key is being created and bound to the selected messenger account."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:175
 msgid "Pick your notification targets"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:177
 msgid "Team chats (order alerts)"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:181
 msgid "Search channels, groups, chats…"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:187
 msgid "Default channel (content announcements)"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:193
 msgid "Send a test message & finish"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:211
 msgid "Account management"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:212
 msgid "You connected with a bare API key. Reconnect via phone login (or a PAT) to manage linked messenger accounts from here."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:217
 msgid "Linked messenger accounts"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:218
+msgid "Every account with a key also feeds the Inbox. “Sending from this” is the account that WooCommerce alerts and channel posts use."
+msgstr ""
+
+#: includes/class-unium-wizard.php:235
 msgid "Adding or removing accounts here talks to Uniom directly — your messengers stay connected even when this plugin is off."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:253
 msgid "Enter a valid phone number."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:274
 msgid "Code sent."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:290
 msgid "Session expired — request a new code."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:293
 msgid "Enter the code you received."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:303
 msgid "Login failed — wrong code?"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:325
 msgid "Could not create the site token."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:343
 msgid "Logged in. A dedicated token for this site was created."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:358
 msgid "Tokens start with pat_."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:368
 msgid "Token verified and saved."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:379
 msgid "API keys start with uniom_."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:398
 msgid "Key verified — connected in limited mode."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:429
 msgid "Sending from this"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:432
 msgid "online"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:433
 msgid "offline"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:435
+msgid "inbox on"
+msgstr ""
+
+#: includes/class-unium-wizard.php:436
+msgid "inbox off"
+msgstr ""
+
+#: includes/class-unium-wizard.php:438
 msgid "needs re-login"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:441
 msgid "Test"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:443
+msgid "Enable inbox"
+msgstr ""
+
+#: includes/class-unium-wizard.php:446
 msgid "Use this"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:448
 msgid "Unlink"
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "No PAT connected — use phone login or paste a token."
-msgstr ""
-
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:518
 msgid "No messenger accounts linked yet — add one below."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:590
 msgid "Choose a platform first."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:626
 msgid "Linking session expired — start again."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:664
 msgid "Enter the bot token first."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:683
 msgid "Invalid selection."
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "Key creation failed."
+#: includes/class-unium-wizard.php:693
+msgid "Messenger selected — messages from this site use it now."
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "Messenger selected and a dedicated key was created."
+#. translators: %s: site name
+#: includes/class-unium-wizard.php:724
+#, php-format
+msgid ""
+"✅ Uniom Connect is live!\n"
+"This is a test from %s — order alerts will arrive like this."
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "✅ Uniom Connect is live!\nThis is a test from %s — order alerts will arrive like this."
-msgstr ""
-
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:733
 msgid "Setup complete!"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:753
+#: includes/class-unium-wizard.php:829
 msgid "Invalid request."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:756
 msgid "This account is currently sending for the site — pick another one first."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:764
 msgid "Account unlinked."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:776
+#: includes/class-unium-wizard.php:797
+msgid "Connect with phone login to manage account keys."
+msgstr ""
+
+#: includes/class-unium-wizard.php:785
+msgid "Inbox enabled for this account."
+msgstr ""
+
+#: includes/class-unium-wizard.php:786
+msgid "This account already has a key."
+msgstr ""
+
+#. translators: 1: created count, 2: reused count
+#: includes/class-unium-wizard.php:810
+#, php-format
+msgid "Inbox enabled — %1$d new key(s), %2$d already ready."
+msgstr ""
+
+#: includes/class-unium-wizard.php:836
 msgid "Connection test passed."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:854
 msgid "Disconnected. You can reconnect any time."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:897
 msgid "No chat selected."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:943
 msgid "Write a message first."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:948
+msgid "This account has no API key. Enable it on the Accounts tab."
+msgstr ""
+
+#: includes/class-unium-wizard.php:971
 msgid "Sent."
 msgstr ""
 
-msgctxt "uniom-connect"
+#. translators: 1: chat count, 2: contact count, 3: owned chat count, 4: backfilled message count
+#: includes/class-unium-wizard.php:997
+#, php-format
+msgid "%1$d chats, %2$d contacts, %3$d owned chats. %4$d history messages stored."
+msgstr ""
+
+#: includes/class-unium-wizard.php:1043
+msgid "Webhook needs a public HTTPS address. This site is HTTP — use Polling, or enable HTTPS and try again."
+msgstr ""
+
+#: includes/class-unium-wizard.php:1059
+msgid "No account is ready yet — enable accounts first."
+msgstr ""
+
+#: includes/class-unium-wizard.php:1075
+msgid "Default account"
+msgstr ""
+
+#: includes/class-unium-wizard.php:1088
 msgid "Webhook removed — polling is active again."
 msgstr ""
 
-msgctxt "uniom-connect"
-msgid "Webhook activated — replies now arrive instantly."
+#. translators: %d: number of accounts
+#: includes/class-unium-wizard.php:1091
+#, php-format
+msgid "Webhook activated for %d account(s) — replies now arrive instantly."
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-wizard.php:1139
+msgid "Saved on this site. Connect the account with phone login to apply it to Uniom."
+msgstr ""
+
+#: includes/class-unium-wizard.php:1173
+msgid "Synced. Messages sent from your other devices will appear as outgoing."
+msgstr ""
+
+#: includes/class-unium-wizard.php:1175
+msgid "Synced. Messages from other devices are no longer sent to this inbox."
+msgstr ""
+
+#: includes/class-unium-woo.php:292
+#: includes/class-unium-woo.php:328
 msgid "messenger"
 msgstr ""
 
-msgctxt "uniom-connect"
+#. translators: %s: messenger platform name (e.g. Eitaa).
+#: includes/class-unium-woo.php:300
+#: includes/class-unium-woo.php:336
+#, php-format
 msgid "Send my order updates to my %s (via my billing phone number)"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-woo.php:471
 msgid "Send order summary to team chats"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-woo.php:478
 msgid "Send receipt to customer"
 msgstr ""
 
-msgctxt "uniom-connect"
+#: includes/class-unium-woo.php:484
 msgid "Send now via Uniom"
 msgstr ""
 
-msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
+#: uniom-connect.php:38
+msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
+msgstr ""
+
+#: uniom-connect.php:155
+msgid "Every minute (Uniom Connect)"
 msgstr ""

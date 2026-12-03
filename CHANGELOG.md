@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.4.0
+
+WooCommerce outbound release pass — customer lifecycle notifications and delivery correctness, verified live on WordPress 7.1 / WooCommerce 11.3.
+
+### Added
+- Customer lifecycle notifications: payment receipt, "completed & shipped", cancelled and refunded. The shop picks which statuses reach the customer.
+- Order status now carries two templates: a customer copy (no admin link) on top, and a team copy (with the order edit link and chat picker) added below via "+".
+- `{status_message}` placeholder renders a friendly customer phrase per order status (completed → "تکمیل و ارسال شد", cancelled → "لغو شد", refunded → "عودت داده شد", …).
+- Customer-facing receipt and status templates default to Persian.
+
+### Fixed
+- Editing an existing order no longer fires a fake "new order" alert. Order creation is marked separately (`woocommerce_new_order`) so the admin-save hook can tell creation from a later edit.
+- A refused dispatch (account not ready / no API key) is now logged as `failed` and stays retryable, instead of being counted as queued and latching the dedupe window — no silently lost alerts.
+- Redirect-gateway callbacks no longer double-message the customer: the receipt suppression window lives on the order (`_unium_customer_dm_at`), not on `did_action()` within a single request.
+- The payment receipt fires only on the transition that actually completes payment (pending/on-hold/failed → processing/completed), not again on the later processing → completed shipping step.
+- Finishing the wizard with an empty chat picker no longer wipes the configured team chats; the posted list is unslashed and the existing list is preserved when empty.
+- A single (already-default) messenger account can continue through the wizard via a "Continue with this account" button instead of dead-ending on step 3.
+
+### Changed
+- `order_new` defaults to team-only (channel); the customer receives the payment receipt instead of a duplicate "new order" DM.
+- Tested up to WooCommerce 11.3.
+
 ## 2.1.1
 
 Visual & correctness pass, verified live on WordPress 7.1 (English + Persian/RTL).
