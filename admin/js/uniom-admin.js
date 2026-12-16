@@ -3074,7 +3074,11 @@
                                 if (!Inbox.state || Inbox.state.sig !== sig) { return; }
                                 Inbox.state.supportedStates = d.supported !== false;
                                 Inbox.state.statesDone = true;
-                                Inbox.state.states = d.states || {};
+                                // Merge, never replace: the map also carries
+                                // module-owned state (a "deleted for me"
+                                // tombstone) that the server knows nothing
+                                // about. Replacing it would resurrect the row.
+                                Inbox.state.states = $.extend({}, Inbox.state.states || {}, d.states || {});
                                 // Read capability per account/platform. It gates the
                                 // quick-reaction strip for modules; the latched
                                 // write failure lives in reactionsWriteFailed and

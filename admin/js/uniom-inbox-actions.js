@@ -697,6 +697,9 @@
                         deleted: gone,
                         // Bale answers every pin with PermissionDenied.
                         canPin: group && platform.indexOf('bale') === -1 && mid > 0 && !pending && !gone,
+                        // A row hidden for this reader must not resurrect its
+                        // body through the reply banner.
+                        canReply: mid > 0 && !pending && !gone,
                         canEdit: own && state === 'sent' && mid > 0 && !pending && !!text && !gone,
                         canCopy: !!text && !gone,
                         canCopyLink: mid > 0 && !gone,
@@ -752,6 +755,10 @@
                 opts = opts || {};
                 var row = CTX.row(String(rowEl.getAttribute('data-key') || ''));
                 if (!row) { return; }
+                // A message deleted for this reader has nothing to act on: no
+                // menu at all, so right-click and Shift+F10 cannot resurrect
+                // the hidden body through Reply or Forward.
+                if (isTombstone(row)) { return; }
 
                 closeMenu(false);
 
@@ -786,8 +793,8 @@
                 items.push(menuItem({
                         act: 'reply',
                         label: T('ctxReply', 'Reply'),
-                        disabled: !caps.mid || caps.pending,
-                        why: T('actPending', 'Available once the message is sent')
+                        disabled: !caps.canReply,
+                        why: caps.deleted ? T('actDeleted', 'This message was deleted') : T('actPending', 'Available once the message is sent')
                 }, function () { startReply(row); }));
 
                 items.push(menuItem({
@@ -940,6 +947,11 @@
 
         function startReply(row) {
                 if (!row) { return; }
+                // A row hidden here must not leak its body through the banner.
+                if (isTombstone(row)) {
+                        CTX.toast(T('actDeleted', 'This message was deleted'), 'info');
+                        return;
+                }
                 // Edit and reply are mutually exclusive.
                 if (edit.on) { cancelEdit(); }
                 var label = senderLabel(row);
@@ -1599,6 +1611,12 @@
         /* Reactions                                                           */
         /* ------------------------------------------------------------------ */
 
+        /** Signature of one conversation, for "am I still looking at it?" checks. */
+        function threadSig(thread) {
+                if (!thread) { return ''; }
+                return String(thread.credential_id) + '|' + String(thread.chat_id);
+        }
+
         /** Toggle one emoji on a message, optimistically, with rollback. */
         function toggleReaction(row, emoji) {
                 var thread = CTX.thread();
@@ -1609,6 +1627,9 @@
                         CTX.toast(T('actReactUnsupported', 'This platform does not support reactions'), 'info');
                         return;
                 }
+                // A slow answer may land after the reader moved on: remember which
+                // conversation this click belonged to.
+                var sig = threadSig(thread);
 
                 var before = reactionsOf(row).map(function (entry) { return entry; });
                 var has = false;
@@ -1639,6 +1660,7 @@
                         message_id: mid,
                         emoji: has ? '' : emoji
                 }).done(function (d) {
+                        if (threadSig(CTX.thread()) !== sig) { return; }
                         var list = d && d.reactions;
                         if (Array.isArray(list)) {
                                 CTX.setState(Number(row.id), { reactions: list });
@@ -1651,6 +1673,9 @@
                                 CTX.state.reactionsSupported = true;
                         }
                 }).fail(function (message) {
+                        // Roll back only in the conversation the click came from;
+                        // after a switch the row id means a different message.
+                        if (threadSig(CTX.thread()) !== sig) { return; }
                         CTX.setState(Number(row.id), { reactions: before });
                         CTX.refresh();
                         var text = String(message || T('actReactFail', 'The reaction did not go through'));
@@ -1913,16 +1938,23 @@
                 var bubble = rowEl.querySelector('.uniom-msg');
 
                 // Deleted-for-me tombstone replaces the body (the row keeps its
-                // text; CSS hides the body while the flag is set).
-                if (gone && bubble && !bubble.querySelector('.uniom-msg-tombstone')) {
-                        var stone = el('span', 'uniom-msg-tombstone');
-                        stone.textContent = T('actDeleted', 'This message was deleted');
-                        bubble.insertBefore(stone, bubble.firstChild);
-                        var oldQuote = bubble.querySelector('.uniom-msg-quote');
+                // text; CSS hides the body while the flag is set). The span is
+                // removed again if the row stops being gone, so a stale marker
+                // can never sit next to a full body.
+                var stoneEl = bubble ? bubble.querySelector('.uniom-msg-tombstone') : null;
+                if (gone) {
+                        if (bubble && !stoneEl) {
+                                stoneEl = el('span', 'uniom-msg-tombstone');
+                                stoneEl.textContent = T('actDeleted', 'This message was deleted');
+                                bubble.insertBefore(stoneEl, bubble.firstChild);
+                        }
+                        var oldQuote = bubble ? bubble.querySelector('.uniom-msg-quote') : null;
                         if (oldQuote) { oldQuote.remove(); }
+                        var kebabEl = rowEl.querySelector('.uniom-msg-kebab');
+                        if (kebabEl) { kebabEl.remove(); }
+                } else if (stoneEl) {
+                        stoneEl.remove();
                 }
-                var kebabEl = rowEl.querySelector('.uniom-msg-kebab');
-                if (gone && kebabEl) { kebabEl.remove(); }
 
                 // Quoted block: clickable, keyboard reachable.
                 var quote = bubble ? bubble.querySelector('.uniom-msg-quote') : null;
@@ -1975,8 +2007,7 @@
         var latchThread = null;
 
         function resetWriteLatchOnThreadChange() {
-                var thread = CTX.thread();
-                var sig = thread ? String(thread.credential_id) + '|' + String(thread.chat_id) : '';
+                var sig = threadSig(CTX.thread());
                 if (sig === latchThread) { return; }
                 latchThread = sig;
                 if (CTX.state) { CTX.state.reactionsWriteFailed = false; }
