@@ -1138,7 +1138,6 @@
                 searchTimer: null,
                 state: null,
                 replyTo: null,
-                voice: null,
                 uiBound: false,
                 loadingOlder: false,
                 mode: String(Ajax.inboxMode || 'poll'),
@@ -1628,18 +1627,14 @@
                         try { return JSON.parse(m.media); } catch (e) { return null; }
                 },
 
-                mediaUrl: function (m) {
-                        var media = Inbox.parseMedia(m);
-                        if (!media) { return ''; }
-                        var st = Inbox.state;
-                        var cred = st ? st.thread.credential_id : 0;
-                        var q = 'action=unium_inbox_media&nonce=' + encodeURIComponent(Ajax.nonce) + '&c=' + encodeURIComponent(cred);
-                        if (media.local) { q += '&l=' + encodeURIComponent(media.local); }
-                        else if (media.file_id) { q += '&f=' + encodeURIComponent(media.file_id); }
-                        else { return ''; }
-                        if (media.file_name) { q += '&n=' + encodeURIComponent(media.file_name); }
-                        if (media.mime_type) { q += '&m=' + encodeURIComponent(media.mime_type); }
-                        return Ajax.ajaxUrl + '?' + q;
+                mediaUrl: function () {
+                        // The core never builds a media URL: a URL that carries
+                        // the admin write nonce would hand anyone who sees it
+                        // (history, logs, a pasted link) every admin-ajax write
+                        // action. The media module fetches its files through
+                        // short-lived read tickets instead; without the module a
+                        // bubble renders a labelled card with no link at all.
+                        return '';
                 },
 
                 fmtSize: function (bytes) {
@@ -2608,7 +2603,7 @@
                         );
                 },
 
-                mediaBubble: function (m) {
+mediaBubble: function (m) {
                         var media = Inbox.parseMedia(m);
                         if (!media) { return null; }
                         var kind = String(media.kind || 'document');
@@ -2623,67 +2618,27 @@
                         if (kind === 'contact') {
                                 var cname = $.trim(String(media.first_name || '') + ' ' + String(media.last_name || ''));
                                 $wrap.addClass('is-text').append(
-                                        $('<span class="uniom-media-contact">').text((i18n.contact || 'Contact') + ': ' + cname + ' — ' + (media.phone_number || ''))
+                                        $('<span class="uniom-media-contact">').text((i18n.contact || 'Contact') + ': ' + cname + ' - ' + (media.phone_number || ''))
                                 );
                                 return $wrap;
                         }
 
-                        var src = Inbox.mediaUrl(m);
-                        if (!src) { return null; }
-
-                        if (kind === 'photo') {
-                                $wrap.append(
-                                        $('<a target="_blank" rel="noopener">').attr('href', src).append(
-                                                $('<img class="uniom-media-photo" loading="lazy" alt="">').attr('src', src)
+                        // Every media kind is rendered by the media module through
+                        // the renderMessageMedia hook. This branch is the fallback
+                        // for a site that removed the module: a labelled card with
+                        // no href and no src, so nothing points at the cache and no
+                        // URL ever carries a nonce.
+                        $wrap.addClass('is-text').append(
+                                $('<span class="uniom-media-doc">').append(
+                                        $('<span class="uniom-doc-ico" aria-hidden="true">')
+                                                .html('<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z"/></svg>'),
+                                        $('<span class="uniom-doc-mid">').append(
+                                                $('<span class="uniom-doc-name">').text(media.file_name || (i18n.fileLabel || 'File')),
+                                                $('<span class="uniom-doc-size">').text(Inbox.fmtSize(media.file_size))
                                         )
-                                );
-                        } else if (kind === 'sticker') {
-                                $wrap.addClass('is-sticker').append(
-                                        $('<img class="uniom-media-sticker" loading="lazy" alt="">').attr('src', src)
-                                );
-                        } else if (kind === 'video' || kind === 'video_note' || kind === 'animation') {
-                                var isGif = /gif/i.test(String(media.mime_type || '')) || /\.gif$/i.test(String(media.file_name || ''));
-                                if (isGif && kind === 'animation') {
-                                        $wrap.append($('<img class="uniom-media-gif" loading="lazy" alt="">').attr('src', src));
-                                } else {
-                                        $wrap.toggleClass('is-round', kind === 'video_note');
-                                        $wrap.append($('<video class="uniom-media-video" controls preload="metadata"></video>').attr('src', src));
-                                }
-                        } else if (kind === 'voice' || kind === 'audio') {
-                                $wrap.append(Inbox.voicePlayer(src, media.duration, media.file_name));
-                        } else {
-                                $wrap.append(
-                                        $('<a class="uniom-media-doc" target="_blank" rel="noopener">').attr('href', src + '&dl=1').append(
-                                                $('<span class="uniom-doc-ico" aria-hidden="true">')
-                                                        .html('<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z"/></svg>'),
-                                                $('<span class="uniom-doc-mid">').append(
-                                                        $('<span class="uniom-doc-name">').text(media.file_name || (i18n.fileLabel || 'File')),
-                                                        $('<span class="uniom-doc-size">').text(Inbox.fmtSize(media.file_size))
-                                                )
-                                        )
-                                );
-                        }
+                                )
+                        );
                         return $wrap;
-                },
-
-                voicePlayer: function (src, duration, name) {
-                        var $p = $('<span class="uniom-voice">');
-                        var $btn = $('<button type="button" class="uniom-voice-btn">')
-                                .attr('aria-label', i18n.play || 'Play')
-                                .html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>');
-                        var $mid = $('<span class="uniom-voice-mid">').append(
-                                $('<span class="uniom-voice-bar"><i></i></span>'),
-                                $('<span class="uniom-voice-time">').text(Inbox.fmtDur(duration))
-                        );
-                        var $speed = $('<button type="button" class="uniom-voice-speed">').text('1×');
-                        $p.append(
-                                $btn,
-                                $mid,
-                                $speed,
-                                $('<audio preload="none"></audio>').attr('src', src)
-                        );
-                        if (name) { $p.attr('title', String(name)); }
-                        return $p;
                 },
 
                 loadOlder: function () {
@@ -3470,56 +3425,6 @@
                         });
                         $body.append($rows);
                 },
-
-                playVoice: function ($player) {
-                        var src = $player.find('audio').attr('src');
-                        if (!src) { return; }
-                        if (!Inbox.voice) {
-                                Inbox.voice = new Audio();
-                                Inbox.voice.preload = 'none';
-                                Inbox.voice.addEventListener('timeupdate', function () {
-                                        var v = Inbox.voice;
-                                        var $p = $('.uniom-voice[data-playing="1"]');
-                                        if (!$p.length) { return; }
-                                        var d = isFinite(v.duration) ? v.duration : 0;
-                                        var pct = d ? (v.currentTime / d) * 100 : 0;
-                                        $p.find('.uniom-voice-bar i').css('width', pct + '%');
-                                        $p.find('.uniom-voice-time').text(Inbox.fmtDur(v.currentTime) + ' / ' + Inbox.fmtDur(d));
-                                });
-                                Inbox.voice.addEventListener('ended', function () {
-                                        $('.uniom-voice').removeAttr('data-playing').find('.uniom-voice-btn').removeClass('is-playing');
-                                });
-                                Inbox.voice.addEventListener('play', function () {
-                                        $('.uniom-voice[data-playing="1"] .uniom-voice-btn').addClass('is-playing');
-                                });
-                                Inbox.voice.addEventListener('pause', function () {
-                                        $('.uniom-voice[data-playing="1"] .uniom-voice-btn').removeClass('is-playing');
-                                });
-                        }
-                        var v = Inbox.voice;
-                        if ($player.attr('data-playing') === '1' && !v.paused) {
-                                v.pause();
-                                return;
-                        }
-                        $('.uniom-voice').removeAttr('data-playing').find('.uniom-voice-btn').removeClass('is-playing');
-                        if (v.src !== src) { v.src = src; }
-                        v.playbackRate = Number($player.find('.uniom-voice-speed').attr('data-rate')) || 1;
-                        $player.attr('data-playing', '1');
-                        v.play();
-                },
-
-                cycleSpeed: function ($btn) {
-                        var $player = $btn.closest('.uniom-voice');
-                        var rates = [1, 1.5, 2];
-                        var cur = Number($btn.attr('data-rate')) || 1;
-                        var idx = $.inArray(cur, rates);
-                        var next = rates[(idx + 1) % rates.length];
-                        $btn.attr('data-rate', next).text(next + '×');
-                        if (Inbox.voice && $player.attr('data-playing') === '1') {
-                                Inbox.voice.playbackRate = next;
-                        }
-                },
-
                 bindUi: function () {
                         if (Inbox.uiBound) { return; }
                         Inbox.uiBound = true;
@@ -3584,12 +3489,6 @@
                         });
                         $(document).on('change', '#uniom-inbox-file', Inbox.sendMedia);
                         $(document).on('click', '#uniom-reply-quote-x', Inbox.clearReply);
-                        $(document).on('click', '.uniom-voice-btn', function () {
-                                Inbox.playVoice($(this).closest('.uniom-voice'));
-                        });
-                        $(document).on('click', '.uniom-voice-speed', function () {
-                                Inbox.cycleSpeed($(this));
-                        });
                 }
         };
 

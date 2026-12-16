@@ -486,6 +486,7 @@ class Uniom_Connect_Admin {
                                         'medPreviewUnavailable' => __( 'Preview is not available for this file type. Download it to view.', 'uniom-connect' ),
                                         'medPrev'         => __( 'Previous', 'uniom-connect' ),
                                         'medNext'         => __( 'Next', 'uniom-connect' ),
+                                        'medLoading'      => __( 'Loading…', 'uniom-connect' ),
                                 ),
                         )
                 );

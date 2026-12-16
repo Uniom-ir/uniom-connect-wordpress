@@ -64,9 +64,25 @@
         --uniom-blue-soft: rgba(34, 113, 177, .08);
         /* Inbox media: overlay surfaces and file-type badges. */
         --uniom-media-overlay: rgba(9, 13, 20, .94);
+        --uniom-media-backdrop: rgba(9, 13, 20, .7);
+        --uniom-media-fade: rgba(9, 13, 20, .85);
         --uniom-media-on-dark: #f8fafc;
         --uniom-media-on-dark-soft: #cbd5e1;
+        --uniom-media-on-accent: #ffffff;
         --uniom-media-stage: #000000;
+        --uniom-media-scrim: rgba(15, 23, 42, .55);
+        --uniom-media-scrim-strong: rgba(15, 23, 42, .62);
+        --uniom-media-glass: rgba(248, 250, 252, .08);
+        --uniom-media-glass-hover: rgba(248, 250, 252, .18);
+        --uniom-media-glass-strong: rgba(248, 250, 252, .24);
+        --uniom-media-glass-line: rgba(248, 250, 252, .25);
+        --uniom-media-track: rgba(248, 250, 252, .3);
+        --uniom-media-track-buffered: rgba(248, 250, 252, .45);
+        --uniom-media-ring-tree: rgba(248, 250, 252, .3);
+        --uniom-media-ring-plate: rgba(15, 23, 42, .38);
+        --uniom-media-control: rgba(255, 255, 255, .24);
+        --uniom-media-control-track: rgba(255, 255, 255, .35);
+        --uniom-media-on-bubble-soft: rgba(255, 255, 255, .16);
         --uniom-media-badge-img: #0e7490;
         --uniom-media-badge-aud: #6d28d9;
 }

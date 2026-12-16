@@ -50,6 +50,93 @@ class Uniom_Connect_Media {
 		// The plugin already schedules unium_connect_daily_maintenance.
 		add_action( 'unium_connect_daily_maintenance', array( __CLASS__, 'prune_daily' ) );
 		add_action( 'wp_ajax_unium_inbox_media_ticket', array( __CLASS__, 'tickets' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'web_server_notice' ) );
+	}
+
+	/**
+	 * Cache location and why it matters.
+	 *
+	 * The cache lives under uploads, so the web server — not WordPress — is
+	 * what has to refuse direct requests. Apache is covered by the .htaccess
+	 * guard the inbox writes. nginx and LiteSpeed ignore .htaccess unless the
+	 * host configures AllowOverride, so the requirement is surfaced here:
+	 *
+	 *     location ~* /uniom-connect-media/ { deny all; }
+	 *
+	 * Files are named with a keyed hash (see cache_key()) so a leaked name
+	 * cannot be derived from a file id, and every read still goes through the
+	 * ticketed PHP route.
+	 *
+	 * @return void
+	 */
+	public static function web_server_notice() {
+		if ( ! self::enabled() || ! current_user_can( self::capability() ) ) {
+			return;
+		}
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'uniom-connect' !== $page ) {
+			return;
+		}
+		if ( ! self::cache_is_web_exposed() ) {
+			return;
+		}
+		printf(
+			'<div class="notice notice-warning"><p><strong>%s</strong> %s</p><p><code>location ~* /uniom-connect-media/ { deny all; }</code></p></div>',
+			esc_html__( 'Uniom Connect: the media cache is reachable over HTTP.', 'uniom-connect' ),
+			esc_html__( 'Your web server is serving uploads/uniom-connect-media directly, so .htaccess is not being applied (nginx and LiteSpeed ignore it without AllowOverride). Add this to the server block:', 'uniom-connect' )
+		);
+	}
+
+	/**
+	 * Probe whether the cache directory answers over HTTP.
+	 *
+	 * Writes a throwaway file, asks the site for it, deletes it. A failed
+	 * request (no loopback) is reported as "not exposed" rather than nagging
+	 * about something we cannot see.
+	 *
+	 * @return bool
+	 */
+	public static function cache_is_web_exposed() {
+		$cached = get_transient( 'unium_media_web_exposed' );
+		if ( false !== $cached ) {
+			return 'yes' === $cached;
+		}
+
+		$dir = self::cache_dir();
+		$files = (array) glob( $dir . '*' );
+		$has_file = false;
+		foreach ( $files as $candidate ) {
+			if ( is_file( $candidate ) && ! in_array( basename( $candidate ), array( 'index.php', '.htaccess' ), true ) ) {
+				$has_file = true;
+				break;
+			}
+		}
+		if ( ! $has_file ) {
+			set_transient( 'unium_media_web_exposed', 'no', DAY_IN_SECONDS );
+			return false;
+		}
+
+		$token = 'health-' . wp_generate_password( 20, false, false ) . '.txt';
+		$probe = $dir . $token;
+		$body  = 'uniom-connect-media-probe';
+		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		if ( ! @file_put_contents( $probe, $body ) ) {
+			set_transient( 'unium_media_web_exposed', 'no', DAY_IN_SECONDS );
+			return false;
+		}
+		$uploads = wp_upload_dir( null, false );
+		$url     = trailingslashit( $uploads['baseurl'] ) . 'uniom-connect-media/' . $token;
+		$res     = wp_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0 ) );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		@unlink( $probe );
+
+		$exposed = false;
+		if ( ! is_wp_error( $res ) ) {
+			$code = (int) wp_remote_retrieve_response_code( $res );
+			$exposed = 200 === $code && $body === trim( (string) wp_remote_retrieve_body( $res ) );
+		}
+		set_transient( 'unium_media_web_exposed', $exposed ? 'yes' : 'no', DAY_IN_SECONDS );
+		return $exposed;
 	}
 
 	/**
@@ -325,7 +412,13 @@ class Uniom_Connect_Media {
 			return (bool) wp_verify_nonce( $ticket, $action );
 		}
 
-		// Legacy renderer (pre-module): the old URL carried the admin nonce.
+		// Legacy renderer (pre-module): its URL carried the admin nonce, which
+		// is also a write capability for every admin-ajax action. It stays
+		// behind an opt-in filter that is off by default; a site that still
+		// needs it is telling us its other renderer was not updated.
+		if ( ! apply_filters( 'uniom_connect_media_allow_legacy_nonce', false ) ) {
+			return false;
+		}
 		$legacy = isset( $_GET['nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['nonce'] ) ) : '';
 		if ( '' !== $legacy && wp_verify_nonce( $legacy, 'uniom_admin' ) ) {
 			return true;
@@ -432,13 +525,29 @@ class Uniom_Connect_Media {
 	}
 
 	/**
+	 * Cache file stem for one remote file id.
+	 *
+	 * Keyed with the site's auth salt, not a bare SHA-1: the cache lives in
+	 * the public uploads tree, and a web server without AllowOverride serves
+	 * those names directly. With a keyed hash the URL cannot be derived from
+	 * the file id (which every inbox reader sees in the message JSON).
+	 *
+	 * @param string $seed File id (or a random token for uploads).
+	 * @return string 40 hex chars, the shape the cache guard accepts.
+	 */
+	public static function cache_key( $seed ) {
+		$secret = function_exists( 'wp_salt' ) ? wp_salt( 'auth' ) : 'uniom-media';
+		return substr( hash_hmac( 'sha256', (string) $seed, (string) $secret ), 0, 40 );
+	}
+
+	/**
 	 * The cached file for one remote file id, if present.
 	 *
 	 * @param string $file_id Remote file id.
 	 * @return string Absolute path, or ''.
 	 */
 	public static function cached_path( $file_id ) {
-		$key = sha1( (string) $file_id );
+		$key = self::cache_key( $file_id );
 		$dir = self::cache_dir();
 		foreach ( (array) glob( $dir . $key . '.*' ) as $candidate ) {
 			$base = basename( $candidate );
@@ -526,7 +635,7 @@ class Uniom_Connect_Media {
 		$remote = (string) $file['file_path'];
 		$ext    = self::cache_ext( $remote, $name, $mime );
 		$dir    = self::cache_dir();
-		$key    = sha1( (string) $file_id );
+		$key    = self::cache_key( $file_id );
 		$dest   = $dir . $key . '.' . $ext;
 		$tmp    = $dest . '.part';
 
@@ -564,7 +673,7 @@ class Uniom_Connect_Media {
 		if ( ! in_array( $ext, $allow, true ) ) {
 			$ext = 'bin';
 		}
-		$name = sha1( uniqid( '', true ) . '|' . wp_rand() ) . '.' . $ext;
+		$name = self::cache_key( uniqid( '', true ) . '|' . wp_rand() ) . '.' . $ext;
 		$dest = self::cache_dir() . $name;
 
 		$moved = false;
@@ -607,10 +716,28 @@ class Uniom_Connect_Media {
 		}
 
 		$dir  = self::cache_dir( 'thumbs' );
-		$key  = sha1( $path . '|' . $size . '|' . (int) filemtime( $path ) );
+		$key  = self::cache_key( $path . '|' . $size . '|' . (int) filemtime( $path ) );
 		$dest = $dir . $key . '.jpg';
 		if ( is_readable( $dest ) ) {
 			return $dest;
+		}
+		// A failed decode is not retried on every render: this image will not
+		// start working, and the editor is the expensive part of the request.
+		if ( get_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ) ) ) {
+			return '';
+		}
+
+		// Pixel guard before the editor: a decompression bomb (a few KB that
+		// decodes to gigabytes) must not be handed to GD at all.
+		$dims = @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		if ( ! is_array( $dims ) || empty( $dims[0] ) || empty( $dims[1] ) ) {
+			set_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ), 1, HOUR_IN_SECONDS );
+			return '';
+		}
+		$max_pixels = (int) apply_filters( 'uniom_connect_media_max_pixels', 40 * 1000 * 1000 );
+		if ( ( (int) $dims[0] * (int) $dims[1] ) > $max_pixels ) {
+			set_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ), 1, HOUR_IN_SECONDS );
+			return '';
 		}
 
 		if ( ! function_exists( 'wp_get_image_editor' ) ) {
@@ -618,21 +745,25 @@ class Uniom_Connect_Media {
 		}
 		$editor = wp_get_image_editor( $path );
 		if ( is_wp_error( $editor ) ) {
+			set_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ), 1, HOUR_IN_SECONDS );
 			return '';
 		}
-		$dims = $editor->get_size();
-		if ( ! is_array( $dims ) || empty( $dims['width'] ) || empty( $dims['height'] ) ) {
+		$size_of = $editor->get_size();
+		if ( ! is_array( $size_of ) || empty( $size_of['width'] ) || empty( $size_of['height'] ) ) {
+			set_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ), 1, HOUR_IN_SECONDS );
 			return '';
 		}
-		if ( $dims['width'] > self::THUMB_EDGE || $dims['height'] > self::THUMB_EDGE ) {
+		if ( $size_of['width'] > self::THUMB_EDGE || $size_of['height'] > self::THUMB_EDGE ) {
 			$resized = $editor->resize( self::THUMB_EDGE, self::THUMB_EDGE, false );
 			if ( is_wp_error( $resized ) ) {
+				set_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ), 1, HOUR_IN_SECONDS );
 				return '';
 			}
 		}
 		$editor->set_quality( 78 );
 		$saved = $editor->save( $dest, 'image/jpeg' );
 		if ( is_wp_error( $saved ) || empty( $saved['path'] ) || ! file_exists( $saved['path'] ) ) {
+			set_transient( 'unium_thumb_fail_' . substr( $key, 0, 20 ), 1, HOUR_IN_SECONDS );
 			return '';
 		}
 		if ( $saved['path'] !== $dest ) {
@@ -653,7 +784,7 @@ class Uniom_Connect_Media {
 	 */
 	public static function poster_path( $path ) {
 		$dir = self::cache_dir( 'posters' );
-		$key = sha1( basename( $path ) );
+		$key = self::cache_key( basename( $path ) );
 		$p   = $dir . $key . '.jpg';
 		return is_readable( $p ) ? $p : '';
 	}
@@ -673,21 +804,46 @@ class Uniom_Connect_Media {
 		if ( $size < 1 || $size > 2 * MB_IN_BYTES ) {
 			return false;
 		}
-		$mime = self::sniff( $tmp, 'jpg' );
-		if ( 0 !== strpos( (string) $mime, 'image/' ) ) {
+		if ( ! is_uploaded_file( $tmp ) ) {
 			return false;
 		}
-		$dir = self::cache_dir( 'posters' );
-		$dest = $dir . sha1( (string) $video_name ) . '.jpg';
-		$moved = false;
-		if ( is_uploaded_file( $tmp ) ) {
-			$moved = move_uploaded_file( $tmp, $dest );
+
+		// The poster must decode as a real image. It is never stored as the
+		// bytes the client sent: it is re-encoded to JPEG here, so whatever
+		// arrives the browser later gets is a file this code produced.
+		$checked = wp_check_filetype_and_ext( $tmp, 'poster.jpg', array( 'jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' ) );
+		if ( empty( $checked['type'] ) || 0 !== strpos( (string) $checked['type'], 'image/' ) ) {
+			return false;
 		}
-		if ( ! $moved && is_readable( $tmp ) ) {
+		$dims = @getimagesize( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+		if ( ! is_array( $dims ) || empty( $dims[0] ) || empty( $dims[1] ) ) {
+			return false;
+		}
+		if ( ( (int) $dims[0] * (int) $dims[1] ) > 40 * 1000 * 1000 ) {
+			return false;
+		}
+		if ( ! function_exists( 'wp_get_image_editor' ) ) {
+			return false;
+		}
+		$editor = wp_get_image_editor( $tmp );
+		if ( is_wp_error( $editor ) ) {
+			return false;
+		}
+		$editor->set_quality( 80 );
+		$dest = self::cache_dir( 'posters' ) . self::cache_key( (string) $video_name ) . '.jpg';
+		$saved = $editor->save( $dest, 'image/jpeg' );
+		if ( is_wp_error( $saved ) || empty( $saved['path'] ) || ! file_exists( $saved['path'] ) ) {
+			return false;
+		}
+		if ( $saved['path'] !== $dest ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
-			$moved = @copy( $tmp, $dest );
+			@rename( $saved['path'], $dest );
 		}
-		return (bool) $moved;
+		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		@unlink( $tmp );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		@chmod( $dest, 0640 );
+		return is_readable( $dest );
 	}
 
 	/**
@@ -846,16 +1002,23 @@ class Uniom_Connect_Media {
 				. preg_replace( '/[^\x20-\x7e]/', '_', $name ) . '"; filename*=UTF-8\'\'' . rawurlencode( $name )
 		);
 
-		// Conditional GET.
+		// Conditional GET: a 304 carries no body, so it must not advertise a length.
 		$if_none = isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) ? (string) wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ) : '';
 		if ( '' !== $if_none && self::etag_matches( $if_none, $etag ) ) {
 			status_header( 304 );
 			header_remove( 'Content-Type' );
-			header( 'Content-Length: 0' );
+			header_remove( 'Content-Length' );
+			header_remove( 'Content-Disposition' );
 			exit;
 		}
 
 		$range   = isset( $_SERVER['HTTP_RANGE'] ) ? (string) wp_unslash( $_SERVER['HTTP_RANGE'] ) : '';
+		$if_range = isset( $_SERVER['HTTP_IF_RANGE'] ) ? trim( (string) wp_unslash( $_SERVER['HTTP_IF_RANGE'] ) ) : '';
+		// If-Range: the client asks for a range only while its copy is current.
+		// Anything other than our current validator means "send the whole file".
+		if ( '' !== $if_range && ! self::if_range_matches( $if_range, $etag, $mtime ) ) {
+			$range = '';
+		}
 		$parsed  = '' !== $range ? self::parse_range( $range, $size ) : null;
 		$is_head = isset( $_SERVER['REQUEST_METHOD'] ) && 'HEAD' === strtoupper( (string) $_SERVER['REQUEST_METHOD'] );
 
@@ -979,6 +1142,27 @@ class Uniom_Connect_Media {
 	}
 
 	/**
+	 * Does an If-Range validator still describe this representation?
+	 *
+	 * @param string $value Raw header (ETag or HTTP-date).
+	 * @param string $etag  Our ETag (quoted).
+	 * @param int    $mtime File mtime.
+	 * @return bool
+	 */
+	private static function if_range_matches( $value, $etag, $mtime ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return true;
+		}
+		if ( '"' === substr( $value, 0, 1 ) || 0 === strpos( $value, 'W/' ) ) {
+			return self::etag_matches( $value, $etag );
+		}
+		$when = strtotime( $value );
+		// A date validator is exact: a changed file is newer than the date.
+		return false !== $when && $when >= $mtime;
+	}
+
+	/**
 	 * Types a browser may render inline.
 	 *
 	 * @param string $mime Sniffed MIME.
@@ -1000,17 +1184,12 @@ class Uniom_Connect_Media {
 	}
 
 	/**
-	 * Real MIME type of a file, from its bytes.
+	 * Extension → MIME map for everything the composer accepts.
 	 *
-	 * Only concrete media/document types are returned; anything else stays
-	 * octet-stream so the browser cannot render it.
-	 *
-	 * @param string $path Absolute path.
-	 * @param string $ext  Extension hint.
-	 * @return string MIME or '' when unknown.
+	 * @return array
 	 */
-	public static function sniff( $path, $ext = '' ) {
-		$by_ext = array(
+	public static function mime_map() {
+		return array(
 			'jpg'  => 'image/jpeg',
 			'jpeg' => 'image/jpeg',
 			'png'  => 'image/png',
@@ -1040,6 +1219,151 @@ class Uniom_Connect_Media {
 			'rtf'  => 'application/rtf',
 			'tgs'  => 'application/x-tgsticker',
 		);
+	}
+
+	/**
+	 * Raw finfo MIME of a file ('' when the extension is unavailable).
+	 *
+	 * @param string $path Absolute path.
+	 * @return string Lowercase type without parameters.
+	 */
+	private static function finfo_mime( $path ) {
+		if ( ! function_exists( 'finfo_open' ) ) {
+			return '';
+		}
+		$finfo = finfo_open( FILEINFO_MIME_TYPE );
+		if ( ! $finfo ) {
+			return '';
+		}
+		$mime = strtolower( (string) finfo_file( $finfo, $path ) );
+		finfo_close( $finfo );
+		return trim( explode( ';', $mime )[0] );
+	}
+
+	/**
+	 * Coarse family of a MIME type, for the upload agreement check.
+	 *
+	 * @param string $mime MIME type.
+	 * @return string image|audio|video|text|pdf|zip|gzip|sticker|office|other
+	 */
+	private static function mime_family( $mime ) {
+		$mime = strtolower( (string) $mime );
+		if ( 0 === strpos( $mime, 'image/' ) ) { return 'image'; }
+		if ( 0 === strpos( $mime, 'audio/' ) ) { return 'audio'; }
+		if ( 0 === strpos( $mime, 'video/' ) ) { return 'video'; }
+		if ( 0 === strpos( $mime, 'text/' ) ) { return 'text'; }
+		if ( 'application/pdf' === $mime ) { return 'pdf'; }
+		if ( in_array( $mime, array( 'application/zip', 'application/x-zip-compressed' ), true ) ) { return 'zip'; }
+		if ( in_array( $mime, array( 'application/gzip', 'application/x-gzip', 'application/x-compressed-tar' ), true ) ) { return 'gzip'; }
+		if ( 'application/x-tgsticker' === $mime ) { return 'sticker'; }
+		if ( in_array(
+			$mime,
+			array(
+				'application/msword',
+				'application/vnd.ms-excel',
+				'application/vnd.ms-powerpoint',
+				'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+				'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+				'application/rtf',
+				'application/x-ole-storage',
+				'application/x-cdfv2',
+				'application/vnd.ms-office',
+			),
+			true
+		) ) {
+			return 'office';
+		}
+		return 'other';
+	}
+
+	/**
+	 * Do the declared type and the bytes agree?
+	 *
+	 * Container formats legitimately disagree at the family level (an OOXML
+	 * document is a zip, an audio-only WebM reports video/webm, a .tgs is
+	 * gzip), so those pairs are spelled out instead of being waved through.
+	 *
+	 * @param string $declared Type from the extension whitelist.
+	 * @param string $sniffed  finfo result.
+	 * @param string $ext      Extension.
+	 * @return bool
+	 */
+	private static function types_agree( $declared, $sniffed, $ext ) {
+		$declared = strtolower( (string) $declared );
+		$sniffed  = strtolower( (string) $sniffed );
+		$ext      = strtolower( (string) $ext );
+
+		if ( '' === $sniffed || 'application/octet-stream' === $sniffed ) {
+			// finfo could not identify the container. Images were already
+			// proven by getimagesize inside wp_check_filetype_and_ext.
+			return 0 !== strpos( $declared, 'image/' );
+		}
+
+		$df = self::mime_family( $declared );
+		$sf = self::mime_family( $sniffed );
+		if ( $df === $sf ) {
+			return true;
+		}
+		// Audio-only WebM/MP4 containers are reported as video.
+		if ( in_array( $df, array( 'audio', 'video' ), true ) && in_array( $sf, array( 'audio', 'video' ), true ) ) {
+			return true;
+		}
+		// OOXML documents live inside a zip; Telegram stickers are gzip.
+		if ( in_array( $ext, array( 'docx', 'xlsx', 'pptx' ), true ) && in_array( $sf, array( 'zip', 'gzip' ), true ) ) {
+			return true;
+		}
+		if ( 'tgs' === $ext && in_array( $sf, array( 'gzip', 'zip' ), true ) ) {
+			return true;
+		}
+		// Legacy Office files are OLE containers finfo labels as "other".
+		if ( in_array( $ext, array( 'doc', 'xls', 'ppt' ), true ) && in_array( $sf, array( 'office', 'other' ), true ) ) {
+			return true;
+		}
+		// RTF and CSV are text with a declared application/* type.
+		if ( in_array( $ext, array( 'rtf', 'csv', 'txt' ), true ) && 'text' === $sf ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Validate one upload: WordPress' own check plus a byte-level agreement.
+	 *
+	 * @param string $tmp  Uploaded temp path.
+	 * @param string $name Client file name.
+	 * @return array|WP_Error {type, ext}
+	 */
+	public static function validate_upload( $tmp, $name ) {
+		$checked = wp_check_filetype_and_ext( $tmp, $name, self::mime_map() );
+		$type    = isset( $checked['type'] ) ? strtolower( (string) $checked['type'] ) : '';
+		$ext     = isset( $checked['ext'] ) ? strtolower( (string) $checked['ext'] ) : '';
+
+		if ( '' === $type || '' === $ext ) {
+			return new WP_Error( 'uniom_media_type', __( 'This file type is not supported.', 'uniom-connect' ) );
+		}
+		$sniffed = self::finfo_mime( $tmp );
+		if ( ! self::types_agree( $type, $sniffed, $ext ) ) {
+			return new WP_Error( 'uniom_media_mismatch', __( 'This file does not match its type.', 'uniom-connect' ) );
+		}
+		return array(
+			'type' => $type,
+			'ext'  => $ext,
+		);
+	}
+
+	/**
+	 * Real MIME type of a file, from its bytes.
+	 *
+	 * Only concrete media/document types are returned; anything else stays
+	 * octet-stream so the browser cannot render it.
+	 *
+	 * @param string $path Absolute path.
+	 * @param string $ext  Extension hint.
+	 * @return string MIME or '' when unknown.
+	 */
+	public static function sniff( $path, $ext = '' ) {
+		$by_ext = self::mime_map();
 
 		$safe = array(
 			'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp',
@@ -1056,16 +1380,7 @@ class Uniom_Connect_Media {
 			'text/plain', 'text/csv',
 		);
 
-		$mime = '';
-		if ( function_exists( 'finfo_open' ) ) {
-			$finfo = finfo_open( FILEINFO_MIME_TYPE );
-			if ( $finfo ) {
-				$mime = strtolower( (string) finfo_file( $finfo, $path ) );
-				finfo_close( $finfo );
-			}
-		}
-		// "text/plain; charset=us-ascii" and friends.
-		$mime = trim( explode( ';', $mime )[0] );
+		$mime = self::finfo_mime( $path );
 
 		if ( in_array( $mime, $safe, true ) ) {
 			return $mime;
@@ -1150,11 +1465,15 @@ class Uniom_Connect_Media {
 		}
 		$ext = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
 
-		// Real type from the bytes; the browser's Content-Type is only a hint.
-		$mime = self::sniff( $tmp, $ext );
-		if ( '' === $mime ) {
-			wp_send_json_error( array( 'message' => __( 'This file type is not supported.', 'uniom-connect' ) ) );
+		// Type check: WordPress' own check (extension whitelist + getimagesize
+		// for images) must agree with what the bytes say. A file named x.jpg
+		// that is not an image never reaches the messenger.
+		$checked = self::validate_upload( $tmp, $name );
+		if ( is_wp_error( $checked ) ) {
+			wp_send_json_error( array( 'message' => $checked->get_error_message() ) );
 		}
+		$mime = $checked['type'];
+		$ext  = '' !== $checked['ext'] ? $checked['ext'] : $ext;
 
 		$cap_photo = (int) apply_filters( 'uniom_connect_media_max_photo', 10 * MB_IN_BYTES );
 		$cap_file  = (int) apply_filters( 'uniom_connect_media_max_file', 50 * MB_IN_BYTES );
@@ -1168,17 +1487,6 @@ class Uniom_Connect_Media {
 
 		list( $method, $kind ) = self::route_upload( $mime, $ext, $size, $as_file, $kind_hint, $cap_photo );
 
-		if ( 'photo' !== $kind && 'animation' !== $kind && 'voice' !== $kind && $size > $cap_file ) {
-			wp_send_json_error(
-				array(
-					'message' => sprintf(
-						/* translators: %d: size limit in MB */
-						__( 'This file is larger than the %d MB limit.', 'uniom-connect' ),
-						(int) ( $cap_file / MB_IN_BYTES )
-					),
-				)
-			);
-		}
 		if ( $size > $cap_file ) {
 			wp_send_json_error(
 				array(

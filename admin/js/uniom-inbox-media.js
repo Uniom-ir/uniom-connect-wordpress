@@ -490,6 +490,7 @@
                 var caption = el('textarea', 'uniom-mt-caption');
                 caption.rows = 1;
                 caption.placeholder = T('medCaption', 'Add a caption…');
+                caption.setAttribute('aria-label', T('medCaption', 'Add a caption…'));
                 caption.value = tray.caption;
                 caption.addEventListener('input', function () { tray.caption = this.value; });
                 caption.addEventListener('keydown', function (e) {
@@ -1068,7 +1069,14 @@
 
         function ensureDropMask() {
                 var host = dropHost();
-                if (!host || host.querySelector('.uniom-drop-mask')) { return; }
+                if (!host) { return; }
+                // The mask is absolutely positioned, so its containing block has
+                // to be the thread body and not whichever ancestor happens to be
+                // positioned. Make that explicit instead of assuming it.
+                if (window.getComputedStyle(host).position === 'static') {
+                        host.style.position = 'relative';
+                }
+                if (host.querySelector('.uniom-drop-mask')) { return; }
                 var mask = el('div', 'uniom-drop-mask');
                 var inner = el('div', 'uniom-drop-inner');
                 inner.appendChild(icon('clip'));
@@ -1436,6 +1444,15 @@
         function seekAudio(state, ratio) {
                 if (!audioState || audioState.state !== state) {
                         // Not loaded yet: start it, then seek once metadata is in.
+                        // Leaving another track first mirrors toggleAudio: its
+                        // bubble must not keep the pause icon.
+                        if (audioState) {
+                                var previous = audioState.state;
+                                audioState = null;
+                                audio.pause();
+                                audio.removeAttribute('src');
+                                previous.reset();
+                        }
                         mediaSrc(entryOf(state.media, '')).then(function (url) {
                                 audioState = { state: state, url: url };
                                 audio.src = url;
@@ -1532,8 +1549,15 @@
                         img.loading = 'lazy';
                         still.appendChild(img);
                         wrap.appendChild(still);
+                        // A thumb that resolves but does not decode (deleted file
+                        // behind a valid ticket) must not leave a broken image.
+                        img.addEventListener('error', function () {
+                                removeNode(still);
+                                if (!wrap.querySelector('.uniom-med-tgs')) { wrap.appendChild(tgsNote(media)); }
+                        });
                         mediaSrc({ c: credential(), f: String(media.thumb), l: '', n: '', m: 'image/jpeg', k: '' })
                                 .then(function (url) { img.src = url; }, function () {
+                                        removeNode(still);
                                         wrap.appendChild(tgsNote(media));
                                 });
                         return wrap;
@@ -2133,16 +2157,14 @@
                 overlay.addEventListener('click', function (e) {
                         if (e.target === overlay) { closePreview(); }
                 });
-                overlay.addEventListener('keydown', function (e) {
-                        if (e.key === 'Escape') {
-                                e.preventDefault();
-                                closePreview();
-                        }
-                });
 
                 document.body.appendChild(overlay);
                 preview.node = overlay;
                 close.focus();
+                // Esc and the focus trap live on the document while the modal is
+                // open: focus can sit on the frame or the preview body, where the
+                // overlay node would never hear the key.
+                document.addEventListener('keydown', onPreviewKey, true);
 
                 var mime = mimeOf(media);
                 var ext = extOf(media.file_name);
@@ -2164,7 +2186,7 @@
                         body.appendChild(frame);
                 } else if (kind === 'text') {
                         var pre = el('pre');
-                        pre.textContent = T('saving', 'Loading…');
+                        pre.textContent = T('medLoading', 'Loading…');
                         body.appendChild(pre);
                         mediaSrc(entryOf(media, '')).then(function (url) {
                                 return fetch(url, { credentials: 'same-origin' });
@@ -2181,12 +2203,35 @@
         }
 
         function closePreview() {
+                document.removeEventListener('keydown', onPreviewKey, true);
                 if (preview.node && preview.node.parentNode) { preview.node.parentNode.removeChild(preview.node); }
                 preview.node = null;
                 if (preview.returnFocus && preview.returnFocus.focus) {
                         try { preview.returnFocus.focus(); } catch (e) {}
                 }
                 preview.returnFocus = null;
+        }
+
+        /** Esc closes, Tab cycles inside the preview card. */
+        function onPreviewKey(e) {
+                if (!preview.node) { return; }
+                if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closePreview();
+                        return;
+                }
+                if (e.key !== 'Tab') { return; }
+                var focusables = preview.node.querySelectorAll('button, a[href], iframe, [tabindex="0"]');
+                if (!focusables.length) { return; }
+                var first = focusables[0];
+                var last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                        e.preventDefault();
+                        first.focus();
+                }
         }
 
         /* ------------------------------------------------------------------ */

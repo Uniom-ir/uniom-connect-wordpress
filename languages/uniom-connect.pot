@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T20:33:06+00:00\n"
+"POT-Creation-Date: 2026-12-16T21:12:21+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uniom-connect\n"
@@ -81,7 +81,7 @@ msgstr ""
 
 #: includes/class-unium-admin.php:47
 #: includes/class-unium-admin.php:48
-#: includes/class-unium-admin.php:562
+#: includes/class-unium-admin.php:563
 #: includes/class-unium-wizard.php:81
 #: includes/class-unium-woo.php:507
 #: includes/class-unium-woo.php:518
@@ -154,7 +154,7 @@ msgid "Wallet"
 msgstr ""
 
 #: includes/class-unium-admin.php:264
-#: includes/class-unium-admin.php:959
+#: includes/class-unium-admin.php:960
 msgid "Account"
 msgstr ""
 
@@ -168,7 +168,7 @@ msgstr ""
 
 #: includes/class-unium-admin.php:267
 #: includes/class-unium-admin.php:356
-#: includes/class-unium-admin.php:1025
+#: includes/class-unium-admin.php:1026
 msgid "Sent"
 msgstr ""
 
@@ -189,7 +189,7 @@ msgid "Toman"
 msgstr ""
 
 #: includes/class-unium-admin.php:272
-#: includes/class-unium-admin.php:696
+#: includes/class-unium-admin.php:697
 msgid "Loading chats…"
 msgstr ""
 
@@ -244,7 +244,7 @@ msgid "Send"
 msgstr ""
 
 #: includes/class-unium-admin.php:285
-#: includes/class-unium-admin.php:996
+#: includes/class-unium-admin.php:997
 msgid "Conversations"
 msgstr ""
 
@@ -253,7 +253,7 @@ msgid "No conversations yet. Customer replies will appear here."
 msgstr ""
 
 #: includes/class-unium-admin.php:287
-#: includes/class-unium-admin.php:1003
+#: includes/class-unium-admin.php:1004
 msgid "Select a conversation to read it and reply."
 msgstr ""
 
@@ -387,7 +387,7 @@ msgid "You"
 msgstr ""
 
 #: includes/class-unium-admin.php:320
-#: includes/class-unium-admin.php:670
+#: includes/class-unium-admin.php:671
 msgid "Today"
 msgstr ""
 
@@ -527,7 +527,7 @@ msgid "Only text messages can be edited here."
 msgstr ""
 
 #: includes/class-unium-admin.php:357
-#: includes/class-unium-admin.php:674
+#: includes/class-unium-admin.php:675
 msgid "Delivered"
 msgstr ""
 
@@ -536,8 +536,8 @@ msgid "Read"
 msgstr ""
 
 #: includes/class-unium-admin.php:359
-#: includes/class-unium-admin.php:682
-#: includes/class-unium-admin.php:1028
+#: includes/class-unium-admin.php:683
+#: includes/class-unium-admin.php:1029
 msgid "Failed"
 msgstr ""
 
@@ -795,7 +795,7 @@ msgstr ""
 
 #: includes/class-unium-admin.php:423
 #: includes/class-unium-admin.php:436
-#: includes/class-unium-admin.php:810
+#: includes/class-unium-admin.php:811
 msgid "Remove"
 msgstr ""
 
@@ -1032,221 +1032,225 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: includes/class-unium-admin.php:504
+#: includes/class-unium-admin.php:489
+msgid "Loading…"
+msgstr ""
+
+#: includes/class-unium-admin.php:505
 msgid "Uniom Connect is almost ready."
 msgstr ""
 
-#: includes/class-unium-admin.php:506
+#: includes/class-unium-admin.php:507
 msgid "Run the setup wizard"
 msgstr ""
 
-#: includes/class-unium-admin.php:514
+#: includes/class-unium-admin.php:515
 msgid "View logs"
 msgstr ""
 
-#: includes/class-unium-admin.php:519
+#: includes/class-unium-admin.php:520
 msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
 msgstr ""
 
-#: includes/class-unium-admin.php:521
+#: includes/class-unium-admin.php:522
 msgid "Connect account"
 msgstr ""
 
-#: includes/class-unium-admin.php:534
+#: includes/class-unium-admin.php:535
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-unium-admin.php:546
+#: includes/class-unium-admin.php:547
 msgid "Dashboard"
 msgstr ""
 
-#: includes/class-unium-admin.php:547
+#: includes/class-unium-admin.php:548
 msgid "Accounts"
 msgstr ""
 
-#: includes/class-unium-admin.php:548
+#: includes/class-unium-admin.php:549
 msgid "Notifications"
 msgstr ""
 
-#: includes/class-unium-admin.php:549
+#: includes/class-unium-admin.php:550
 msgid "Inbox"
 msgstr ""
 
-#: includes/class-unium-admin.php:550
+#: includes/class-unium-admin.php:551
 msgid "Logs"
 msgstr ""
 
-#: includes/class-unium-admin.php:551
+#: includes/class-unium-admin.php:552
 msgid "Advanced"
 msgstr ""
 
-#: includes/class-unium-admin.php:571
+#: includes/class-unium-admin.php:572
 msgid "Refresh status"
 msgstr ""
 
-#: includes/class-unium-admin.php:630
+#: includes/class-unium-admin.php:631
 msgid "Connection"
 msgstr ""
 
-#: includes/class-unium-admin.php:632
+#: includes/class-unium-admin.php:633
 msgid "Checking…"
 msgstr ""
 
-#: includes/class-unium-admin.php:636
+#: includes/class-unium-admin.php:637
 msgid "Messenger account"
 msgstr ""
 
-#: includes/class-unium-admin.php:640
+#: includes/class-unium-admin.php:641
 msgid "Identity"
 msgstr ""
 
-#: includes/class-unium-admin.php:645
+#: includes/class-unium-admin.php:646
 msgid "Uniom account"
 msgstr ""
 
-#: includes/class-unium-admin.php:650
+#: includes/class-unium-admin.php:651
 msgid "Connected since"
 msgstr ""
 
-#: includes/class-unium-admin.php:657
+#: includes/class-unium-admin.php:658
 msgid "Usage & billing"
 msgstr ""
 
-#: includes/class-unium-admin.php:660
+#: includes/class-unium-admin.php:661
 msgid "Loading from Uniom…"
 msgstr ""
 
-#: includes/class-unium-admin.php:663
+#: includes/class-unium-admin.php:664
 msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
 msgstr ""
 
-#: includes/class-unium-admin.php:678
+#: includes/class-unium-admin.php:679
 msgid "In queue"
 msgstr ""
 
-#: includes/class-unium-admin.php:686
+#: includes/class-unium-admin.php:687
 msgid "24h errors"
 msgstr ""
 
-#: includes/class-unium-admin.php:692
+#: includes/class-unium-admin.php:693
 msgid "Send a test message"
 msgstr ""
 
-#: includes/class-unium-admin.php:693
+#: includes/class-unium-admin.php:694
 msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
 msgstr ""
 
-#: includes/class-unium-admin.php:698
+#: includes/class-unium-admin.php:699
 msgid "Send test"
 msgstr ""
 
-#: includes/class-unium-admin.php:718
+#: includes/class-unium-admin.php:719
 msgid "WooCommerce"
 msgstr ""
 
-#: includes/class-unium-admin.php:719
+#: includes/class-unium-admin.php:720
 msgid "Content"
 msgstr ""
 
-#: includes/class-unium-admin.php:720
+#: includes/class-unium-admin.php:721
 msgid "Users & security"
 msgstr ""
 
-#: includes/class-unium-admin.php:723
+#: includes/class-unium-admin.php:724
 msgid "Off"
 msgstr ""
 
-#: includes/class-unium-admin.php:724
+#: includes/class-unium-admin.php:725
 msgid "Channel / team chats"
 msgstr ""
 
-#: includes/class-unium-admin.php:725
+#: includes/class-unium-admin.php:726
 #: includes/class-unium-events.php:87
 #: includes/class-unium-events.php:262
 msgid "Customer private chat"
 msgstr ""
 
-#: includes/class-unium-admin.php:726
+#: includes/class-unium-admin.php:727
 msgid "Channel + customer"
 msgstr ""
 
-#: includes/class-unium-admin.php:740
+#: includes/class-unium-admin.php:741
 msgid "Site"
 msgstr ""
 
-#: includes/class-unium-admin.php:772
+#: includes/class-unium-admin.php:773
 msgid "Customer message"
 msgstr ""
 
-#: includes/class-unium-admin.php:773
+#: includes/class-unium-admin.php:774
 msgid "Sent to the customer — no admin link."
 msgstr ""
 
-#: includes/class-unium-admin.php:776
+#: includes/class-unium-admin.php:777
 msgid "Notify the customer on these statuses"
 msgstr ""
 
-#: includes/class-unium-admin.php:786
+#: includes/class-unium-admin.php:787
 msgid "Customer template"
 msgstr ""
 
-#: includes/class-unium-admin.php:800
+#: includes/class-unium-admin.php:801
 msgid "Add team template (with link)"
 msgstr ""
 
-#: includes/class-unium-admin.php:809
+#: includes/class-unium-admin.php:810
 msgid "Team message"
 msgstr ""
 
-#: includes/class-unium-admin.php:814
-#: includes/class-unium-admin.php:854
+#: includes/class-unium-admin.php:815
+#: includes/class-unium-admin.php:855
 msgid "Send to chats"
 msgstr ""
 
-#: includes/class-unium-admin.php:818
-#: includes/class-unium-admin.php:860
+#: includes/class-unium-admin.php:819
+#: includes/class-unium-admin.php:861
 msgid "Search your channels & groups…"
 msgstr ""
 
-#: includes/class-unium-admin.php:821
-#: includes/class-unium-admin.php:863
+#: includes/class-unium-admin.php:822
+#: includes/class-unium-admin.php:864
 msgid "Leave empty to use the default team chats."
 msgstr ""
 
-#: includes/class-unium-admin.php:825
+#: includes/class-unium-admin.php:826
 msgid "Team template"
 msgstr ""
 
-#: includes/class-unium-admin.php:839
+#: includes/class-unium-admin.php:840
 msgid "Delivery mode"
 msgstr ""
 
-#: includes/class-unium-admin.php:849
+#: includes/class-unium-admin.php:850
 msgid "This event has no customer-facing variant — private mode is disabled for it."
 msgstr ""
 
-#: includes/class-unium-admin.php:868
+#: includes/class-unium-admin.php:869
 msgid "Message template"
 msgstr ""
 
-#: includes/class-unium-admin.php:897
+#: includes/class-unium-admin.php:898
 msgid "Save notifications"
 msgstr ""
 
-#: includes/class-unium-admin.php:922
+#: includes/class-unium-admin.php:923
 msgid "Receiving: instant"
 msgstr ""
 
-#: includes/class-unium-admin.php:922
+#: includes/class-unium-admin.php:923
 msgid "Receiving: every minute"
 msgstr ""
 
-#: includes/class-unium-admin.php:924
+#: includes/class-unium-admin.php:925
 msgid "Receiving settings"
 msgstr ""
 
 #. translators: %d: linked account count
-#: includes/class-unium-admin.php:931
+#: includes/class-unium-admin.php:932
 #, php-format
 msgid "%d messenger account linked"
 msgid_plural "%d messenger accounts linked"
@@ -1254,361 +1258,361 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: ready count
-#: includes/class-unium-admin.php:936
+#: includes/class-unium-admin.php:937
 #, php-format
 msgid "%d ready"
 msgstr ""
 
 #. translators: %d: count
-#: includes/class-unium-admin.php:938
+#: includes/class-unium-admin.php:939
 #, php-format
 msgid "%d need a key"
 msgstr ""
 
 #. translators: %d: count
-#: includes/class-unium-admin.php:941
+#: includes/class-unium-admin.php:942
 #, php-format
 msgid "%d offline"
 msgstr ""
 
 #. translators: %d: count
-#: includes/class-unium-admin.php:944
+#: includes/class-unium-admin.php:945
 #, php-format
 msgid "%d need re-login"
 msgstr ""
 
-#: includes/class-unium-admin.php:951
+#: includes/class-unium-admin.php:952
 #: includes/class-unium-wizard.php:235
 msgid "Enable inbox for all accounts"
 msgstr ""
 
-#: includes/class-unium-admin.php:961
+#: includes/class-unium-admin.php:962
 msgid "All accounts"
 msgstr ""
 
-#: includes/class-unium-admin.php:964
+#: includes/class-unium-admin.php:965
 msgid "no key"
 msgstr ""
 
-#: includes/class-unium-admin.php:968
+#: includes/class-unium-admin.php:969
 msgid "Search name, text, chat id…"
 msgstr ""
 
-#: includes/class-unium-admin.php:971
+#: includes/class-unium-admin.php:972
 msgid "Unread only"
 msgstr ""
 
-#: includes/class-unium-admin.php:973
+#: includes/class-unium-admin.php:974
 msgid "Refresh"
 msgstr ""
 
-#: includes/class-unium-admin.php:976
+#: includes/class-unium-admin.php:977
 msgid "Filter by platform"
 msgstr ""
 
-#: includes/class-unium-admin.php:977
+#: includes/class-unium-admin.php:978
 msgid "All platforms"
 msgstr ""
 
-#: includes/class-unium-admin.php:1024
+#: includes/class-unium-admin.php:1025
 msgid "All statuses"
 msgstr ""
 
-#: includes/class-unium-admin.php:1026
+#: includes/class-unium-admin.php:1027
 msgid "Queued"
 msgstr ""
 
-#: includes/class-unium-admin.php:1027
+#: includes/class-unium-admin.php:1028
 msgid "Retrying"
 msgstr ""
 
-#: includes/class-unium-admin.php:1031
+#: includes/class-unium-admin.php:1032
 msgid "All events"
 msgstr ""
 
-#: includes/class-unium-admin.php:1036
+#: includes/class-unium-admin.php:1037
 msgid "Search text, chat…"
 msgstr ""
 
-#: includes/class-unium-admin.php:1060
+#: includes/class-unium-admin.php:1061
 msgid "Customer messages"
 msgstr ""
 
-#: includes/class-unium-admin.php:1062
+#: includes/class-unium-admin.php:1063
 msgid "How to message customers"
 msgstr ""
 
-#: includes/class-unium-admin.php:1066
+#: includes/class-unium-admin.php:1067
 msgid "Opt-in"
 msgstr ""
 
-#: includes/class-unium-admin.php:1066
+#: includes/class-unium-admin.php:1067
 msgid "checkout checkbox decides"
 msgstr ""
 
-#: includes/class-unium-admin.php:1070
+#: includes/class-unium-admin.php:1071
 msgid "Direct"
 msgstr ""
 
-#: includes/class-unium-admin.php:1070
+#: includes/class-unium-admin.php:1071
 msgid "always message the billing phone"
 msgstr ""
 
-#: includes/class-unium-admin.php:1074
+#: includes/class-unium-admin.php:1075
 msgid "Never"
 msgstr ""
 
-#: includes/class-unium-admin.php:1074
+#: includes/class-unium-admin.php:1075
 msgid "team chats only"
 msgstr ""
 
-#: includes/class-unium-admin.php:1077
+#: includes/class-unium-admin.php:1078
 msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
 msgstr ""
 
-#: includes/class-unium-admin.php:1082
+#: includes/class-unium-admin.php:1083
 msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
 msgstr ""
 
-#: includes/class-unium-admin.php:1084
+#: includes/class-unium-admin.php:1085
 msgid "Turning this off hides the consent field at checkout, so messages go to every customer without their explicit opt-in. To respect your customers’ privacy, we recommend keeping it on, or choosing “Never” above."
 msgstr ""
 
-#: includes/class-unium-admin.php:1089
+#: includes/class-unium-admin.php:1090
 msgid "Message formatting"
 msgstr ""
 
-#: includes/class-unium-admin.php:1091
+#: includes/class-unium-admin.php:1092
 msgid "Parse mode"
 msgstr ""
 
-#: includes/class-unium-admin.php:1093
+#: includes/class-unium-admin.php:1094
 msgid "HTML (recommended)"
 msgstr ""
 
-#: includes/class-unium-admin.php:1094
+#: includes/class-unium-admin.php:1095
 msgid "Plain text"
 msgstr ""
 
-#: includes/class-unium-admin.php:1100
+#: includes/class-unium-admin.php:1101
 msgid "Disable link previews in messages"
 msgstr ""
 
-#: includes/class-unium-admin.php:1106
+#: includes/class-unium-admin.php:1107
 msgid "Send through the background queue (recommended — never slows checkout)"
 msgstr ""
 
-#: includes/class-unium-admin.php:1112
+#: includes/class-unium-admin.php:1113
 msgid "API endpoint"
 msgstr ""
 
-#: includes/class-unium-admin.php:1114
+#: includes/class-unium-admin.php:1115
 msgid "Uniom API base URL"
 msgstr ""
 
-#: includes/class-unium-admin.php:1116
+#: includes/class-unium-admin.php:1117
 msgid "Change only if you run a proxy or a private Uniom instance."
 msgstr ""
 
-#: includes/class-unium-admin.php:1121
+#: includes/class-unium-admin.php:1122
 msgid "Receiving replies"
 msgstr ""
 
-#: includes/class-unium-admin.php:1125
+#: includes/class-unium-admin.php:1126
 msgid "Polling"
 msgstr ""
 
-#: includes/class-unium-admin.php:1125
+#: includes/class-unium-admin.php:1126
 msgid "checks every minute, works on any host"
 msgstr ""
 
-#: includes/class-unium-admin.php:1129
+#: includes/class-unium-admin.php:1130
 msgid "Webhook"
 msgstr ""
 
-#: includes/class-unium-admin.php:1129
+#: includes/class-unium-admin.php:1130
 msgid "instant push, needs a public HTTPS URL"
 msgstr ""
 
-#: includes/class-unium-admin.php:1135
+#: includes/class-unium-admin.php:1136
 msgid "Show messages sent from my other devices as outgoing"
 msgstr ""
 
-#: includes/class-unium-admin.php:1141
+#: includes/class-unium-admin.php:1142
 msgid "Copy"
 msgstr ""
 
-#: includes/class-unium-admin.php:1142
+#: includes/class-unium-admin.php:1143
 msgid "Activate webhook"
 msgstr ""
 
-#: includes/class-unium-admin.php:1143
+#: includes/class-unium-admin.php:1144
 msgid "Remove webhook"
 msgstr ""
 
-#: includes/class-unium-admin.php:1146
+#: includes/class-unium-admin.php:1147
 msgid "Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute."
 msgstr ""
 
-#: includes/class-unium-admin.php:1148
+#: includes/class-unium-admin.php:1149
 msgid "Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically."
 msgstr ""
 
-#: includes/class-unium-admin.php:1152
+#: includes/class-unium-admin.php:1153
 msgid "Inbox display"
 msgstr ""
 
-#: includes/class-unium-admin.php:1156
+#: includes/class-unium-admin.php:1157
 msgid "Show the messenger and account name under each conversation"
 msgstr ""
 
-#: includes/class-unium-admin.php:1158
+#: includes/class-unium-admin.php:1159
 msgid "Turn this off if you only care about the message itself — the messenger icon still shows where it came from."
 msgstr ""
 
-#: includes/class-unium-admin.php:1163
+#: includes/class-unium-admin.php:1164
 msgid "Show my groups and channels in the Inbox"
 msgstr ""
 
-#: includes/class-unium-admin.php:1165
+#: includes/class-unium-admin.php:1166
 msgid "Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored."
 msgstr ""
 
-#: includes/class-unium-admin.php:1168
+#: includes/class-unium-admin.php:1169
 msgid "Quick replies"
 msgstr ""
 
-#: includes/class-unium-admin.php:1169
+#: includes/class-unium-admin.php:1170
 msgid "Hello! How can I help?"
 msgstr ""
 
-#: includes/class-unium-admin.php:1170
+#: includes/class-unium-admin.php:1171
 msgid "One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each."
 msgstr ""
 
-#: includes/class-unium-admin.php:1173
+#: includes/class-unium-admin.php:1174
 msgid "Contacts & chat directory"
 msgstr ""
 
-#: includes/class-unium-admin.php:1182
+#: includes/class-unium-admin.php:1183
 msgid "No API key yet"
 msgstr ""
 
 #. translators: %s: human time diff, e.g. "2 hours"
-#: includes/class-unium-admin.php:1186
+#: includes/class-unium-admin.php:1187
 #, php-format
 msgid "Synced %s ago"
 msgstr ""
 
 #. translators: 1: chat count, 2: contact count, 3: owned chat count
-#: includes/class-unium-admin.php:1192
+#: includes/class-unium-admin.php:1193
 #, php-format
 msgid "%1$d chats, %2$d contacts, %3$d owned"
 msgstr ""
 
-#: includes/class-unium-admin.php:1199
+#: includes/class-unium-admin.php:1200
 msgid "some items could not be read"
 msgstr ""
 
-#: includes/class-unium-admin.php:1202
+#: includes/class-unium-admin.php:1203
 msgid "Never synced"
 msgstr ""
 
-#: includes/class-unium-admin.php:1207
+#: includes/class-unium-admin.php:1208
 msgid "this messenger does not expose a contact list — its directory is built from chats"
 msgstr ""
 
-#: includes/class-unium-admin.php:1210
+#: includes/class-unium-admin.php:1211
 msgid "history will be fetched once the messenger service is reachable"
 msgstr ""
 
-#: includes/class-unium-admin.php:1221
+#: includes/class-unium-admin.php:1222
 msgid "Sync now"
 msgstr ""
 
-#: includes/class-unium-admin.php:1226
+#: includes/class-unium-admin.php:1227
 msgid "Sync all accounts"
 msgstr ""
 
-#: includes/class-unium-admin.php:1229
+#: includes/class-unium-admin.php:1230
 msgid "The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to."
 msgstr ""
 
-#: includes/class-unium-admin.php:1234
+#: includes/class-unium-admin.php:1235
 msgid "Connection management"
 msgstr ""
 
-#: includes/class-unium-admin.php:1235
+#: includes/class-unium-admin.php:1236
 msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
 msgstr ""
 
-#: includes/class-unium-admin.php:1239
+#: includes/class-unium-admin.php:1240
 msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
 msgstr ""
 
-#: includes/class-unium-admin.php:1242
+#: includes/class-unium-admin.php:1243
 msgid "Disconnect Uniom"
 msgstr ""
 
-#: includes/class-unium-admin.php:1246
+#: includes/class-unium-admin.php:1247
 msgid "Save settings"
 msgstr ""
 
-#: includes/class-unium-admin.php:1264
-#: includes/class-unium-media.php:227
-#: includes/class-unium-media.php:1099
-#: includes/class-unium-media.php:1114
+#: includes/class-unium-admin.php:1265
+#: includes/class-unium-media.php:314
+#: includes/class-unium-media.php:1414
+#: includes/class-unium-media.php:1429
 #: includes/class-unium-wizard.php:62
 msgid "Permission denied."
 msgstr ""
 
-#: includes/class-unium-admin.php:1276
+#: includes/class-unium-admin.php:1277
 msgid "Invalid payload."
 msgstr ""
 
-#: includes/class-unium-admin.php:1282
+#: includes/class-unium-admin.php:1283
 msgid "Settings saved."
 msgstr ""
 
-#: includes/class-unium-admin.php:1295
+#: includes/class-unium-admin.php:1296
 msgid "Pick a chat first."
 msgstr ""
 
 #. translators: 1: site name
-#: includes/class-unium-admin.php:1300
+#: includes/class-unium-admin.php:1301
 #, php-format
 msgid "✅ Uniom Connect test from %1$s"
 msgstr ""
 
-#: includes/class-unium-admin.php:1302
+#: includes/class-unium-admin.php:1303
 msgid "If you can read this, notifications will reach this chat."
 msgstr ""
 
-#: includes/class-unium-admin.php:1317
+#: includes/class-unium-admin.php:1318
 msgid "Test message queued. Delivery appears in Logs within a minute."
 msgstr ""
 
-#: includes/class-unium-admin.php:1318
+#: includes/class-unium-admin.php:1319
 msgid "Test message delivered."
 msgstr ""
 
-#: includes/class-unium-admin.php:1452
+#: includes/class-unium-admin.php:1453
 msgid "Not retryable."
 msgstr ""
 
-#: includes/class-unium-admin.php:1455
+#: includes/class-unium-admin.php:1456
 msgid "Queued for retry."
 msgstr ""
 
-#: includes/class-unium-admin.php:1455
+#: includes/class-unium-admin.php:1456
 msgid "Could not retry."
 msgstr ""
 
-#: includes/class-unium-admin.php:1469
+#: includes/class-unium-admin.php:1470
 msgid "No PAT connected."
 msgstr ""
 
-#: includes/class-unium-admin.php:1549
+#: includes/class-unium-admin.php:1550
 msgid "Could not reach the Uniom API."
 msgstr ""
 
@@ -1679,26 +1683,42 @@ msgstr ""
 
 #. translators: %s: message content kind (photo, voice, …)
 #: includes/class-unium-inbox.php:425
-#: includes/class-unium-media.php:1255
+#: includes/class-unium-media.php:1563
 #, php-format
 msgid "%s attachment"
 msgstr ""
 
-#: includes/class-unium-media.php:234
+#: includes/class-unium-media.php:85
+msgid "Uniom Connect: the media cache is reachable over HTTP."
+msgstr ""
+
+#: includes/class-unium-media.php:86
+msgid "Your web server is serving uploads/uniom-connect-media directly, so .htaccess is not being applied (nginx and LiteSpeed ignore it without AllowOverride). Add this to the server block:"
+msgstr ""
+
+#: includes/class-unium-media.php:321
 msgid "Nothing to sign."
 msgstr ""
 
-#: includes/class-unium-media.php:583
+#: includes/class-unium-media.php:692
 msgid "The file could not be stored on the server."
 msgstr ""
 
+#: includes/class-unium-media.php:1343
+msgid "This file type is not supported."
+msgstr ""
+
+#: includes/class-unium-media.php:1347
+msgid "This file does not match its type."
+msgstr ""
+
 #. translators: %s: server upload limit, e.g. "8 MB"
-#: includes/class-unium-media.php:1105
+#: includes/class-unium-media.php:1420
 #, php-format
 msgid "This file is larger than the server allows (%s). Raise post_max_size and upload_max_filesize, or send a smaller file."
 msgstr ""
 
-#: includes/class-unium-media.php:1130
+#: includes/class-unium-media.php:1445
 #: includes/class-unium-wizard.php:917
 #: includes/class-unium-wizard.php:1156
 #: includes/class-unium-wizard.php:1245
@@ -1706,53 +1726,48 @@ msgstr ""
 msgid "No chat selected."
 msgstr ""
 
-#: includes/class-unium-media.php:1133
-#: includes/class-unium-media.php:1144
-#: includes/class-unium-media.php:1384
+#: includes/class-unium-media.php:1448
+#: includes/class-unium-media.php:1459
+#: includes/class-unium-media.php:1692
 msgid "Choose a file first."
 msgstr ""
 
-#: includes/class-unium-media.php:1156
-msgid "This file type is not supported."
-msgstr ""
-
 #. translators: %d: size limit in MB
-#: includes/class-unium-media.php:1176
-#: includes/class-unium-media.php:1187
+#: includes/class-unium-media.php:1495
 #, php-format
 msgid "This file is larger than the %d MB limit."
 msgstr ""
 
-#: includes/class-unium-media.php:1195
+#: includes/class-unium-media.php:1503
 #: includes/class-unium-wizard.php:1046
 msgid "This account has no API key. Enable it on the Accounts tab."
 msgstr ""
 
-#: includes/class-unium-media.php:1283
+#: includes/class-unium-media.php:1591
 #: includes/class-unium-wizard.php:1036
 #: includes/class-unium-wizard.php:1116
 msgid "Sent."
 msgstr ""
 
 #. translators: %s: server upload limit
-#: includes/class-unium-media.php:1372
+#: includes/class-unium-media.php:1680
 #, php-format
 msgid "This file is larger than the server allows (%s)."
 msgstr ""
 
-#: includes/class-unium-media.php:1376
+#: includes/class-unium-media.php:1684
 msgid "The upload was interrupted. Please try again."
 msgstr ""
 
-#: includes/class-unium-media.php:1378
+#: includes/class-unium-media.php:1686
 msgid "The server has no temporary folder to receive uploads."
 msgstr ""
 
-#: includes/class-unium-media.php:1380
+#: includes/class-unium-media.php:1688
 msgid "The server could not write the uploaded file to disk."
 msgstr ""
 
-#: includes/class-unium-media.php:1382
+#: includes/class-unium-media.php:1690
 msgid "A server extension stopped the upload."
 msgstr ""
 
