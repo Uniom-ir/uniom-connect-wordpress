@@ -57,6 +57,11 @@
         --uniom-sender-ink: #475569;
         --uniom-avatar-bg: #e2e8f0;
         --uniom-surface: #ffffff;
+        /* Message actions: destructive affordances and bubble ink. */
+        --uniom-danger-ink: #b91c1c;
+        --uniom-danger-soft: #fef2f2;
+        --uniom-on-bubble: #dbeafe;
+        --uniom-blue-soft: rgba(34, 113, 177, .08);
 }
 
 /* ---------- Page shell ---------- */

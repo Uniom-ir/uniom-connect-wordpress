@@ -578,7 +578,11 @@
                 document.body.appendChild(overlay);
 
                 var previous = document.activeElement;
-                (extra || ok).focus();
+                // Enter must never fire a destructive default: a danger dialog
+                // opens on Cancel, a plain one on its primary action. The
+                // secondary ("Delete for me") is never the initial focus.
+                var initial = opts.danger ? cancel : ok;
+                initial.focus();
 
                 return new Promise(function (resolve) {
                         function done(value) {
@@ -644,15 +648,28 @@
                 return true;
         }
 
-        function isMenuOpen() {
-                return !!menu.node;
+        /**
+         * Reactions are hidden entirely when the platform says no (ACT-15).
+         *
+         * Two independent gates: the read capability from `unium_inbox_states`
+         * (refreshed on every poll) and a write failure latched for the
+         * conversation, which a states poll must never clear.
+         */
+        function reactionsSupported() {
+                if (CTX.state && CTX.state.reactionsWriteFailed) { return false; }
+                return CTX.state ? CTX.state.reactionsSupported !== false : true;
         }
 
-        /** Reactions are hidden entirely when the platform says no (ACT-15). */
-        function reactionsSupported() {
-                var support = CTX.state ? CTX.state.reactionsSupported : null;
-                if (support === false) { return false; }
-                return true;
+        /**
+         * A "deleted for me" row. The flag lives in the states map because the
+         * poll merge swaps the message object back to the server copy; the
+         * row's own text is left untouched so the deletion stays local.
+         */
+        function isTombstone(row) {
+                if (!row) { return false; }
+                if (row.__tombstone) { return true; }
+                var state = CTX.states()[String(row.id)];
+                return !!(state && state.tombstone);
         }
 
         /** Item availability, computed per row and never cached across rows. */
@@ -669,6 +686,7 @@
                 var info = CTX.chatInfo();
                 var pin = info && info.pinned ? info.pinned : null;
                 var pinned = !!(pin && Number(pin.message_id) === mid);
+                var gone = isTombstone(row);
 
                 return {
                         row: row,
@@ -676,15 +694,15 @@
                         own: own,
                         pending: pending,
                         pinned: pinned,
-                        deleted: !!(row && row.__tombstone),
+                        deleted: gone,
                         // Bale answers every pin with PermissionDenied.
-                        canPin: group && platform.indexOf('bale') === -1 && mid > 0 && !pending && !(row && row.__tombstone),
-                        canEdit: own && state === 'sent' && mid > 0 && !pending && !!text && !(row && row.__tombstone),
-                        canCopy: !!text && !(row && row.__tombstone),
-                        canCopyLink: mid > 0 && !(row && row.__tombstone),
-                        canForward: mid > 0 && !pending && !(row && row.__tombstone),
-                        canSelect: !pending && !(row && row.__tombstone),
-                        canDelete: mid > 0 && !pending
+                        canPin: group && platform.indexOf('bale') === -1 && mid > 0 && !pending && !gone,
+                        canEdit: own && state === 'sent' && mid > 0 && !pending && !!text && !gone,
+                        canCopy: !!text && !gone,
+                        canCopyLink: mid > 0 && !gone,
+                        canForward: mid > 0 && !pending && !gone,
+                        canSelect: !pending && !gone,
+                        canDelete: mid > 0 && !pending && !gone
                 };
         }
 
@@ -768,7 +786,7 @@
                 items.push(menuItem({
                         act: 'reply',
                         label: T('ctxReply', 'Reply'),
-                        disabled: !caps.mid && !caps.pending,
+                        disabled: !caps.mid || caps.pending,
                         why: T('actPending', 'Available once the message is sent')
                 }, function () { startReply(row); }));
 
@@ -1217,13 +1235,20 @@
                 });
         }
 
-        /** Local-only removal: a tombstone stays in the thread. */
+        /**
+         * Local-only removal: a tombstone stays in the thread.
+         *
+         * The flag lives in the states map, not on the row object: the poll
+         * merge replaces `st.msgs[i]` with the server copy, and a local field
+         * would vanish with it (the message would come back on the next tick).
+         * `row.text` is deliberately left intact so the deletion is a view
+         * concern and can be undone later.
+         */
         function tombstone(row) {
                 if (!row) { return; }
-                row.text = '';
-                row.reactions = null;
                 row.__tombstone = true;
-                CTX.setState(Number(row.id), { reactions: [], edited: false });
+                CTX.setState(Number(row.id), { tombstone: true, reactions: [], edited: false });
+                // Force the row through buildRow so decorateRow repaints it.
                 CTX.rebuild(CTX.keyOf(row));
                 CTX.announce(T('actDeleted', 'This message was deleted'));
         }
@@ -1488,6 +1513,7 @@
                                 });
                         });
                         var failed = [];
+                        var succeeded = [];
                         var done = 0;
                         status.className = 'uniom-act-forward-status';
                         status.textContent = fmt(fmt(T('actForwardProgress', 'Forwarding %d/%d…'), 1), jobs.length);
@@ -1506,6 +1532,7 @@
                                         message_id: midOf(job.row)
                                 }).done(function () {
                                         done++;
+                                        succeeded.push(job.target);
                                         step(index + 1);
                                 }).fail(function (message) {
                                         failed.push({ target: job.target, message: String(message || '') });
@@ -1516,28 +1543,52 @@
                         var finish = function () {
                                 go.disabled = false;
                                 cancel.disabled = false;
-                                var last = picked[picked.length - 1];
-                                var afterComment = function () {
-                                        if (!failed.length) {
-                                                CTX.toast(fmt(T('actForwardDone', 'Forwarded to %d chat(s)'), done), 'ok');
-                                                CTX.announce(fmt(T('actForwardDone', 'Forwarded to %d chat(s)'), done));
+                                // The comment belongs to the last chat that actually
+                                // received the forward, never to a failed target.
+                                var last = succeeded.length ? succeeded[succeeded.length - 1] : null;
+
+                                var report = function (commentError) {
+                                        var parts = [];
+                                        if (done > 0) {
+                                                parts.push(fmt(T('actForwardDone', 'Forwarded to %d chat(s)'), done));
+                                        }
+                                        if (failed.length) {
+                                                var names = $.map(failed, function (f) { return f.target.title; }).join('، ');
+                                                parts.push(fmt(T('actForwardFailed', 'Could not forward to %s'), names));
+                                        }
+                                        if (commentError) {
+                                                parts.push(T('actForwardCommentFail', 'The comment was not sent') + ': ' + commentError);
+                                        }
+                                        var message = parts.join(' — ');
+                                        if (!failed.length && !commentError) {
+                                                CTX.toast(message, 'ok');
+                                                CTX.announce(message);
                                                 close();
                                                 return;
                                         }
                                         status.className = 'uniom-act-forward-status is-bad';
-                                        status.textContent = fmt(fmt(T('actForwardPartial', 'Forwarded to %d of %d chats'), done), done + failed.length) +
-                                                ' — ' + fmt(T('actForwardFailed', 'Could not forward to %s'), failed[0].target.title);
-                                        CTX.toast(status.textContent, 'bad');
+                                        status.textContent = message;
+                                        CTX.toast(message, 'bad');
                                 };
-                                if (note && last && done > 0) {
-                                        CTX.post('unium_inbox_reply', {
-                                                credential_id: thread.credential_id,
-                                                chat_id: last.chat,
-                                                text: note
-                                        }).always(afterComment);
+
+                                if (!note) {
+                                        report('');
                                         return;
                                 }
-                                afterComment();
+                                if (!last) {
+                                        // Nothing arrived, so the comment has no home.
+                                        report(T('actForwardCommentNoTarget', 'no chat accepted the forward'));
+                                        return;
+                                }
+                                CTX.post('unium_inbox_reply', {
+                                        credential_id: thread.credential_id,
+                                        chat_id: last.chat,
+                                        text: note
+                                }).done(function () {
+                                        report('');
+                                }).fail(function (message) {
+                                        report(String(message || T('failed', 'Request failed')));
+                                });
                         };
 
                         step(0);
@@ -1612,9 +1663,15 @@
                 });
         }
 
-        /** Downgrade reaction support at runtime (pills become read-only). */
+        /**
+         * Latch a write-capability failure for this conversation.
+         *
+         * `state.reactionsSupported` is the *read* capability and is recomputed
+         * on every states poll, so it cannot hold this. `reactionsWriteFailed`
+         * is only cleared when the reader opens another chat.
+         */
         function markReactionsUnsupported() {
-                if (CTX.state) { CTX.state.reactionsSupported = false; }
+                if (CTX.state) { CTX.state.reactionsWriteFailed = true; }
                 var chips = document.querySelectorAll('#uniom-inbox-msgs .uniom-react-chip');
                 for (var i = 0; i < chips.length; i++) {
                         chips[i].removeAttribute('role');
@@ -1744,13 +1801,37 @@
                         CTX.toast(T('actSelectEmpty', 'Select at least one message'), 'bad');
                         return;
                 }
+
+                var own = $.grep(rows, function (row) { return row.direction === 'out' && midOf(row) > 0; }).length;
+                // Same two modes as the single-message dialog: "for everyone"
+                // only reaches the messenger for the reader's own messages, so
+                // say that instead of deleting silently.
+                var modes = own ? {
+                        okLabel: T('actDeleteEveryone', 'Delete for everyone'),
+                        extra: T('actDeleteMe', 'Delete for me')
+                } : {
+                        okLabel: T('actRemoveHere', 'Remove from this conversation')
+                };
+
+                var ones = rows.length === 1;
                 confirmDialog({
                         title: T('ctxDelete', 'Delete'),
-                        body: fmt(T('actBulkConfirm', 'Delete %d messages? This cannot be undone.'), rows.length),
-                        okLabel: T('ctxDelete', 'Delete'),
+                        body: own
+                                ? (ones
+                                        ? T('actBulkConfirmOne', 'Delete this message? Your own messages are removed for everyone on the messenger; messages you received are only removed here.')
+                                        : fmt(T('actBulkConfirm', 'Delete %d messages? Your own messages are removed for everyone on the messenger; messages you received are only removed here.'), rows.length))
+                                : (ones
+                                        ? T('actBulkConfirmLocalOne', 'Remove this message from this conversation? It stays on the messenger for everyone else.')
+                                        : fmt(T('actBulkConfirmLocal', 'Remove %d messages from this conversation? They stay on the messenger for everyone else.'), rows.length)),
+                        okLabel: modes.okLabel,
+                        extra: modes.extra,
                         danger: true
                 }).then(function (choice) {
-                        if (choice !== 'ok') { return; }
+                        if (choice !== 'ok' && choice !== 'extra') { return; }
+                        // "For me" (extra) tombstones everything; "for everyone"
+                        // (ok) still tombstones the incoming rows, which have no
+                        // remote delete on this API.
+                        var localOnly = choice === 'extra';
                         var thread = CTX.thread();
                         if (!thread) { return; }
                         var failed = 0;
@@ -1772,7 +1853,7 @@
                                         return;
                                 }
                                 var row = rows[index++];
-                                if (midOf(row) <= 0 || row.direction !== 'out') {
+                                if (localOnly || midOf(row) <= 0 || row.direction !== 'out') {
                                         tombstone(row);
                                         done++;
                                         step();
@@ -1801,8 +1882,8 @@
 
         function rowLabel(row) {
                 var who = senderLabel(row) || T('actSomeone', 'Message');
+                if (isTombstone(row)) { return who + ': ' + T('actDeleted', 'This message was deleted'); }
                 var snippet = String((row && row.text) || '').replace(/\s+/g, ' ').slice(0, 60);
-                if (row && row.__tombstone) { return who; }
                 return snippet ? who + ': ' + snippet : who;
         }
 
@@ -1811,9 +1892,16 @@
                 var rowEl = payload && payload.el;
                 if (!row || !rowEl || rowEl.nodeType !== 1) { return; }
 
+                // A conversation switch clears the latched reaction-write failure;
+                // decorateRow is the one place every rendered row goes through.
+                resetWriteLatchOnThreadChange();
+
+                var gone = isTombstone(row);
+
                 rowEl.setAttribute('tabindex', '0');
                 rowEl.setAttribute('aria-label', rowLabel(row));
-                if (sel.on) {
+                rowEl.classList.toggle('is-tombstone', gone);
+                if (sel.on && !gone) {
                         rowEl.setAttribute('role', 'checkbox');
                         rowEl.setAttribute('aria-checked', sel.keys[CTX.keyOf(row)] ? 'true' : 'false');
                 } else {
@@ -1824,15 +1912,17 @@
 
                 var bubble = rowEl.querySelector('.uniom-msg');
 
-                // Deleted-for-me tombstone replaces the body.
-                if (row.__tombstone && bubble && !bubble.querySelector('.uniom-msg-tombstone')) {
+                // Deleted-for-me tombstone replaces the body (the row keeps its
+                // text; CSS hides the body while the flag is set).
+                if (gone && bubble && !bubble.querySelector('.uniom-msg-tombstone')) {
                         var stone = el('span', 'uniom-msg-tombstone');
                         stone.textContent = T('actDeleted', 'This message was deleted');
                         bubble.insertBefore(stone, bubble.firstChild);
-                        if (bubble.querySelector('.uniom-msg-quote')) {
-                                bubble.querySelector('.uniom-msg-quote').remove();
-                        }
+                        var oldQuote = bubble.querySelector('.uniom-msg-quote');
+                        if (oldQuote) { oldQuote.remove(); }
                 }
+                var kebabEl = rowEl.querySelector('.uniom-msg-kebab');
+                if (gone && kebabEl) { kebabEl.remove(); }
 
                 // Quoted block: clickable, keyboard reachable.
                 var quote = bubble ? bubble.querySelector('.uniom-msg-quote') : null;
@@ -1859,7 +1949,7 @@
                 }
 
                 // Kebab + selection box, once.
-                if (bubble && !rowEl.querySelector('.uniom-msg-kebab') && !row.__tombstone) {
+                if (bubble && !rowEl.querySelector('.uniom-msg-kebab') && !gone) {
                         var kebab = btn('uniom-msg-kebab');
                         kebab.setAttribute('aria-haspopup', 'menu');
                         kebab.setAttribute('aria-label', T('actMenu', 'Message actions'));
@@ -1869,11 +1959,27 @@
                         kebab.appendChild(glyph);
                         bubble.appendChild(kebab);
                 }
-                if (!rowEl.querySelector('.uniom-row-check') && !row.__tombstone) {
+                if (!rowEl.querySelector('.uniom-row-check') && !gone) {
                         var check = el('span', 'uniom-row-check');
                         check.setAttribute('aria-hidden', 'true');
                         rowEl.appendChild(check);
                 }
+        }
+
+        /**
+         * The write-capability failure is latched per conversation: a states
+         * poll may recompute the read capability, but it must not bring the
+         * strip back on the same chat. Any rendered row is a cheap place to
+         * notice that the reader moved.
+         */
+        var latchThread = null;
+
+        function resetWriteLatchOnThreadChange() {
+                var thread = CTX.thread();
+                var sig = thread ? String(thread.credential_id) + '|' + String(thread.chat_id) : '';
+                if (sig === latchThread) { return; }
+                latchThread = sig;
+                if (CTX.state) { CTX.state.reactionsWriteFailed = false; }
         }
 
         /* ------------------------------------------------------------------ */
@@ -2106,8 +2212,17 @@
         /**
          * Escape / Enter routing. Capture phase so the composer's own handlers
          * never see a key this module already consumed.
+         *
+         * Precedence, topmost layer first: an open dialog/overlay (it installs
+         * its own Escape handler and must win), then the message menu, then the
+         * edit mode (only while the thread or its banner has focus and no other
+         * panel is open), then selection, then the reply banner.
          */
         function onKeyCapture(e) {
+                // A modal owns the keyboard while it is up: never cancel an edit
+                // (or a selection) behind a Delete/Forward dialog.
+                if (overlayOpen()) { return; }
+
                 if (menu.node) {
                         if (e.key === 'Escape') {
                                 e.preventDefault();
@@ -2119,6 +2234,8 @@
 
                 var inComposer = e.target && e.target.id === 'uniom-inbox-text';
                 var inView = e.target && e.target.closest ? !!e.target.closest('#uniom-thread-view') : false;
+                var inBanner = e.target && e.target.closest ? !!e.target.closest('#uniom-act-edit') : false;
+                var elsewhere = !inComposer && !inView && !inBanner;
 
                 if (edit.on && inComposer && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
                         e.preventDefault();
@@ -2127,6 +2244,9 @@
                         return;
                 }
                 if (edit.on && e.key === 'Escape') {
+                        // The in-chat search panel and the admin chrome keep their
+                        // own Escape; only the thread's own UI cancels the edit.
+                        if (searchPanelOpen() || elsewhere) { return; }
                         e.preventDefault();
                         e.stopPropagation();
                         cancelEdit();
@@ -2144,6 +2264,11 @@
                         e.stopPropagation();
                         CTX.clearReply();
                 }
+        }
+
+        /** One of this module's modals (confirm or forward) is on screen. */
+        function overlayOpen() {
+                return !!document.querySelector('.uniom-act-overlay');
         }
 
         /** The in-chat search panel owns Escape while it is open. */

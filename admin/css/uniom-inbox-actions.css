@@ -64,6 +64,21 @@
         font-style: italic;
 }
 
+/* A row deleted only for this reader keeps its text in state (so the deletion
+ * can be undone later) but must not paint it. */
+.uniom-msg-row.is-tombstone .uniom-msg-text,
+.uniom-msg-row.is-tombstone .uniom-msg-media,
+.uniom-msg-row.is-tombstone .uniom-msg-media-slot,
+.uniom-msg-row.is-tombstone .uniom-msg-reactions {
+        display: none;
+}
+.uniom-msg-row.is-tombstone .uniom-msg {
+        background: var(--uniom-bg);
+        color: var(--uniom-muted);
+        box-shadow: none;
+        border: 1px dashed var(--uniom-line);
+}
+
 /* Selection checkbox overlay (decorative: the row is the checkbox). */
 .uniom-row-check {
         position: absolute;
@@ -90,7 +105,7 @@
         inset-inline-start: 4px;
         inline-size: 5px;
         block-size: 9px;
-        border: solid #fff;
+        border: solid var(--uniom-surface);
         border-width: 0 2px 2px 0;
         transform: rotate(45deg);
 }
@@ -132,8 +147,8 @@
         background: var(--uniom-bg);
         outline: none;
 }
-.uniom-msg-menu-item.is-danger { color: #b91c1c; }
-.uniom-msg-menu-item.is-danger:hover { background: #fef2f2; }
+.uniom-msg-menu-item.is-danger { color: var(--uniom-danger-ink); }
+.uniom-msg-menu-item.is-danger:hover { background: var(--uniom-danger-soft); }
 .uniom-msg-menu-item.is-disabled {
         color: var(--uniom-muted);
         cursor: not-allowed;
@@ -180,7 +195,7 @@
         text-decoration: underline;
         text-underline-offset: 2px;
 }
-.uniom-msg-out .uniom-tk-link { color: #fff; }
+.uniom-msg-out .uniom-tk-link { color: var(--uniom-surface); }
 .uniom-msg-in .uniom-tk-link { color: var(--uniom-blue-dark); }
 
 .uniom-tk-mention,
@@ -197,7 +212,7 @@
 }
 .uniom-msg-out .uniom-tk-mention,
 .uniom-msg-out .uniom-tk-hashtag,
-.uniom-msg-out .uniom-tk-command { color: #dbeafe; }
+.uniom-msg-out .uniom-tk-command { color: var(--uniom-on-bubble); }
 
 .uniom-tk-code {
         padding: 1px 5px;
@@ -324,7 +339,7 @@
         border-color: var(--uniom-bad);
         background: var(--uniom-bad);
 }
-.uniom-act-dialog-ok.is-danger:hover { background: #b91c1c; }
+.uniom-act-dialog-ok.is-danger:hover { background: var(--uniom-danger-ink); }
 .uniom-act-dialog-extra { margin-inline-end: auto; }
 
 .uniom-act-forward-search,
@@ -391,7 +406,7 @@
 .uniom-act-forward-target:hover { border-color: var(--uniom-blue); }
 .uniom-act-forward-target.is-picked {
         border-color: var(--uniom-blue);
-        background: rgba(34, 113, 177, .08);
+        background: var(--uniom-blue-soft);
 }
 .uniom-act-forward-name {
         overflow: hidden;

@@ -932,10 +932,13 @@
                         credentialId: 0,
                         chatId: '',
                         rows: new Map(),
-                        // Set from unium_inbox_states: 'available' | 'unsupported' |
-                        // 'unknown'. null until the first answer arrives.
-                        capability: null,
-                        reactionsSupported: null
+                        // Read capability from unium_inbox_states: null until the
+                        // first answer, then true/false.
+                        reactionsSupported: null,
+                        // Write capability, latched by the actions module after a
+                        // failed reaction. A states poll must never clear this:
+                        // only opening another chat does.
+                        reactionsWriteFailed: false
                 },
                 composerButtons: [],
 
@@ -1704,9 +1707,10 @@
                                         supportedStates: true
                                 };
                                 Inbox.replyTo = null;
-                                // Capability is per account+platform: forget the
-                                // previous thread's answer until states land.
-                                InboxCtx.state.capability = null;
+                                // The read capability is per account+platform:
+                                // forget the previous thread's answer until states
+                                // land. The latched *write* failure is cleared by
+                                // the actions module on the chat change, never here.
                                 InboxCtx.state.reactionsSupported = null;
                                 var $view = $('#uniom-thread-view').empty();
                                 $view.append(
@@ -3071,9 +3075,10 @@
                                 Inbox.state.supportedStates = d.supported !== false;
                                 Inbox.state.statesDone = true;
                                 Inbox.state.states = d.states || {};
-                                // Reaction capability is per account/platform and
-                                // gates the quick-reaction strip for modules.
-                                InboxCtx.state.capability = d.capability || null;
+                                // Read capability per account/platform. It gates the
+                                // quick-reaction strip for modules; the latched
+                                // write failure lives in reactionsWriteFailed and
+                                // is deliberately not touched here.
                                 InboxCtx.state.reactionsSupported = d.supported === null || d.supported === undefined
                                         ? null
                                         : d.supported !== false;
