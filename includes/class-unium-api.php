@@ -456,6 +456,42 @@ class Uniom_Connect_Api {
 	}
 
 	/**
+	 * Set (or clear) this account's reaction on one message.
+	 *
+	 * One reaction per account per message: sending a different emoji replaces
+	 * the previous one, and an empty emoji removes it. Bridged platforms that
+	 * do not implement reactions answer with an API error, which the inbox
+	 * surfaces as a toast after the optimistic pill is rolled back.
+	 *
+	 * @param string|int $chat_id    Chat that holds the message.
+	 * @param int        $message_id Message to react to.
+	 * @param string     $emoji      Emoji to set; '' clears the reaction.
+	 * @return array|WP_Error
+	 */
+	public function set_message_reaction( $chat_id, $message_id, $emoji = '' ) {
+		$emoji = trim( (string) $emoji );
+		$list  = array();
+		if ( '' !== $emoji ) {
+			$list[] = array(
+				'type'  => 'emoji',
+				'emoji' => $emoji,
+			);
+		}
+		return $this->call(
+			'setMessageReaction',
+			array(
+				'chat_id'    => (string) $chat_id,
+				'message_id' => (int) $message_id,
+				'reaction'   => $list,
+			),
+			array(
+				'retry_safe' => false,
+				'timeout'    => 20,
+			)
+		);
+	}
+
+	/**
 	 * Get up-to-date info about a chat (bio, description, pinned message …).
 	 *
 	 * @param string|int $chat_id Chat to inspect.

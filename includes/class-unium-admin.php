@@ -175,6 +175,29 @@ class Uniom_Connect_Admin {
                         true
                 );
 
+                // Inbox message actions, links and rich text. Optional: the
+                // inbox falls back to plain text and the legacy menu when the
+                // files are missing.
+                $act_css = UNIOM_CONNECT_DIR . 'admin/css/uniom-inbox-actions.css';
+                $act_js  = UNIOM_CONNECT_DIR . 'admin/js/uniom-inbox-actions.js';
+                if ( file_exists( $act_css ) ) {
+                        wp_enqueue_style(
+                                'uniom-connect-inbox-actions',
+                                UNIOM_CONNECT_URL . 'admin/css/uniom-inbox-actions.css',
+                                array( 'uniom-connect-admin' ),
+                                (string) filemtime( $act_css )
+                        );
+                }
+                if ( file_exists( $act_js ) ) {
+                        wp_enqueue_script(
+                                'uniom-connect-inbox-actions',
+                                UNIOM_CONNECT_URL . 'admin/js/uniom-inbox-actions.js',
+                                array( 'uniom-connect-admin' ),
+                                (string) filemtime( $act_js ),
+                                true
+                        );
+                }
+
                 wp_localize_script(
                         'uniom-connect-admin',
                         'UniomAdmin',
@@ -308,6 +331,67 @@ class Uniom_Connect_Admin {
                                         'msgSent'       => __( 'Message sent', 'uniom-connect' ),
                                         'reconcileMismatch' => __( 'This message could not be matched to this conversation.', 'uniom-connect' ),
                                         'textRestored'  => __( 'Text restored to the composer.', 'uniom-connect' ),
+                                        'actMenu'       => __( 'Message actions', 'uniom-connect' ),
+                                        'actSomeone'    => __( 'Message', 'uniom-connect' ),
+                                        'actSelect'     => __( 'Select', 'uniom-connect' ),
+                                        'actSelectBar'  => __( 'Selected messages', 'uniom-connect' ),
+                                        'actSelectedOne' => __( '1 selected', 'uniom-connect' ),
+                                        'actSelected'   => __( '%d selected', 'uniom-connect' ),
+                                        'actSelectEmpty' => __( 'Select at least one message', 'uniom-connect' ),
+                                        'actExitSelect' => __( 'Exit selection', 'uniom-connect' ),
+                                        'actCopyLink'   => __( 'Copy message link', 'uniom-connect' ),
+                                        'actLinkCopied' => __( 'Message link copied to the clipboard', 'uniom-connect' ),
+                                        'actCopyFailed' => __( 'Could not copy to the clipboard', 'uniom-connect' ),
+                                        'actCopyUnavailable' => __( 'There is no text to copy', 'uniom-connect' ),
+                                        'actEditUnavailable' => __( 'Only your own sent text messages can be edited', 'uniom-connect' ),
+                                        'actPinUnavailable' => __( 'Pinning works in groups and channels only', 'uniom-connect' ),
+                                        'actDeleteUnavailable' => __( 'This message cannot be deleted', 'uniom-connect' ),
+                                        'actPending'    => __( 'Available once the message is sent', 'uniom-connect' ),
+                                        'actEditing'    => __( 'Editing message', 'uniom-connect' ),
+                                        'actEditingHint' => __( 'Enter saves, Esc cancels', 'uniom-connect' ),
+                                        'actEditSaved'  => __( 'Message updated', 'uniom-connect' ),
+                                        'actDeleteTitle' => __( 'Delete message', 'uniom-connect' ),
+                                        'actDeleteEveryone' => __( 'Delete for everyone', 'uniom-connect' ),
+                                        'actDeleteMe'   => __( 'Delete for me', 'uniom-connect' ),
+                                        'actDeleteIncoming' => __( 'Remove this message from the conversation? It stays on the messenger for everyone else.', 'uniom-connect' ),
+                                        'actRemoveHere' => __( 'Remove from this conversation', 'uniom-connect' ),
+                                        'actDeleted'    => __( 'This message was deleted', 'uniom-connect' ),
+                                        'actDeletedForAll' => __( 'Message deleted for everyone', 'uniom-connect' ),
+                                        'actDeleteFail' => __( 'Could not delete the message', 'uniom-connect' ),
+                                        'actBulkConfirm' => __( 'Delete %d messages? This cannot be undone.', 'uniom-connect' ),
+                                        'actBulkDone'   => __( '%d messages deleted', 'uniom-connect' ),
+                                        'actBulkDoneOne' => __( '1 message deleted', 'uniom-connect' ),
+                                        'actBulkPartial' => __( '%d of %d messages deleted', 'uniom-connect' ),
+                                        'actConfirm'    => __( 'Are you sure?', 'uniom-connect' ),
+                                        'actConfirmOk'  => __( 'Confirm', 'uniom-connect' ),
+                                        'actReplying'   => __( 'Replying to %s', 'uniom-connect' ),
+                                        'actQuoteJump'  => __( 'Go to the quoted message', 'uniom-connect' ),
+                                        'actQuoteLoading' => __( 'Loading the quoted message…', 'uniom-connect' ),
+                                        'actQuoteMissing' => __( 'The quoted message is not in this conversation', 'uniom-connect' ),
+                                        'actPinned'     => __( 'Pinned', 'uniom-connect' ),
+                                        'actUnpinned'   => __( 'Unpinned', 'uniom-connect' ),
+                                        'actReactStrip' => __( 'React', 'uniom-connect' ),
+                                        'actReactWith'  => __( 'React with %s', 'uniom-connect' ),
+                                        'actReactToggle' => __( 'Toggle the %s reaction', 'uniom-connect' ),
+                                        'actReactFail'  => __( 'The reaction did not go through', 'uniom-connect' ),
+                                        'actReactUnsupported' => __( 'This platform does not support reactions', 'uniom-connect' ),
+                                        'actForwardGo'  => __( 'Forward', 'uniom-connect' ),
+                                        'actForwardPick' => __( 'Pick at least one chat', 'uniom-connect' ),
+                                        'actForwardNone' => __( 'Pick at least one chat', 'uniom-connect' ),
+                                        'actForwardComment' => __( 'Add a comment (sent as a separate message)', 'uniom-connect' ),
+                                        'actForwardCommentHint' => __( 'The messenger cannot caption a forward, so the comment follows as its own message.', 'uniom-connect' ),
+                                        'actForwardProgress' => __( 'Forwarding %d/%d…', 'uniom-connect' ),
+                                        'actForwardDone' => __( 'Forwarded to %d chat(s)', 'uniom-connect' ),
+                                        'actForwardPartial' => __( 'Forwarded to %d of %d chats', 'uniom-connect' ),
+                                        'actForwardFailed' => __( 'Could not forward to %s', 'uniom-connect' ),
+                                        'actRemoveTarget' => __( 'Remove', 'uniom-connect' ),
+                                        'actMentionSearch' => __( 'Search for @%s', 'uniom-connect' ),
+                                        'actHashtagSearch' => __( 'Search for #%s', 'uniom-connect' ),
+                                        'actCommandInsert' => __( 'Insert /%s', 'uniom-connect' ),
+                                        'actSpoilerHint' => __( 'Hidden spoiler, click to reveal', 'uniom-connect' ),
+                                        'actCopyCode'   => __( 'Copy code', 'uniom-connect' ),
+                                        'actCodeCopied' => __( 'Code copied', 'uniom-connect' ),
+                                        'actCodeBlock'  => __( 'code', 'uniom-connect' ),
                                 ),
                         )
                 );

@@ -1,0 +1,520 @@
+/**
+ * Uniom Connect — inbox message actions, links and rich text.
+ *
+ * Task 2 module styles. Everything uses the existing --uniom-* tokens and
+ * logical properties so the RTL admin mirrors without extra rules.
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Per-row affordances                                                     */
+/* ---------------------------------------------------------------------- */
+
+.uniom-msg-row:focus-visible {
+        outline: 2px solid var(--uniom-blue);
+        outline-offset: 2px;
+}
+
+/* Kebab: only on hover/focus-within, and always on touch devices. */
+.uniom-msg-kebab {
+        position: absolute;
+        inset-block-start: -9px;
+        inset-inline-end: -9px;
+        display: grid;
+        place-items: center;
+        inline-size: 22px;
+        block-size: 22px;
+        padding: 0;
+        border: 1px solid var(--uniom-line);
+        border-radius: 50%;
+        background: var(--uniom-surface);
+        color: var(--uniom-muted);
+        cursor: pointer;
+        opacity: 0;
+        transform: scale(.9);
+        transition: opacity .15s ease, transform .15s ease;
+        z-index: 2;
+}
+.uniom-msg-row:hover .uniom-msg-kebab,
+.uniom-msg-row:focus-within .uniom-msg-kebab,
+.uniom-msg-kebab:focus-visible {
+        opacity: 1;
+        transform: scale(1);
+}
+.uniom-msg-kebab:hover { color: var(--uniom-navy); border-color: var(--uniom-blue); }
+.uniom-msg-kebab-dots {
+        inline-size: 12px;
+        block-size: 12px;
+        background: currentColor;
+        -webkit-mask: radial-gradient(circle at 2px 6px, currentColor 1.4px, transparent 1.5px),
+                radial-gradient(circle at 6px 6px, currentColor 1.4px, transparent 1.5px),
+                radial-gradient(circle at 10px 6px, currentColor 1.4px, transparent 1.5px);
+        -webkit-mask-composite: source-over;
+        mask: radial-gradient(circle at 2px 6px, currentColor 1.4px, transparent 1.5px),
+                radial-gradient(circle at 6px 6px, currentColor 1.4px, transparent 1.5px),
+                radial-gradient(circle at 10px 6px, currentColor 1.4px, transparent 1.5px);
+}
+@media (hover: none) {
+        .uniom-msg-kebab { opacity: .75; transform: none; }
+}
+
+/* Tombstone for a message deleted only for this reader. */
+.uniom-msg-tombstone {
+        display: block;
+        color: var(--uniom-muted);
+        font-style: italic;
+}
+
+/* Selection checkbox overlay (decorative: the row is the checkbox). */
+.uniom-row-check {
+        position: absolute;
+        inset-block-start: 6px;
+        inset-inline-start: -22px;
+        inline-size: 16px;
+        block-size: 16px;
+        border: 1.5px solid var(--uniom-muted);
+        border-radius: 4px;
+        background: var(--uniom-surface);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .12s ease;
+}
+.uniom-inbox-thread.is-selecting .uniom-row-check { opacity: 1; }
+.uniom-msg-row.is-selected .uniom-row-check {
+        background: var(--uniom-blue);
+        border-color: var(--uniom-blue);
+}
+.uniom-msg-row.is-selected .uniom-row-check::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 1px;
+        inset-inline-start: 4px;
+        inline-size: 5px;
+        block-size: 9px;
+        border: solid #fff;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+}
+.uniom-inbox-thread.is-selecting .uniom-msg-row { cursor: pointer; }
+.uniom-msg-row.is-selected .uniom-msg {
+        box-shadow: 0 0 0 2px var(--uniom-blue), 0 1px 2px rgba(15, 23, 42, .08) !important;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Message menu                                                            */
+/* ---------------------------------------------------------------------- */
+
+.uniom-msg-menu {
+        position: fixed;
+        z-index: 100110;
+        min-inline-size: 190px;
+        max-inline-size: 250px;
+        padding: 5px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 10px;
+        background: var(--uniom-surface);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, .18);
+}
+.uniom-msg-menu-item {
+        display: block;
+        inline-size: 100%;
+        padding: 7px 10px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--uniom-navy);
+        font-family: inherit;
+        font-size: 12.5px;
+        text-align: start;
+        cursor: pointer;
+}
+.uniom-msg-menu-item:hover,
+.uniom-msg-menu-item:focus-visible {
+        background: var(--uniom-bg);
+        outline: none;
+}
+.uniom-msg-menu-item.is-danger { color: #b91c1c; }
+.uniom-msg-menu-item.is-danger:hover { background: #fef2f2; }
+.uniom-msg-menu-item.is-disabled {
+        color: var(--uniom-muted);
+        cursor: not-allowed;
+        opacity: .65;
+}
+.uniom-msg-menu-item.is-disabled:hover { background: transparent; }
+.uniom-msg-menu-sep {
+        block-size: 1px;
+        margin: 4px 6px;
+        background: var(--uniom-line);
+}
+.uniom-msg-menu-react {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        padding: 2px;
+}
+.uniom-msg-react-btn {
+        inline-size: 28px;
+        block-size: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+}
+.uniom-msg-react-btn:hover,
+.uniom-msg-react-btn:focus-visible {
+        background: var(--uniom-bg);
+        outline: none;
+        transform: scale(1.12);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Rich text                                                               */
+/* ---------------------------------------------------------------------- */
+
+.uniom-rich { display: block; }
+
+.uniom-tk-link {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+}
+.uniom-msg-out .uniom-tk-link { color: #fff; }
+.uniom-msg-in .uniom-tk-link { color: var(--uniom-blue-dark); }
+
+.uniom-tk-mention,
+.uniom-tk-hashtag,
+.uniom-tk-command {
+        display: inline;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--uniom-blue-dark);
+        font: inherit;
+        text-decoration: underline dotted;
+        cursor: pointer;
+}
+.uniom-msg-out .uniom-tk-mention,
+.uniom-msg-out .uniom-tk-hashtag,
+.uniom-msg-out .uniom-tk-command { color: #dbeafe; }
+
+.uniom-tk-code {
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: rgba(15, 23, 42, .08);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: .92em;
+        cursor: copy;
+}
+.uniom-msg-out .uniom-tk-code { background: rgba(255, 255, 255, .22); }
+
+.uniom-tk-spoiler {
+        border-radius: 4px;
+        background: var(--uniom-ink);
+        color: transparent;
+        cursor: pointer;
+        transition: color .12s ease, background .12s ease;
+}
+.uniom-tk-spoiler[aria-pressed="true"] {
+        background: rgba(15, 23, 42, .08);
+        color: inherit;
+}
+.uniom-msg-out .uniom-tk-spoiler[aria-pressed="true"] { background: rgba(255, 255, 255, .2); }
+
+.uniom-tk-quote {
+        display: block;
+        margin: 4px 0;
+        padding-inline-start: 8px;
+        border-inline-start: 3px solid currentColor;
+        opacity: .85;
+        white-space: pre-wrap;
+}
+.uniom-tk-quote.is-nested { margin-inline-start: 10px; }
+
+.uniom-tk-fence {
+        display: block;
+        margin: 6px 0;
+        border: 1px solid rgba(15, 23, 42, .14);
+        border-radius: 8px;
+        background: rgba(15, 23, 42, .05);
+        overflow: hidden;
+        text-align: start;
+}
+.uniom-tk-fence-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 8px;
+        border-block-end: 1px solid rgba(15, 23, 42, .1);
+        font-size: 10.5px;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+        color: var(--uniom-muted);
+}
+.uniom-tk-fence-copy {
+        padding: 0 6px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--uniom-blue-dark);
+        font: inherit;
+        text-transform: none;
+        cursor: pointer;
+}
+.uniom-tk-fence-copy:hover { background: rgba(15, 23, 42, .08); }
+.uniom-tk-fence-body {
+        display: block;
+        padding: 8px 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre;
+        overflow-x: auto;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Dialogs (confirm + forward)                                             */
+/* ---------------------------------------------------------------------- */
+
+.uniom-act-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 100120;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, .38);
+}
+.uniom-act-dialog,
+.uniom-act-forward {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        inline-size: 380px;
+        max-inline-size: 92vw;
+        max-block-size: 80vh;
+        padding: 16px;
+        border-radius: 12px;
+        background: var(--uniom-surface);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, .3);
+        overflow: auto;
+}
+.uniom-act-dialog-title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--uniom-navy);
+}
+.uniom-act-dialog-body {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--uniom-ink);
+}
+.uniom-act-dialog-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-block-start: 4px;
+}
+.uniom-act-dialog-ok.is-danger {
+        border-color: var(--uniom-bad);
+        background: var(--uniom-bad);
+}
+.uniom-act-dialog-ok.is-danger:hover { background: #b91c1c; }
+.uniom-act-dialog-extra { margin-inline-end: auto; }
+
+.uniom-act-forward-search,
+.uniom-act-forward-comment {
+        inline-size: 100%;
+        min-height: 0;
+}
+.uniom-act-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.uniom-act-chips:empty { display: none; }
+.uniom-act-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        max-inline-size: 100%;
+        padding: 2px 4px 2px 8px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 999px;
+        background: var(--uniom-bg);
+        font-size: 11.5px;
+        color: var(--uniom-ink);
+}
+.uniom-act-chip-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+.uniom-act-chip-x {
+        inline-size: 18px;
+        block-size: 18px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--uniom-muted);
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+}
+.uniom-act-chip-x:hover { background: rgba(15, 23, 42, .08); color: var(--uniom-navy); }
+
+.uniom-act-forward-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-block-size: 60px;
+        max-block-size: 40vh;
+        overflow: auto;
+}
+.uniom-act-forward-target {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 8px;
+        background: var(--uniom-surface);
+        color: var(--uniom-navy);
+        font-family: inherit;
+        font-size: 12.5px;
+        text-align: start;
+        cursor: pointer;
+}
+.uniom-act-forward-target:hover { border-color: var(--uniom-blue); }
+.uniom-act-forward-target.is-picked {
+        border-color: var(--uniom-blue);
+        background: rgba(34, 113, 177, .08);
+}
+.uniom-act-forward-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+.uniom-act-forward-id {
+        flex: 0 0 auto;
+        font-size: 10.5px;
+        color: var(--uniom-muted);
+        direction: ltr;
+}
+.uniom-act-forward-hint {
+        margin: 0;
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--uniom-muted);
+}
+.uniom-act-forward-status { margin: 0; font-size: 12px; color: var(--uniom-ok); }
+.uniom-act-forward-status.is-bad { color: var(--uniom-bad); }
+
+/* ---------------------------------------------------------------------- */
+/* Composer banner + selection bar                                         */
+/* ---------------------------------------------------------------------- */
+
+.uniom-act-edit {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 6px;
+        padding: 7px 10px;
+        border: 1px solid var(--uniom-line);
+        border-inline-start: 3px solid var(--uniom-blue);
+        border-radius: 8px;
+        background: var(--uniom-bg);
+        font-size: 12px;
+        color: var(--uniom-ink);
+}
+.uniom-act-edit[hidden] { display: none; }
+.uniom-act-edit-k {
+        font-weight: 700;
+        color: var(--uniom-blue-dark);
+        white-space: nowrap;
+}
+.uniom-act-edit-v {
+        flex: 1 1 120px;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--uniom-muted);
+}
+.uniom-act-edit-hint {
+        font-size: 10.5px;
+        color: var(--uniom-muted);
+        white-space: nowrap;
+}
+.uniom-act-banner-x {
+        inline-size: 22px;
+        block-size: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--uniom-muted);
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+}
+.uniom-act-banner-x:hover { background: rgba(15, 23, 42, .08); color: var(--uniom-navy); }
+
+.uniom-act-selectbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 6px;
+        padding: 7px 10px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 10px;
+        background: var(--uniom-surface);
+        box-shadow: var(--uniom-shadow);
+        font-size: 12.5px;
+}
+.uniom-act-count {
+        flex: 1 1 auto;
+        font-weight: 700;
+        color: var(--uniom-navy);
+}
+.uniom-act-bar-btn { white-space: nowrap; }
+.uniom-act-bar-btn.is-danger {
+        border-color: var(--uniom-bad);
+        color: var(--uniom-bad);
+}
+
+/* While selecting, the composer gives way to the selection bar. */
+.uniom-inbox-thread.is-selecting .uniom-inbox-reply-row,
+.uniom-inbox-thread.is-selecting .uniom-quick-row,
+.uniom-inbox-thread.is-selecting .uniom-reply-quote {
+        display: none !important;
+}
+
+/* The send button becomes a check while editing. */
+#uniom-inbox-send.is-check .uniom-send-icon svg { display: none; }
+#uniom-inbox-send.is-check .uniom-send-icon::after {
+        content: "";
+        display: block;
+        inline-size: 18px;
+        block-size: 18px;
+        background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M9%2016.2%204.8%2012l-1.4%201.4L9%2019%2021%207l-1.4-1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M9%2016.2%204.8%2012l-1.4%201.4L9%2019%2021%207l-1.4-1.4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (max-width: 782px) {
+        .uniom-msg-menu { max-inline-size: 86vw; }
+        .uniom-act-dialog,
+        .uniom-act-forward { inline-size: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+        .uniom-msg-kebab,
+        .uniom-tk-spoiler,
+        .uniom-row-check { transition: none; }
+        .uniom-msg-react-btn:hover { transform: none; }
+}

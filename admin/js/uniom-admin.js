@@ -908,11 +908,35 @@
          *   hooks.run(name, payload)      -> call them in order, first non-undefined wins
          *   patchMessages(rows)           -> feed rows through the keyed patcher
          *   registerComposerButton(spec)  -> { id, label, icon, order, onClick }
+         *
+         * Hooks fired by the core (a module returning anything but undefined
+         * takes the call over):
+         *
+         *   renderMessageMedia { row, el, container }  -> fill the media slot
+         *   renderMessageText  { row, text, bubble }   -> render the body instead
+         *   decorateRow        { row, el, thread }     -> add per-row UI/attrs
+         *   messageActions     { row }                 -> extra menu items
+         *   messageMenu        { el, x, y, source }    -> open your own menu
+         *   threadRendered     { thread }              -> (re)install thread UI
+         *
+         * Thread state accessors below exist so a module never has to reach
+         * into `Inbox` (or into the DOM) to change a message: mutate through
+         * these and call refresh(), and the keyed patcher reconciles exactly
+         * the rows that changed.
          */
         var InboxCtx = {
                 post: function (action, data) { return post(action, data); },
                 i18n: i18n,
-                state: { thread: null, credentialId: 0, chatId: '', rows: new Map() },
+                state: {
+                        thread: null,
+                        credentialId: 0,
+                        chatId: '',
+                        rows: new Map(),
+                        // Set from unium_inbox_states: 'available' | 'unsupported' |
+                        // 'unknown'. null until the first answer arrives.
+                        capability: null,
+                        reactionsSupported: null
+                },
                 composerButtons: [],
 
                 toast: function (msg, type) {
@@ -961,6 +985,136 @@
                  */
                 patchMessages: function (rows) {
                         return Inbox.setRows(rows);
+                },
+
+                /* ---- thread state, for modules that own message behaviour ---- */
+
+                /** The open thread object, or null. */
+                thread: function () {
+                        return (Inbox.state && Inbox.state.thread) || null;
+                },
+
+                /** Live message array of the open thread (read/write by value). */
+                messages: function () {
+                        return (Inbox.state && Inbox.state.msgs) || [];
+                },
+
+                /** One message object by render key, or null. */
+                row: function (key) {
+                        return Inbox.rowByKey(String(key));
+                },
+
+                /** Render key of a message (stored id, else pending id). */
+                keyOf: function (row) {
+                        return Inbox.keyOf(row);
+                },
+
+                /** Per-message state map (reactions, edited flags). */
+                states: function () {
+                        return (Inbox.state && Inbox.state.states) || {};
+                },
+
+                /** Chat info of the open thread (pinned message, members…). */
+                chatInfo: function () {
+                        return (Inbox.state && Inbox.state.chatInfo) || null;
+                },
+
+                /** Merge a patch into the per-message state of one stored row. */
+                setState: function (id, patch) {
+                        var st = Inbox.state;
+                        if (!st || !id) { return; }
+                        if (!st.states) { st.states = {}; }
+                        var k = String(id);
+                        st.states[k] = $.extend({}, st.states[k] || {}, patch || {});
+                },
+
+                /** Read (no argument) or set the "older pages exist" flag. */
+                hasMore: function (value) {
+                        var st = Inbox.state;
+                        if (!st) { return false; }
+                        if (value !== undefined) { st.hasMore = !!value; }
+                        return !!st.hasMore;
+                },
+
+                /** Re-run the keyed patcher over the current window. */
+                refresh: function (opts) {
+                        Inbox.patchMessages(opts || {});
+                },
+
+                /** Force one row to be rebuilt from state. */
+                rebuild: function (key) {
+                        Inbox.rebuildRow(String(key));
+                },
+
+                /**
+                 * Drop rows from the thread through the patcher's delete path
+                 * (`setRows([])` is a no-op — this is the removal seam).
+                 */
+                removeRows: function (keys) {
+                        var st = Inbox.state;
+                        if (!st || !keys || !keys.length) { return 0; }
+                        var drop = {};
+                        for (var i = 0; i < keys.length; i++) { drop[String(keys[i])] = true; }
+                        var before = st.msgs.length;
+                        st.msgs = $.grep(st.msgs, function (m) { return !drop[Inbox.keyOf(m)]; });
+                        var removed = before - st.msgs.length;
+                        if (removed > 0) { Inbox.patchMessages(); }
+                        return removed;
+                },
+
+                /**
+                 * Prepend a page of older rows without moving the viewport.
+                 *
+                 * @return {number} Rows actually added (duplicates skipped).
+                 */
+                prependRows: function (rows) {
+                        var st = Inbox.state;
+                        if (!st || !rows || !rows.length) { return 0; }
+                        var have = {};
+                        $.each(st.msgs, function (i, m) { have[Inbox.keyOf(m)] = true; });
+                        var add = [];
+                        $.each(rows, function (i, m) {
+                                if (m && !have[Inbox.keyOf(m)]) { add.push(m); }
+                        });
+                        if (!add.length) { return 0; }
+                        st.msgs = add.concat(st.msgs);
+                        Inbox.patchMessages({ scrollBottom: false });
+                        return add.length;
+                },
+
+                /** Scroll to a stored row id and flash it for 1.6 s. */
+                flash: function (rowId) {
+                        Inbox.flashRow(Number(rowId) || 0);
+                },
+
+                /** Queue text into the composer without sending it. */
+                draft: function (text, focus) {
+                        var ta = document.getElementById('uniom-inbox-text');
+                        if (!ta) { return false; }
+                        ta.value = String(text == null ? '' : text);
+                        $(ta).trigger('input');
+                        if (focus !== false) { ta.focus(); }
+                        return true;
+                },
+
+                /** Current reply target ({ mid, label }) or null. */
+                replyTarget: function () {
+                        return Inbox.replyTo;
+                },
+
+                /** Set / clear the reply banner (shared with the send path). */
+                setReply: function (reply) {
+                        Inbox.replyTo = reply || null;
+                        Inbox.showQuoteBar();
+                },
+
+                clearReply: function () {
+                        Inbox.clearReply();
+                },
+
+                /** aria-live feedback for actions. */
+                announce: function (message) {
+                        Inbox.announce(message);
                 },
 
                 registerComposerButton: function (spec) {
@@ -1550,6 +1704,10 @@
                                         supportedStates: true
                                 };
                                 Inbox.replyTo = null;
+                                // Capability is per account+platform: forget the
+                                // previous thread's answer until states land.
+                                InboxCtx.state.capability = null;
+                                InboxCtx.state.reactionsSupported = null;
                                 var $view = $('#uniom-thread-view').empty();
                                 $view.append(
                                         $('<div class="uniom-conv-head">').append(
@@ -1860,6 +2018,9 @@
                         }
                         Inbox.showQuoteBar();
                         Inbox.renderPinnedBar();
+                        // The thread view was rebuilt: a module may re-install
+                        // its own banners/bars now (idempotent by contract).
+                        InboxCtx.hooks.run('threadRendered', { thread: thread });
                 },
 
                 /**
@@ -2168,6 +2329,9 @@
                         el.__uniomEditing = false;
                         el.__uniomSig = core;
                         el.__uniomStateSig = ssig;
+                        // Fresh children, live node: re-apply row-level attributes
+                        // (tabindex, labels, selection) the rebuild just dropped.
+                        InboxCtx.hooks.run('decorateRow', { row: item.row, el: el, thread: item.thread });
                 },
 
                 /** Force one row to be rebuilt from state (used after cancel). */
@@ -2201,6 +2365,8 @@
                         var $row = $(el);
                         $row.find('.uniom-msg-edited').remove();
                         Inbox.appendStateBits($row.find('.uniom-msg-meta'), m);
+                        // Chips were just rebuilt: let a module re-decorate them.
+                        InboxCtx.hooks.run('decorateRow', { row: m, el: el, thread: Inbox.state ? Inbox.state.thread : null });
                 },
 
                 appendStateBits: function ($meta, m) {
@@ -2276,6 +2442,11 @@
                         // Cache the signature so the first patch is a no-op.
                         $row[0].__uniomSig = Inbox.sigOf(m, g);
                         $row[0].__uniomStateSig = Inbox.stateSigOf(m);
+
+                        // A module may hang its own affordances off the row
+                        // (kebab, quote link, selection box). It must be
+                        // idempotent: a patched row calls it again.
+                        InboxCtx.hooks.run('decorateRow', { row: m, el: $row[0], thread: thread });
                         return $row;
                 },
 
@@ -2319,7 +2490,16 @@
                         var text = String(m.text || '');
                         var isMarker = /^\[.{2,40}\]$/.test($.trim(text));
                         if (text && !(isMarker && $media)) {
-                                $bubble.append(Inbox.textBdi(text));
+                                // A module may render the body itself (links,
+                                // markdown, spoilers…). Absent one, plain text.
+                                var tookText = InboxCtx.hooks.run('renderMessageText', {
+                                        row: m,
+                                        text: text,
+                                        bubble: $bubble[0]
+                                });
+                                if (tookText === undefined) {
+                                        $bubble.append(Inbox.textBdi(text));
+                                }
                         }
                         $bubble.append('<span class="uniom-msg-reactions"></span>');
                         return $bubble;
@@ -2891,6 +3071,12 @@
                                 Inbox.state.supportedStates = d.supported !== false;
                                 Inbox.state.statesDone = true;
                                 Inbox.state.states = d.states || {};
+                                // Reaction capability is per account/platform and
+                                // gates the quick-reaction strip for modules.
+                                InboxCtx.state.capability = d.capability || null;
+                                InboxCtx.state.reactionsSupported = d.supported === null || d.supported === undefined
+                                        ? null
+                                        : d.supported !== false;
                                 // Patch, don't rebuild: only the edited marker and
                                 // reactions of the affected rows change.
                                 Inbox.patchMessages();
@@ -3318,6 +3504,15 @@
 
                         $(document).on('contextmenu', '#uniom-inbox-msgs .uniom-msg-row', function (e) {
                                 e.preventDefault();
+                                // A module that owns the message menu claims this;
+                                // with nothing registered the legacy menu opens.
+                                var claimed = InboxCtx.hooks.run('messageMenu', {
+                                        el: this,
+                                        x: e.clientX,
+                                        y: e.clientY,
+                                        source: 'contextmenu'
+                                });
+                                if (claimed !== undefined) { return; }
                                 Inbox.openMenu($(this), e.clientX, e.clientY);
                         });
                         $(document).on('click', function (e) {

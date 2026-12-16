@@ -48,6 +48,7 @@ class Uniom_Connect_Wizard {
                 add_action( 'wp_ajax_unium_inbox_delete', array( __CLASS__, 'ajax_inbox_delete' ) );
                 add_action( 'wp_ajax_unium_inbox_forward', array( __CLASS__, 'ajax_inbox_forward' ) );
                 add_action( 'wp_ajax_unium_inbox_pin', array( __CLASS__, 'ajax_inbox_pin' ) );
+                add_action( 'wp_ajax_unium_inbox_react', array( __CLASS__, 'ajax_inbox_react' ) );
                 add_action( 'wp_ajax_unium_webhook_set', array( __CLASS__, 'ajax_webhook_set' ) );
                 add_action( 'wp_ajax_unium_inbox_self_updates', array( __CLASS__, 'ajax_inbox_self_updates' ) );
                 add_action( 'wp_ajax_unium_inbox_sync', array( __CLASS__, 'ajax_inbox_sync' ) );
@@ -1744,6 +1745,92 @@ class Uniom_Connect_Wizard {
                 }
 
                 wp_send_json_success( array( 'message' => $unpin ? __( 'Unpinned.', 'uniom-connect' ) : __( 'Pinned.', 'uniom-connect' ) ) );
+        }
+
+        /**
+         * Toggle this account's reaction on one message (AJAX).
+         *
+         * `emoji` empty removes the reaction. The fleet answers
+         * `setMessageReaction` only where the platform supports it, so the
+         * cached capability short-circuits here instead of spending an API
+         * call per click. The authoritative reaction list is re-read after a
+         * successful write; the client's optimistic pill is replaced by it.
+         */
+        public static function ajax_inbox_react() {
+                self::guard();
+
+                $chat_id       = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
+                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                $message_id    = isset( $_POST['message_id'] ) ? (int) $_POST['message_id'] : 0;
+                $emoji         = isset( $_POST['emoji'] ) ? sanitize_text_field( wp_unslash( $_POST['emoji'] ) ) : '';
+
+                if ( '' === $chat_id || $message_id <= 0 ) {
+                        wp_send_json_error( array( 'message' => __( 'Nothing to react to.', 'uniom-connect' ) ) );
+                }
+
+                // One emoji (or a short ZWJ sequence), never a payload.
+                $emoji = trim( preg_replace( '/\s+/u', '', $emoji ) );
+                if ( mb_strlen( $emoji ) > 12 ) {
+                        wp_send_json_error( array( 'message' => __( 'That is not a reaction.', 'uniom-connect' ) ) );
+                }
+
+                $cap_key = 'unium_cap_' . $credential_id;
+                $cap     = get_transient( $cap_key );
+                if ( is_array( $cap ) && isset( $cap['reactions'] ) && 'unsupported' === $cap['reactions'] ) {
+                        wp_send_json_error( array( 'message' => __( 'This platform does not support reactions.', 'uniom-connect' ) ) );
+                }
+                if ( $credential_id && ! Uniom_Connect_Settings::has_account_key( $credential_id ) ) {
+                        wp_send_json_error( array( 'message' => __( 'This account has no API key.', 'uniom-connect' ) ) );
+                }
+
+                $api    = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
+                $result = self::retry_native_chat_id(
+                        static function ( $id ) use ( $api, $message_id, $emoji ) {
+                                return $api->set_message_reaction( $id, $message_id, $emoji );
+                        },
+                        $chat_id
+                );
+                if ( is_wp_error( $result ) ) {
+                        wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+                }
+
+                $reactions = null;
+                $fresh     = $api->get_message_states(
+                        array(
+                                array(
+                                        'chat_id'    => $chat_id,
+                                        'message_id' => $message_id,
+                                ),
+                        )
+                );
+                if ( ! is_wp_error( $fresh ) && ! empty( $fresh['items'] ) && is_array( $fresh['items'] ) ) {
+                        $item      = reset( $fresh['items'] );
+                        $reactions = isset( $item['reactions'] ) && is_array( $item['reactions'] ) ? array_values( $item['reactions'] ) : array();
+                }
+
+                global $wpdb;
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $row = $wpdb->get_row(
+                        $wpdb->prepare(
+                                'SELECT * FROM ' . Uniom_Connect_Inbox::table() . ' WHERE credential_id = %d AND chat_id = %s AND message_id = %d ORDER BY id DESC LIMIT 1',
+                                $credential_id,
+                                $chat_id,
+                                $message_id
+                        ),
+                        ARRAY_A
+                );
+                if ( $row && null !== $reactions ) {
+                        Uniom_Connect_Inbox::set_reactions( array( (int) $row['id'] => $reactions ) );
+                        $row['reactions'] = wp_json_encode( $reactions );
+                }
+
+                wp_send_json_success(
+                        array(
+                                'message'   => '' === $emoji ? __( 'Reaction removed.', 'uniom-connect' ) : __( 'Reaction saved.', 'uniom-connect' ),
+                                'reactions' => null === $reactions ? array() : $reactions,
+                                'row'       => $row ? Uniom_Connect_Inbox::ui_row( $row ) : null,
+                        )
+                );
         }
 
         /**
