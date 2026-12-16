@@ -1644,11 +1644,101 @@ class Uniom_Connect_Inbox {
 		if ( ! is_dir( $dir ) ) {
 			wp_mkdir_p( $dir );
 		}
+		self::protect_media_dir( $dir );
+		self::sweep_media_cache( $dir );
+		return trailingslashit( $dir );
+	}
+
+	/**
+	 * Extensions the media cache may store. Anything else is stored as
+	 * .bin, so a cached file can never be executed or rendered as markup.
+	 *
+	 * @return string[]
+	 */
+	public static function media_ext_allowlist() {
+		return array(
+			'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp',
+			'mp4', 'mov', 'm4v', 'webm',
+			'ogg', 'opus', 'mp3', 'm4a', 'aac', 'wav', 'flac',
+			'pdf', 'zip', 'tgs', 'bin',
+			// Office/text attachments keep their real extension: storing them
+			// as .bin made every re-download arrive as "uniom-media.bin".
+			'txt', 'csv', 'rtf',
+			'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
+		);
+	}
+
+	/**
+	 * Whether a cache file name is one this plugin wrote.
+	 *
+	 * @param string $name File name without path.
+	 * @return bool
+	 */
+	public static function is_safe_cache_name( $name ) {
+		$name = (string) $name;
+		$list = implode( '|', array_map( 'preg_quote', self::media_ext_allowlist() ) );
+		return (bool) preg_match( '/^[a-f0-9]{40}\.(' . $list . ')$/', $name );
+	}
+
+	/**
+	 * Write the cache guard files: no directory listing, no script
+	 * execution and no direct web access to cached customer media.
+	 *
+	 * @param string $dir Absolute directory path.
+	 */
+	private static function protect_media_dir( $dir ) {
 		if ( ! file_exists( $dir . '/index.php' ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions
 			@file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" );
 		}
-		return trailingslashit( $dir );
+		$htaccess = $dir . '/.htaccess';
+		if ( file_exists( $htaccess ) ) {
+			return;
+		}
+		$rules = "# Uniom Connect media cache.\n"
+			. "# Cached messenger media is streamed through admin-ajax only.\n"
+			. "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+			. "<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n"
+			. "<IfModule mod_php.c>\n\tphp_flag engine off\n</IfModule>\n"
+			. "<IfModule mod_php7.c>\n\tphp_flag engine off\n</IfModule>\n"
+			. "<IfModule mod_mime.c>\n"
+			. "\tRemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar .cgi .pl\n"
+			. "\tRemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar\n"
+			. "\tAddType text/plain .php .phtml .php3 .php4 .php5 .php7 .php8 .phar\n"
+			. "</IfModule>\n";
+		// phpcs:ignore WordPress.WP.AlternativeFunctions
+		@file_put_contents( $htaccess, $rules );
+	}
+
+	/**
+	 * Remove cache files this plugin did not write (for example a planted
+	 * .php file). Runs at most once every ten minutes.
+	 *
+	 * @param string $dir Absolute directory path.
+	 */
+	private static function sweep_media_cache( $dir ) {
+		if ( get_transient( 'unium_media_cache_sweep' ) ) {
+			return;
+		}
+		set_transient( 'unium_media_cache_sweep', 1, 10 * MINUTE_IN_SECONDS );
+		$files = glob( $dir . '/*' );
+		if ( ! is_array( $files ) ) {
+			return;
+		}
+		foreach ( $files as $file ) {
+			if ( is_dir( $file ) ) {
+				continue;
+			}
+			$base = basename( $file );
+			if ( 'index.php' === $base || '.htaccess' === $base || '.part' === substr( $base, -5 ) ) {
+				continue;
+			}
+			if ( self::is_safe_cache_name( $base ) ) {
+				continue;
+			}
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+			@unlink( $file );
+		}
 	}
 
 	/**

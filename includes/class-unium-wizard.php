@@ -1314,257 +1314,34 @@ class Uniom_Connect_Wizard {
         /**
          * Stream a chat media file through WordPress (the API key never
          * reaches the browser). Cached under uploads/uniom-connect-media.
+         *
+         * The implementation lives in the media module (class-unium-media.php):
+         * Range/206, 304, HEAD, ownership and the cache budget. The action
+         * name and the response are unchanged.
          */
         public static function ajax_inbox_media() {
-                check_ajax_referer( 'uniom_admin', 'nonce' );
-                if ( ! current_user_can( 'manage_options' ) ) {
-                        status_header( 403 );
-                        exit;
+                if ( class_exists( 'Uniom_Connect_Media' ) ) {
+                        Uniom_Connect_Media::serve();
+                        return;
                 }
-
-                $credential_id = isset( $_GET['c'] ) ? (int) $_GET['c'] : 0;
-                $file_id       = isset( $_GET['f'] ) ? sanitize_text_field( wp_unslash( $_GET['f'] ) ) : '';
-                $local         = isset( $_GET['l'] ) ? sanitize_file_name( wp_unslash( $_GET['l'] ) ) : '';
-                $name          = isset( $_GET['n'] ) ? sanitize_file_name( wp_unslash( $_GET['n'] ) ) : '';
-                $mime_hint     = isset( $_GET['m'] ) ? sanitize_text_field( wp_unslash( $_GET['m'] ) ) : '';
-                $download      = ! empty( $_GET['dl'] );
-
-                $dir = Uniom_Connect_Inbox::media_cache_dir();
-
-                if ( '' !== $local ) {
-                        if ( ! preg_match( '/^[a-f0-9]{40}\.[a-z0-9]{2,5}$/', $local ) ) {
-                                status_header( 400 );
-                                exit;
-                        }
-                        $path = $dir . $local;
-                        if ( file_exists( $path ) ) {
-                                self::stream_media_file( $path, $name, $download, $mime_hint );
-                        }
-                        status_header( 404 );
-                        exit;
-                }
-
-                if ( '' === $file_id ) {
-                        status_header( 400 );
-                        exit;
-                }
-
-                $cache_key = sha1( (string) $file_id );
-                $cached    = glob( $dir . $cache_key . '.*' );
-                if ( is_array( $cached ) && $cached ) {
-                        self::stream_media_file( $cached[0], $name, $download, $mime_hint );
-                }
-
-                if ( $credential_id && ! Uniom_Connect_Settings::has_account_key( $credential_id ) ) {
-                        status_header( 400 );
-                        exit;
-                }
-                $api  = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
-                $file = $api->get_file( $file_id );
-                if ( is_wp_error( $file ) || empty( $file['file_path'] ) ) {
-                        status_header( 404 );
-                        exit;
-                }
-
-                $remote = (string) $file['file_path'];
-                $ext    = strtolower( (string) pathinfo( $remote, PATHINFO_EXTENSION ) );
-                $ext    = preg_replace( '/[^a-z0-9]/', '', $ext );
-                if ( '' === $ext || strlen( $ext ) > 5 ) {
-                        $ext = 'bin';
-                }
-                $dest = $dir . $cache_key . '.' . $ext;
-                $tmp  = $dest . '.part';
-                $ok   = $api->download_file( $remote, $tmp );
-                if ( is_wp_error( $ok ) ) {
-                        status_header( 404 );
-                        exit;
-                }
-                // phpcs:ignore WordPress.WP.AlternativeFunctions
-                @rename( $tmp, $dest );
-                self::stream_media_file( $dest, '' !== $name ? $name : basename( $remote ), $download, $mime_hint );
-                exit;
-        }
-
-        /**
-         * Send one shared media file header + body and exit.
-         *
-         * @param string $path     Absolute file path.
-         * @param string $name     Download filename.
-         * @param bool   $download Attachment when true.
-         */
-        private static function stream_media_file( $path, $name = '', $download = false, $mime_hint = '' ) {
-                $ext   = strtolower( (string) pathinfo( $path, PATHINFO_EXTENSION ) );
-                $mimes = array(
-                        'jpg'  => 'image/jpeg',
-                        'jpeg' => 'image/jpeg',
-                        'png'  => 'image/png',
-                        'gif'  => 'image/gif',
-                        'webp' => 'image/webp',
-                        'ogg'  => 'audio/ogg',
-                        'opus' => 'audio/ogg',
-                        'mp3'  => 'audio/mpeg',
-                        'm4a'  => 'audio/mp4',
-                        'mp4'  => 'video/mp4',
-                        'mov'  => 'video/quicktime',
-                        'webm' => 'video/webm',
-                        'pdf'  => 'application/pdf',
-                        'zip'  => 'application/zip',
-                        'tgs'  => 'application/x-tgsticker',
-                );
-                $allowed_hints = array(
-                        'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-                        'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/wav',
-                        'video/mp4', 'video/webm', 'video/quicktime',
-                        'application/pdf', 'application/zip', 'application/x-tgsticker',
-                );
-                $type = isset( $mimes[ $ext ] ) ? $mimes[ $ext ] : 'application/octet-stream';
-                if ( 'application/octet-stream' === $type && in_array( strtolower( $mime_hint ), $allowed_hints, true ) ) {
-                        $type = strtolower( $mime_hint );
-                }
-                if ( '' === $name ) {
-                        $name = basename( $path );
-                }
-                $name = str_replace( array( '"', "\r", "\n" ), '', $name );
-                header( 'Content-Type: ' . $type );
-                header( 'Content-Length: ' . (int) filesize( $path ) );
-                header( 'Content-Disposition: ' . ( $download ? 'attachment' : 'inline' ) . '; filename="' . $name . '"' );
-                header( 'Cache-Control: private, max-age=86400' );
-                // phpcs:ignore WordPress.WP.AlternativeFunctions
-                readfile( $path );
+                status_header( 501 );
                 exit;
         }
 
         /**
          * Upload one file from the composer and forward it to the messenger.
+         *
+         * The upload pipeline lives in the media module (class-unium-media.php):
+         * sniffed MIME, size caps that match php.ini, a checked move into the
+         * cache, an optional poster frame and the stored row in the response.
+         * The action name and the response envelope are unchanged.
          */
         public static function ajax_inbox_send_media() {
-                self::guard();
-
-                $chat_id       = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
-                $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
-                $caption       = isset( $_POST['caption'] ) ? sanitize_textarea_field( wp_unslash( $_POST['caption'] ) ) : '';
-                $reply_to      = isset( $_POST['reply_to'] ) ? max( 0, (int) $_POST['reply_to'] ) : 0;
-                $thread_id     = 0;
-                if ( isset( $_POST['thread_id'] ) && '' !== $_POST['thread_id'] ) {
-                        $thread_id = max( 0, (int) $_POST['thread_id'] );
+                if ( class_exists( 'Uniom_Connect_Media' ) ) {
+                        Uniom_Connect_Media::send();
+                        return;
                 }
-
-                if ( '' === $chat_id ) {
-                        wp_send_json_error( array( 'message' => __( 'No chat selected.', 'uniom-connect' ) ) );
-                }
-                if ( empty( $_FILES['file'] ) || ! empty( $_FILES['file']['error'] ) || ! is_uploaded_file( $_FILES['file']['tmp_name'] ) ) {
-                        wp_send_json_error( array( 'message' => __( 'Choose a file first.', 'uniom-connect' ) ) );
-                }
-
-                $tmp  = $_FILES['file']['tmp_name'];
-                $size = (int) $_FILES['file']['size'];
-                $name = sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) );
-                if ( '' === $name ) {
-                        $name = 'file';
-                }
-                $ext = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
-
-                $cap_photo = 10 * MB_IN_BYTES;
-                $cap_file  = 50 * MB_IN_BYTES;
-
-                $method = 'sendDocument';
-                $kind   = 'document';
-                if ( in_array( $ext, array( 'jpg', 'jpeg', 'png', 'webp' ), true ) ) {
-                        if ( $size <= $cap_photo ) {
-                                $method = 'sendPhoto';
-                                $kind   = 'photo';
-                        }
-                } elseif ( 'gif' === $ext ) {
-                        $method = 'sendAnimation';
-                        $kind   = 'animation';
-                } elseif ( in_array( $ext, array( 'mp4', 'mov', 'm4v', 'webm' ), true ) ) {
-                        $method = 'sendVideo';
-                        $kind   = 'video';
-                } elseif ( in_array( $ext, array( 'ogg', 'opus' ), true ) ) {
-                        if ( $size <= MB_IN_BYTES ) {
-                                $method = 'sendVoice';
-                                $kind   = 'voice';
-                        } else {
-                                $method = 'sendAudio';
-                                $kind   = 'audio';
-                        }
-                } elseif ( in_array( $ext, array( 'mp3', 'm4a', 'aac', 'wav', 'flac' ), true ) ) {
-                        $method = 'sendAudio';
-                        $kind   = 'audio';
-                }
-
-                if ( 'sendPhoto' !== $method && 'sendAnimation' !== $method && 'sendVoice' !== $method && $size > $cap_file ) {
-                        wp_send_json_error( array( 'message' => sprintf( __( 'This file is larger than the %d MB limit.', 'uniom-connect' ), (int) ( $cap_file / MB_IN_BYTES ) ) ) );
-                }
-                if ( $size > $cap_file ) {
-                        wp_send_json_error( array( 'message' => sprintf( __( 'This file is larger than the %d MB limit.', 'uniom-connect' ), (int) ( $cap_file / MB_IN_BYTES ) ) ) );
-                }
-
-                $checked = wp_check_filetype( $name );
-                $mime    = ! empty( $checked['type'] ) ? $checked['type'] : 'application/octet-stream';
-
-                $api = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
-                if ( $credential_id && ! Uniom_Connect_Settings::has_account_key( $credential_id ) ) {
-                        wp_send_json_error( array( 'message' => __( 'This account has no API key. Enable it on the Accounts tab.', 'uniom-connect' ) ) );
-                }
-
-                $fields = array();
-                if ( '' !== $caption ) {
-                        $fields['caption'] = $caption;
-                }
-                if ( $reply_to > 0 ) {
-                        $fields['reply_to_message_id'] = $reply_to;
-                }
-                if ( $thread_id > 0 ) {
-                        $fields['message_thread_id'] = $thread_id;
-                }
-
-                $result = self::retry_native_chat_id(
-                        static function ( $id ) use ( $api, $method, $tmp, $name, $mime, $fields ) {
-                                return $api->send_media( $method, $id, $tmp, $name, $mime, $fields );
-                        },
-                        $chat_id
-                );
-                if ( is_wp_error( $result ) ) {
-                        wp_send_json_error( array( 'message' => $result->get_error_message() ) );
-                }
-
-                // Keep a local copy so the sent bubble renders immediately.
-                $dir        = Uniom_Connect_Inbox::media_cache_dir();
-                $local_name = sha1( $credential_id . '|' . $chat_id . '|' . microtime( true ) . '|' . wp_rand() ) . '.' . ( '' !== $ext ? $ext : 'bin' );
-                @move_uploaded_file( $tmp, $dir . $local_name ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
-
-                $media = Uniom_Connect_Inbox::extract_media( is_array( $result ) ? $result : array() );
-                if ( ! is_array( $media ) ) {
-                        $media = array(
-                                'kind'      => $kind,
-                                'mime_type' => $mime,
-                                'file_size' => $size,
-                                'file_name' => $name,
-                        );
-                }
-                $media['local'] = $local_name;
-
-                $text = $caption;
-                if ( '' === $text ) {
-                        /* translators: %s: media kind (photo, voice …) */
-                        $text = '[' . sprintf( __( '%s attachment', 'uniom-connect' ), $kind ) . ']';
-                }
-
-                $sent_chat = isset( $result['chat'] ) && is_array( $result['chat'] ) ? $result['chat'] : array();
-                Uniom_Connect_Inbox::record_outbound(
-                        isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $chat_id,
-                        $text,
-                        isset( $result['message_id'] ) ? (int) $result['message_id'] : 0,
-                        $sent_chat,
-                        $credential_id,
-                        isset( $result['message_thread_id'] ) ? (int) $result['message_thread_id'] : $thread_id,
-                        '',
-                        $media,
-                        $reply_to
-                );
-
-                wp_send_json_success( array( 'message' => __( 'Sent.', 'uniom-connect' ) ) );
+                wp_send_json_error( array( 'message' => __( 'The media module is not available.', 'uniom-connect' ) ) );
         }
 
         /**

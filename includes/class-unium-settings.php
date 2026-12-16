@@ -91,6 +91,8 @@ class Uniom_Connect_Settings {
 			'inbox_mode'          => 'poll',  // poll|webhook.
 			'inbox_self_updates'  => true,    // include messages sent from the account's other devices.
 			'inbox_show_account'  => true,    // show platform + account line under conversations.
+			'inbox_media_enabled' => true,    // inbox media module (attachments, voice, players).
+			'inbox_media_autodownload' => 'images', // images|all|none — gate used by the media module.
 			'quick_replies'       => '',      // one canned reply per line (see quick_replies()).
 			'webhook_secret'      => '',
 			'send_on_error'       => false,   // when true, critical errors notify admins.

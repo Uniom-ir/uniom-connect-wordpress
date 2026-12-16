@@ -29,6 +29,11 @@ final class Uniom_Connect {
                 Uniom_Connect_Admin::init();
                 Uniom_Connect_Wizard::init();
 
+                // Inbox media pipeline (read tickets + daily cache pruning).
+                if ( class_exists( 'Uniom_Connect_Media' ) ) {
+                        Uniom_Connect_Media::init();
+                }
+
                 // Storefront / event integrations.
                 Uniom_Connect_Woo::init();
                 Uniom_Connect_Content::init();

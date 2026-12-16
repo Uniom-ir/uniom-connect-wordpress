@@ -74,6 +74,11 @@ require_once UNIOM_CONNECT_DIR . 'includes/class-unium-accounts.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-templates.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-queue.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-inbox.php';
+// Inbox media pipeline (transport, cache, upload). Optional by file: the
+// wizard's AJAX handlers still exist and answer cleanly without it.
+if ( file_exists( UNIOM_CONNECT_DIR . 'includes/class-unium-media.php' ) ) {
+	require_once UNIOM_CONNECT_DIR . 'includes/class-unium-media.php';
+}
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-directory.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-upgrade.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-events.php';
