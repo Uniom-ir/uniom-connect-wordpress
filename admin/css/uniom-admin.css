@@ -62,6 +62,13 @@
         --uniom-danger-soft: #fef2f2;
         --uniom-on-bubble: #dbeafe;
         --uniom-blue-soft: rgba(34, 113, 177, .08);
+        /* Inbox media: overlay surfaces and file-type badges. */
+        --uniom-media-overlay: rgba(9, 13, 20, .94);
+        --uniom-media-on-dark: #f8fafc;
+        --uniom-media-on-dark-soft: #cbd5e1;
+        --uniom-media-stage: #000000;
+        --uniom-media-badge-img: #0e7490;
+        --uniom-media-badge-aud: #6d28d9;
 }
 
 /* ---------- Page shell ---------- */
