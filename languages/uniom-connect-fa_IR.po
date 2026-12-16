@@ -1949,8 +1949,6 @@ msgstr "فرمان‌ها"
 msgid "Up/down to choose, Enter to insert, Esc to close"
 msgstr "برای انتخاب بالا/پایین، برای درج Enter، برای بستن Esc"
 
-msgid "No command matches"
-msgstr "فرمانی مطابقت ندارد"
 
 msgid "Hello! How can I help you?"
 msgstr "سلام! چطور می‌توانم کمک کنم؟"
@@ -1987,3 +1985,6 @@ msgstr "Ctrl/⌘+Enter ارسال می‌کند، Enter خط جدید"
 
 msgid "Applies to the Inbox reply box. Persian and other IME compositions never send on Enter."
 msgstr "برای کادر پاسخ صندوق ورودی اعمال می‌شود. ترکیب‌های IME (مانند فارسی) هرگز با Enter ارسال نمی‌شوند."
+
+msgid "This message is too long (%1$d of %2$d characters). Shorten it and try again."
+msgstr "این پیام بیش از حد طولانی است (%1$d از %2$d نویسه). آن را کوتاه کنید و دوباره تلاش کنید."

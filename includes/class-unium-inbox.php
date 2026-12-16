@@ -76,6 +76,7 @@ class Uniom_Connect_Inbox {
  reply_mid BIGINT UNSIGNED NOT NULL DEFAULT 0,
  reactions LONGTEXT NULL,
  format LONGTEXT NULL,
+ format_text LONGTEXT NULL,
  created DATETIME NOT NULL,
  is_read TINYINT(1) NOT NULL DEFAULT 0,
  client_msg_id VARCHAR(64) NULL,
@@ -731,10 +732,14 @@ class Uniom_Connect_Inbox {
 	 * @param string $topic_title   Topic name when known.
 	 * @param array|null $media     Normalized media (see extract_media).
 	 * @param int        $reply_mid Remote message id this reply quotes.
-	 * @param array|null $format    Validated composer spans (plain text stays in $text).
+	 * @param array|null $format      Validated composer spans.
+	 * @param string|null $format_text Exact text the spans index into. Stored
+	 *                                 separately from $text (which stays tag-free
+	 *                                 for previews) and only ever rendered as
+	 *                                 text nodes through the span whitelist.
 	 * @return int Stored row id (0 when the insert failed).
 	 */
-	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0, $format = null ) {
+	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0, $format = null, $format_text = null ) {
 		global $wpdb;
 
 		$credential_id = (int) $credential_id;
@@ -825,6 +830,7 @@ class Uniom_Connect_Inbox {
 				'media'          => $media ? wp_json_encode( $media ) : null,
 				'reply_mid'      => (int) $reply_mid,
 				'format'         => is_array( $format ) && $format ? wp_json_encode( array_values( $format ) ) : null,
+				'format_text'    => ( is_string( $format_text ) && '' !== $format_text ) ? wp_check_invalid_utf8( $format_text ) : null,
 				'created'        => current_time( 'mysql' ),
 				'is_read'        => 1,
 			)
@@ -944,6 +950,7 @@ class Uniom_Connect_Inbox {
 			'reactions'       => $get( 'reactions', null ),
 			'media'           => $get( 'media', null ),
 			'format'          => self::decode_format( $get( 'format', null ) ),
+			'format_text'     => (string) $get( 'format_text', '' ),
 			'client_msg_id'   => (string) $get( 'client_msg_id' ),
 			'edit_count'      => (int) $get( 'edit_count', 0 ),
 			'error_text'      => (string) $get( 'error_text' ),
@@ -1660,6 +1667,18 @@ class Uniom_Connect_Inbox {
 		 */
 		$limit = (int) apply_filters( 'uniom_connect_inbox_text_limit', 4096 );
 		return $limit > 0 ? $limit : 4096;
+	}
+
+	/**
+	 * Length of a body in UTF-16 code units — the unit the messenger limits
+	 * (and the browser's string length) actually count. An emoji is two.
+	 *
+	 * @param string $text Body.
+	 * @return int
+	 */
+	public static function text_length( $text ) {
+		$u16 = mb_convert_encoding( (string) $text, 'UTF-16LE', 'UTF-8' );
+		return (int) ( strlen( $u16 ) / 2 );
 	}
 
 	/**

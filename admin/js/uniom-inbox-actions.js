@@ -2481,7 +2481,13 @@
         CTX.hooks.add('renderMessageText', function (payload) {
                 if (!payload || !payload.bubble) { return undefined; }
                 var row = payload.row || {};
-                renderBody(payload.bubble, payload.text, row.direction !== 'out', parseSpans(row.format));
+                var spans = parseSpans(row.format);
+                // Formatted bodies are stored tag-free in `text` (safe for
+                // previews); the exact source the offsets index lives apart.
+                var source = (spans.length && typeof row.format_text === 'string' && row.format_text !== '')
+                        ? row.format_text
+                        : payload.text;
+                renderBody(payload.bubble, source, row.direction !== 'out', spans);
                 return true;
         });
 

@@ -537,6 +537,7 @@ class Uniom_Connect_Admin {
                                         'cmpLinkTitle'    => __( 'Link address', 'uniom-connect' ),
                                         'cmpLinkApply'    => __( 'Apply link', 'uniom-connect' ),
                                         'cmpLinkInvalid'  => __( 'Enter a valid http(s), mailto or tel address.', 'uniom-connect' ),
+                                        'cmpLinkSelect'   => __( 'Select the text to turn into a link.', 'uniom-connect' ),
                                         'cmpEmoji'        => __( 'Emoji', 'uniom-connect' ),
                                         'cmpEmojiSearch'  => __( 'Search emoji…', 'uniom-connect' ),
                                         'cmpEmojiEmpty'   => __( 'No emoji found', 'uniom-connect' ),
@@ -558,7 +559,6 @@ class Uniom_Connect_Admin {
                                         'cmpChars'        => __( '%1$d of %2$d characters', 'uniom-connect' ),
                                         'cmpSlashTitle'   => __( 'Commands', 'uniom-connect' ),
                                         'cmpSlashHint'    => __( 'Up/down to choose, Enter to insert, Esc to close', 'uniom-connect' ),
-                                        'cmpSlashEmpty'   => __( 'No command matches', 'uniom-connect' ),
                                         'cmpCmdHi'        => __( 'Hello! How can I help you?', 'uniom-connect' ),
                                         'cmpCmdHiLabel'   => __( 'Greeting', 'uniom-connect' ),
                                         'cmpCmdThanks'    => __( 'Thank you!', 'uniom-connect' ),
@@ -567,9 +567,6 @@ class Uniom_Connect_Admin {
                                         'cmpCmdByeLabel'  => __( 'Farewell', 'uniom-connect' ),
                                         'cmpCmdAddr'      => __( 'Please send us your full address.', 'uniom-connect' ),
                                         'cmpCmdAddrLabel' => __( 'Ask for the address', 'uniom-connect' ),
-                                        'cmpSendKey'      => __( 'Send key', 'uniom-connect' ),
-                                        'cmpSendEnter'    => __( 'Enter sends, Shift+Enter adds a line', 'uniom-connect' ),
-                                        'cmpSendCtrl'     => __( 'Ctrl/⌘+Enter sends, Enter adds a line', 'uniom-connect' ),
                                 ),
                         )
                 );

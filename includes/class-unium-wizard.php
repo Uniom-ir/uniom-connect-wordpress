@@ -1024,12 +1024,15 @@ class Uniom_Connect_Wizard {
 
                 // A platform limit hit at send time reads as our own sentence,
                 // not as a raw bridge error after the request was already made.
+                // Counted in UTF-16 units, the unit the messenger and the
+                // browser's own counter use (an emoji is two).
                 $limit = Uniom_Connect_Inbox::text_limit();
-                if ( mb_strlen( $text ) > $limit ) {
+                $text_length = Uniom_Connect_Inbox::text_length( $text );
+                if ( $text_length > $limit ) {
                         wp_send_json_error(
                                 array(
                                         /* translators: 1: message length, 2: limit */
-                                        'message' => sprintf( __( 'This message is too long (%1$d of %2$d characters). Shorten it and try again.', 'uniom-connect' ), mb_strlen( $text ), $limit ),
+                                        'message' => sprintf( __( 'This message is too long (%1$d of %2$d characters). Shorten it and try again.', 'uniom-connect' ), $text_length, $limit ),
                                 )
                         );
                 }
@@ -1078,25 +1081,34 @@ class Uniom_Connect_Wizard {
                 // text run escaped. Spans are dropped when the platform does not
                 // report HTML support, so the message degrades to plain text
                 // instead of showing tags.
-                $send_text = $text;
-                $spans     = array();
-                $plain     = Uniom_Connect_Inbox::plain_body( $raw_text );
+                $send_text   = $text;
+                $stored_text = $text;
+                $format_text = null;
+                $spans       = array();
+                $plain       = Uniom_Connect_Inbox::plain_body( $raw_text );
                 if ( '' !== $format_raw && $plain === $raw_text && Uniom_Connect_Inbox::format_supported( $credential_id ) ) {
                         $spans = Uniom_Connect_Inbox::normalise_format( $format_raw, $plain );
                         if ( $spans ) {
-                                $send_text = Uniom_Connect_Inbox::format_html( $plain, $spans );
-                                $text      = $plain;
-                                // The plain body is what gets stored and what
-                                // the limit is about; the sanitised check above
-                                // measured a tag-stripped variant.
-                                if ( mb_strlen( $text ) > $limit ) {
+                                // The spans index the text as typed, so the limit
+                                // is checked on that same body (UTF-16 units).
+                                $length = Uniom_Connect_Inbox::text_length( $plain );
+                                if ( $length > $limit ) {
                                         wp_send_json_error(
                                                 array(
                                                         /* translators: 1: message length, 2: limit */
-                                                        'message' => sprintf( __( 'This message is too long (%1$d of %2$d characters). Shorten it and try again.', 'uniom-connect' ), mb_strlen( $text ), $limit ),
+                                                        'message' => sprintf( __( 'This message is too long (%1$d of %2$d characters). Shorten it and try again.', 'uniom-connect' ), $length, $limit ),
                                                 )
                                         );
                                 }
+                                $send_text = Uniom_Connect_Inbox::format_html( $plain, $spans );
+                                // Invariant: the stored `text` is always tag-free,
+                                // so a preview, a notification or a log can never
+                                // inherit markup the admin typed. The spans keep
+                                // indexing the exact source, stored apart in
+                                // `format_text` and only ever rendered as text
+                                // nodes through the whitelist span renderer.
+                                $stored_text = sanitize_textarea_field( $plain );
+                                $format_text = $plain;
                         }
                 }
 
@@ -1131,7 +1143,7 @@ class Uniom_Connect_Wizard {
                 $sent_chat = isset( $result['chat'] ) && is_array( $result['chat'] ) ? $result['chat'] : array();
                 $row_id    = Uniom_Connect_Inbox::record_outbound(
                         isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $chat_id,
-                        $text,
+                        $stored_text,
                         isset( $result['message_id'] ) ? (int) $result['message_id'] : 0,
                         $sent_chat,
                         $credential_id,
@@ -1139,7 +1151,8 @@ class Uniom_Connect_Wizard {
                         '',
                         null,
                         $reply_to,
-                        $spans
+                        $spans,
+                        $format_text
                 );
                 if ( $row_id > 0 && '' !== $client_msg_id ) {
                         Uniom_Connect_Inbox::stamp_client_msg_id( $row_id, $client_msg_id );
@@ -1425,6 +1438,7 @@ class Uniom_Connect_Wizard {
                                 // The editor is plain text: the old offsets no
                                 // longer describe this body, so drop them.
                                 'format' => null,
+                                'format_text' => null,
                         ),
                         array(
                                 'credential_id' => $credential_id,

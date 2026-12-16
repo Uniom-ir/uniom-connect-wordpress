@@ -394,7 +394,15 @@
                 var sel = selectionOf();
 
                 if (type === 'clear') {
-                        clearSpans(sel.s, sel.e);
+                        if (sel.e > sel.s) {
+                                clearSpans(sel.s, sel.e);
+                        } else {
+                                // A collapsed caret clears only the runs that
+                                // cover it — never the whole message.
+                                state.spans = mergeSpans(state.spans.filter(function (sp) {
+                                        return !(sp.s <= sel.s && sp.e > sel.s);
+                                }));
+                        }
                         state.armed = {};
                         afterFormatChange(sel);
                         return;
@@ -611,7 +619,12 @@
                         refreshChatPreview(state.sig);
                         return;
                 }
-                if (text.length > DRAFT_CAP) { return; }
+                if (text.length > DRAFT_CAP) {
+                        // Do not leave an older draft behind for the next load.
+                        forgetDraftKey(key);
+                        refreshChatPreview(state.sig);
+                        return;
+                }
                 writeJson(key, { t: text, f: state.spans, at: Date.now() });
                 rememberDraftKey(key);
                 refreshChatPreview(state.sig);
@@ -1197,7 +1210,7 @@
                                 }
                                 return;
                         }
-                        if (e.key === 'Tab' || e.key === 'Enter') {
+                        if ((e.key === 'Tab' || e.key === 'Enter') && !e.shiftKey) {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 insertSlash();
@@ -1347,16 +1360,6 @@
                         });
                 });
         });
-
-        if (typeof CTX.registerComposerButton === 'function') {
-                CTX.registerComposerButton({
-                        id: 'emoji',
-                        label: T('cmpEmoji', 'Emoji'),
-                        icon: 'smile',
-                        order: 10,
-                        onClick: function () { openEmoji(); }
-                });
-        }
 
         $(function () {
                 if (!$('#uniom-inbox-msgs, #uniom-threads').length) { return; }
