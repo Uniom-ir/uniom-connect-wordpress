@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T21:12:21+00:00\n"
+"POT-Creation-Date: 2026-12-16T21:33:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uniom-connect\n"
@@ -1559,9 +1559,9 @@ msgid "Save settings"
 msgstr ""
 
 #: includes/class-unium-admin.php:1265
-#: includes/class-unium-media.php:314
-#: includes/class-unium-media.php:1414
-#: includes/class-unium-media.php:1429
+#: includes/class-unium-media.php:346
+#: includes/class-unium-media.php:1509
+#: includes/class-unium-media.php:1524
 #: includes/class-unium-wizard.php:62
 msgid "Permission denied."
 msgstr ""
@@ -1683,42 +1683,54 @@ msgstr ""
 
 #. translators: %s: message content kind (photo, voice, …)
 #: includes/class-unium-inbox.php:425
-#: includes/class-unium-media.php:1563
+#: includes/class-unium-media.php:1658
 #, php-format
 msgid "%s attachment"
 msgstr ""
 
-#: includes/class-unium-media.php:85
+#: includes/class-unium-media.php:103
 msgid "Uniom Connect: the media cache is reachable over HTTP."
 msgstr ""
 
-#: includes/class-unium-media.php:86
-msgid "Your web server is serving uploads/uniom-connect-media directly, so .htaccess is not being applied (nginx and LiteSpeed ignore it without AllowOverride). Add this to the server block:"
+#: includes/class-unium-media.php:104
+msgid "Uniom Connect: make sure the web server refuses direct access to the media cache."
 msgstr ""
 
-#: includes/class-unium-media.php:321
+#: includes/class-unium-media.php:106
+msgid "This site answered a request for a file inside uploads/uniom-connect-media, so .htaccess is not being applied. Add this to the server block:"
+msgstr ""
+
+#: includes/class-unium-media.php:107
+msgid "Cached files live under uploads/uniom-connect-media and are meant to be read only through WordPress. Apache is covered by the .htaccess file in that directory; on nginx and LiteSpeed (which ignore .htaccess without AllowOverride) add this to the server block:"
+msgstr ""
+
+#: includes/class-unium-media.php:114
+msgid "Hide this notice"
+msgstr ""
+
+#: includes/class-unium-media.php:353
 msgid "Nothing to sign."
 msgstr ""
 
-#: includes/class-unium-media.php:692
+#: includes/class-unium-media.php:786
 msgid "The file could not be stored on the server."
 msgstr ""
 
-#: includes/class-unium-media.php:1343
+#: includes/class-unium-media.php:1438
 msgid "This file type is not supported."
 msgstr ""
 
-#: includes/class-unium-media.php:1347
+#: includes/class-unium-media.php:1442
 msgid "This file does not match its type."
 msgstr ""
 
 #. translators: %s: server upload limit, e.g. "8 MB"
-#: includes/class-unium-media.php:1420
+#: includes/class-unium-media.php:1515
 #, php-format
 msgid "This file is larger than the server allows (%s). Raise post_max_size and upload_max_filesize, or send a smaller file."
 msgstr ""
 
-#: includes/class-unium-media.php:1445
+#: includes/class-unium-media.php:1540
 #: includes/class-unium-wizard.php:917
 #: includes/class-unium-wizard.php:1156
 #: includes/class-unium-wizard.php:1245
@@ -1726,48 +1738,48 @@ msgstr ""
 msgid "No chat selected."
 msgstr ""
 
-#: includes/class-unium-media.php:1448
-#: includes/class-unium-media.php:1459
-#: includes/class-unium-media.php:1692
+#: includes/class-unium-media.php:1543
+#: includes/class-unium-media.php:1554
+#: includes/class-unium-media.php:1787
 msgid "Choose a file first."
 msgstr ""
 
 #. translators: %d: size limit in MB
-#: includes/class-unium-media.php:1495
+#: includes/class-unium-media.php:1590
 #, php-format
 msgid "This file is larger than the %d MB limit."
 msgstr ""
 
-#: includes/class-unium-media.php:1503
+#: includes/class-unium-media.php:1598
 #: includes/class-unium-wizard.php:1046
 msgid "This account has no API key. Enable it on the Accounts tab."
 msgstr ""
 
-#: includes/class-unium-media.php:1591
+#: includes/class-unium-media.php:1686
 #: includes/class-unium-wizard.php:1036
 #: includes/class-unium-wizard.php:1116
 msgid "Sent."
 msgstr ""
 
 #. translators: %s: server upload limit
-#: includes/class-unium-media.php:1680
+#: includes/class-unium-media.php:1775
 #, php-format
 msgid "This file is larger than the server allows (%s)."
 msgstr ""
 
-#: includes/class-unium-media.php:1684
+#: includes/class-unium-media.php:1779
 msgid "The upload was interrupted. Please try again."
 msgstr ""
 
-#: includes/class-unium-media.php:1686
+#: includes/class-unium-media.php:1781
 msgid "The server has no temporary folder to receive uploads."
 msgstr ""
 
-#: includes/class-unium-media.php:1688
+#: includes/class-unium-media.php:1783
 msgid "The server could not write the uploaded file to disk."
 msgstr ""
 
-#: includes/class-unium-media.php:1690
+#: includes/class-unium-media.php:1785
 msgid "A server extension stopped the upload."
 msgstr ""
 

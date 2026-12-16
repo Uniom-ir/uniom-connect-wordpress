@@ -1650,22 +1650,59 @@ class Uniom_Connect_Inbox {
 	}
 
 	/**
+	 * Extension → MIME map for inbox media.
+	 *
+	 * Single source of truth: the cache extension allowlist, the upload
+	 * validator (`Uniom_Connect_Media::validate_upload()`) and the composer's
+	 * `accept` list are all derived from this table, so a type cannot be
+	 * advertised in one place and refused in another.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function media_mime_map() {
+		return array(
+			'jpg'  => 'image/jpeg',
+			'jpeg' => 'image/jpeg',
+			'png'  => 'image/png',
+			'gif'  => 'image/gif',
+			'webp' => 'image/webp',
+			'bmp'  => 'image/bmp',
+			'mp4'  => 'video/mp4',
+			'm4v'  => 'video/mp4',
+			'mov'  => 'video/quicktime',
+			'webm' => 'video/webm',
+			'ogg'  => 'audio/ogg',
+			'opus' => 'audio/ogg',
+			'mp3'  => 'audio/mpeg',
+			'm4a'  => 'audio/mp4',
+			'aac'  => 'audio/aac',
+			'wav'  => 'audio/wav',
+			'flac' => 'audio/flac',
+			'pdf'  => 'application/pdf',
+			'zip'  => 'application/zip',
+			'tgs'  => 'application/x-tgsticker',
+			'txt'  => 'text/plain',
+			'csv'  => 'text/csv',
+			'rtf'  => 'application/rtf',
+			'doc'  => 'application/msword',
+			'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+			'xls'  => 'application/vnd.ms-excel',
+			'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+			'ppt'  => 'application/vnd.ms-powerpoint',
+			'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+		);
+	}
+
+	/**
 	 * Extensions the media cache may store. Anything else is stored as
 	 * .bin, so a cached file can never be executed or rendered as markup.
 	 *
 	 * @return string[]
 	 */
 	public static function media_ext_allowlist() {
-		return array(
-			'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp',
-			'mp4', 'mov', 'm4v', 'webm',
-			'ogg', 'opus', 'mp3', 'm4a', 'aac', 'wav', 'flac',
-			'pdf', 'zip', 'tgs', 'bin',
-			// Office/text attachments keep their real extension: storing them
-			// as .bin made every re-download arrive as "uniom-media.bin".
-			'txt', 'csv', 'rtf',
-			'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
-		);
+		$ext = array_keys( self::media_mime_map() );
+		$ext[] = 'bin';
+		return $ext;
 	}
 
 	/**

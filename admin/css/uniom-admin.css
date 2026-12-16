@@ -1683,56 +1683,6 @@ textarea.uniom-reply-input {
 .uniom-doc-name { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .uniom-doc-size { font-size: 10.5px; opacity: .7; }
 
-/* Voice / audio player. */
-.uniom-voice {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-width: 210px;
-        padding: 2px 0;
-}
-.uniom-voice audio { display: none; }
-.uniom-voice-btn {
-        display: grid;
-        place-items: center;
-        flex: 0 0 32px;
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        border: 0;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, .24);
-        color: inherit;
-        cursor: pointer;
-}
-.uniom-msg-in .uniom-voice-btn { background: #dfe4ea; }
-.uniom-voice-btn svg { width: 15px; height: 15px; fill: currentColor; }
-.uniom-voice-btn.is-playing svg { opacity: .55; }
-.uniom-voice-mid { display: flex; flex-direction: column; gap: 3px; flex: 1 1 auto; min-width: 0; }
-.uniom-voice-bar {
-        display: block;
-        height: 4px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .35);
-        overflow: hidden;
-}
-.uniom-msg-in .uniom-voice-bar { background: #d3d9e0; }
-.uniom-voice-bar i { display: block; width: 0; height: 100%; border-radius: 999px; background: currentColor; }
-.uniom-voice-time { font-size: 10.5px; opacity: .8; direction: ltr; text-align: start; }
-.uniom-voice-speed {
-        flex: 0 0 auto;
-        padding: 1px 6px;
-        border: 1px solid currentColor;
-        border-radius: 999px;
-        background: transparent;
-        color: inherit;
-        font-family: inherit;
-        font-size: 10px;
-        line-height: 1.4;
-        opacity: .75;
-        cursor: pointer;
-}
-
 /* Reply quote inside a bubble. */
 .uniom-msg-quote {
         display: block;

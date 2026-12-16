@@ -1840,3 +1840,15 @@ msgstr "یونیوم کانکت: پوشهٔ موقت رسانه از طریق HT
 
 msgid "Your web server is serving uploads/uniom-connect-media directly, so .htaccess is not being applied (nginx and LiteSpeed ignore it without AllowOverride). Add this to the server block:"
 msgstr "وب‌سرور شما پوشهٔ uploads/uniom-connect-media را مستقیم سرو می‌کند، بنابراین .htaccess اعمال نمی‌شود (nginx و LiteSpeed بدون AllowOverride آن را نادیده می‌گیرند). این خط را به بلوک سرور اضافه کنید:"
+
+msgid "Uniom Connect: make sure the web server refuses direct access to the media cache."
+msgstr "یونیوم کانکت: مطمئن شوید وب‌سرور دسترسی مستقیم به پوشهٔ موقت رسانه را رد می‌کند."
+
+msgid "This site answered a request for a file inside uploads/uniom-connect-media, so .htaccess is not being applied. Add this to the server block:"
+msgstr "این سایت به درخواست یک پرونده در uploads/uniom-connect-media پاسخ داد، یعنی .htaccess اعمال نمی‌شود. این خط را به بلوک سرور اضافه کنید:"
+
+msgid "Cached files live under uploads/uniom-connect-media and are meant to be read only through WordPress. Apache is covered by the .htaccess file in that directory; on nginx and LiteSpeed (which ignore .htaccess without AllowOverride) add this to the server block:"
+msgstr "پرونده‌های موقت در uploads/uniom-connect-media قرار دارند و باید فقط از طریق وردپرس خوانده شوند. در آپاچی، فایل .htaccess همان پوشه این کار را می‌کند؛ در nginx و LiteSpeed (که بدون AllowOverride فایل .htaccess را نادیده می‌گیرند) این خط را به بلوک سرور اضافه کنید:"
+
+msgid "Hide this notice"
+msgstr "پنهان کردن این یادداشت"

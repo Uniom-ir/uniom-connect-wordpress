@@ -1190,14 +1190,21 @@
 
                 wrap.appendChild(target);
 
-                // Thumbnail first: 360 px from the server instead of a 3 MB original.
-                var thumbEntry = entryOf(media, 't');
-                mediaSrc(thumbEntry).then(function (url) {
-                        img.src = url;
-                }, function () {
-                        // No thumbnail (or no ticket): fall back to the file itself.
-                        return mediaSrc(entryOf(media, '')).then(function (url) { img.src = url; });
-                }).then(function () {
+                // Thumbnail first: 360 px from the server instead of a 3 MB original. Types
+// the server cannot thumbnail (animated GIF, BMP) are fetched as they are.
+                var mime = mimeOf(media);
+                var thumbable = !(mime === 'image/gif' || mime === 'image/bmp' || mime === 'image/svg+xml');
+                var ready = thumbable
+                        ? mediaSrc(entryOf(media, 't')).then(function (url) {
+                                img.src = url;
+                        }, function () {
+                                // No thumbnail (or no ticket): fall back to the file.
+                                return mediaSrc(entryOf(media, '')).then(function (url) { img.src = url; });
+                        })
+                        : mediaSrc(entryOf(media, '')).then(function (url) { img.src = url; });
+
+                ready.then(function () {
+                        if (img.complete && img.naturalWidth) { removeNode(skeleton); }
                         img.addEventListener('load', function () { removeNode(skeleton); });
                 }).catch(function () {
                         markUnavailable(target, skeleton);

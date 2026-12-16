@@ -59,9 +59,16 @@ class Uniom_Connect_Media {
 	 * The cache lives under uploads, so the web server — not WordPress — is
 	 * what has to refuse direct requests. Apache is covered by the .htaccess
 	 * guard the inbox writes. nginx and LiteSpeed ignore .htaccess unless the
-	 * host configures AllowOverride, so the requirement is surfaced here:
+	 * host configures AllowOverride, so the requirement is printed on the
+	 * plugin page whenever the cache holds files:
 	 *
 	 *     location ~* /uniom-connect-media/ { deny all; }
+	 *
+	 * No loopback request is made here: a page load must never wait on the
+	 * network, and on nginx, LiteSpeed, basic-auth or a single-worker PHP-FPM
+	 * a loopback cannot be answered at all, which used to hide the warning on
+	 * exactly the hosts that need it. The optional background probe runs from
+	 * the daily maintenance cron and only ever *adds* certainty.
 	 *
 	 * Files are named with a keyed hash (see cache_key()) so a leaked name
 	 * cannot be derived from a file id, and every read still goes through the
@@ -77,51 +84,74 @@ class Uniom_Connect_Media {
 		if ( 'uniom-connect' !== $page ) {
 			return;
 		}
-		if ( ! self::cache_is_web_exposed() ) {
+
+		// Dismissal is a POST: no nonce ever rides in a URL.
+		if ( isset( $_POST['unium_media_notice'] ) && 'off' === $_POST['unium_media_notice'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			check_admin_referer( 'unium_media_notice' );
+			update_user_meta( get_current_user_id(), 'unium_media_notice_off', 1 );
 			return;
 		}
+		if ( get_user_meta( get_current_user_id(), 'unium_media_notice_off', true ) ) {
+			return;
+		}
+		if ( ! self::cache_has_files() ) {
+			return;
+		}
+
+		$confirmed = 'yes' === get_transient( 'unium_media_web_exposed' );
+		$headline  = $confirmed
+			? __( 'Uniom Connect: the media cache is reachable over HTTP.', 'uniom-connect' )
+			: __( 'Uniom Connect: make sure the web server refuses direct access to the media cache.', 'uniom-connect' );
+		$explain = $confirmed
+			? __( 'This site answered a request for a file inside uploads/uniom-connect-media, so .htaccess is not being applied. Add this to the server block:', 'uniom-connect' )
+			: __( 'Cached files live under uploads/uniom-connect-media and are meant to be read only through WordPress. Apache is covered by the .htaccess file in that directory; on nginx and LiteSpeed (which ignore .htaccess without AllowOverride) add this to the server block:', 'uniom-connect' );
+
 		printf(
-			'<div class="notice notice-warning"><p><strong>%s</strong> %s</p><p><code>location ~* /uniom-connect-media/ { deny all; }</code></p></div>',
-			esc_html__( 'Uniom Connect: the media cache is reachable over HTTP.', 'uniom-connect' ),
-			esc_html__( 'Your web server is serving uploads/uniom-connect-media directly, so .htaccess is not being applied (nginx and LiteSpeed ignore it without AllowOverride). Add this to the server block:', 'uniom-connect' )
+			'<div class="notice notice-warning"><p><strong>%s</strong> %s</p><p><code>location ~* /uniom-connect-media/ { deny all; }</code></p><form method="post" style="margin:0 0 10px">%s<input type="hidden" name="unium_media_notice" value="off"><button type="submit" class="button button-small">%s</button></form></div>',
+			esc_html( $headline ),
+			esc_html( $explain ),
+			wp_nonce_field( 'unium_media_notice', '_wpnonce', true, false ),
+			esc_html__( 'Hide this notice', 'uniom-connect' )
 		);
 	}
 
 	/**
-	 * Probe whether the cache directory answers over HTTP.
+	 * Does the cache hold at least one media file?
 	 *
-	 * Writes a throwaway file, asks the site for it, deletes it. A failed
-	 * request (no loopback) is reported as "not exposed" rather than nagging
-	 * about something we cannot see.
+	 * @return bool
+	 */
+	public static function cache_has_files() {
+		foreach ( (array) glob( self::cache_dir() . '*' ) as $candidate ) {
+			if ( is_file( $candidate ) && ! in_array( basename( $candidate ), array( 'index.php', '.htaccess' ), true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Probe whether the cache directory answers over HTTP. Cron only.
+	 *
+	 * Writes one deterministically named file, asks the site for it, deletes it
+	 * in the same request. A failed request (no loopback, basic auth, a
+	 * single-worker FPM pool) is reported as "unknown", not "safe": the admin
+	 * notice does not depend on this answer.
 	 *
 	 * @return bool
 	 */
 	public static function cache_is_web_exposed() {
-		$cached = get_transient( 'unium_media_web_exposed' );
-		if ( false !== $cached ) {
-			return 'yes' === $cached;
-		}
-
-		$dir = self::cache_dir();
-		$files = (array) glob( $dir . '*' );
-		$has_file = false;
-		foreach ( $files as $candidate ) {
-			if ( is_file( $candidate ) && ! in_array( basename( $candidate ), array( 'index.php', '.htaccess' ), true ) ) {
-				$has_file = true;
-				break;
-			}
-		}
-		if ( ! $has_file ) {
+		if ( ! self::cache_has_files() ) {
 			set_transient( 'unium_media_web_exposed', 'no', DAY_IN_SECONDS );
 			return false;
 		}
 
-		$token = 'health-' . wp_generate_password( 20, false, false ) . '.txt';
+		$dir   = self::cache_dir();
+		$token = 'health-probe.txt';
 		$probe = $dir . $token;
 		$body  = 'uniom-connect-media-probe';
 		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
 		if ( ! @file_put_contents( $probe, $body ) ) {
-			set_transient( 'unium_media_web_exposed', 'no', DAY_IN_SECONDS );
+			set_transient( 'unium_media_web_exposed', 'unknown', DAY_IN_SECONDS );
 			return false;
 		}
 		$uploads = wp_upload_dir( null, false );
@@ -130,13 +160,13 @@ class Uniom_Connect_Media {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
 		@unlink( $probe );
 
-		$exposed = false;
+		$state = 'unknown';
 		if ( ! is_wp_error( $res ) ) {
-			$code = (int) wp_remote_retrieve_response_code( $res );
-			$exposed = 200 === $code && $body === trim( (string) wp_remote_retrieve_body( $res ) );
+			$code    = (int) wp_remote_retrieve_response_code( $res );
+			$state   = ( 200 === $code && $body === trim( (string) wp_remote_retrieve_body( $res ) ) ) ? 'yes' : 'no';
 		}
-		set_transient( 'unium_media_web_exposed', $exposed ? 'yes' : 'no', DAY_IN_SECONDS );
-		return $exposed;
+		set_transient( 'unium_media_web_exposed', $state, DAY_IN_SECONDS );
+		return 'yes' === $state;
 	}
 
 	/**
@@ -179,7 +209,9 @@ class Uniom_Connect_Media {
 			'album'        => self::albums_supported(),
 			// Task 5 owns the settings UI; the gate and its defaults live here.
 			'autodownload' => (string) Uniom_Connect_Settings::get( 'inbox_media_autodownload', 'images' ),
-			'accept'       => '.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.m4v,.webm,.ogg,.opus,.mp3,.m4a,.aac,.wav,.flac,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf',
+			// Same table the server validates against: the picker cannot offer
+			// a type the uploader would refuse.
+			'accept'       => '.' . implode( ',.', array_keys( self::mime_map() ) ),
 			'endpoint'     => admin_url( 'admin-ajax.php' ),
 		);
 	}
@@ -543,13 +575,49 @@ class Uniom_Connect_Media {
 	/**
 	 * The cached file for one remote file id, if present.
 	 *
+	 * MIGRATION SHIM (remove one release after 2.4.1): files cached before the
+	 * keyed naming are named sha1( file_id ). When the keyed name is missing we
+	 * adopt such a file in place — rename it to the keyed name and repoint any
+	 * stored `local` reference — instead of downloading it again (which the
+	 * bridge often no longer serves) and leaving a publicly named leftover on
+	 * disk.
+	 *
 	 * @param string $file_id Remote file id.
 	 * @return string Absolute path, or ''.
 	 */
 	public static function cached_path( $file_id ) {
 		$key = self::cache_key( $file_id );
 		$dir = self::cache_dir();
-		foreach ( (array) glob( $dir . $key . '.*' ) as $candidate ) {
+
+		$hit = self::cache_file( $dir . $key );
+		if ( '' !== $hit ) {
+			return $hit;
+		}
+
+		$legacy = self::cache_file( $dir . sha1( (string) $file_id ) );
+		if ( '' === $legacy ) {
+			return '';
+		}
+		$ext  = strtolower( (string) pathinfo( $legacy, PATHINFO_EXTENSION ) );
+		$dest = $dir . $key . '.' . $ext;
+		// phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		if ( ! @rename( $legacy, $dest ) || ! is_readable( $dest ) ) {
+			// Could not rename (permissions): serve it where it is, it is still
+			// inside our own cache directory and passes the name guard.
+			return $legacy;
+		}
+		self::adopt_local_name( basename( $legacy ), basename( $dest ) );
+		return $dest;
+	}
+
+	/**
+	 * Absolute path of the first readable file matching one cache stem.
+	 *
+	 * @param string $stem Absolute path without extension.
+	 * @return string
+	 */
+	private static function cache_file( $stem ) {
+		foreach ( (array) glob( $stem . '.*' ) as $candidate ) {
 			$base = basename( $candidate );
 			if ( '.part' === substr( $base, -5 ) ) {
 				continue;
@@ -559,6 +627,31 @@ class Uniom_Connect_Media {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Point stored `local` references at a renamed cache file.
+	 *
+	 * @param string $old Previous file name.
+	 * @param string $new New file name.
+	 */
+	private static function adopt_local_name( $old, $new ) {
+		global $wpdb;
+		if ( '' === (string) $old || '' === (string) $new || $old === $new ) {
+			return;
+		}
+		$needle = '%' . $wpdb->esc_like( '"local":"' . $old . '"' ) . '%';
+		$from   = '"local":"' . $old . '"';
+		$to     = '"local":"' . $new . '"';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query(
+			$wpdb->prepare(
+				'UPDATE ' . Uniom_Connect_Inbox::table() . ' SET media = REPLACE( media, %s, %s ) WHERE media LIKE %s', // phpcs:ignore WordPress.DB.PreparedSQL
+				$from,
+				$to,
+				$needle
+			)
+		);
 	}
 
 	/**
@@ -592,6 +685,7 @@ class Uniom_Connect_Media {
 			'image/png'               => 'png',
 			'image/gif'               => 'gif',
 			'image/webp'              => 'webp',
+			'image/bmp'               => 'bmp',
 			'video/mp4'               => 'mp4',
 			'video/webm'              => 'webm',
 			'video/quicktime'         => 'mov',
@@ -710,8 +804,10 @@ class Uniom_Connect_Media {
 		}
 
 		$mime = self::sniff( $path, '' );
-		if ( 'image/gif' === $mime || 0 !== strpos( (string) $mime, 'image/' ) ) {
-			// GIFs keep their animation: the browser shows the frame itself.
+		if ( 'image/gif' === $mime || 'image/bmp' === $mime || 0 !== strpos( (string) $mime, 'image/' ) ) {
+			// GIFs keep their animation and BMP has no editor support here: the
+			// browser shows the file itself, and the client asks for it directly
+			// instead of provoking a 404 on the thumbnail route.
 			return '';
 		}
 
@@ -792,8 +888,13 @@ class Uniom_Connect_Media {
 	/**
 	 * Save a client-supplied poster frame for a cached video.
 	 *
+	 * The browser may hand over whatever canvas.toBlob() produced (PNG by
+	 * default), so the bytes decide the name used for the check — naming it
+	 * "poster.jpg" up front used to reject every poster that was not JPEG.
+	 * The stored file is always our own JPEG re-encode.
+	 *
 	 * @param string $video_name Cached video file name.
-	 * @param string $tmp        Uploaded JPEG temp path.
+	 * @param string $tmp        Uploaded image temp path.
 	 * @return bool
 	 */
 	public static function store_poster( $video_name, $tmp ) {
@@ -811,12 +912,27 @@ class Uniom_Connect_Media {
 		// The poster must decode as a real image. It is never stored as the
 		// bytes the client sent: it is re-encoded to JPEG here, so whatever
 		// arrives the browser later gets is a file this code produced.
-		$checked = wp_check_filetype_and_ext( $tmp, 'poster.jpg', array( 'jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp' ) );
-		if ( empty( $checked['type'] ) || 0 !== strpos( (string) $checked['type'], 'image/' ) ) {
-			return false;
-		}
 		$dims = @getimagesize( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
 		if ( ! is_array( $dims ) || empty( $dims[0] ) || empty( $dims[1] ) ) {
+			return false;
+		}
+		$probe_ext = (string) image_type_to_extension( (int) $dims[2], false );
+		$probe_ext = (string) preg_replace( '/[^a-z0-9]/', '', strtolower( $probe_ext ) );
+		if ( '' === $probe_ext ) {
+			return false;
+		}
+		$checked = wp_check_filetype_and_ext(
+			$tmp,
+			'poster.' . $probe_ext,
+			array(
+				'jpg|jpeg|jpe' => 'image/jpeg',
+				'png'          => 'image/png',
+				'webp'         => 'image/webp',
+				'gif'          => 'image/gif',
+				'bmp'          => 'image/bmp',
+			)
+		);
+		if ( empty( $checked['type'] ) || 0 !== strpos( (string) $checked['type'], 'image/' ) ) {
 			return false;
 		}
 		if ( ( (int) $dims[0] * (int) $dims[1] ) > 40 * 1000 * 1000 ) {
@@ -847,10 +963,12 @@ class Uniom_Connect_Media {
 	}
 
 	/**
-	 * Daily hook: prune with the age and size budget enforced.
+	 * Daily hook: prune with the age and size budget enforced, then probe (in
+	 * the background, where a loopback is allowed to fail).
 	 */
 	public static function prune_daily() {
 		self::prune( true );
+		self::cache_is_web_exposed();
 	}
 
 	/**
@@ -989,8 +1107,12 @@ class Uniom_Connect_Media {
 		}
 
 		nocache_headers(); // Removes WP's no-cache family first.
-		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() + DAY_IN_SECONDS ) . ' GMT' );
-		header( 'Cache-Control: private, max-age=86400' );
+		// A browser copy must never outlive the ticket that authorised it: the
+		// cache lifetime is the ticket lifetime, one minute short.
+		$ttl     = (int) apply_filters( 'uniom_connect_media_ticket_ttl', 12 * HOUR_IN_SECONDS );
+		$max_age = max( 60, min( $ttl, DAY_IN_SECONDS ) - 60 );
+		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', time() + $max_age ) . ' GMT' );
+		header( 'Cache-Control: private, max-age=' . (int) $max_age );
 		header( 'Accept-Ranges: bytes' );
 		header( 'ETag: ' . $etag );
 		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $mtime ) . ' GMT' );
@@ -1186,41 +1308,16 @@ class Uniom_Connect_Media {
 	/**
 	 * Extension → MIME map for everything the composer accepts.
 	 *
+	 * Derived from the inbox table so the cache allowlist, the validator and
+	 * the browser's accept list cannot drift apart.
+	 *
 	 * @return array
 	 */
 	public static function mime_map() {
-		return array(
-			'jpg'  => 'image/jpeg',
-			'jpeg' => 'image/jpeg',
-			'png'  => 'image/png',
-			'gif'  => 'image/gif',
-			'webp' => 'image/webp',
-			'mp4'  => 'video/mp4',
-			'm4v'  => 'video/mp4',
-			'mov'  => 'video/quicktime',
-			'webm' => 'video/webm',
-			'ogg'  => 'audio/ogg',
-			'opus' => 'audio/ogg',
-			'mp3'  => 'audio/mpeg',
-			'm4a'  => 'audio/mp4',
-			'aac'  => 'audio/aac',
-			'wav'  => 'audio/wav',
-			'flac' => 'audio/flac',
-			'pdf'  => 'application/pdf',
-			'zip'  => 'application/zip',
-			'txt'  => 'text/plain',
-			'csv'  => 'text/csv',
-			'doc'  => 'application/msword',
-			'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-			'xls'  => 'application/vnd.ms-excel',
-			'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-			'ppt'  => 'application/vnd.ms-powerpoint',
-			'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-			'rtf'  => 'application/rtf',
-			'tgs'  => 'application/x-tgsticker',
-		);
+		return Uniom_Connect_Inbox::media_mime_map();
 	}
 
+	/**
 	/**
 	 * Raw finfo MIME of a file ('' when the extension is unavailable).
 	 *
