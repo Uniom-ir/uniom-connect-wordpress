@@ -1438,3 +1438,225 @@ msgstr "ناموفق بود"
 
 msgid "No channel configured — announcement skipped"
 msgstr "کانالی تنظیم نشده — اعلان رد شد"
+
+msgid "Refusing to download from an unexpected host."
+msgstr "دانلود از میزبانی غیرمنتظره مجاز نیست."
+
+msgid "Read"
+msgstr "خوانده شد"
+
+msgid "Not sent"
+msgstr "ارسال نشد"
+
+msgid "This message could not be sent."
+msgstr "این پیام ارسال نشد."
+
+msgid "Newer messages are available"
+msgstr "پیام‌های تازه‌تری موجود است"
+
+msgid "Message sent"
+msgstr "پیام ارسال شد"
+
+msgid "This message could not be matched to this conversation."
+msgstr "این پیام با این گفت‌وگو مطابقت داده نشد."
+
+msgid "Text restored to the composer."
+msgstr "متن به کادر نوشتن بازگردانده شد."
+
+msgid "Message actions"
+msgstr "عملیات پیام"
+
+msgid "Select"
+msgstr "انتخاب"
+
+msgid "Selected messages"
+msgstr "پیام‌های انتخاب‌شده"
+
+msgid "1 selected"
+msgstr "۱ مورد انتخاب شده"
+
+msgid "%d selected"
+msgstr "%d مورد انتخاب شده"
+
+msgid "Select at least one message"
+msgstr "حداقل یک پیام انتخاب کنید"
+
+msgid "Exit selection"
+msgstr "خروج از حالت انتخاب"
+
+msgid "Copy message link"
+msgstr "کپی لینک پیام"
+
+msgid "Message link copied to the clipboard"
+msgstr "لینک پیام در کلیپ‌بورد کپی شد"
+
+msgid "Could not copy to the clipboard"
+msgstr "کپی در کلیپ‌بورد ممکن نشد"
+
+msgid "There is no text to copy"
+msgstr "متنی برای کپی وجود ندارد"
+
+msgid "Only your own sent text messages can be edited"
+msgstr "فقط پیام‌های متنی‌ای که خودتان فرستاده‌اید قابل ویرایش است"
+
+msgid "Pinning works in groups and channels only"
+msgstr "سنجاق‌کردن فقط در گروه‌ها و کانال‌ها امکان‌پذیر است"
+
+msgid "This message cannot be deleted"
+msgstr "این پیام قابل حذف نیست"
+
+msgid "Available once the message is sent"
+msgstr "پس از ارسال پیام در دسترس است"
+
+msgid "Editing message"
+msgstr "ویرایش پیام"
+
+msgid "Enter saves, Esc cancels"
+msgstr "Enter ذخیره می‌کند، Esc لغو می‌کند"
+
+msgid "Message updated"
+msgstr "پیام به‌روز شد"
+
+msgid "Delete message"
+msgstr "حذف پیام"
+
+msgid "Delete for everyone"
+msgstr "حذف برای همه"
+
+msgid "Delete for me"
+msgstr "حذف برای من"
+
+msgid "Remove this message from the conversation? It stays on the messenger for everyone else."
+msgstr "این پیام از این گفت‌وگو حذف شود؟ برای بقیه در پیام‌رسان باقی می‌ماند."
+
+msgid "Remove from this conversation"
+msgstr "حذف از این گفت‌وگو"
+
+msgid "This message was deleted"
+msgstr "این پیام حذف شده است"
+
+msgid "Message deleted for everyone"
+msgstr "پیام برای همه حذف شد"
+
+msgid "Could not delete the message"
+msgstr "حذف پیام ممکن نشد"
+
+msgid "Delete %d messages? Your own messages are removed for everyone on the messenger; messages you received are only removed here."
+msgstr "%d پیام حذف شود؟ پیام‌های خودتان برای همه در پیام‌رسان حذف می‌شوند؛ پیام‌هایی که دریافت کرده‌اید فقط همین‌جا حذف می‌شوند."
+
+msgid "Delete this message? Your own messages are removed for everyone on the messenger; messages you received are only removed here."
+msgstr "این پیام حذف شود؟ پیام‌های خودتان برای همه در پیام‌رسان حذف می‌شوند؛ پیام‌هایی که دریافت کرده‌اید فقط همین‌جا حذف می‌شوند."
+
+msgid "Remove %d messages from this conversation? They stay on the messenger for everyone else."
+msgstr "%d پیام از این گفت‌وگو حذف شود؟ برای بقیه در پیام‌رسان باقی می‌مانند."
+
+msgid "Remove this message from this conversation? It stays on the messenger for everyone else."
+msgstr "این پیام از این گفت‌وگو حذف شود؟ برای بقیه در پیام‌رسان باقی می‌ماند."
+
+msgid "%d messages deleted"
+msgstr "%d پیام حذف شد"
+
+msgid "1 message deleted"
+msgstr "۱ پیام حذف شد"
+
+msgid "%d of %d messages deleted"
+msgstr "%d از %d پیام حذف شد"
+
+msgid "Are you sure?"
+msgstr "مطمئن هستید؟"
+
+msgid "Confirm"
+msgstr "تأیید"
+
+msgid "Replying to %s"
+msgstr "در پاسخ به %s"
+
+msgid "Go to the quoted message"
+msgstr "رفتن به پیام نقل‌شده"
+
+msgid "Loading the quoted message…"
+msgstr "در حال بارگذاری پیام نقل‌شده…"
+
+msgid "The quoted message is not in this conversation"
+msgstr "پیام نقل‌شده در این گفت‌وگو نیست"
+
+msgid "Pinned"
+msgstr "سنجاق شد"
+
+msgid "Unpinned"
+msgstr "از سنجاق برداشته شد"
+
+msgid "React"
+msgstr "واکنش"
+
+msgid "React with %s"
+msgstr "واکنش با %s"
+
+msgid "Toggle the %s reaction"
+msgstr "واکنش %s را تغییر دهید"
+
+msgid "The reaction did not go through"
+msgstr "واکنش ثبت نشد"
+
+msgid "This platform does not support reactions"
+msgstr "این پیام‌رسان از واکنش پشتیبانی نمی‌کند"
+
+msgid "Pick at least one chat"
+msgstr "حداقل یک گفت‌وگو انتخاب کنید"
+
+msgid "Add a comment (sent as a separate message)"
+msgstr "افزودن یادداشت (به‌صورت پیام جداگانه ارسال می‌شود)"
+
+msgid "The messenger cannot caption a forward, so the comment follows as its own message."
+msgstr "پیام‌رسان امکان افزودن متن به بازفرست را ندارد؛ بنابراین یادداشت شما به‌صورت پیامی جداگانه ارسال می‌شود."
+
+msgid "Forwarding %d/%d…"
+msgstr "در حال بازفرست %d/%d…"
+
+msgid "Forwarded to %d chat(s)"
+msgstr "به %d گفت‌وگو بازفرست شد"
+
+msgid "Could not forward to %s"
+msgstr "بازفرست به %s ممکن نشد"
+
+msgid "The comment was not sent"
+msgstr "یادداشت ارسال نشد"
+
+msgid "no chat accepted the forward"
+msgstr "هیچ گفت‌وگویی بازفرست را نپذیرفت"
+
+msgid "Search for @%s"
+msgstr "جستجوی @%s"
+
+msgid "Search for #%s"
+msgstr "جستجوی #%s"
+
+msgid "Insert /%s"
+msgstr "درج /%s"
+
+msgid "Hidden spoiler, click to reveal"
+msgstr "اسپویلر پنهان است؛ برای نمایش کلیک کنید"
+
+msgid "Copy code"
+msgstr "کپی کد"
+
+msgid "Code copied"
+msgstr "کد کپی شد"
+
+msgid "code"
+msgstr "کد"
+
+msgid "Nothing to react to."
+msgstr "چیزی برای واکنش وجود ندارد."
+
+msgid "That is not a reaction."
+msgstr "این واکنش معتبر نیست."
+
+msgid "This platform does not support reactions."
+msgstr "این پیام‌رسان از واکنش پشتیبانی نمی‌کند."
+
+msgid "Reaction removed."
+msgstr "واکنش برداشته شد."
+
+msgid "Reaction saved."
+msgstr "واکنش ثبت شد."
