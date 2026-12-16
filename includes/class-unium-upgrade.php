@@ -65,7 +65,7 @@ class Uniom_Connect_Upgrade {
 		$wpdb->query( $wpdb->prepare( "UPDATE {$logs} SET credential_id = %d WHERE credential_id = 0", $default ) );
 		if ( $platform ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-$wpdb->query( $wpdb->prepare( "UPDATE {$logs} SET platform = %s WHERE credential_id = %d AND platform = ''", $platform, $default ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$logs} SET platform = %s WHERE credential_id = %d AND platform = ''", $platform, $default ) );
 		}
 
 		$inbox = Uniom_Connect_Inbox::table();

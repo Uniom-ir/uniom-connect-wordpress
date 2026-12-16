@@ -1021,6 +1021,12 @@ class Uniom_Connect_Wizard {
 
                 // A retried send carries the same key: return the row we already
                 // stored instead of posting the message to the messenger twice.
+                //
+                // Limit: this is a read-then-send check, not a transaction, and
+                // `account_client_msg` is a plain KEY, not UNIQUE. Two concurrent
+                // requests with the same key can both miss the lookup and both
+                // send. The client posts one request per key (see postRow), and
+                // making the index unique would be a schema redesign — deferred.
                 if ( '' !== $client_msg_id ) {
                         $stored = Uniom_Connect_Inbox::find_by_client_msg_id( $credential_id, $client_msg_id );
                         if ( $stored ) {

@@ -41,6 +41,12 @@ class Uniom_Connect_Inbox {
 
 	/**
 	 * Create the table on activation.
+	 *
+	 * `client_msg_id` + `state` exist for the send pipeline: the client sends
+	 * one idempotency key per attempt and the row records what happened to it.
+	 * Only 'sent' is written today (a failed send lives in the browser bubble
+	 * until the reader retries or cancels); 'queued' / 'failed' / 'canceled'
+	 * are reserved for a server-side outbox so a failure survives a reload.
 	 */
 	public static function install() {
 		global $wpdb;
@@ -896,11 +902,11 @@ class Uniom_Connect_Inbox {
 	 * needs plus the stable names the client contract uses.
 	 *
 	 * @param array $row Raw row from the inbox table.
-	 * @return array
+	 * @return array|null Null when there is no row to describe.
 	 */
 	public static function ui_row( $row ) {
-		if ( ! is_array( $row ) ) {
-			return array();
+		if ( ! is_array( $row ) || ! $row ) {
+			return null;
 		}
 
 		$get = static function ( $key, $default = '' ) use ( $row ) {

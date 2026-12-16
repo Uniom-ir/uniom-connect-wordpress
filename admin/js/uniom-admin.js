@@ -952,6 +952,13 @@
                         }
                 },
 
+                /**
+                 * Upsert messages into the open thread, then patch.
+                 *
+                 * This is an upsert by render key, not a window replacement:
+                 * `patchMessages([row])` updates that one bubble (or appends it)
+                 * and leaves the rest of the conversation alone.
+                 */
                 patchMessages: function (rows) {
                         return Inbox.setRows(rows);
                 },
@@ -1542,7 +1549,7 @@
                                         statesDone: false,
                                         supportedStates: true
                                 };
-Inbox.replyTo = null;
+                                Inbox.replyTo = null;
                                 var $view = $('#uniom-thread-view').empty();
                                 $view.append(
                                         $('<div class="uniom-conv-head">').append(
@@ -1590,7 +1597,28 @@ Inbox.replyTo = null;
                         st.hasNewer = !!d.has_newer;
 
                         var incoming = d.messages || [];
+                        // A poll can land while a send is in flight: when the
+                        // server already stored that row, the optimistic copy is
+                        // the same message and must not survive as a second bubble.
+                        var storedCmid = {};
+                        $.each(incoming, function (i, m) {
+                                if (m && m.client_msg_id) { storedCmid[String(m.client_msg_id)] = true; }
+                        });
+                        var keepPending = function (m) {
+                                if (!m.__pending) { return true; }
+                                return !(m.client_msg_id && storedCmid[String(m.client_msg_id)]);
+                        };
+
                         if (mode === 'merge') {
+                                var kept = [];
+                                $.each(st.msgs, function (i, m) {
+                                        if (keepPending(m)) {
+                                                kept.push(m);
+                                        } else {
+                                                delete Inbox.failedText[Inbox.keyOf(m)];
+                                        }
+                                });
+                                st.msgs = kept;
                                 var byId = {};
                                 $.each(st.msgs, function (i, m) { byId[String(m.id)] = i; });
                                 $.each(incoming, function (i, m) {
@@ -1611,7 +1639,9 @@ Inbox.replyTo = null;
 
                         // Fresh / latest window: keep local optimistic rows so a
                         // send in flight is not swallowed by the refresh.
-                        var pending = $.grep(st.msgs || [], function (m) { return !!m.__pending; });
+                        var pending = $.grep(st.msgs || [], function (m) {
+                                return !!m.__pending && keepPending(m);
+                        });
                         st.msgs = incoming.slice().concat(pending);
                         Inbox.sortRows(st.msgs);
                         if (mode === 'fresh') {
@@ -1833,14 +1863,29 @@ Inbox.replyTo = null;
                 },
 
                 /**
-                 * Replace the message window and re-patch the list.
+                 * Upsert rows into the open thread by render key and patch.
                  *
-                 * @param {Array} rows Rows in display order.
+                 * @param {Array} rows Rows to add or update (keyed by id or
+                 *                     pending-<client_msg_id>).
                  */
                 setRows: function (rows) {
                         var st = Inbox.state;
-                        if (!st || !Array.isArray(rows)) { return; }
-                        st.msgs = rows.slice();
+                        if (!st || !Array.isArray(rows) || !rows.length) { return; }
+                        if (!st.msgs) { st.msgs = []; }
+
+                        var index = {};
+                        $.each(st.msgs, function (i, m) { index[Inbox.keyOf(m)] = i; });
+                        $.each(rows, function (i, m) {
+                                if (!m) { return; }
+                                var key = Inbox.keyOf(m);
+                                if (index[key] !== undefined) {
+                                        st.msgs[index[key]] = m;
+                                } else {
+                                        st.msgs.push(m);
+                                        index[key] = st.msgs.length - 1;
+                                }
+                        });
+                        Inbox.sortRows(st.msgs);
                         Inbox.patchMessages();
                 },
 
@@ -2019,7 +2064,8 @@ Inbox.replyTo = null;
                                 item.thread = st.thread;
                                 var el = Inbox.rowMap.get(item.key);
                                 if (!el) {
-                                        el = item.day ? Inbox.createDayNode(item.label) : Inbox.buildRow(st.thread, item.row, st.rail, item.g)[0];
+                                        el = item.day ? Inbox.createDayNode(item.key, item.label) : Inbox.buildRow(st.thread, item.row, st.rail, item.g)[0];
+                                        if (item.day && el.getAttribute) { el.setAttribute('data-key', item.key); }
                                         Inbox.rowMap.set(item.key, el);
                                 } else {
                                         Inbox.updateNode(el, item);
@@ -2032,6 +2078,11 @@ Inbox.replyTo = null;
                                         box.insertBefore(el, cursor || null);
                                 }
                         }
+
+                        // Defensive: nothing may survive in the list that the map
+                        // no longer owns (a re-keyed or duplicate node would
+                        // otherwise linger until a full thread reload).
+                        Inbox.sweepOrphans(box);
 
                         // Keep the viewport where the reader left it.
                         Inbox.patchScroll(box, stick, bottomOffset);
@@ -2064,15 +2115,28 @@ Inbox.replyTo = null;
                         });
                 },
 
-                createDayNode: function (label) {
+                createDayNode: function (key, label) {
                         var el = document.createElement('div');
                         el.className = 'uniom-day-sep';
-                        el.setAttribute('data-key', 'day');
+                        if (key) { el.setAttribute('data-key', String(key)); }
                         var inner = document.createElement('span');
                         inner.textContent = String(label || '');
                         el.appendChild(inner);
                         el.__uniomLabel = String(label || '');
                         return el;
+                },
+
+                /** Drop list children the keyed map no longer owns. */
+                sweepOrphans: function (box) {
+                        var children = Array.prototype.slice.call(box.children || []);
+                        for (var i = 0; i < children.length; i++) {
+                                var el = children[i];
+                                var key = el.getAttribute ? el.getAttribute('data-key') : null;
+                                if (!key) { continue; }
+                                if (Inbox.rowMap.get(key) !== el && el.parentNode === box) {
+                                        box.removeChild(el);
+                                }
+                        }
                 },
 
                 updateNode: function (el, item) {
@@ -2325,7 +2389,13 @@ Inbox.replyTo = null;
                         // Delivery/read info only exists when the stored row has
                         // it; otherwise one tick is the single source of truth.
                         var seen = String(m.seen_state || m.delivery_state || '');
-                        if (seen === 'read' || seen === 'seen' || seen === 'delivered') {
+                        if (seen === 'delivered') {
+                                return $tick.addClass('is-read')
+                                        .attr('title', i18n.tickDelivered || 'Delivered')
+                                        .attr('aria-label', i18n.tickDelivered || 'Delivered')
+                                        .html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7 12.7 3.1 11.3 7 15.2 5.6 16.6zm5 0 1.4-1.4 3.9 3.9-1.4 1.4zm6.9-6.4 1.4 1.4-8.3 8.3-1.4-1.4zm3.3 3.3 1.4 1.4-5 5-1.4-1.4z"/></svg>');
+                        }
+                        if (seen === 'read' || seen === 'seen') {
                                 return $tick.addClass('is-read')
                                         .attr('title', i18n.tickRead || 'Read')
                                         .attr('aria-label', i18n.tickRead || 'Read')
@@ -2342,7 +2412,9 @@ Inbox.replyTo = null;
                         var key = Inbox.keyOf(m);
                         var label = String(m.error_text || i18n.sendFailed || 'Not sent');
                         return $('<span class="uniom-msg-failed">').append(
-                                $('<span class="uniom-msg-error">').text(label),
+                                $('<span class="uniom-msg-error">').text(label)
+                                        .attr('title', label)
+                                        .attr('aria-label', label),
                                 $('<button type="button" class="button button-small" data-act="retry">')
                                         .attr('data-key', key)
                                         .text(i18n.btnRetry || 'Retry'),
@@ -2540,7 +2612,6 @@ Inbox.replyTo = null;
                         Inbox.replyTo = null;
                         Inbox.showQuoteBar();
                         $input.val('').trigger('input');
-                        Inbox.sending[cmid] = true;
                         Inbox.addPendingRow(row);
                         Inbox.announce(i18n.tickQueued || 'Sending…');
                         Inbox.postRow(row, $btn);
@@ -2584,6 +2655,12 @@ Inbox.replyTo = null;
                 postRow: function (row, $btn) {
                         var thread = (Inbox.state && Inbox.state.thread) || Inbox.activeThread;
                         if (!thread) { return; }
+                        // One request per idempotency key: a double-clicked Retry
+                        // (or a send that is still resolving) must not post twice.
+                        var cmid = String(row.client_msg_id || '');
+                        if (cmid && Inbox.sending[cmid]) { return; }
+                        if (cmid) { Inbox.sending[cmid] = true; }
+
                         var payload = {
                                 credential_id: thread.credential_id,
                                 chat_id: thread.chat_id,
@@ -2600,7 +2677,7 @@ Inbox.replyTo = null;
                         if ($btn && $btn.length) { buttonBusy($btn, true); }
                         var key = Inbox.keyOf(row);
                         post('unium_inbox_reply', payload).done(function (d) {
-                                delete Inbox.sending[row.client_msg_id];
+                                if (cmid) { delete Inbox.sending[cmid]; }
                                 var stored = d && d.row && Number(d.row.id) > 0 ? d.row : null;
                                 if (stored) {
                                         Inbox.reconcile(key, stored);
@@ -2611,7 +2688,7 @@ Inbox.replyTo = null;
                                         Inbox.openThread(thread, true);
                                 }
                         }).fail(function (m) {
-                                delete Inbox.sending[row.client_msg_id];
+                                if (cmid) { delete Inbox.sending[cmid]; }
                                 Inbox.markFailed(key, m);
                         }).always(function () {
                                 if ($btn && $btn.length) { buttonBusy($btn, false); }
@@ -2624,18 +2701,46 @@ Inbox.replyTo = null;
                 reconcile: function (pendingKey, stored) {
                         var st = Inbox.state;
                         if (!st || !st.thread) { return; }
+                        pendingKey = String(pendingKey);
+
                         // A slow send can land after the reader switched threads:
-                        // never splice it into another conversation's list.
+                        // never splice it into another conversation's list. The
+                        // bubble is still on screen here, so say so instead of
+                        // leaving it "queued" forever.
                         if (String(stored.chat_id || '') !== String(st.thread.chat_id) ||
                                 (Number(stored.credential_id) && Number(stored.credential_id) !== Number(st.thread.credential_id))) {
+                                var why = i18n.reconcileMismatch || 'This message could not be matched to this conversation.';
+                                Inbox.markFailed(pendingKey, why);
+                                InboxCtx.toast(why, 'bad');
                                 return;
                         }
+
                         var row = $.extend({}, stored);
                         row.state = stored.state || 'sent';
+                        var targetKey = Inbox.keyOf(row);
+
+                        // A poll that landed while the send was in flight may have
+                        // rendered this row already. Keep exactly one element: the
+                        // pending bubble wins when both exist, the polled copy drops.
+                        var pendingEl = Inbox.rowMap.get(pendingKey);
+                        var staleEl = Inbox.rowMap.get(targetKey);
+                        if (staleEl && pendingEl && staleEl !== pendingEl) {
+                                if (staleEl.parentNode) { staleEl.parentNode.removeChild(staleEl); }
+                                Inbox.rowMap.delete(targetKey);
+                        }
+
+                        // ...and one st.msgs entry: the pending row keeps its slot,
+                        // any duplicate of the stored id is dropped.
                         var idx = -1;
+                        var dups = [];
                         $.each(st.msgs, function (i, m) {
-                                if (Inbox.keyOf(m) === String(pendingKey)) { idx = i; return false; }
+                                if (Inbox.keyOf(m) === pendingKey) { idx = i; return; }
+                                if (String(m.id) === String(row.id)) { dups.push(i); }
                         });
+                        for (var d = dups.length - 1; d >= 0; d--) {
+                                st.msgs.splice(dups[d], 1);
+                                if (idx > dups[d]) { idx--; }
+                        }
                         if (idx > -1) {
                                 st.msgs[idx] = row;
                         } else {
@@ -2644,10 +2749,9 @@ Inbox.replyTo = null;
                         delete Inbox.failedText[pendingKey];
 
                         // Keep the same DOM element: only its key and content change.
-                        var el = Inbox.rowMap.get(String(pendingKey));
-                        if (el) {
-                                Inbox.rowMap.delete(String(pendingKey));
-                                Inbox.rowMap.set(Inbox.keyOf(row), el);
+                        if (pendingEl) {
+                                Inbox.rowMap.delete(pendingKey);
+                                Inbox.rowMap.set(targetKey, pendingEl);
                         }
                         Inbox.sortRows(st.msgs);
                         Inbox.patchMessages({ scrollBottom: true });

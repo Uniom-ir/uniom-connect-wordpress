@@ -306,6 +306,7 @@ class Uniom_Connect_Admin {
                                         'sendFailedHint' => __( 'This message could not be sent.', 'uniom-connect' ),
                                         'newerBelow'    => __( 'Newer messages are available', 'uniom-connect' ),
                                         'msgSent'       => __( 'Message sent', 'uniom-connect' ),
+                                        'reconcileMismatch' => __( 'This message could not be matched to this conversation.', 'uniom-connect' ),
                                         'textRestored'  => __( 'Text restored to the composer.', 'uniom-connect' ),
                                 ),
                         )
