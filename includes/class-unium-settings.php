@@ -93,6 +93,7 @@ class Uniom_Connect_Settings {
 			'inbox_show_account'  => true,    // show platform + account line under conversations.
 			'inbox_media_enabled' => true,    // inbox media module (attachments, voice, players).
 			'inbox_media_autodownload' => 'images', // images|all|none — gate used by the media module.
+			'composer_send_key'   => 'enter',  // enter|ctrl-enter — Enter sends, or Ctrl/⌘+Enter.
 			'quick_replies'       => '',      // one canned reply per line (see quick_replies()).
 			'webhook_secret'      => '',
 			'send_on_error'       => false,   // when true, critical errors notify admins.
@@ -1000,6 +1001,9 @@ class Uniom_Connect_Settings {
 		}
 		if ( isset( $input['inbox_show_admin_chats'] ) ) {
 			$clean['inbox_show_admin_chats'] = (bool) $input['inbox_show_admin_chats'];
+		}
+		if ( isset( $input['composer_send_key'] ) ) {
+			$clean['composer_send_key'] = in_array( $input['composer_send_key'], array( 'enter', 'ctrl-enter' ), true ) ? $input['composer_send_key'] : 'enter';
 		}
 		if ( isset( $input['quick_replies'] ) ) {
 			$clean['quick_replies'] = implode( "\n", self::normalize_quick_replies( (string) $input['quick_replies'] ) );

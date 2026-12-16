@@ -75,6 +75,7 @@ class Uniom_Connect_Inbox {
  media LONGTEXT NULL,
  reply_mid BIGINT UNSIGNED NOT NULL DEFAULT 0,
  reactions LONGTEXT NULL,
+ format LONGTEXT NULL,
  created DATETIME NOT NULL,
  is_read TINYINT(1) NOT NULL DEFAULT 0,
  client_msg_id VARCHAR(64) NULL,
@@ -730,9 +731,10 @@ class Uniom_Connect_Inbox {
 	 * @param string $topic_title   Topic name when known.
 	 * @param array|null $media     Normalized media (see extract_media).
 	 * @param int        $reply_mid Remote message id this reply quotes.
+	 * @param array|null $format    Validated composer spans (plain text stays in $text).
 	 * @return int Stored row id (0 when the insert failed).
 	 */
-	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0 ) {
+	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0, $format = null ) {
 		global $wpdb;
 
 		$credential_id = (int) $credential_id;
@@ -822,6 +824,7 @@ class Uniom_Connect_Inbox {
 				'text'           => wp_check_invalid_utf8( $text ),
 				'media'          => $media ? wp_json_encode( $media ) : null,
 				'reply_mid'      => (int) $reply_mid,
+				'format'         => is_array( $format ) && $format ? wp_json_encode( array_values( $format ) ) : null,
 				'created'        => current_time( 'mysql' ),
 				'is_read'        => 1,
 			)
@@ -940,6 +943,7 @@ class Uniom_Connect_Inbox {
 			'is_read'         => (int) $get( 'is_read', 0 ),
 			'reactions'       => $get( 'reactions', null ),
 			'media'           => $get( 'media', null ),
+			'format'          => self::decode_format( $get( 'format', null ) ),
 			'client_msg_id'   => (string) $get( 'client_msg_id' ),
 			'edit_count'      => (int) $get( 'edit_count', 0 ),
 			'error_text'      => (string) $get( 'error_text' ),
@@ -1631,6 +1635,384 @@ class Uniom_Connect_Inbox {
 				array( 'id' => (int) $row_id )
 			);
 		}
+	}
+
+	/* ---------------------------------------------------------------------
+	 * Composer: message formatting.
+	 *
+	 * The browser never sends HTML. It sends the plain text plus offset
+	 * spans (UTF-16 units, matching textarea selectionStart/End). The server
+	 * validates the spans, re-builds messenger HTML with every text run
+	 * escaped, sends that, and stores the plain text (plus the validated
+	 * spans, so this site can render the bubble back).
+	 * ------------------------------------------------------------------- */
+
+	/**
+	 * Maximum characters one composer message may carry.
+	 *
+	 * @return int
+	 */
+	public static function text_limit() {
+		/**
+		 * Filter the inbox composer character limit.
+		 *
+		 * @param int $limit Default 4096 (Telegram-compatible platforms).
+		 */
+		$limit = (int) apply_filters( 'uniom_connect_inbox_text_limit', 4096 );
+		return $limit > 0 ? $limit : 4096;
+	}
+
+	/**
+	 * Platforms whose bridge accepts parse_mode=HTML.
+	 *
+	 * Only these get formatted bodies; every other platform still sends the
+	 * plain text, so a message never turns into visible tags.
+	 *
+	 * @return string[]
+	 */
+	public static function format_platforms() {
+		$list = apply_filters(
+			'uniom_connect_inbox_format_platforms',
+			array( 'telegram', 'eitaa', 'bale', 'rubika', 'soroushplus' )
+		);
+		return array_values( array_filter( array_map( 'strtolower', array_map( 'strval', (array) $list ) ) ) );
+	}
+
+	/**
+	 * Platform slug of one account ('' when unknown).
+	 *
+	 * @param int $credential_id Account id (0 = legacy bare key).
+	 * @return string
+	 */
+	public static function platform_of( $credential_id ) {
+		$credential_id = (int) $credential_id;
+		if ( $credential_id ) {
+			$account = Uniom_Connect_Settings::get_account( $credential_id );
+			if ( is_array( $account ) && ! empty( $account['platform'] ) ) {
+				return strtolower( (string) $account['platform'] );
+			}
+		}
+		return strtolower( (string) Uniom_Connect_Settings::get( 'credential_platform', '' ) );
+	}
+
+	/**
+	 * Whether formatting may be applied to this account's messages.
+	 *
+	 * @param int $credential_id Account id.
+	 * @return bool
+	 */
+	public static function format_supported( $credential_id ) {
+		if ( 'HTML' !== (string) Uniom_Connect_Settings::get( 'parse_mode', 'HTML' ) ) {
+			return false;
+		}
+		$platform = self::platform_of( $credential_id );
+		if ( '' === $platform ) {
+			return true; // Legacy bare-key install: the site setting is all we know.
+		}
+		return in_array( $platform, self::format_platforms(), true );
+	}
+
+	/**
+	 * Decode the stored format column into spans (never a raw string).
+	 *
+	 * @param mixed $raw Column value.
+	 * @return array
+	 */
+	public static function decode_format( $raw ) {
+		if ( is_string( $raw ) && '' !== $raw ) {
+			$raw = json_decode( $raw, true );
+		}
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $raw as $span ) {
+			if ( ! is_array( $span ) || ! isset( $span['t'], $span['s'], $span['e'] ) ) {
+				continue;
+			}
+			$item = array(
+				't' => (string) $span['t'],
+				's' => (int) $span['s'],
+				'e' => (int) $span['e'],
+			);
+			if ( isset( $span['u'] ) && '' !== (string) $span['u'] ) {
+				$item['u'] = (string) $span['u'];
+			}
+			$out[] = $item;
+		}
+		return $out;
+	}
+
+	/**
+	 * Keep the text exactly as typed (offset-safe) while making it storable.
+	 *
+	 * @param string $text Raw composer text.
+	 * @return string
+	 */
+	public static function plain_body( $text ) {
+		$text = str_replace( array( "\r\n", "\r" ), "\n", (string) $text );
+		$text = wp_check_invalid_utf8( $text );
+		// Control characters break offset maths and are not message content.
+		$text = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text );
+		return (string) $text;
+	}
+
+	/**
+	 * Canonical span type, or '' for anything outside the whitelist.
+	 *
+	 * @param string $type Incoming type token.
+	 * @return string
+	 */
+	private static function format_type( $type ) {
+		$map = array(
+			'b'        => 'b',
+			'strong'   => 'b',
+			'bold'     => 'b',
+			'i'        => 'i',
+			'em'       => 'i',
+			'italic'   => 'i',
+			'u'        => 'u',
+			'underline' => 'u',
+			's'        => 's',
+			'strike'   => 's',
+			'del'      => 's',
+			'code'     => 'code',
+			'mono'     => 'code',
+			'spoiler'  => 'spoiler',
+			'a'        => 'a',
+			'link'     => 'a',
+		);
+		$type = strtolower( trim( (string) $type ) );
+		return isset( $map[ $type ] ) ? $map[ $type ] : '';
+	}
+
+	/**
+	 * Valid link target or '' — only http(s), mailto and tel survive.
+	 *
+	 * @param string $raw Raw href from the browser.
+	 * @return string
+	 */
+	private static function format_url( $raw ) {
+		$url = trim( preg_replace( '/[\x00-\x20\x7F]/', '', (string) $raw ) );
+		if ( '' === $url || strlen( $url ) > 2048 ) {
+			return '';
+		}
+		if ( preg_match( '#^(?:https?|mailto|tel):#i', $url ) ) {
+			return $url;
+		}
+		// "example.com/path" — safe to complete, never a javascript: payload.
+		if ( preg_match( '~^[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}(?:[/?\#].*)?$~', $url ) ) {
+			return 'https://' . $url;
+		}
+		return '';
+	}
+
+	/**
+	 * Validate browser spans against the plain text.
+	 *
+	 * @param string|array $raw  JSON string or decoded array.
+	 * @param string       $text Plain body the offsets refer to.
+	 * @return array{ t:string, s:int, e:int, u?:string }[]
+	 */
+	public static function normalise_format( $raw, $text ) {
+		if ( is_string( $raw ) ) {
+			$raw = json_decode( $raw, true );
+		}
+		if ( ! is_array( $raw ) || ! $raw ) {
+			return array();
+		}
+		// Offsets come from textarea selectionStart/End: UTF-16 code units.
+		$len = (int) ( strlen( mb_convert_encoding( (string) $text, 'UTF-16LE', 'UTF-8' ) ) / 2 );
+		if ( $len < 1 ) {
+			return array();
+		}
+
+		$out = array();
+		foreach ( array_slice( $raw, 0, 64 ) as $span ) {
+			if ( ! is_array( $span ) ) {
+				continue;
+			}
+			$type = self::format_type( isset( $span['t'] ) ? $span['t'] : '' );
+			if ( '' === $type ) {
+				continue;
+			}
+			$start = isset( $span['s'] ) ? (int) $span['s'] : -1;
+			$end   = isset( $span['e'] ) ? (int) $span['e'] : -1;
+			if ( $start < 0 || $end <= $start || $start >= $len ) {
+				continue;
+			}
+			$end   = min( $end, $len );
+			$item  = array(
+				't' => $type,
+				's' => $start,
+				'e' => $end,
+			);
+			if ( 'a' === $type ) {
+				$href = self::format_url( isset( $span['u'] ) ? $span['u'] : '' );
+				if ( '' === $href ) {
+					continue;
+				}
+				$item['u'] = $href;
+			}
+			$out[] = $item;
+		}
+		return $out;
+	}
+
+	/**
+	 * One UTF-16 unit at a unit offset.
+	 *
+	 * @param string $u16  UTF-16LE bytes.
+	 * @param int    $unit Unit index.
+	 * @return int
+	 */
+	private static function u16_unit( $u16, $unit ) {
+		$bytes = substr( $u16, $unit * 2, 2 );
+		if ( 2 !== strlen( $bytes ) ) {
+			return 0;
+		}
+		$pair = unpack( 'v', $bytes );
+		return isset( $pair[1] ) ? (int) $pair[1] : 0;
+	}
+
+	/**
+	 * Keep a boundary from splitting a surrogate pair.
+	 *
+	 * @param string $u16   UTF-16LE bytes.
+	 * @param int    $off   Unit offset.
+	 * @param int    $units Total units.
+	 * @param bool   $start True for a span start (move back), false for an end.
+	 * @return int
+	 */
+	private static function u16_align( $u16, $off, $units, $start ) {
+		if ( $off <= 0 || $off >= $units ) {
+			return max( 0, min( $off, $units ) );
+		}
+		if ( $start ) {
+			$unit = self::u16_unit( $u16, $off );
+			return ( $unit >= 0xDC00 && $unit <= 0xDFFF ) ? $off - 1 : $off;
+		}
+		$prev = self::u16_unit( $u16, $off - 1 );
+		return ( $prev >= 0xD800 && $prev <= 0xDBFF ) ? $off + 1 : $off;
+	}
+
+	/**
+	 * UTF-16 slice back to UTF-8.
+	 *
+	 * @param string $u16   UTF-16LE bytes.
+	 * @param int    $start First unit.
+	 * @param int    $len   Unit count.
+	 * @return string
+	 */
+	private static function u16_slice( $u16, $start, $len ) {
+		$bytes = substr( $u16, $start * 2, $len * 2 );
+		return (string) mb_convert_encoding( $bytes, 'UTF-8', 'UTF-16LE' );
+	}
+
+	/**
+	 * Escape a URL for an HTML attribute (Telegram reads & " < >).
+	 *
+	 * @param string $url Validated URL.
+	 * @return string
+	 */
+	private static function esc_href( $url ) {
+		return str_replace(
+			array( '&', '"', '<', '>' ),
+			array( '&amp;', '&quot;', '&lt;', '&gt;' ),
+			(string) $url
+		);
+	}
+
+	/**
+	 * Render plain text + spans into parse_mode=HTML markup.
+	 *
+	 * Every text run is escaped with esc_html() before it touches the
+	 * string, so no character the admin typed can become markup. Only the
+	 * tags below are ever produced.
+	 *
+	 * @param string $text  Plain body.
+	 * @param array  $spans Normalised spans.
+	 * @return string
+	 */
+	public static function format_html( $text, $spans ) {
+		$text = (string) $text;
+		if ( '' === $text || ! $spans ) {
+			return esc_html( $text );
+		}
+
+		$u16   = mb_convert_encoding( $text, 'UTF-16LE', 'UTF-8' );
+		$units = (int) ( strlen( $u16 ) / 2 );
+		if ( $units < 1 ) {
+			return esc_html( $text );
+		}
+
+		$clean = array();
+		$bounds = array( 0, $units );
+		foreach ( $spans as $span ) {
+			$start = self::u16_align( $u16, (int) $span['s'], $units, true );
+			$end   = self::u16_align( $u16, (int) $span['e'], $units, false );
+			if ( $end <= $start ) {
+				continue;
+			}
+			$span['s'] = $start;
+			$span['e'] = $end;
+			$clean[]   = $span;
+			$bounds[]  = $start;
+			$bounds[]  = $end;
+		}
+		if ( ! $clean ) {
+			return esc_html( $text );
+		}
+
+		sort( $bounds, SORT_NUMERIC );
+		$bounds = array_values( array_unique( $bounds ) );
+		$html   = '';
+
+		for ( $i = 0; $i + 1 < count( $bounds ); $i++ ) {
+			$from = (int) $bounds[ $i ];
+			$to   = (int) $bounds[ $i + 1 ];
+			if ( $to <= $from ) {
+				continue;
+			}
+			$active = array();
+			$href   = '';
+			foreach ( $clean as $span ) {
+				if ( $span['s'] <= $from && $span['e'] >= $to ) {
+					$active[ $span['t'] ] = true;
+					if ( 'a' === $span['t'] ) {
+						$href = (string) $span['u'];
+					}
+				}
+			}
+
+			$chunk = esc_html( self::u16_slice( $u16, $from, $to - $from ) );
+			if ( isset( $active['code'] ) ) {
+				// <code> cannot carry a line break on the messengers; a
+				// multi-line run becomes a preformatted block instead.
+				$chunk = ( false !== strpos( $chunk, "\n" ) ? '<pre>' : '<code>' ) . $chunk . ( false !== strpos( $chunk, "\n" ) ? '</pre>' : '</code>' );
+			}
+			if ( '' !== $href ) {
+				$chunk = '<a href="' . self::esc_href( $href ) . '">' . $chunk . '</a>';
+			}
+			if ( isset( $active['spoiler'] ) ) {
+				$chunk = '<span class="tg-spoiler">' . $chunk . '</span>';
+			}
+			if ( isset( $active['s'] ) ) {
+				$chunk = '<s>' . $chunk . '</s>';
+			}
+			if ( isset( $active['u'] ) ) {
+				$chunk = '<u>' . $chunk . '</u>';
+			}
+			if ( isset( $active['i'] ) ) {
+				$chunk = '<i>' . $chunk . '</i>';
+			}
+			if ( isset( $active['b'] ) ) {
+				$chunk = '<b>' . $chunk . '</b>';
+			}
+			$html .= $chunk;
+		}
+
+		return $html;
 	}
 
 	/**

@@ -225,6 +225,29 @@ class Uniom_Connect_Admin {
                         );
                 }
 
+                // Composer module (Task 4): formatting, emoji, drafts, slash
+                // commands, limits. Optional: without it the composer stays a
+                // plain text box and the core send path is unchanged.
+                $cmp_css = UNIOM_CONNECT_DIR . 'admin/css/uniom-inbox-composer.css';
+                $cmp_js  = UNIOM_CONNECT_DIR . 'admin/js/uniom-inbox-composer.js';
+                if ( file_exists( $cmp_css ) ) {
+                        wp_enqueue_style(
+                                'uniom-connect-inbox-composer',
+                                UNIOM_CONNECT_URL . 'admin/css/uniom-inbox-composer.css',
+                                array( 'uniom-connect-admin', 'uniom-connect-inbox-actions' ),
+                                (string) filemtime( $cmp_css )
+                        );
+                }
+                if ( file_exists( $cmp_js ) ) {
+                        wp_enqueue_script(
+                                'uniom-connect-inbox-composer',
+                                UNIOM_CONNECT_URL . 'admin/js/uniom-inbox-composer.js',
+                                array( 'uniom-connect-admin', 'uniom-connect-inbox-actions' ),
+                                (string) filemtime( $cmp_js ),
+                                true
+                        );
+                }
+
                 wp_localize_script(
                         'uniom-connect-admin',
                         'UniomAdmin',
@@ -244,6 +267,19 @@ class Uniom_Connect_Admin {
                                 'media'     => $media_on && class_exists( 'Uniom_Connect_Media' )
                                         ? Uniom_Connect_Media::config()
                                         : array( 'enabled' => false ),
+                                // Composer contract (Task 4). The limits and the
+                                // parse-mode capability are decided server-side;
+                                // the client only mirrors them for its UI.
+                                'composer'  => array(
+                                        'sendKey'         => in_array( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), array( 'enter', 'ctrl-enter' ), true )
+                                                ? (string) Uniom_Connect_Settings::get( 'composer_send_key', 'enter' )
+                                                : 'enter',
+                                        'maxChars'        => class_exists( 'Uniom_Connect_Inbox' ) ? Uniom_Connect_Inbox::text_limit() : 4096,
+                                        'warnChars'       => class_exists( 'Uniom_Connect_Inbox' ) ? max( 1, Uniom_Connect_Inbox::text_limit() - 400 ) : 3600,
+                                        'formatEnabled'   => 'HTML' === (string) Uniom_Connect_Settings::get( 'parse_mode', 'HTML' ),
+                                        'formatPlatforms' => class_exists( 'Uniom_Connect_Inbox' ) ? Uniom_Connect_Inbox::format_platforms() : array(),
+                                        'draftLimit'      => 40,
+                                ),
                                 'i18n'    => array(
                                         'sending'     => __( 'Sending…', 'uniom-connect' ),
                                         'saved'       => __( 'Saved', 'uniom-connect' ),
@@ -487,6 +523,53 @@ class Uniom_Connect_Admin {
                                         'medPrev'         => __( 'Previous', 'uniom-connect' ),
                                         'medNext'         => __( 'Next', 'uniom-connect' ),
                                         'medLoading'      => __( 'Loading…', 'uniom-connect' ),
+
+                                        // Inbox composer module (Task 4).
+                                        'cmpFormat'       => __( 'Formatting', 'uniom-connect' ),
+                                        'cmpBold'         => __( 'Bold', 'uniom-connect' ),
+                                        'cmpItalic'       => __( 'Italic', 'uniom-connect' ),
+                                        'cmpUnderline'    => __( 'Underline', 'uniom-connect' ),
+                                        'cmpStrike'       => __( 'Strikethrough', 'uniom-connect' ),
+                                        'cmpMono'         => __( 'Monospace', 'uniom-connect' ),
+                                        'cmpSpoiler'      => __( 'Spoiler', 'uniom-connect' ),
+                                        'cmpLink'         => __( 'Link', 'uniom-connect' ),
+                                        'cmpClear'        => __( 'Clear formatting', 'uniom-connect' ),
+                                        'cmpLinkTitle'    => __( 'Link address', 'uniom-connect' ),
+                                        'cmpLinkApply'    => __( 'Apply link', 'uniom-connect' ),
+                                        'cmpLinkInvalid'  => __( 'Enter a valid http(s), mailto or tel address.', 'uniom-connect' ),
+                                        'cmpEmoji'        => __( 'Emoji', 'uniom-connect' ),
+                                        'cmpEmojiSearch'  => __( 'Search emoji…', 'uniom-connect' ),
+                                        'cmpEmojiEmpty'   => __( 'No emoji found', 'uniom-connect' ),
+                                        'cmpEmojiRecent'  => __( 'Recent', 'uniom-connect' ),
+                                        'cmpCatSmile'     => __( 'Smileys', 'uniom-connect' ),
+                                        'cmpCatPeople'    => __( 'People', 'uniom-connect' ),
+                                        'cmpCatNature'    => __( 'Animals and nature', 'uniom-connect' ),
+                                        'cmpCatFood'      => __( 'Food and drink', 'uniom-connect' ),
+                                        'cmpCatActivity'  => __( 'Activity', 'uniom-connect' ),
+                                        'cmpCatTravel'    => __( 'Travel and places', 'uniom-connect' ),
+                                        'cmpCatObjects'   => __( 'Objects', 'uniom-connect' ),
+                                        'cmpCatSymbols'   => __( 'Symbols', 'uniom-connect' ),
+                                        /* translators: %d: character limit */
+                                        'cmpTooLong'      => __( 'This message is longer than %d characters — shorten it before sending.', 'uniom-connect' ),
+                                        /* translators: %d: character limit */
+                                        'cmpNearLimit'    => __( 'You are close to the %d character limit.', 'uniom-connect' ),
+                                        'cmpFormatOff'    => __( 'Formatting is not available for this account — the message is sent as plain text.', 'uniom-connect' ),
+                                        'cmpDraft'        => __( 'Draft:', 'uniom-connect' ),
+                                        'cmpChars'        => __( '%1$d of %2$d characters', 'uniom-connect' ),
+                                        'cmpSlashTitle'   => __( 'Commands', 'uniom-connect' ),
+                                        'cmpSlashHint'    => __( 'Up/down to choose, Enter to insert, Esc to close', 'uniom-connect' ),
+                                        'cmpSlashEmpty'   => __( 'No command matches', 'uniom-connect' ),
+                                        'cmpCmdHi'        => __( 'Hello! How can I help you?', 'uniom-connect' ),
+                                        'cmpCmdHiLabel'   => __( 'Greeting', 'uniom-connect' ),
+                                        'cmpCmdThanks'    => __( 'Thank you!', 'uniom-connect' ),
+                                        'cmpCmdThanksLabel' => __( 'Thanks', 'uniom-connect' ),
+                                        'cmpCmdBye'       => __( 'Goodbye — talk to you soon!', 'uniom-connect' ),
+                                        'cmpCmdByeLabel'  => __( 'Farewell', 'uniom-connect' ),
+                                        'cmpCmdAddr'      => __( 'Please send us your full address.', 'uniom-connect' ),
+                                        'cmpCmdAddrLabel' => __( 'Ask for the address', 'uniom-connect' ),
+                                        'cmpSendKey'      => __( 'Send key', 'uniom-connect' ),
+                                        'cmpSendEnter'    => __( 'Enter sends, Shift+Enter adds a line', 'uniom-connect' ),
+                                        'cmpSendCtrl'     => __( 'Ctrl/⌘+Enter sends, Enter adds a line', 'uniom-connect' ),
                                 ),
                         )
                 );
@@ -1106,6 +1189,14 @@ class Uniom_Connect_Admin {
                                                 <input type="checkbox" name="queue_enabled" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'queue_enabled', true ) ); ?>>
                                                 <span><?php esc_html_e( 'Send through the background queue (recommended — never slows checkout)', 'uniom-connect' ); ?></span>
                                         </label>
+                                </div>
+                                <div class="uniom-field">
+                                        <label class="uniom-label" for="uniom-composer-send-key"><?php esc_html_e( 'Send key', 'uniom-connect' ); ?></label>
+                                        <select id="uniom-composer-send-key" name="composer_send_key" class="uniom-select">
+                                                <option value="enter" <?php selected( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), 'enter' ); ?>><?php esc_html_e( 'Enter sends, Shift+Enter adds a line', 'uniom-connect' ); ?></option>
+                                                <option value="ctrl-enter" <?php selected( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), 'ctrl-enter' ); ?>><?php esc_html_e( 'Ctrl/⌘+Enter sends, Enter adds a line', 'uniom-connect' ); ?></option>
+                                        </select>
+                                        <p class="uniom-hint"><?php esc_html_e( 'Applies to the Inbox reply box. Persian and other IME compositions never send on Enter.', 'uniom-connect' ); ?></p>
                                 </div>
                         </section>
 

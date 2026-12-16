@@ -1,0 +1,344 @@
+/**
+ * Uniom Connect — inbox composer module styles (Task 4).
+ *
+ * Logical properties and --uniom-* tokens only, so the RTL admin follows
+ * without mirrored rules. Every selector is namespaced .uniom-cmp-* (plus the
+ * one draft-preview modifier), so removing this file leaves no orphan layout.
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Formatting toolbar                                                      */
+/* ---------------------------------------------------------------------- */
+
+/* The core stylesheet caps the box at 110px; the composer grows to five
+ * lines (the inline height is computed by the core input handler). */
+textarea.uniom-reply-input {
+        max-height: none;
+}
+
+.uniom-cmp-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+        padding: 3px 12px;
+        border-top: 1px solid var(--uniom-line);
+        background: var(--uniom-surface);
+}
+
+.uniom-cmp-tools {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        min-inline-size: 0;
+        overflow-x: auto;
+        scrollbar-width: thin;
+}
+
+.uniom-cmp-tool {
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        inline-size: 30px;
+        block-size: 26px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--uniom-muted);
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+}
+.uniom-cmp-tool:hover {
+        background: var(--uniom-bg);
+        color: var(--uniom-blue);
+}
+.uniom-cmp-tool:focus-visible {
+        outline: 2px solid var(--uniom-blue);
+        outline-offset: 1px;
+}
+.uniom-cmp-tool.is-on {
+        border-color: var(--uniom-blue);
+        background: var(--uniom-blue-soft);
+        color: var(--uniom-blue-dark);
+}
+.uniom-cmp-tool:disabled {
+        opacity: .45;
+        cursor: default;
+}
+.uniom-cmp-tool:disabled:hover {
+        background: transparent;
+        color: var(--uniom-muted);
+}
+.uniom-cmp-tool.is-b { font-weight: 800; }
+.uniom-cmp-tool.is-i { font-style: italic; }
+.uniom-cmp-tool.is-u { text-decoration: underline; text-underline-offset: 2px; }
+.uniom-cmp-tool.is-s { text-decoration: line-through; }
+.uniom-cmp-tool.is-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+.uniom-cmp-tool svg {
+        inline-size: 17px;
+        block-size: 17px;
+        fill: currentColor;
+}
+
+.uniom-cmp-count {
+        flex: 0 0 auto;
+        margin-inline-start: auto;
+        padding-inline-start: 8px;
+        color: var(--uniom-muted);
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+}
+.uniom-cmp-count.is-warn { color: var(--uniom-warn); font-weight: 600; }
+.uniom-cmp-count.is-over { color: var(--uniom-bad); font-weight: 700; }
+
+/* ---------------------------------------------------------------------- */
+/* Link editor                                                             */
+/* ---------------------------------------------------------------------- */
+
+.uniom-cmp-linkbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+        padding: 8px 12px;
+        border-top: 1px solid var(--uniom-line);
+        background: var(--uniom-bg);
+}
+.uniom-cmp-linkbar[hidden] { display: none; }
+.uniom-cmp-linkinput {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+        block-size: 32px;
+        margin: 0;
+}
+.uniom-cmp-linkapply,
+.uniom-cmp-linkcancel {
+        flex: 0 0 auto;
+        white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Emoji button in the composer row                                        */
+/* ---------------------------------------------------------------------- */
+
+.uniom-cmp-emoji-btn {
+        display: grid;
+        place-items: center;
+        flex: 0 0 34px;
+        inline-size: 34px;
+        block-size: 34px;
+        margin-block-end: 3px;
+        padding: 0;
+        border: 1px solid var(--uniom-line);
+        border-radius: 50%;
+        background: var(--uniom-surface);
+        color: var(--uniom-muted);
+        cursor: pointer;
+}
+.uniom-cmp-emoji-btn:hover,
+.uniom-cmp-emoji-btn:focus-visible {
+        border-color: var(--uniom-blue);
+        color: var(--uniom-blue);
+        outline: none;
+}
+.uniom-cmp-emoji-btn[aria-expanded="true"] {
+        border-color: var(--uniom-blue);
+        background: var(--uniom-blue-soft);
+        color: var(--uniom-blue-dark);
+}
+.uniom-cmp-emoji-btn svg {
+        inline-size: 19px;
+        block-size: 19px;
+        fill: currentColor;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Emoji panel                                                             */
+/* ---------------------------------------------------------------------- */
+
+.uniom-cmp-emoji {
+        position: fixed;
+        z-index: 100090;
+        display: flex;
+        flex-direction: column;
+        inline-size: 324px;
+        max-inline-size: calc(100vw - 16px);
+        max-block-size: 320px;
+        border: 1px solid var(--uniom-line);
+        border-radius: var(--uniom-radius);
+        background: var(--uniom-surface);
+        box-shadow: var(--uniom-shadow);
+        overflow: hidden;
+}
+.uniom-cmp-emoji[hidden] { display: none; }
+.uniom-cmp-emoji,
+.uniom-cmp-emoji * { box-sizing: border-box; }
+
+.uniom-cmp-emoji-top {
+        flex: 0 0 auto;
+        padding: 8px 8px 6px;
+}
+.uniom-cmp-emoji-q {
+        inline-size: 100%;
+        block-size: 30px;
+        margin: 0;
+}
+
+.uniom-cmp-emoji-tabs {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 2px;
+        padding: 0 6px 6px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+}
+.uniom-cmp-emoji-tab {
+        flex: 0 0 auto;
+        padding: 3px 8px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--uniom-muted);
+        font-family: inherit;
+        font-size: 11.5px;
+        white-space: nowrap;
+        cursor: pointer;
+}
+.uniom-cmp-emoji-tab:hover { background: var(--uniom-bg); color: var(--uniom-blue); }
+.uniom-cmp-emoji-tab[aria-selected="true"] {
+        border-color: var(--uniom-line);
+        background: var(--uniom-blue-soft);
+        color: var(--uniom-blue-dark);
+        font-weight: 600;
+}
+.uniom-cmp-emoji-tab:focus-visible {
+        outline: 2px solid var(--uniom-blue);
+        outline-offset: 1px;
+}
+
+.uniom-cmp-emoji-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 2px;
+        flex: 1 1 auto;
+        padding: 4px 6px 8px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+}
+
+.uniom-cmp-emoji-item {
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1 / 1;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 19px;
+        line-height: 1;
+        cursor: pointer;
+}
+.uniom-cmp-emoji-item:hover { background: var(--uniom-bg); }
+.uniom-cmp-emoji-item:focus-visible {
+        outline: 2px solid var(--uniom-blue);
+        outline-offset: -2px;
+}
+
+.uniom-cmp-emoji-empty {
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 10px 12px;
+        color: var(--uniom-muted);
+        font-size: 12px;
+        text-align: center;
+}
+.uniom-cmp-emoji-empty[hidden] { display: none; }
+
+/* ---------------------------------------------------------------------- */
+/* Slash commands                                                          */
+/* ---------------------------------------------------------------------- */
+
+.uniom-cmp-slash {
+        position: fixed;
+        z-index: 100090;
+        inline-size: 280px;
+        max-inline-size: calc(100vw - 16px);
+        max-block-size: 260px;
+        padding: 4px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 10px;
+        background: var(--uniom-surface);
+        box-shadow: var(--uniom-shadow);
+        overflow-y: auto;
+}
+.uniom-cmp-slash[hidden] { display: none; }
+
+.uniom-cmp-slash-head {
+        padding: 4px 8px 6px;
+        color: var(--uniom-muted);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+}
+.uniom-cmp-slash-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        inline-size: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--uniom-ink);
+        font-family: inherit;
+        font-size: 12.5px;
+        text-align: start;
+        cursor: pointer;
+}
+.uniom-cmp-slash-item:hover { background: var(--uniom-bg); }
+.uniom-cmp-slash-item.is-active {
+        background: var(--uniom-blue-soft);
+        color: var(--uniom-blue-dark);
+}
+.uniom-cmp-slash-cmd {
+        flex: 0 0 auto;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: var(--uniom-bg);
+        color: var(--uniom-blue-dark);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11.5px;
+}
+.uniom-cmp-slash-label {
+        flex: 1 1 auto;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+}
+.uniom-cmp-slash-hint {
+        padding: 4px 8px;
+        border-top: 1px solid var(--uniom-line);
+        color: var(--uniom-muted);
+        font-size: 10.5px;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Thread list: drafts                                                     */
+/* ---------------------------------------------------------------------- */
+
+.uniom-inbox-preview.is-draft {
+        color: var(--uniom-warn);
+        font-weight: 600;
+}
+
+@media (max-width: 640px) {
+        .uniom-cmp-bar { padding-inline: 8px; }
+        .uniom-cmp-tool { inline-size: 28px; }
+        .uniom-cmp-emoji { inline-size: 288px; }
+        .uniom-cmp-emoji-grid { grid-template-columns: repeat(7, 1fr); }
+}

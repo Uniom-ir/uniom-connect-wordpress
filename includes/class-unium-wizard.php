@@ -1012,12 +1012,26 @@ class Uniom_Connect_Wizard {
 
                 $chat_id       = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
                 $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
-                $text          = isset( $_POST['text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['text'] ) ) : '';
+                $raw_text      = isset( $_POST['text'] ) ? (string) wp_unslash( $_POST['text'] ) : '';
+                $text          = sanitize_textarea_field( $raw_text );
+                $format_raw    = isset( $_POST['format'] ) ? (string) wp_unslash( $_POST['format'] ) : '';
                 $reply_to      = isset( $_POST['reply_to'] ) ? max( 0, (int) $_POST['reply_to'] ) : 0;
                 $client_msg_id = isset( $_POST['client_msg_id'] ) ? Uniom_Connect_Inbox::sanitize_client_msg_id( wp_unslash( $_POST['client_msg_id'] ) ) : '';
 
                 if ( '' === $chat_id || '' === $text ) {
                         wp_send_json_error( array( 'message' => __( 'Write a message first.', 'uniom-connect' ) ) );
+                }
+
+                // A platform limit hit at send time reads as our own sentence,
+                // not as a raw bridge error after the request was already made.
+                $limit = Uniom_Connect_Inbox::text_limit();
+                if ( mb_strlen( $text ) > $limit ) {
+                        wp_send_json_error(
+                                array(
+                                        /* translators: 1: message length, 2: limit */
+                                        'message' => sprintf( __( 'This message is too long (%1$d of %2$d characters). Shorten it and try again.', 'uniom-connect' ), mb_strlen( $text ), $limit ),
+                                )
+                        );
                 }
 
                 // A retried send carries the same key: return the row we already
@@ -1059,23 +1073,54 @@ class Uniom_Connect_Wizard {
                         $extra['reply_to_message_id'] = $reply_to;
                 }
 
+                // Composer formatting. The browser sends plain text plus offset
+                // spans, never HTML; the markup below is built here with every
+                // text run escaped. Spans are dropped when the platform does not
+                // report HTML support, so the message degrades to plain text
+                // instead of showing tags.
+                $send_text = $text;
+                $spans     = array();
+                $plain     = Uniom_Connect_Inbox::plain_body( $raw_text );
+                if ( '' !== $format_raw && $plain === $raw_text && Uniom_Connect_Inbox::format_supported( $credential_id ) ) {
+                        $spans = Uniom_Connect_Inbox::normalise_format( $format_raw, $plain );
+                        if ( $spans ) {
+                                $send_text = Uniom_Connect_Inbox::format_html( $plain, $spans );
+                                $text      = $plain;
+                                // The plain body is what gets stored and what
+                                // the limit is about; the sanitised check above
+                                // measured a tag-stripped variant.
+                                if ( mb_strlen( $text ) > $limit ) {
+                                        wp_send_json_error(
+                                                array(
+                                                        /* translators: 1: message length, 2: limit */
+                                                        'message' => sprintf( __( 'This message is too long (%1$d of %2$d characters). Shorten it and try again.', 'uniom-connect' ), mb_strlen( $text ), $limit ),
+                                                )
+                                        );
+                                }
+                        }
+                }
+
                 // Formatting follows the plugin setting unless the composer asks
                 // for a specific mode for this one message.
-                $parse_mode = isset( $_POST['parse_mode'] ) ? (string) wp_unslash( $_POST['parse_mode'] ) : null;
-                if ( null === $parse_mode ) {
-                        $parse_mode = (string) Uniom_Connect_Settings::get( 'parse_mode', 'HTML' );
-                }
-                $parse_mode = in_array( $parse_mode, array( 'HTML', 'MarkdownV2', '' ), true ) ? $parse_mode : '';
-                if ( '' !== $parse_mode ) {
-                        $extra['parse_mode'] = $parse_mode;
+                if ( $spans ) {
+                        $extra['parse_mode'] = 'HTML';
+                } else {
+                        $parse_mode = isset( $_POST['parse_mode'] ) ? (string) wp_unslash( $_POST['parse_mode'] ) : null;
+                        if ( null === $parse_mode ) {
+                                $parse_mode = (string) Uniom_Connect_Settings::get( 'parse_mode', 'HTML' );
+                        }
+                        $parse_mode = in_array( $parse_mode, array( 'HTML', 'MarkdownV2', '' ), true ) ? $parse_mode : '';
+                        if ( '' !== $parse_mode ) {
+                                $extra['parse_mode'] = $parse_mode;
+                        }
                 }
                 if ( Uniom_Connect_Settings::get( 'disable_preview', true ) ) {
                         $extra['link_preview_options'] = array( 'is_disabled' => true );
                 }
 
                 $result = self::retry_native_chat_id(
-                        static function ( $id ) use ( $api, $text, $extra ) {
-                                return $api->send_message( $id, $text, $extra );
+                        static function ( $id ) use ( $api, $send_text, $extra ) {
+                                return $api->send_message( $id, $send_text, $extra );
                         },
                         $chat_id
                 );
@@ -1093,7 +1138,8 @@ class Uniom_Connect_Wizard {
                         isset( $result['message_thread_id'] ) ? (int) $result['message_thread_id'] : ( null !== $thread_id ? $thread_id : 0 ),
                         '',
                         null,
-                        $reply_to
+                        $reply_to,
+                        $spans
                 );
                 if ( $row_id > 0 && '' !== $client_msg_id ) {
                         Uniom_Connect_Inbox::stamp_client_msg_id( $row_id, $client_msg_id );
@@ -1374,7 +1420,12 @@ class Uniom_Connect_Wizard {
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery
                 $wpdb->update(
                         Uniom_Connect_Inbox::table(),
-                        array( 'text' => wp_check_invalid_utf8( $text ) ),
+                        array(
+                                'text'   => wp_check_invalid_utf8( $text ),
+                                // The editor is plain text: the old offsets no
+                                // longer describe this body, so drop them.
+                                'format' => null,
+                        ),
                         array(
                                 'credential_id' => $credential_id,
                                 'chat_id'       => $chat_id,

@@ -917,7 +917,9 @@
          *   decorateRow        { row, el, thread }     -> add per-row UI/attrs
          *   messageActions     { row }                 -> extra menu items
          *   messageMenu        { el, x, y, source }    -> open your own menu
+         *   composerSend       { text, thread }        -> { text, format } claims a send
          *   threadRendered     { thread }              -> (re)install thread UI
+         *   threadsRendered    { list, threads }       -> decorate the thread list
          *
          * Thread state accessors below exist so a module never has to reach
          * into `Inbox` (or into the DOM) to change a message: mutate through
@@ -1145,6 +1147,10 @@
                 siteOffset: (Ajax.siteOffset === undefined || Ajax.siteOffset === null) ? null : Number(Ajax.siteOffset),
                 locale: String(Ajax.locale || ''),
                 quickReplies: Array.isArray(Ajax.quickReplies) ? Ajax.quickReplies : [],
+                composer: Ajax.composer || {},
+                // Enter sends unless the site says Ctrl/⌘+Enter does (SET-10).
+                sendKey: (Ajax.composer && Ajax.composer.sendKey === 'ctrl-enter') ? 'ctrl-enter' : 'enter',
+                textLimit: Number(Ajax.composer && Ajax.composer.maxChars) > 0 ? Number(Ajax.composer.maxChars) : 4096,
 
                 /** Keyed renderer state: one element per row key, never rebuilt. */
                 rowMap: new Map(),
@@ -1223,11 +1229,29 @@
                         // One delegated pair of bindings survives every re-render.
                         $(document).on('click', '#uniom-inbox-send', Inbox.reply);
                         $(document).on('keydown', '#uniom-inbox-text', function (e) {
-                                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); Inbox.reply(); }
+                                // An IME composition (Persian, Chinese…) owns Enter:
+                                // a mid-composition key must never send. jQuery does
+                                // not proxy isComposing, so read the native event
+                                // (keyCode 229 is what Chrome reports while composing).
+                                var native = e.originalEvent || e;
+                                if (native.isComposing || native.keyCode === 229 || e.which === 229) { return; }
+                                if (e.key !== 'Enter' || e.shiftKey || e.altKey) { return; }
+                                var mod = e.ctrlKey || e.metaKey;
+                                if (Inbox.sendKey === 'ctrl-enter' && !mod) { return; }
+                                e.preventDefault();
+                                Inbox.reply();
                         });
                         $(document).on('input', '#uniom-inbox-text', function () {
+                                // Auto-grow to five lines, then scroll instead of
+                                // pushing the thread out of the viewport.
+                                var cs = window.getComputedStyle(this);
+                                var lh = parseFloat(cs.lineHeight) || 20;
+                                var pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+                                var border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+                                var max = Math.round(lh * 5 + pad + border);
                                 this.style.height = 'auto';
-                                this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+                                this.style.height = Math.min(this.scrollHeight + border, max) + 'px';
+                                this.style.overflowY = this.scrollHeight + border > max ? 'auto' : 'hidden';
                         });
 
                         clearInterval(Inbox.timer);
@@ -1536,6 +1560,9 @@
                                         $list.append($btn);
                                 });
                                 Inbox.directoryResults($list);
+                                // The list was rebuilt: modules may decorate rows
+                                // (drafts, presence) on `threadsRendered`.
+                                InboxCtx.hooks.run('threadsRendered', { list: $list[0], threads: d.threads || [] });
                         }).fail(function (m) {
                                 $('#uniom-threads').html('<p class="uniom-hint" style="padding:16px">' + esc(m) + '</p>');
                         });
@@ -2711,9 +2738,27 @@ mediaBubble: function (m) {
                         var $input = $('#uniom-inbox-text');
                         var $btn = $('#uniom-inbox-send');
                         if (!$btn.length || $btn.prop('disabled')) { return; }
-                        var text = $.trim($input.val());
+                        var raw = String($input.val() == null ? '' : $input.val());
+                        var text = $.trim(raw);
                         var thread = Inbox.activeThread;
                         if (!text || !thread) { return; }
+
+                        // A module may claim the send to add formatting: it gets
+                        // the raw box (offsets point into it) and may hand back
+                        // the text to send plus a validated format span list.
+                        var claimed = InboxCtx.hooks.run('composerSend', { text: raw, thread: thread });
+                        if (claimed && typeof claimed.text === 'string') {
+                                text = $.trim(claimed.text);
+                                if (!text) { return; }
+                        }
+
+                        if (Inbox.textLimit && text.length > Inbox.textLimit) {
+                                var over = String(i18n.cmpTooLong || 'This message is longer than %d characters — shorten it before sending.').replace('%d', Inbox.textLimit);
+                                InboxCtx.toast(over, 'bad');
+                                Inbox.announce(over);
+                                return;
+                        }
+
                         if (thread.account_missing) {
                                 alert(i18n.acctNoKey || 'This account has no API key — replies are disabled.');
                                 return;
@@ -2748,6 +2793,9 @@ mediaBubble: function (m) {
                                 __pending: true,
                                 __cmid: cmid
                         };
+                        if (claimed && Array.isArray(claimed.format) && claimed.format.length) {
+                                row.format = claimed.format;
+                        }
                         Inbox.replyTo = null;
                         Inbox.showQuoteBar();
                         $input.val('').trigger('input');
@@ -2811,6 +2859,12 @@ mediaBubble: function (m) {
                         }
                         if (Number(row.reply_mid) > 0) {
                                 payload.reply_to = Number(row.reply_mid);
+                        }
+                        // Formatting travels as offsets over the plain text; the
+                        // server validates them and builds the messenger markup
+                        // (it never accepts HTML from the browser).
+                        if (Array.isArray(row.format) && row.format.length) {
+                                payload.format = JSON.stringify(row.format);
                         }
 
                         if ($btn && $btn.length) { buttonBusy($btn, true); }
@@ -3512,6 +3566,7 @@ mediaBubble: function (m) {
                                         queue_enabled: $('input[name="queue_enabled"]').is(':checked') ? 1 : 0,
                                         inbox_show_account: $('input[name="inbox_show_account"]').is(':checked') ? 1 : 0,
                                         inbox_show_admin_chats: $('input[name="inbox_show_admin_chats"]').is(':checked') ? 1 : 0,
+                                        composer_send_key: $('[name="composer_send_key"]').val(),
                                         quick_replies: $('[name="quick_replies"]').val(),
                                         delete_data_on_uninstall: $('input[name="delete_data_on_uninstall"]').is(':checked') ? 1 : 0,
                                         api_base: $('[name="api_base"]').val()

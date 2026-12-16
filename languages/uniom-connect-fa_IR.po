@@ -1852,3 +1852,138 @@ msgstr "پرونده‌های موقت در uploads/uniom-connect-media قرار
 
 msgid "Hide this notice"
 msgstr "پنهان کردن این یادداشت"
+
+msgid "Formatting"
+msgstr "قالب‌بندی"
+
+msgid "Bold"
+msgstr "درشت"
+
+msgid "Italic"
+msgstr "کج"
+
+msgid "Underline"
+msgstr "زیرخط"
+
+msgid "Strikethrough"
+msgstr "خط‌خورده"
+
+msgid "Monospace"
+msgstr "تک‌فاصله"
+
+msgid "Spoiler"
+msgstr "اسپویلر (پنهان)"
+
+msgid "Link"
+msgstr "پیوند"
+
+msgid "Clear formatting"
+msgstr "پاک کردن قالب‌بندی"
+
+msgid "Link address"
+msgstr "نشانی پیوند"
+
+msgid "Apply link"
+msgstr "اعمال پیوند"
+
+msgid "Enter a valid http(s), mailto or tel address."
+msgstr "یک نشانی معتبر http(s)، mailto یا tel وارد کنید."
+
+msgid "Emoji"
+msgstr "شکلک"
+
+msgid "Search emoji…"
+msgstr "جستجوی شکلک…"
+
+msgid "No emoji found"
+msgstr "شکلکی یافت نشد"
+
+msgid "Recent"
+msgstr "اخیر"
+
+msgid "Smileys"
+msgstr "چهرک‌ها"
+
+msgid "People"
+msgstr "افراد"
+
+msgid "Animals and nature"
+msgstr "حیوانات و طبیعت"
+
+msgid "Food and drink"
+msgstr "خوردنی و نوشیدنی"
+
+msgid "Activity"
+msgstr "فعالیت"
+
+msgid "Travel and places"
+msgstr "سفر و مکان‌ها"
+
+msgid "Objects"
+msgstr "اشیا"
+
+msgid "Symbols"
+msgstr "نشانه‌ها"
+
+msgid "This message is longer than %d characters — shorten it before sending."
+msgstr "این پیام بیش از %d نویسه است — پیش از ارسال آن را کوتاه کنید."
+
+msgid "You are close to the %d character limit."
+msgstr "به سقف %d نویسه نزدیک شده‌اید."
+
+msgid "Formatting is not available for this account — the message is sent as plain text."
+msgstr "قالب‌بندی برای این حساب در دسترس نیست — پیام به‌صورت متن ساده ارسال می‌شود."
+
+msgid "Select the text to turn into a link."
+msgstr "متنی را که می‌خواهید به پیوند تبدیل شود انتخاب کنید."
+
+msgid "Draft:"
+msgstr "پیش‌نویس:"
+
+msgid "%1$d of %2$d characters"
+msgstr "%1$d از %2$d نویسه"
+
+msgid "Commands"
+msgstr "فرمان‌ها"
+
+msgid "Up/down to choose, Enter to insert, Esc to close"
+msgstr "برای انتخاب بالا/پایین، برای درج Enter، برای بستن Esc"
+
+msgid "No command matches"
+msgstr "فرمانی مطابقت ندارد"
+
+msgid "Hello! How can I help you?"
+msgstr "سلام! چطور می‌توانم کمک کنم؟"
+
+msgid "Greeting"
+msgstr "خوش‌آمد"
+
+msgid "Thank you!"
+msgstr "متشکرم!"
+
+msgid "Thanks"
+msgstr "تشکر"
+
+msgid "Goodbye — talk to you soon!"
+msgstr "خداحافظ — به‌زودی صحبت می‌کنیم!"
+
+msgid "Farewell"
+msgstr "خداحافظی"
+
+msgid "Please send us your full address."
+msgstr "لطفاً نشانی کامل خود را برای ما بفرستید."
+
+msgid "Ask for the address"
+msgstr "درخواست نشانی"
+
+msgid "Send key"
+msgstr "کلید ارسال"
+
+msgid "Enter sends, Shift+Enter adds a line"
+msgstr "Enter ارسال می‌کند، Shift+Enter خط جدید"
+
+msgid "Ctrl/⌘+Enter sends, Enter adds a line"
+msgstr "Ctrl/⌘+Enter ارسال می‌کند، Enter خط جدید"
+
+msgid "Applies to the Inbox reply box. Persian and other IME compositions never send on Enter."
+msgstr "برای کادر پاسخ صندوق ورودی اعمال می‌شود. ترکیب‌های IME (مانند فارسی) هرگز با Enter ارسال نمی‌شوند."

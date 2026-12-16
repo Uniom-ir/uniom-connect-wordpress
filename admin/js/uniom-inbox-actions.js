@@ -467,16 +467,167 @@
                 parent.appendChild(wrap);
         }
 
+        /* ------------------------------------------------------------------ */
+        /* Composer formatting: offset spans -> DOM                            */
+        /* ------------------------------------------------------------------ */
+
+        // Only these survive a stored/optimistic `format` list. Unknown types
+        // are dropped, so a hostile value can never become an element.
+        var SPAN_TYPES = {
+                b: 'b', strong: 'b', bold: 'b',
+                i: 'i', em: 'i', italic: 'i',
+                u: 'u', underline: 'u',
+                s: 's', strike: 's', del: 's',
+                code: 'code', mono: 'code',
+                spoiler: 'spoiler',
+                a: 'a', link: 'a'
+        };
+
+        /**
+         * Validate a stored/optimistic format list.
+         *
+         * @param {*} raw JSON string or array of { t, s, e, u? }.
+         * @return {Array} Whitelisted spans clamped to nothing (offsets stay
+         *                 unchecked here because the text length is known by
+         *                 the caller).
+         */
+        function parseSpans(raw) {
+                if (!raw) { return []; }
+                if (typeof raw === 'string') {
+                        try { raw = JSON.parse(raw); } catch (e) { return []; }
+                }
+                if (!Array.isArray(raw)) { return []; }
+                var out = [];
+                for (var i = 0; i < raw.length && out.length < 64; i++) {
+                        var sp = raw[i];
+                        if (!sp || typeof sp !== 'object') { continue; }
+                        var key = String(sp.t || '').toLowerCase();
+                        var type = SPAN_TYPES[key];
+                        var start = Number(sp.s);
+                        var end = Number(sp.e);
+                        if (!type || !isFinite(start) || !isFinite(end)) { continue; }
+                        start = Math.max(0, Math.floor(start));
+                        end = Math.floor(end);
+                        if (end <= start) { continue; }
+                        var item = { t: type, s: start, e: end };
+                        if (type === 'a') {
+                                var href = safeHref(sp.u, 'url');
+                                if (!href) { continue; }
+                                item.u = href;
+                        }
+                        out.push(item);
+                }
+                return out;
+        }
+
+        /** Keep a boundary from splitting a surrogate pair. */
+        function alignBoundary(src, at, start) {
+                if (at <= 0 || at >= src.length) { return Math.max(0, Math.min(at, src.length)); }
+                var code = src.charCodeAt(start ? at : at - 1);
+                if (start) {
+                        return (code >= 0xDC00 && code <= 0xDFFF) ? at - 1 : at;
+                }
+                return (code >= 0xD800 && code <= 0xDBFF) ? at + 1 : at;
+        }
+
+        function wrapSpan(tag, cls, inner) {
+                var node = el(tag, cls);
+                if (inner) { node.appendChild(inner); }
+                return node;
+        }
+
+        /**
+         * Render plain text + validated spans. Every run goes through the
+         * same autolinker the text renderer uses, and only the tags below are
+         * ever created — no HTML string is parsed.
+         */
+        function renderSpans(parent, src, spans) {
+                var len = src.length;
+                if (!len) { return; }
+                var list = [];
+                var bounds = [0, len];
+                for (var i = 0; i < spans.length; i++) {
+                        var start = alignBoundary(src, spans[i].s, true);
+                        var end = alignBoundary(src, spans[i].e, false);
+                        if (end <= start || start >= len) { continue; }
+                        end = Math.min(end, len);
+                        list.push({ t: spans[i].t, s: start, e: end, u: spans[i].u });
+                        bounds.push(start, end);
+                }
+                if (!list.length) {
+                        appendAutolinked(parent, src);
+                        return;
+                }
+                bounds.sort(function (a, b) { return a - b; });
+
+                for (var b = 0; b + 1 < bounds.length; b++) {
+                        var from = bounds[b];
+                        var to = bounds[b + 1];
+                        if (to <= from) { continue; }
+                        var types = {};
+                        var href = '';
+                        for (var j = 0; j < list.length; j++) {
+                                if (list[j].s <= from && list[j].e >= to) {
+                                        types[list[j].t] = true;
+                                        if (list[j].t === 'a') { href = list[j].u; }
+                                }
+                        }
+
+                        var chunk = src.slice(from, to);
+                        var node;
+                        if (types.code) {
+                                node = el('code', 'uniom-tk-code');
+                                node.dir = 'ltr';
+                                node.tabIndex = 0;
+                                node.setAttribute('role', 'button');
+                                node.setAttribute('data-code', chunk);
+                                node.setAttribute('aria-label', T('actCopyCode', 'Copy code'));
+                                node.textContent = chunk;
+                        } else {
+                                node = document.createDocumentFragment();
+                                appendAutolinked(node, chunk);
+                        }
+
+                        if (types.spoiler) {
+                                var spoiler = wrapSpan('span', 'uniom-tk-spoiler', node);
+                                spoiler.setAttribute('role', 'button');
+                                spoiler.tabIndex = 0;
+                                spoiler.setAttribute('aria-pressed', 'false');
+                                spoiler.setAttribute('aria-label', T('actSpoilerHint', 'Hidden spoiler, click to reveal'));
+                                node = spoiler;
+                        }
+                        if (types.s) { node = wrapSpan('s', '', node); }
+                        if (types.u) { node = wrapSpan('u', '', node); }
+                        if (types.i) { node = wrapSpan('em', '', node); }
+                        if (types.b) { node = wrapSpan('strong', '', node); }
+                        if (href) {
+                                var a = el('a', 'uniom-tk-link');
+                                a.href = href;
+                                a.target = '_blank';
+                                a.rel = 'noopener noreferrer';
+                                a.appendChild(node);
+                                node = a;
+                        }
+                        parent.appendChild(node);
+                }
+        }
+
         /**
          * Render a message body into `parent`.
          *
          * @param {Node}    parent   Bubble.
          * @param {string}  body     Raw text from the database.
          * @param {boolean} markdown Parse markdown-lite (incoming messages).
+         * @param {Array}   spans    Composer formatting offsets, if any.
          */
-        function renderBody(parent, body, markdown) {
+        function renderBody(parent, body, markdown, spans) {
                 var wrap = el('span', 'uniom-msg-text uniom-rich');
                 wrap.setAttribute('dir', 'auto');
+                if (spans && spans.length) {
+                        renderSpans(wrap, String(body || ''), spans);
+                        parent.appendChild(wrap);
+                        return;
+                }
                 var src = String(body || '').replace(/\r\n?/g, '\n');
                 var lines = src.split('\n');
                 var run = [];
@@ -1168,6 +1319,9 @@
                         var row = CTX.row(key);
                         if (row) {
                                 row.text = text;
+                                // The editor is plain text: offsets from the
+                                // composer no longer describe this body.
+                                row.format = null;
                                 row.edit_count = (Number(row.edit_count) || 0) + 1;
                                 CTX.setState(Number(row.id), { edited: true });
                                 CTX.refresh();
@@ -2327,7 +2481,7 @@
         CTX.hooks.add('renderMessageText', function (payload) {
                 if (!payload || !payload.bubble) { return undefined; }
                 var row = payload.row || {};
-                renderBody(payload.bubble, payload.text, row.direction !== 'out');
+                renderBody(payload.bubble, payload.text, row.direction !== 'out', parseSpans(row.format));
                 return true;
         });
 
