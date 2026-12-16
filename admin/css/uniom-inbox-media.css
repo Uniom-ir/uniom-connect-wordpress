@@ -1,0 +1,560 @@
+/**
+ * Uniom Connect — inbox media module styles.
+ *
+ * Task 3 module styles. Logical properties and --uniom-* tokens only, so the
+ * RTL admin and a future dark theme follow without extra rules. Every rule is
+ * scoped under .uniom-med-* / .uniom-mt-* / .uniom-lb-* names that the core
+ * stylesheet does not use, so removing this file leaves no orphan layout.
+ */
+
+/* ---------------------------------------------------------------------- */
+/* Composer: media button, mic, tray                                       */
+/* ---------------------------------------------------------------------- */
+
+/* The admin stylesheet does not box-size everything: without this the cards
+ * and the tray items overflow their bubble by their own padding. */
+.uniom-media-tray,
+.uniom-media-tray *,
+.uniom-med,
+.uniom-med *,
+.uniom-lb,
+.uniom-lb *,
+.uniom-pv,
+.uniom-pv * {
+        box-sizing: border-box;
+}
+
+.uniom-med-btn,
+.uniom-med-mic {
+        display: grid;
+        place-items: center;
+        flex: 0 0 34px;
+        inline-size: 34px;
+        block-size: 34px;
+        margin-block-end: 3px;
+        padding: 0;
+        border: 1px solid var(--uniom-line);
+        border-radius: 50%;
+        background: var(--uniom-surface);
+        color: var(--uniom-muted);
+        cursor: pointer;
+}
+.uniom-med-btn:hover,
+.uniom-med-mic:hover,
+.uniom-med-btn:focus-visible,
+.uniom-med-mic:focus-visible {
+        border-color: var(--uniom-blue);
+        color: var(--uniom-blue);
+        outline: none;
+}
+.uniom-med-btn svg,
+.uniom-med-mic svg {
+        inline-size: 17px;
+        block-size: 17px;
+        fill: currentColor;
+}
+.uniom-med-mic.is-recording {
+        border-color: var(--uniom-bad);
+        color: var(--uniom-bad);
+        animation: uniom-med-pulse 1.1s ease-in-out infinite;
+}
+@keyframes uniom-med-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+}
+
+/* The legacy single-file picker is replaced by the tray while the module is on. */
+.uniom-media-composer #uniom-inbox-attach,
+.uniom-media-composer #uniom-inbox-file {
+        display: none !important;
+}
+
+/* Staging tray: sits directly above the composer row. */
+.uniom-media-tray {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px;
+        border-block-start: 1px solid var(--uniom-line);
+        background: var(--uniom-bg);
+        font-size: 12.5px;
+        color: var(--uniom-ink);
+}
+.uniom-media-tray[hidden] { display: none; }
+.uniom-mt-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--uniom-muted);
+}
+.uniom-mt-count { font-weight: 600; }
+.uniom-mt-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+}
+.uniom-mt-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        inline-size: 210px;
+        padding: 6px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 10px;
+        background: var(--uniom-surface);
+}
+.uniom-mt-thumb {
+        display: grid;
+        place-items: center;
+        flex: 0 0 38px;
+        inline-size: 38px;
+        block-size: 38px;
+        border-radius: 8px;
+        background: var(--uniom-avatar-bg);
+        overflow: hidden;
+}
+.uniom-mt-thumb img,
+.uniom-mt-thumb video {
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+}
+.uniom-mt-meta { min-inline-size: 0; flex: 1 1 auto; }
+.uniom-mt-name {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+}
+.uniom-mt-sub { display: block; color: var(--uniom-muted); font-size: 11px; }
+.uniom-mt-x {
+        display: grid;
+        place-items: center;
+        flex: 0 0 22px;
+        inline-size: 22px;
+        block-size: 22px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--uniom-danger-soft);
+        color: var(--uniom-danger-ink);
+        cursor: pointer;
+        font-size: 13px;
+        line-height: 1;
+}
+.uniom-mt-bad { color: var(--uniom-danger-ink); font-size: 11px; }
+.uniom-mt-foot {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+}
+.uniom-mt-caption {
+        flex: 1 1 auto;
+        min-block-size: 34px;
+        max-block-size: 90px;
+        padding: 7px 10px;
+        border: 1px solid var(--uniom-line);
+        border-radius: 8px;
+        background: var(--uniom-surface);
+        font-family: inherit;
+        font-size: 12.5px;
+        resize: vertical;
+}
+.uniom-mt-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex: 0 0 auto;
+        color: var(--uniom-muted);
+        white-space: nowrap;
+}
+.uniom-mt-send,
+.uniom-mt-cancel {
+        flex: 0 0 auto;
+        padding: 7px 14px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        font-size: 12.5px;
+        cursor: pointer;
+}
+.uniom-mt-send {
+        background: var(--uniom-blue);
+        border-color: var(--uniom-blue);
+        color: #fff;
+        font-weight: 600;
+}
+.uniom-mt-send:hover { background: var(--uniom-blue-dark); }
+.uniom-mt-send:disabled { opacity: .55; cursor: default; }
+.uniom-mt-cancel {
+        background: transparent;
+        border-color: var(--uniom-line);
+        color: var(--uniom-muted);
+}
+.uniom-mt-cancel:hover { color: var(--uniom-danger-ink); border-color: var(--uniom-bad); }
+
+/* ---------------------------------------------------------------------- */
+/* Drag & drop overlay                                                     */
+/* ---------------------------------------------------------------------- */
+
+.uniom-drop-mask {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        display: none;
+        place-items: center;
+        padding: 16px;
+        background: var(--uniom-blue-soft);
+        backdrop-filter: blur(1px);
+}
+.uniom-drop-mask.is-on { display: grid; }
+.uniom-drop-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 22px 30px;
+        border: 2px dashed var(--uniom-blue);
+        border-radius: var(--uniom-radius);
+        background: var(--uniom-surface);
+        color: var(--uniom-blue);
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: var(--uniom-shadow);
+        pointer-events: none;
+}
+.uniom-drop-inner small { color: var(--uniom-muted); font-weight: 400; }
+
+/* ---------------------------------------------------------------------- */
+/* Recording bar                                                           */
+/* ---------------------------------------------------------------------- */
+
+.uniom-rec {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        flex: 1 1 auto;
+        min-block-size: 40px;
+        padding: 4px 10px;
+        border: 1px solid var(--uniom-bad);
+        border-radius: 8px;
+        background: var(--uniom-danger-soft);
+        color: var(--uniom-danger-ink);
+        font-size: 12.5px;
+}
+.uniom-rec.is-on { display: flex; }
+.uniom-rec-dot {
+        flex: 0 0 9px;
+        inline-size: 9px;
+        block-size: 9px;
+        border-radius: 50%;
+        background: var(--uniom-bad);
+        animation: uniom-med-pulse 1.1s ease-in-out infinite;
+}
+.uniom-rec-bars {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex: 1 1 auto;
+        block-size: 22px;
+        overflow: hidden;
+}
+.uniom-rec-bars i {
+        inline-size: 3px;
+        block-size: 4px;
+        border-radius: 999px;
+        background: currentColor;
+        opacity: .8;
+        transition: block-size .08s linear;
+}
+.uniom-rec-time {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        direction: ltr;
+}
+.uniom-rec-cap { color: var(--uniom-muted); font-size: 11px; }
+.uniom-rec-btn {
+        flex: 0 0 auto;
+        padding: 4px 10px;
+        border: 1px solid currentColor;
+        border-radius: 999px;
+        background: transparent;
+        color: inherit;
+        font-size: 11.5px;
+        cursor: pointer;
+}
+.uniom-rec-btn.is-send { background: var(--uniom-bad); border-color: var(--uniom-bad); color: #fff; }
+
+/* ---------------------------------------------------------------------- */
+/* Bubbles                                                                 */
+/* ---------------------------------------------------------------------- */
+
+.uniom-med {
+        position: relative;
+        display: block;
+        max-inline-size: 320px;
+}
+.uniom-med-photo,
+.uniom-med-video,
+.uniom-med-sticker-btn {
+        position: relative;
+        display: block;
+        inline-size: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        background: var(--uniom-avatar-bg);
+        cursor: pointer;
+        overflow: hidden;
+}
+.uniom-med-photo img,
+.uniom-med-video img,
+.uniom-med-video video {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        max-block-size: 300px;
+        object-fit: cover;
+}
+.uniom-med-photo {
+        aspect-ratio: var(--uniom-med-ar, 1.3333);
+        max-block-size: 300px;
+}
+.uniom-med-photo img { max-block-size: 100%; }
+.uniom-med-video { aspect-ratio: var(--uniom-med-ar, 1.7778); max-block-size: 320px; background: var(--uniom-navy); }
+.uniom-med-video img,
+.uniom-med-video video { object-fit: contain; background: var(--uniom-navy); }
+.uniom-med-video.is-noposter { min-block-size: 132px; }
+.uniom-med-poster {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+        opacity: .92;
+}
+.uniom-med-play {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        display: grid;
+        place-items: center;
+        inline-size: 46px;
+        block-size: 46px;
+        margin-block-start: -23px;
+        margin-inline-start: -23px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, .55);
+        color: #fff;
+        pointer-events: none;
+}
+.uniom-med-play svg { inline-size: 20px; block-size: 20px; fill: currentColor; }
+[dir="rtl"] .uniom-med-play svg { transform: scaleX(-1); }
+.uniom-med-dur {
+        position: absolute;
+        inset-block-end: 6px;
+        inset-inline-end: 8px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, .62);
+        color: #fff;
+        font-size: 10.5px;
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+}
+
+.uniom-med-unavailable {
+        display: grid;
+        place-items: center;
+        gap: 4px;
+        min-block-size: 88px;
+        padding: 12px;
+        border: 1px dashed var(--uniom-line);
+        border-radius: 8px;
+        background: var(--uniom-bg);
+        color: var(--uniom-muted);
+        font-size: 11.5px;
+        text-align: center;
+}
+.uniom-med-skeleton {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg, var(--uniom-avatar-bg) 30%, var(--uniom-line) 50%, var(--uniom-avatar-bg) 70%);
+        background-size: 220% 100%;
+        animation: uniom-med-shimmer 1.2s linear infinite;
+}
+@keyframes uniom-med-shimmer {
+        from { background-position: 120% 0; }
+        to { background-position: -20% 0; }
+}
+.uniom-med-zoom {
+        position: absolute;
+        inset-block-end: 6px;
+        inset-inline-start: 6px;
+        display: grid;
+        place-items: center;
+        inline-size: 24px;
+        block-size: 24px;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, .55);
+        color: #fff;
+        opacity: 0;
+        transition: opacity .15s ease;
+        pointer-events: none;
+}
+.uniom-med-photo:hover .uniom-med-zoom,
+.uniom-med-photo:focus-visible .uniom-med-zoom { opacity: 1; }
+.uniom-med-zoom svg { inline-size: 14px; block-size: 14px; fill: currentColor; }
+
+/* Sticker */
+.uniom-med.is-sticker { max-inline-size: 150px; }
+.uniom-med-sticker-btn { background: transparent; aspect-ratio: 1; }
+.uniom-med-sticker-btn img,
+.uniom-med-sticker-btn video {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+}
+.uniom-med-tgs {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 10px;
+        border-radius: 10px;
+        background: var(--uniom-bg);
+        color: var(--uniom-muted);
+        font-size: 11px;
+        text-align: center;
+}
+.uniom-med-tgs a { color: var(--uniom-blue); }
+
+/* Upload progress on an optimistic bubble */
+.uniom-med-ring {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        inline-size: 54px;
+        block-size: 54px;
+        margin-block-start: -27px;
+        margin-inline-start: -27px;
+        pointer-events: auto;
+}
+.uniom-med-ring svg {
+        inline-size: 54px;
+        block-size: 54px;
+        transform: rotate(-90deg);
+}
+.uniom-med-ring-bg {
+        fill: rgba(15, 23, 42, .38);
+        stroke: rgba(248, 250, 252, .3);
+        stroke-width: 3;
+}
+.uniom-med-ring-prog {
+        fill: none;
+        stroke: var(--uniom-blue);
+        stroke-width: 4;
+        stroke-linecap: round;
+        transition: stroke-dashoffset .12s linear;
+}
+.uniom-med-ring .uniom-med-ring-pct {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+}
+.uniom-med-abort {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: transparent;
+        cursor: pointer;
+}
+.uniom-med-abort:focus-visible { box-shadow: 0 0 0 3px var(--uniom-blue); outline: none; }
+
+/* ---------------------------------------------------------------------- */
+/* Document card                                                           */
+/* ---------------------------------------------------------------------- */
+
+.uniom-doc {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        inline-size: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, .16);
+        color: inherit;
+        text-align: start;
+        cursor: pointer;
+        font-size: 12.5px;
+}
+.uniom-msg-in .uniom-doc { background: var(--uniom-bg); }
+.uniom-doc:focus-visible { outline: 2px solid var(--uniom-blue); outline-offset: 2px; }
+.uniom-doc-badge {
+        display: grid;
+        place-items: center;
+        flex: 0 0 34px;
+        inline-size: 34px;
+        block-size: 34px;
+        border-radius: 6px;
+        background: var(--uniom-muted);
+        color: #fff;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+}
+.uniom-doc-badge.is-pdf { background: #dc2626; }
+.uniom-doc-badge.is-doc { background: #2563eb; }
+.uniom-doc-badge.is-xls { background: #16a34a; }
+.uniom-doc-badge.is-zip { background: #d97706; }
+.uniom-doc-badge.is-img { background: #0e7490; }
+.uniom-doc-badge.is-aud { background: #6d28d9; }
+.uniom-doc-meta { display: flex; flex-direction: column; min-inline-size: 0; flex: 1 1 auto; }
+.uniom-doc-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 600;
+        max-inline-size: 210px;
+}
+.uniom-doc-sub { font-size: 10.5px; opacity: .75; }
+.uniom-doc-act {
+        display: grid;
+        place-items: center;
+        flex: 0 0 26px;
+        inline-size: 26px;
+        block-size: 26px;
+        border-radius: 6px;
+        color: inherit;
+        opacity: .8;
+        text-decoration: none;
+}
+.uniom-doc-act svg { inline-size: 16px; block-size: 16px; fill: currentColor; }
+.uniom-doc-act:hover { opacity: 1; background: var(--uniom-blue-soft); }
+
+/* Narrow screens: the tray and the lightbox stay usable. */
+@media (max-width: 782px) {
+        .uniom-mt-item { inline-size: 100%; }
+        .uniom-lb-stage { padding: 0 8px; }
+        .uniom-lb-nav { display: none; }
+        .uniom-media-tray { max-block-size: 42vh; overflow: auto; }
+}

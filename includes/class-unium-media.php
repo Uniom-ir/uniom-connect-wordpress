@@ -68,10 +68,15 @@ class Uniom_Connect_Media {
 	 * @return array
 	 */
 	public static function config() {
-		$post_max  = self::bytes_from_ini( ini_get( 'post_max_size' ) );
-		$upload    = self::bytes_from_ini( ini_get( 'upload_max_filesize' ) );
-		$server_cap = $post_max > 0 ? $post_max : $upload;
-		$cap_file  = (int) apply_filters( 'uniom_connect_media_max_file', 50 * MB_IN_BYTES );
+		$post_max   = self::bytes_from_ini( ini_get( 'post_max_size' ) );
+		$upload     = self::bytes_from_ini( ini_get( 'upload_max_filesize' ) );
+		// A file is refused by whichever limit is lower, so the browser must
+		// know that number, not just post_max_size.
+		$limits = array();
+		if ( $post_max > 0 ) { $limits[] = $post_max; }
+		if ( $upload > 0 ) { $limits[] = $upload; }
+		$server_cap = $limits ? min( $limits ) : 0;
+		$cap_file   = (int) apply_filters( 'uniom_connect_media_max_file', 50 * MB_IN_BYTES );
 		if ( $server_cap > 0 ) {
 			// Leave room for the multipart envelope and the other fields.
 			$cap_file = min( $cap_file, max( MB_IN_BYTES, $server_cap - 65536 ) );
@@ -79,7 +84,7 @@ class Uniom_Connect_Media {
 
 		return array(
 			'enabled'      => self::enabled(),
-			'maxPhoto'     => (int) apply_filters( 'uniom_connect_media_max_photo', 10 * MB_IN_BYTES ),
+			'maxPhoto'     => min( (int) apply_filters( 'uniom_connect_media_max_photo', 10 * MB_IN_BYTES ), $cap_file ),
 			'maxFile'      => $cap_file,
 			'serverCap'    => (int) $server_cap,
 			'maxBatch'     => 10,
@@ -376,8 +381,10 @@ class Uniom_Connect_Media {
 			$params[] = '%' . $wpdb->esc_like( '"local":"' . $loc . '"' ) . '%';
 		}
 		if ( '' !== $fid ) {
-			$where   .= ' AND media LIKE %s';
+			// A file id may be the message's own file or its thumbnail.
+			$where   .= ' AND ( media LIKE %s OR media LIKE %s )';
 			$params[] = '%' . $wpdb->esc_like( '"file_id":"' . $fid . '"' ) . '%';
+			$params[] = '%' . $wpdb->esc_like( '"thumb":"' . $fid . '"' ) . '%';
 		}
 		$params[] = 1;
 
@@ -1083,25 +1090,28 @@ class Uniom_Connect_Media {
 	 * so the bubble can be reconciled without a refetch.
 	 */
 	public static function send() {
-		check_ajax_referer( 'uniom_admin', 'nonce' );
-		if ( ! current_user_can( self::capability() ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'uniom-connect' ) ), 403 );
-		}
-
-		// An oversized body is discarded by PHP before any handler runs: the
-		// only honest answer is the real limit, not "Choose a file first".
-		$content_length = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
-		$post_max       = self::bytes_from_ini( ini_get( 'post_max_size' ) );
-		if ( empty( $_POST ) && empty( $_FILES ) && $content_length > 0 && $post_max > 0 && $content_length > $post_max ) {
+		// An oversized body is discarded by PHP before any handler runs, so the
+		// nonce is gone with it: answer the real limit before the guard would
+		// report "Choose a file first" (-1 from check_ajax_referer).
+		$overflow = self::overflow_limit();
+		if ( null !== $overflow ) {
+			if ( ! is_user_logged_in() || ! current_user_can( self::capability() ) ) {
+				wp_send_json_error( array( 'message' => __( 'Permission denied.', 'uniom-connect' ) ), 403 );
+			}
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
 						/* translators: %s: server upload limit, e.g. "8 MB" */
 						__( 'This file is larger than the server allows (%s). Raise post_max_size and upload_max_filesize, or send a smaller file.', 'uniom-connect' ),
-						size_format( $post_max )
+						size_format( $overflow )
 					),
 				)
 			);
+		}
+
+		check_ajax_referer( 'uniom_admin', 'nonce' );
+		if ( ! current_user_can( self::capability() ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'uniom-connect' ) ), 403 );
 		}
 
 		$chat_id       = isset( $_POST['chat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['chat_id'] ) ) : '';
@@ -1241,7 +1251,7 @@ class Uniom_Connect_Media {
 
 		$text = $caption;
 		if ( '' === $text ) {
-			/* translators: %s: media kind (photo, voice …) */
+			/* translators: %s: message content kind (photo, voice, …) */
 			$text = '[' . sprintf( __( '%s attachment', 'uniom-connect' ), $kind ) . ']';
 		}
 
@@ -1275,6 +1285,25 @@ class Uniom_Connect_Media {
 				'kind'    => $kind,
 			)
 		);
+	}
+
+	/**
+	 * Detect the "PHP swallowed the body" case.
+	 *
+	 * @return int|null The post_max_size limit in bytes, or null when nothing overflowed.
+	 */
+	public static function overflow_limit() {
+		$content_length = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
+		$post_max       = self::bytes_from_ini( ini_get( 'post_max_size' ) );
+		// PHP only drops the body when the limit is exceeded; a parsed form
+		// means this was a normal request.
+		if ( $content_length < 1 || ! empty( $_POST ) || ! empty( $_FILES ) ) {
+			return null;
+		}
+		if ( $post_max > 0 && $content_length > $post_max ) {
+			return $post_max;
+		}
+		return null;
 	}
 
 	/**

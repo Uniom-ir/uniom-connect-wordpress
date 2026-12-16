@@ -198,6 +198,33 @@ class Uniom_Connect_Admin {
                         );
                 }
 
+                // Inbox media module (Task 3): attachments, voice, players. Off
+                // when the setting or the filter says so — no files, no UI, no
+                // errors; the core keeps its legacy single-file picker.
+                $med_css = UNIOM_CONNECT_DIR . 'admin/css/uniom-inbox-media.css';
+                $med_js  = UNIOM_CONNECT_DIR . 'admin/js/uniom-inbox-media.js';
+                $media_on = class_exists( 'Uniom_Connect_Media' )
+                        ? Uniom_Connect_Media::enabled()
+                        : (bool) apply_filters( 'uniom_connect_inbox_media_enabled', (bool) Uniom_Connect_Settings::get( 'inbox_media_enabled', true ) );
+                $media_on = $media_on && file_exists( $med_js );
+                if ( $media_on && file_exists( $med_css ) ) {
+                        wp_enqueue_style(
+                                'uniom-connect-inbox-media',
+                                UNIOM_CONNECT_URL . 'admin/css/uniom-inbox-media.css',
+                                array( 'uniom-connect-admin' ),
+                                (string) filemtime( $med_css )
+                        );
+                }
+                if ( $media_on ) {
+                        wp_enqueue_script(
+                                'uniom-connect-inbox-media',
+                                UNIOM_CONNECT_URL . 'admin/js/uniom-inbox-media.js',
+                                array( 'uniom-connect-admin', 'uniom-connect-inbox-actions' ),
+                                (string) filemtime( $med_js ),
+                                true
+                        );
+                }
+
                 wp_localize_script(
                         'uniom-connect-admin',
                         'UniomAdmin',
@@ -212,6 +239,11 @@ class Uniom_Connect_Admin {
                                 'quickReplies' => array_values( Uniom_Connect_Settings::quick_replies() ),
                                 'logoUrl'   => self::brand_logo_url(),
                                 'icons'     => self::platform_icons(),
+                                // Media module limits + policy (absent when the
+                                // module is off: the script is not enqueued).
+                                'media'     => $media_on && class_exists( 'Uniom_Connect_Media' )
+                                        ? Uniom_Connect_Media::config()
+                                        : array( 'enabled' => false ),
                                 'i18n'    => array(
                                         'sending'     => __( 'Sending…', 'uniom-connect' ),
                                         'saved'       => __( 'Saved', 'uniom-connect' ),
@@ -396,6 +428,64 @@ class Uniom_Connect_Admin {
                                         'actCopyCode'   => __( 'Copy code', 'uniom-connect' ),
                                         'actCodeCopied' => __( 'Code copied', 'uniom-connect' ),
                                         'actCodeBlock'  => __( 'code', 'uniom-connect' ),
+
+                                        // Inbox media module.
+                                        'medTray'         => __( 'Files to send', 'uniom-connect' ),
+                                        /* translators: %d: number of staged files */
+                                        'medTrayCount'    => __( '%d file(s) ready', 'uniom-connect' ),
+                                        'medRemove'       => __( 'Remove', 'uniom-connect' ),
+                                        'medCaption'      => __( 'Add a caption…', 'uniom-connect' ),
+                                        'medSendAsFile'   => __( 'Send as file', 'uniom-connect' ),
+                                        'medSendFiles'    => __( 'Send', 'uniom-connect' ),
+                                        'medPhoto'        => __( 'Photo', 'uniom-connect' ),
+                                        'medVideo'        => __( 'Video', 'uniom-connect' ),
+                                        'medAudio'        => __( 'Audio', 'uniom-connect' ),
+                                        'medVoice'        => __( 'Voice', 'uniom-connect' ),
+                                        'medSticker'      => __( 'Sticker', 'uniom-connect' ),
+                                        'medEmptyFile'    => __( 'This file is empty.', 'uniom-connect' ),
+                                        /* translators: %s: size limit */
+                                        'medTooLarge'     => __( 'This file is larger than %s.', 'uniom-connect' ),
+                                        /* translators: %s: server limit */
+                                        'medServerCap'    => __( 'The server cannot receive files larger than %s.', 'uniom-connect' ),
+                                        /* translators: %d: file count */
+                                        'medBatchFull'    => __( 'You can send up to %d files at once.', 'uniom-connect' ),
+                                        /* translators: %s: file name */
+                                        'medUploading'    => __( 'Uploading %s…', 'uniom-connect' ),
+                                        /* translators: %d: percent */
+                                        'medUploadingPct' => __( 'Uploading %d%%', 'uniom-connect' ),
+                                        'medCancelUpload' => __( 'Cancel upload', 'uniom-connect' ),
+                                        'medCancelled'    => __( 'Upload cancelled', 'uniom-connect' ),
+                                        'medTimeout'      => __( 'The upload timed out.', 'uniom-connect' ),
+                                        'medNoMic'        => __( 'Microphone access is not available in this browser.', 'uniom-connect' ),
+                                        'medMicDenied'    => __( 'Microphone access was refused.', 'uniom-connect' ),
+                                        'medRecord'       => __( 'Record a voice message', 'uniom-connect' ),
+                                        'medRecording'    => __( 'Recording', 'uniom-connect' ),
+                                        'medRecHint'      => __( 'Tap the mic to send, or cancel', 'uniom-connect' ),
+                                        'medCamera'       => __( 'Take a photo', 'uniom-connect' ),
+                                        'medDropHere'     => __( 'Drop files to attach', 'uniom-connect' ),
+                                        /* translators: %d: batch limit */
+                                        'medDropHint'     => __( 'Photos, videos and documents — up to %d', 'uniom-connect' ),
+                                        'medOpenImage'    => __( 'Open image', 'uniom-connect' ),
+                                        'medPlayVideo'    => __( 'Play video', 'uniom-connect' ),
+                                        'medUnavailable'  => __( 'Attachment unavailable', 'uniom-connect' ),
+                                        'medSeek'         => __( 'Seek', 'uniom-connect' ),
+                                        'medSpeed'        => __( 'Playback speed', 'uniom-connect' ),
+                                        'medPause'        => __( 'Pause', 'uniom-connect' ),
+                                        'medAudioFail'    => __( 'This audio could not be played.', 'uniom-connect' ),
+                                        'medOpenFile'     => __( 'Open file', 'uniom-connect' ),
+                                        'medDownload'     => __( 'Download', 'uniom-connect' ),
+                                        'medAnimatedSticker' => __( 'Animated sticker', 'uniom-connect' ),
+                                        'medTapToLoad'    => __( 'Tap to load', 'uniom-connect' ),
+                                        'medLoad'         => __( 'Load this file', 'uniom-connect' ),
+                                        'medBack10'       => __( 'Back 10 seconds', 'uniom-connect' ),
+                                        'medFwd10'        => __( 'Forward 10 seconds', 'uniom-connect' ),
+                                        'medPip'          => __( 'Picture in picture', 'uniom-connect' ),
+                                        'medPipUnavailable' => __( 'Picture in picture is not available', 'uniom-connect' ),
+                                        'medFullscreen'   => __( 'Fullscreen', 'uniom-connect' ),
+                                        'medOpenNewTab'   => __( 'Open in a new tab', 'uniom-connect' ),
+                                        'medPreviewUnavailable' => __( 'Preview is not available for this file type. Download it to view.', 'uniom-connect' ),
+                                        'medPrev'         => __( 'Previous', 'uniom-connect' ),
+                                        'medNext'         => __( 'Next', 'uniom-connect' ),
                                 ),
                         )
                 );

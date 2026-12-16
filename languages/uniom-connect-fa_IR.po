@@ -1660,3 +1660,171 @@ msgstr "واکنش برداشته شد."
 
 msgid "Reaction saved."
 msgstr "واکنش ثبت شد."
+
+msgid "Download"
+msgstr "دانلود"
+
+msgid "Photo"
+msgstr "عکس"
+
+msgid "Video"
+msgstr "ویدیو"
+
+msgid "Audio"
+msgstr "صدا"
+
+msgid "Sticker"
+msgstr "استیکر"
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Next"
+msgstr "بعدی"
+
+msgid "Pause"
+msgstr "مکث"
+
+msgid "Fullscreen"
+msgstr "تمام‌صفحه"
+
+msgid "Files to send"
+msgstr "پرونده‌های آمادهٔ ارسال"
+
+msgid "%d file(s) ready"
+msgstr "%d پرونده آماده است"
+
+msgid "Add a caption…"
+msgstr "توضیحی بنویسید…"
+
+msgid "Send as file"
+msgstr "ارسال به‌صورت فایل"
+
+msgid "This file is empty."
+msgstr "این پرونده خالی است."
+
+msgid "This file is larger than %s."
+msgstr "این پرونده بزرگ‌تر از %s است."
+
+msgid "The server cannot receive files larger than %s."
+msgstr "سرور نمی‌تواند پرونده‌های بزرگ‌تر از %s را دریافت کند."
+
+msgid "You can send up to %d files at once."
+msgstr "هر بار می‌توانید حداکثر %d پرونده بفرستید."
+
+msgid "Uploading %s…"
+msgstr "در حال بارگذاری %s…"
+
+msgid "Uploading %d%%"
+msgstr "در حال بارگذاری %d%%"
+
+msgid "Cancel upload"
+msgstr "لغو بارگذاری"
+
+msgid "Upload cancelled"
+msgstr "بارگذاری لغو شد"
+
+msgid "The upload timed out."
+msgstr "زمان بارگذاری به پایان رسید."
+
+msgid "Microphone access is not available in this browser."
+msgstr "دسترسی به میکروفون در این مرورگر ممکن نیست."
+
+msgid "Microphone access was refused."
+msgstr "دسترسی به میکروفون رد شد."
+
+msgid "Record a voice message"
+msgstr "ضبط پیام صوتی"
+
+msgid "Recording"
+msgstr "در حال ضبط"
+
+msgid "Tap the mic to send, or cancel"
+msgstr "برای ارسال، میکروفون را بزنید؛ یا لغو کنید"
+
+msgid "Take a photo"
+msgstr "گرفتن عکس"
+
+msgid "Drop files to attach"
+msgstr "برای پیوست، پرونده‌ها را اینجا رها کنید"
+
+msgid "Photos, videos and documents — up to %d"
+msgstr "عکس، ویدیو و سند — تا %d مورد"
+
+msgid "Open image"
+msgstr "نمایش عکس"
+
+msgid "Play video"
+msgstr "پخش ویدیو"
+
+msgid "Attachment unavailable"
+msgstr "پیوست در دسترس نیست"
+
+msgid "Seek"
+msgstr "جابه‌جایی زمان"
+
+msgid "Playback speed"
+msgstr "سرعت پخش"
+
+msgid "This audio could not be played."
+msgstr "این صدا پخش نشد."
+
+msgid "Open file"
+msgstr "باز کردن پرونده"
+
+msgid "Animated sticker"
+msgstr "استیکر متحرک"
+
+msgid "Tap to load"
+msgstr "برای بارگذاری بزنید"
+
+msgid "Load this file"
+msgstr "بارگذاری این پرونده"
+
+msgid "Back 10 seconds"
+msgstr "۱۰ ثانیه عقب"
+
+msgid "Forward 10 seconds"
+msgstr "۱۰ ثانیه جلو"
+
+msgid "Picture in picture"
+msgstr "تصویر در تصویر"
+
+msgid "Picture in picture is not available"
+msgstr "تصویر در تصویر در دسترس نیست"
+
+msgid "Open in a new tab"
+msgstr "باز کردن در زبانهٔ جدید"
+
+msgid "Preview is not available for this file type. Download it to view."
+msgstr "پیش‌نمایش این نوع پرونده ممکن نیست. برای دیدن، آن را دانلود کنید."
+
+msgid "This file is larger than the server allows (%s). Raise post_max_size and upload_max_filesize, or send a smaller file."
+msgstr "این پرونده از حد مجاز سرور (%s) بزرگ‌تر است. مقدار post_max_size و upload_max_filesize را افزایش دهید یا پروندهٔ کوچک‌تری بفرستید."
+
+msgid "This file is larger than the server allows (%s)."
+msgstr "این پرونده از حد مجاز سرور (%s) بزرگ‌تر است."
+
+msgid "The upload was interrupted. Please try again."
+msgstr "بارگذاری نیمه‌کاره ماند. دوباره تلاش کنید."
+
+msgid "The server has no temporary folder to receive uploads."
+msgstr "سرور پوشهٔ موقت برای دریافت بارگذاری ندارد."
+
+msgid "The server could not write the uploaded file to disk."
+msgstr "سرور نتوانست پروندهٔ بارگذاری‌شده را روی دیسک بنویسد."
+
+msgid "A server extension stopped the upload."
+msgstr "یک افزونهٔ سرور بارگذاری را متوقف کرد."
+
+msgid "This file type is not supported."
+msgstr "این نوع پرونده پشتیبانی نمی‌شود."
+
+msgid "The file could not be stored on the server."
+msgstr "پرونده روی سرور ذخیره نشد."
+
+msgid "The media module is not available."
+msgstr "ماژول رسانه در دسترس نیست."
+
+msgid "Nothing to sign."
+msgstr "چیزی برای امضا نیست."
