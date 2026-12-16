@@ -297,6 +297,16 @@ class Uniom_Connect_Admin {
                                         'description'   => __( 'Description', 'uniom-connect' ),
                                         'pinnedMsg'     => __( 'Pinned message', 'uniom-connect' ),
                                         'editTextOnly'  => __( 'Only text messages can be edited here.', 'uniom-connect' ),
+                                        'tickQueued'    => __( 'Sending…', 'uniom-connect' ),
+                                        'tickSent'      => __( 'Sent', 'uniom-connect' ),
+                                        'tickDelivered' => __( 'Delivered', 'uniom-connect' ),
+                                        'tickRead'      => __( 'Read', 'uniom-connect' ),
+                                        'tickFailed'    => __( 'Failed', 'uniom-connect' ),
+                                        'sendFailed'    => __( 'Not sent', 'uniom-connect' ),
+                                        'sendFailedHint' => __( 'This message could not be sent.', 'uniom-connect' ),
+                                        'newerBelow'    => __( 'Newer messages are available', 'uniom-connect' ),
+                                        'msgSent'       => __( 'Message sent', 'uniom-connect' ),
+                                        'textRestored'  => __( 'Text restored to the composer.', 'uniom-connect' ),
                                 ),
                         )
                 );

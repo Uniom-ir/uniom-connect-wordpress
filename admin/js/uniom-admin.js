@@ -893,6 +893,77 @@
         /* Inbox                                                               */
         /* ------------------------------------------------------------------ */
 
+        /**
+         * window.UniomInboxCtx — the public seam for the inbox.
+         *
+         * Later inbox modules (media, composer, actions, settings) attach here
+         * instead of editing the monolith. Everything is optional: the inbox
+         * works unchanged when nothing is registered.
+         *
+         *   post(action, data)            -> Promise (resolves with data)
+         *   i18n                          -> shortcut to UniomAdmin.i18n
+         *   state                         -> { thread, credentialId, chatId, rows: Map }
+         *   toast(msg, type)              -> non-blocking message, no alert()
+         *   hooks.add(name, fn)           -> register a hook
+         *   hooks.run(name, payload)      -> call them in order, first non-undefined wins
+         *   patchMessages(rows)           -> feed rows through the keyed patcher
+         *   registerComposerButton(spec)  -> { id, label, icon, order, onClick }
+         */
+        var InboxCtx = {
+                post: function (action, data) { return post(action, data); },
+                i18n: i18n,
+                state: { thread: null, credentialId: 0, chatId: '', rows: new Map() },
+                composerButtons: [],
+
+                toast: function (msg, type) {
+                        if (!msg) { return; }
+                        var $holder = $('.uniom-toasts');
+                        if (!$holder.length) {
+                                $holder = $('<div class="uniom-toasts" role="status" aria-live="polite">').appendTo('body');
+                        }
+                        var $toast = $('<div class="uniom-toast">')
+                                .addClass('is-' + (type || 'info'))
+                                .text(String(msg));
+                        $holder.append($toast);
+                        setTimeout(function () {
+                                $toast.addClass('is-out');
+                                setTimeout(function () { $toast.remove(); }, 320);
+                        }, 3600);
+                },
+
+                hooks: {
+                        map: {},
+
+                        add: function (name, fn) {
+                                name = String(name || '');
+                                if (!name || typeof fn !== 'function') { return; }
+                                if (!this.map[name]) { this.map[name] = []; }
+                                this.map[name].push(fn);
+                        },
+
+                        run: function (name, payload) {
+                                var list = this.map[String(name || '')];
+                                if (!list || !list.length) { return undefined; }
+                                for (var i = 0; i < list.length; i++) {
+                                        var out = list[i](payload);
+                                        if (out !== undefined) { return out; }
+                                }
+                                return undefined;
+                        }
+                },
+
+                patchMessages: function (rows) {
+                        return Inbox.setRows(rows);
+                },
+
+                registerComposerButton: function (spec) {
+                        // No-op stub: Task 3 fills the composer. Storing the spec
+                        // keeps calls harmless when nothing consumes it yet.
+                        if (spec && spec.id) { InboxCtx.composerButtons.push(spec); }
+                }
+        };
+        window.UniomInboxCtx = InboxCtx;
+
         var Inbox = {
 
                 /** Active thread: account chat + optional forum topic. */
@@ -911,6 +982,11 @@
                 siteOffset: (Ajax.siteOffset === undefined || Ajax.siteOffset === null) ? null : Number(Ajax.siteOffset),
                 locale: String(Ajax.locale || ''),
                 quickReplies: Array.isArray(Ajax.quickReplies) ? Ajax.quickReplies : [],
+
+                /** Keyed renderer state: one element per row key, never rebuilt. */
+                rowMap: new Map(),
+                failedText: {},
+                sending: {},
 
                 /** Display name for a thread; numeric ids only as a last resort. */
                 titleOf: function (t) {
@@ -1466,7 +1542,7 @@
                                         statesDone: false,
                                         supportedStates: true
                                 };
-                                Inbox.replyTo = null;
+Inbox.replyTo = null;
                                 var $view = $('#uniom-thread-view').empty();
                                 $view.append(
                                         $('<div class="uniom-conv-head">').append(
@@ -1511,43 +1587,69 @@
                         st.topics = d.topics || [];
                         st.rail = Inbox.hasRail(st.topics);
                         st.hasMore = !!d.has_more;
-                        if (mode === 'fresh') { st.hasNewer = !!d.has_newer; }
+                        st.hasNewer = !!d.has_newer;
 
                         var incoming = d.messages || [];
                         if (mode === 'merge') {
                                 var byId = {};
                                 $.each(st.msgs, function (i, m) { byId[String(m.id)] = i; });
-                                var added = 0;
                                 $.each(incoming, function (i, m) {
                                         if (byId[String(m.id)] !== undefined) {
                                                 st.msgs[byId[String(m.id)]] = m;
                                         } else {
                                                 st.msgs.push(m);
-                                                added++;
                                         }
                                 });
-                                if (added) {
-                                        st.msgs.sort(function (a, b) { return Number(a.id) - Number(b.id); });
-                                }
-                                if (!added) {
-                                        Inbox.afterFetch(d, thread);
-                                        return;
-                                }
-                                Inbox.renderMessages(thread, { scrollBottom: atBottom });
+                                Inbox.sortRows(st.msgs);
+                                // Patch in place: unchanged rows keep their
+                                // elements, so an open editor and the caret live on.
+                                Inbox.patchMessages({ scrollBottom: atBottom === true ? true : undefined });
                                 Inbox.afterFetch(d, thread);
+                                Inbox.applyNewer();
                                 return;
                         }
 
-                        st.msgs = incoming.slice();
+                        // Fresh / latest window: keep local optimistic rows so a
+                        // send in flight is not swallowed by the refresh.
+                        var pending = $.grep(st.msgs || [], function (m) { return !!m.__pending; });
+                        st.msgs = incoming.slice().concat(pending);
+                        Inbox.sortRows(st.msgs);
                         if (mode === 'fresh') {
                                 Inbox.renderThread(thread, { clearDraft: true });
-                                Inbox.renderMessages(thread, { scrollBottom: true });
                         } else {
                                 Inbox.renderThread(thread, {});
-                                Inbox.renderMessages(thread, { scrollBottom: true });
                         }
+                        Inbox.patchMessages({ scrollBottom: true });
                         Inbox.afterFetch(d, thread);
                         Inbox.fetchStates();
+                        Inbox.applyNewer();
+                },
+
+                /** Newest last, optimistic rows pinned to the end until stored. */
+                sortRows: function (rows) {
+                        rows.sort(function (a, b) {
+                                var pa = a.__pending ? 1 : 0;
+                                var pb = b.__pending ? 1 : 0;
+                                if (pa !== pb) { return pa - pb; }
+                                return (Number(a.id) || 0) - (Number(b.id) || 0);
+                        });
+                        return rows;
+                },
+
+                /** Show that newer messages exist below the loaded window. */
+                applyNewer: function () {
+                        var st = Inbox.state;
+                        var $btn = $('#uniom-jump-latest');
+                        if (!st || !$btn.length) { return; }
+                        $btn.toggleClass('is-newer', !!st.hasNewer);
+                        if (st.hasNewer) {
+                                $btn.addClass('is-visible')
+                                        .attr('title', i18n.newerBelow || 'Newer messages are available')
+                                        .attr('aria-label', i18n.newerBelow || 'Newer messages are available');
+                        } else {
+                                $btn.attr('title', i18n.jumpLatest || 'Jump to latest')
+                                        .attr('aria-label', i18n.jumpLatest || 'Jump to latest');
+                        }
                 },
 
                 afterFetch: function (d, thread) {
@@ -1577,6 +1679,10 @@
                         }
 
                         var $view = $('#uniom-thread-view').empty();
+                        // The message container is recreated here: rebind the
+                        // renderer to the new nodes instead of pointing at dead ones.
+                        Inbox.rowMap.clear();
+                        $view.append($('<div class="uniom-sr-live" id="uniom-inbox-live" role="status" aria-live="polite">'));
 
                         var convSub = Inbox.showAccount ? (thread.account_label || thread.platform_label || '') : '';
                         var $titleWrap = $('<div class="uniom-conv-title" role="button" tabindex="0">').append(
@@ -1726,75 +1832,401 @@
                         Inbox.renderPinnedBar();
                 },
 
-                renderMessages: function (thread, opts) {
-                        opts = opts || {};
+                /**
+                 * Replace the message window and re-patch the list.
+                 *
+                 * @param {Array} rows Rows in display order.
+                 */
+                setRows: function (rows) {
                         var st = Inbox.state;
-                        var $box = $('#uniom-inbox-msgs');
-                        if (!st || !$box.length) { return; }
-
-                        var prevTop = $box.scrollTop();
-                        var prevH = $box[0].scrollHeight;
-                        $box.empty();
-
-                        if (!st.msgs.length) {
-                                $box.append('<p class="uniom-inbox-nothing">' + esc(i18n.noMessages || 'No messages yet.') + '</p>');
-                        }
-
-                        var lastDay = '';
-                        var lastSender = null;
-                        $.each(st.msgs, function (i, m) {
-                                var parsed = Inbox.parseWall(m.created);
-                                if (parsed && parsed.key !== lastDay) {
-                                        $box.append($('<div class="uniom-day-sep">').append($('<span>').text(Inbox.dayLabel(m.created))));
-                                        lastDay = parsed.key;
-                                }
-                                var isOut = m.direction === 'out';
-                                var metaText = Inbox.clockTime(m.created);
-                                if (!isOut) {
-                                        var who = m.sender_name || m.sender_username || m.sender_id || '';
-                                        if (m.chat_type === 'private') { who = ''; }
-                                        if (who && who !== lastSender) {
-                                                metaText = who + ' · ' + Inbox.clockTime(m.created);
-                                        }
-                                        lastSender = who;
-                                } else {
-                                        lastSender = null;
-                                }
-                                var $row = Inbox.buildRow(thread, m, st.rail);
-                                var $meta = $row.find('.uniom-msg-meta').text(metaText);
-                                if (st.rail && thread.topic_id === null && Number(m.thread_id) > 0) {
-                                        $meta.prepend($('<span class="uniom-msg-topic">').text(Inbox.topicLabel({ thread_id: m.thread_id, title: m.topic_title })));
-                                }
-                                if (isOut && Number(m.update_id) === 0) {
-                                        $meta.append(
-                                                $('<span class="uniom-msg-via">')
-                                                        .attr('title', i18n.viaPlugin || 'Sent via Uniom Connect')
-                                                        .attr('aria-label', i18n.viaPlugin || 'Sent via Uniom Connect')
-                                        );
-                                }
-                                $box.append($row);
-                        });
-
-                        if (opts.scrollBottom) {
-                                $box.scrollTop($box[0].scrollHeight);
-                        } else {
-                                $box.scrollTop(prevTop + ($box[0].scrollHeight - prevH));
-                        }
-
-                        Inbox.applyStates();
-                        var atB = $box[0].scrollTop + $box[0].clientHeight >= $box[0].scrollHeight - 60;
-                        $('#uniom-jump-latest').toggleClass('is-visible', !atB && st.msgs.length > 0);
+                        if (!st || !Array.isArray(rows)) { return; }
+                        st.msgs = rows.slice();
+                        Inbox.patchMessages();
                 },
 
-                buildRow: function (thread, m, rail) {
-                        var isOut = m.direction === 'out';
-                        var $row = $('<div class="uniom-msg-row uniom-msg-row-' + (isOut ? 'out' : 'in') + '">')
-                                .attr('data-row', m.id)
-                                .attr('data-mid', m.message_id || 0)
-                                .attr('data-dir', isOut ? 'out' : 'in')
-                                .attr('data-update', m.update_id || 0)
+                /** Stable render key: the stored row id, or the pending key. */
+                keyOf: function (m) {
+                        if (!m) { return ''; }
+                        var id = Number(m.id);
+                        if (id > 0) { return String(id); }
+                        return 'pending-' + String(m.client_msg_id || m.__cmid || '');
+                },
+
+                /** Site wall clock 'Y-m-d H:i:s', matching current_time('mysql'). */
+                wallNow: function () {
+                        var site = Inbox.siteNow();
+                        var d = site || new Date();
+                        var f = function (n) { return (n < 10 ? '0' : '') + n; };
+                        return String(site ? d.getUTCFullYear() : d.getFullYear()) + '-' +
+                                f((site ? d.getUTCMonth() : d.getMonth()) + 1) + '-' +
+                                f(site ? d.getUTCDate() : d.getDate()) + ' ' +
+                                f(site ? d.getUTCHours() : d.getHours()) + ':' +
+                                f(site ? d.getUTCMinutes() : d.getMinutes()) + ':' +
+                                f(site ? d.getUTCSeconds() : d.getSeconds());
+                },
+
+                /** Minutes since the epoch for a stored wall-clock value. */
+                minuteOf: function (raw) {
+                        var p = Inbox.parseWall(raw);
+                        if (!p) { return null; }
+                        return Date.UTC(p.y, p.mo - 1, p.d, +p.h, +p.mi) / 60000;
+                },
+
+                /** Who a message belongs to, for grouping. */
+                senderKey: function (m) {
+                        if (m.direction === 'out') { return '__self'; }
+                        return String(m.sender_id || m.sender_name || m.sender_username || 'unknown');
+                },
+
+                senderName: function (m) {
+                        if (m.direction === 'out') { return i18n.you || 'You'; }
+                        return String(m.sender_name || m.sender_username || m.sender_id || '');
+                },
+
+                isGroupChat: function (thread) {
+                        var t = String((thread && (thread.chat_type || thread.type_group)) || '').toLowerCase();
+                        return t === 'group' || t === 'supergroup' || t === 'channel';
+                },
+
+                /** Day key + 10-minute sender grouping for a window of rows. */
+                groupInfo: function (msgs) {
+                        var info = [];
+                        var i;
+                        for (i = 0; i < msgs.length; i++) {
+                                var m = msgs[i] || {};
+                                var p = Inbox.parseWall(m.created);
+                                info.push({
+                                        dayKey: p ? p.key : '',
+                                        mins: Inbox.minuteOf(m.created),
+                                        sender: Inbox.senderKey(m),
+                                        dir: String(m.direction || 'in'),
+                                        start: true,
+                                        end: true
+                                });
+                        }
+                        for (i = 0; i < info.length; i++) {
+                                var cur = info[i];
+                                var prev = i > 0 ? info[i - 1] : null;
+                                var next = i + 1 < info.length ? info[i + 1] : null;
+                                cur.start = !(prev && prev.dayKey === cur.dayKey && prev.dir === cur.dir &&
+                                        prev.sender === cur.sender && cur.mins !== null && prev.mins !== null &&
+                                        (cur.mins - prev.mins) <= 10);
+                                if (next && next.dayKey === cur.dayKey && next.dir === cur.dir &&
+                                        next.sender === cur.sender && next.mins !== null && cur.mins !== null &&
+                                        (next.mins - cur.mins) <= 10) {
+                                        cur.end = false;
+                                }
+                        }
+                        return info;
+                },
+
+                /** Everything that forces a bubble rebuild (states excluded). */
+                sigOf: function (m, g) {
+                        var media = m.media;
+                        if (media && typeof media !== 'string') { media = JSON.stringify(media); }
+                        return [
+                                m.direction || 'in',
+                                m.text || '',
+                                String(m.state || 'sent'),
+                                m.error_text || '',
+                                media || '',
+                                Number(m.reply_mid) || 0,
+                                Number(m.update_id) || 0,
+                                m.sender_name || '',
+                                m.sender_username || '',
+                                m.sender_id || '',
+                                m.chat_type || '',
+                                Number(m.thread_id) || 0,
+                                m.topic_title || '',
+                                g ? (g.start ? 'S' : '-') + (g.end ? 'E' : '-') : '--',
+                                Inbox.clockTime(m.created)
+                        ].join('\u0001');
+                },
+
+                /** States that can be patched in place (edited marker, reactions). */
+                stateSigOf: function (m) {
+                        var st = Inbox.state;
+                        var s = st && st.states ? st.states[String(m.id)] : null;
+                        return [
+                                Number(m.edit_count) || 0,
+                                s && s.edited ? 'E' : '',
+                                JSON.stringify((s && s.reactions) || Inbox.parseReactions(m.reactions))
+                        ].join('\u0001');
+                },
+
+                /**
+                 * Keyed patcher: update only the nodes whose signature changed,
+                 * insert new rows in place, drop rows that vanished. Rows stay the
+                 * same DOM elements, so an open inline editor, a text selection and
+                 * the scroll anchor all survive a poll.
+                 *
+                 * @param {Object} opts { scrollBottom: bool }
+                 */
+                patchMessages: function (opts) {
+                        opts = opts || {};
+                        var st = Inbox.state;
+                        var box = document.getElementById('uniom-inbox-msgs');
+                        if (!st || !box) { return; }
+
+                        var msgs = st.msgs || [];
+                        var groups = Inbox.groupInfo(msgs);
+                        var stick = opts.scrollBottom === true ||
+                                (opts.scrollBottom !== false && box.scrollTop + box.clientHeight >= box.scrollHeight - 48);
+                        var bottomOffset = box.scrollHeight - box.scrollTop;
+
+                        // Plan: day dividers are keyed pseudo items, so they patch
+                        // exactly like rows.
+                        var plan = [];
+                        var lastDay = null;
+                        var i;
+                        for (i = 0; i < msgs.length; i++) {
+                                var g = groups[i];
+                                if (g.dayKey !== lastDay) {
+                                        plan.push({ key: 'day:' + g.dayKey, day: true, label: Inbox.dayLabel(msgs[i].created) });
+                                        lastDay = g.dayKey;
+                                }
+                                plan.push({ key: Inbox.keyOf(msgs[i]), row: msgs[i], g: g });
+                        }
+
+                        // Empty state placeholder.
+                        var emptyEl = box.querySelector('.uniom-inbox-nothing');
+                        if (!msgs.length) {
+                                if (!emptyEl) {
+                                        emptyEl = document.createElement('p');
+                                        emptyEl.className = 'uniom-inbox-nothing';
+                                        emptyEl.textContent = i18n.noMessages || 'No messages yet.';
+                                        box.insertBefore(emptyEl, box.firstChild);
+                                }
+                        } else if (emptyEl) {
+                                box.removeChild(emptyEl);
+                        }
+
+                        var wanted = {};
+                        for (i = 0; i < plan.length; i++) { wanted[plan[i].key] = true; }
+                        Inbox.rowMap.forEach(function (el, key) {
+                                if (!wanted[key]) {
+                                        if (el.parentNode === box) { box.removeChild(el); }
+                                        Inbox.rowMap.delete(key);
+                                }
+                        });
+
+                        var cursor = box.firstElementChild;
+                        if (emptyEl && cursor === emptyEl) { cursor = cursor.nextElementSibling; }
+
+                        for (i = 0; i < plan.length; i++) {
+                                var item = plan[i];
+                                item.rail = !!st.rail;
+                                item.thread = st.thread;
+                                var el = Inbox.rowMap.get(item.key);
+                                if (!el) {
+                                        el = item.day ? Inbox.createDayNode(item.label) : Inbox.buildRow(st.thread, item.row, st.rail, item.g)[0];
+                                        Inbox.rowMap.set(item.key, el);
+                                } else {
+                                        Inbox.updateNode(el, item);
+                                }
+
+                                if (cursor === el) {
+                                        cursor = cursor.nextElementSibling;
+                                        if (emptyEl && cursor === emptyEl) { cursor = cursor.nextElementSibling; }
+                                } else {
+                                        box.insertBefore(el, cursor || null);
+                                }
+                        }
+
+                        // Keep the viewport where the reader left it.
+                        Inbox.patchScroll(box, stick, bottomOffset);
+
+                        var atB = box.scrollTop + box.clientHeight >= box.scrollHeight - 60;
+                        $('#uniom-jump-latest').toggleClass('is-visible', !atB && msgs.length > 0);
+                        InboxCtx.state.thread = st.thread;
+                        InboxCtx.state.credentialId = st.thread ? st.thread.credential_id : 0;
+                        InboxCtx.state.chatId = st.thread ? String(st.thread.chat_id) : '';
+                        InboxCtx.state.rows = Inbox.rowMap;
+                },
+
+                /** Re-apply the scroll anchor now and before the next paint. */
+                patchScroll: function (box, stick, bottomOffset) {
+                        var apply = function () {
+                                if (!document.body.contains(box)) { return; }
+                                if (stick) {
+                                        box.scrollTop = box.scrollHeight;
+                                } else {
+                                        box.scrollTop = Math.max(0, box.scrollHeight - bottomOffset);
+                                }
+                        };
+                        apply();
+                        if (window.requestAnimationFrame) { window.requestAnimationFrame(apply); }
+
+                        $(box).find('img').each(function () {
+                                if (this.complete || this.__uniomLoadBound) { return; }
+                                this.__uniomLoadBound = true;
+                                $(this).on('load', apply);
+                        });
+                },
+
+                createDayNode: function (label) {
+                        var el = document.createElement('div');
+                        el.className = 'uniom-day-sep';
+                        el.setAttribute('data-key', 'day');
+                        var inner = document.createElement('span');
+                        inner.textContent = String(label || '');
+                        el.appendChild(inner);
+                        el.__uniomLabel = String(label || '');
+                        return el;
+                },
+
+                updateNode: function (el, item) {
+                        if (item.day) {
+                                if (el.__uniomLabel !== item.label) {
+                                        el.__uniomLabel = item.label;
+                                        $('span', el).first().text(item.label);
+                                }
+                                return;
+                        }
+
+                        Inbox.rowAttrs($(el), item.row);
+                        // An open inline editor owns its bubble: never rebuild it.
+                        if (el.__uniomEditing) { return; }
+
+                        var core = Inbox.sigOf(item.row, item.g);
+                        var ssig = Inbox.stateSigOf(item.row);
+                        if (el.__uniomSig === core && el.__uniomStateSig === ssig) { return; }
+                        if (el.__uniomSig === core) {
+                                Inbox.applyStateBits(el, item.row);
+                                el.__uniomStateSig = ssig;
+                                return;
+                        }
+
+                        var fresh = Inbox.buildRow(item.thread, item.row, item.rail, item.g)[0];
+                        el.className = fresh.className;
+                        while (el.firstChild) { el.removeChild(el.firstChild); }
+                        while (fresh.firstChild) { el.appendChild(fresh.firstChild); }
+                        el.__uniomEditing = false;
+                        el.__uniomSig = core;
+                        el.__uniomStateSig = ssig;
+                },
+
+                /** Force one row to be rebuilt from state (used after cancel). */
+                rebuildRow: function (key) {
+                        var el = Inbox.rowMap.get(String(key));
+                        if (el) {
+                                Inbox.rowMap.delete(String(key));
+                                if (el.parentNode) { el.parentNode.removeChild(el); }
+                        }
+                        Inbox.patchMessages();
+                },
+
+                rowAttrs: function ($row, m) {
+                        $row.attr('data-key', Inbox.keyOf(m))
+                                .attr('data-row', Number(m.id) || 0)
+                                .attr('data-mid', Number(m.message_id) || 0)
+                                .attr('data-dir', m.direction === 'out' ? 'out' : 'in')
+                                .attr('data-update', Number(m.update_id) || 0)
+                                .attr('data-state', String(m.state || 'sent'))
                                 .attr('data-text', m.text || '');
-                        var $bubble = $('<div class="uniom-msg uniom-msg-' + (isOut ? 'out' : 'in') + '">');
+                        if (m.__pending) {
+                                $row.attr('data-pending', '1');
+                        } else {
+                                $row.removeAttr('data-pending');
+                        }
+                        return $row;
+                },
+
+                /** Re-render only the editable pieces of a row in place. */
+                applyStateBits: function (el, m) {
+                        var $row = $(el);
+                        $row.find('.uniom-msg-edited').remove();
+                        Inbox.appendStateBits($row.find('.uniom-msg-meta'), m);
+                },
+
+                appendStateBits: function ($meta, m) {
+                        if (!$meta.length) { return; }
+                        var st = Inbox.state;
+                        var s = st && st.states ? st.states[String(m.id)] : null;
+                        if ((s && s.edited) || Number(m.edit_count) > 0) {
+                                $meta.append($('<span class="uniom-msg-edited">').text(i18n.edited || 'edited'));
+                        }
+                        var $chips = $meta.closest('.uniom-msg-row').find('.uniom-msg-reactions');
+                        $chips.empty();
+                        var list = (s && s.reactions) || Inbox.parseReactions(m.reactions);
+                        if (!list || !list.length) { return; }
+                        $.each(list, function (i, r) {
+                                var emoji = r.emoji || r.reaction || r.type || '';
+                                var count = Number(r.count || r.total_count || 0);
+                                if (!emoji) { return; }
+                                $chips.append($('<span class="uniom-react-chip">').text(count ? emoji + ' ' + count : emoji));
+                        });
+                },
+
+                parseReactions: function (raw) {
+                        if (!raw) { return []; }
+                        if (typeof raw === 'object') { return Array.isArray(raw) ? raw : []; }
+                        try {
+                                var parsed = JSON.parse(raw);
+                                return Array.isArray(parsed) ? parsed : [];
+                        } catch (e) {
+                                return [];
+                        }
+                },
+
+                /**
+                 * Backwards-compatible entry point: all existing call sites ask
+                 * for "render the current window", which is now a patch.
+                 */
+                renderMessages: function (thread, opts) {
+                        opts = opts || {};
+                        Inbox.patchMessages({ scrollBottom: opts.scrollBottom === true ? true : undefined });
+                },
+
+                buildRow: function (thread, m, rail, g) {
+                        g = g || { start: true, end: true };
+                        var isOut = m.direction === 'out';
+                        var state = String(m.state || 'sent');
+
+                        var $row = $('<div>').addClass('uniom-msg-row uniom-msg-row-' + (isOut ? 'out' : 'in'));
+                        Inbox.rowAttrs($row, m);
+                        if (!g.start) { $row.addClass('is-group-continued'); }
+                        if (g.end) { $row.addClass('is-group-end'); }
+                        if (state === 'queued') { $row.addClass('is-queued'); }
+                        if (state === 'failed') { $row.addClass('is-failed'); }
+
+                        var groupLike = Inbox.isGroupChat(thread);
+                        if (!isOut && groupLike && g.start) {
+                                $row.append(Inbox.senderHeader(m));
+                        }
+
+                        var $bubble = $('<div>').addClass('uniom-msg uniom-msg-' + (isOut ? 'out' : 'in'));
+                        if (g.start) { $bubble.addClass('is-g-start'); }
+                        if (g.end) { $bubble.addClass('is-g-end'); }
+                        Inbox.fillBubble($bubble, thread, m);
+                        $row.append($bubble);
+
+                        if (state === 'failed') {
+                                $row.append(Inbox.failedActions(m));
+                        }
+
+                        var $meta = $('<span class="uniom-msg-meta">');
+                        Inbox.fillMeta($meta, thread, m, g);
+                        $row.append($meta);
+
+                        // Cache the signature so the first patch is a no-op.
+                        $row[0].__uniomSig = Inbox.sigOf(m, g);
+                        $row[0].__uniomStateSig = Inbox.stateSigOf(m);
+                        return $row;
+                },
+
+                /** Initials avatar + display name at the start of an incoming group. */
+                senderHeader: function (m) {
+                        var name = Inbox.senderName(m) || '';
+                        var initials = $.trim(name).slice(0, 1).toUpperCase();
+                        return $('<span class="uniom-msg-sender">').append(
+                                $('<span class="uniom-msg-avatar" aria-hidden="true">').text(initials),
+                                $('<span class="uniom-msg-sender-name">').text(name)
+                        );
+                },
+
+                fillBubble: function ($bubble, thread, m) {
+                        var $media = null;
 
                         if (Number(m.reply_mid) > 0) {
                                 var quote = Inbox.replyPreview(m);
@@ -1803,18 +2235,121 @@
                                 }
                         }
 
-                        var $media = Inbox.mediaBubble(m);
+                        // The core inserts an empty media slot and lets the media
+                        // module fill it; with nothing registered the legacy
+                        // renderer keeps handling stored media.
+                        var slot = document.createElement('span');
+                        slot.className = 'uniom-msg-media-slot';
+                        var handled = InboxCtx.hooks.run('renderMessageMedia', {
+                                row: m,
+                                el: slot,
+                                container: $bubble[0]
+                        });
+                        if (handled !== undefined || slot.childNodes.length) {
+                                if (slot.childNodes.length) { $media = $(slot); }
+                        } else {
+                                $media = Inbox.mediaBubble(m);
+                        }
                         if ($media) { $bubble.append($media); }
 
                         var text = String(m.text || '');
                         var isMarker = /^\[.{2,40}\]$/.test($.trim(text));
                         if (text && !(isMarker && $media)) {
-                                $bubble.append($('<span class="uniom-msg-text">').text(text));
+                                $bubble.append(Inbox.textBdi(text));
                         }
                         $bubble.append('<span class="uniom-msg-reactions"></span>');
+                        return $bubble;
+                },
 
-                        $row.append($bubble, '<span class="uniom-msg-meta"></span>');
-                        return $row;
+                /** Text with dir="auto", URL/phone/id runs isolated in <bdi>. */
+                textBdi: function (text) {
+                        var $wrap = $('<span class="uniom-msg-text">').attr('dir', 'auto');
+                        var src = String(text || '');
+                        var re = /((?:https?:\/\/|www\.)[^\s<>"']+|[\w.+-]+@[\w-]+\.[A-Za-z]{2,}|\+?\d[\d\s\-()]{6,}\d|@[A-Za-z0-9_]{3,})/g;
+                        var last = 0;
+                        var hit;
+                        while ((hit = re.exec(src)) !== null) {
+                                if (!hit[1]) { re.lastIndex++; continue; }
+                                if (hit.index > last) {
+                                        $wrap[0].appendChild(document.createTextNode(src.slice(last, hit.index)));
+                                }
+                                $wrap.append($('<bdi>').text(hit[1]));
+                                last = hit.index + hit[1].length;
+                        }
+                        if (last < src.length) {
+                                $wrap[0].appendChild(document.createTextNode(src.slice(last)));
+                        }
+                        return $wrap;
+                },
+
+                fillMeta: function ($meta, thread, m, g) {
+                        var isOut = m.direction === 'out';
+                        var st = Inbox.state;
+                        if (st && st.rail && thread.topic_id === null && Number(m.thread_id) > 0) {
+                                $meta.append($('<span class="uniom-msg-topic">').text(Inbox.topicLabel({ thread_id: m.thread_id, title: m.topic_title })));
+                        }
+                        if (isOut) { $meta.append(Inbox.tickEl(m)); }
+
+                        var time = Inbox.clockTime(m.created);
+                        var who = !isOut && g.start && !Inbox.isGroupChat(thread) ? Inbox.senderName(m) : '';
+                        $meta.append($('<span class="uniom-msg-time">').text(who ? who + ' · ' + time : time));
+
+                        if (isOut && Number(m.update_id) === 0) {
+                                $meta.append(
+                                        $('<span class="uniom-msg-via">')
+                                                .attr('title', i18n.viaPlugin || 'Sent via Uniom Connect')
+                                                .attr('aria-label', i18n.viaPlugin || 'Sent via Uniom Connect')
+                                );
+                        }
+                        Inbox.appendStateBits($meta, m);
+                        return $meta;
+                },
+
+                /** Outgoing send state: spinner / single tick / warning. */
+                tickEl: function (m) {
+                        var state = String(m.state || 'sent');
+                        var $tick = $('<span class="uniom-msg-tick">').attr('role', 'img');
+
+                        if (state === 'queued') {
+                                return $tick.addClass('is-queued')
+                                        .attr('title', i18n.tickQueued || 'Sending…')
+                                        .attr('aria-label', i18n.tickQueued || 'Sending…');
+                        }
+                        if (state === 'failed') {
+                                var detail = String(m.error_text || '');
+                                return $tick.addClass('is-failed')
+                                        .attr('title', detail || i18n.sendFailedHint || '')
+                                        .attr('aria-label', (i18n.tickFailed || 'Failed') + (detail ? ': ' + detail : ''))
+                                        .html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-7h-2v5h2V9z"/></svg>');
+                        }
+                        // Delivery/read info only exists when the stored row has
+                        // it; otherwise one tick is the single source of truth.
+                        var seen = String(m.seen_state || m.delivery_state || '');
+                        if (seen === 'read' || seen === 'seen' || seen === 'delivered') {
+                                return $tick.addClass('is-read')
+                                        .attr('title', i18n.tickRead || 'Read')
+                                        .attr('aria-label', i18n.tickRead || 'Read')
+                                        .html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.7 12.7 3.1 11.3 7 15.2 5.6 16.6zm5 0 1.4-1.4 3.9 3.9-1.4 1.4zm6.9-6.4 1.4 1.4-8.3 8.3-1.4-1.4zm3.3 3.3 1.4 1.4-5 5-1.4-1.4z"/></svg>');
+                        }
+                        return $tick.addClass('is-sent')
+                                .attr('title', i18n.tickSent || 'Sent')
+                                .attr('aria-label', i18n.tickSent || 'Sent')
+                                .html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>');
+                },
+
+                /** Retry / Cancel under a failed bubble. */
+                failedActions: function (m) {
+                        var key = Inbox.keyOf(m);
+                        var label = String(m.error_text || i18n.sendFailed || 'Not sent');
+                        return $('<span class="uniom-msg-failed">').append(
+                                $('<span class="uniom-msg-error">').text(label),
+                                $('<button type="button" class="button button-small" data-act="retry">')
+                                        .attr('data-key', key)
+                                        .text(i18n.btnRetry || 'Retry'),
+                                $('<button type="button" class="button button-small" data-act="cancel">')
+                                        .attr('data-key', key)
+                                        .text(i18n.cancel || 'Cancel')
+                        );
                 },
 
                 mediaBubble: function (m) {
@@ -1977,24 +2512,194 @@
                                 return;
                         }
 
+                        // Insert the bubble first, then clear the composer. A second
+                        // Enter now finds an empty composer, so no duplicate bubble.
+                        var cmid = Inbox.newClientMsgId();
+                        var replyMid = Inbox.replyTo && Inbox.replyTo.mid ? Number(Inbox.replyTo.mid) : 0;
+                        var row = {
+                                id: 0,
+                                message_id: 0,
+                                direction: 'out',
+                                text: text,
+                                created: Inbox.wallNow(),
+                                sender_id: '',
+                                sender_name: '',
+                                sender_username: '',
+                                chat_type: thread.chat_type || '',
+                                update_id: 0,
+                                thread_id: thread.topic_id === null || thread.topic_id === undefined ? 0 : Number(thread.topic_id),
+                                topic_title: '',
+                                reply_mid: replyMid,
+                                media: null,
+                                reactions: null,
+                                state: 'queued',
+                                client_msg_id: cmid,
+                                __pending: true,
+                                __cmid: cmid
+                        };
+                        Inbox.replyTo = null;
+                        Inbox.showQuoteBar();
+                        $input.val('').trigger('input');
+                        Inbox.sending[cmid] = true;
+                        Inbox.addPendingRow(row);
+                        Inbox.announce(i18n.tickQueued || 'Sending…');
+                        Inbox.postRow(row, $btn);
+                },
+
+                /** 'queued' bubble goes straight into the thread. */
+                addPendingRow: function (row) {
+                        var st = Inbox.state;
+                        if (!st) { return; }
+                        st.msgs.push(row);
+                        Inbox.sortRows(st.msgs);
+                        Inbox.patchMessages({ scrollBottom: true });
+                },
+
+                newClientMsgId: function () {
+                        try {
+                                if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+                                        return window.crypto.randomUUID();
+                                }
+                        } catch (e) {}
+                        var salt = '';
+                        for (var i = 0; i < 3; i++) {
+                                salt += Math.random().toString(36).slice(2, 8);
+                        }
+                        return 'c' + Date.now().toString(36) + salt;
+                },
+
+                /** Find a row object in the current window by render key. */
+                rowByKey: function (key) {
+                        var st = Inbox.state;
+                        var found = null;
+                        if (!st) { return null; }
+                        key = String(key);
+                        $.each(st.msgs, function (i, m) {
+                                if (Inbox.keyOf(m) === key) { found = m; return false; }
+                        });
+                        return found;
+                },
+
+                /** POST one optimistic row; used by send and by Retry. */
+                postRow: function (row, $btn) {
+                        var thread = (Inbox.state && Inbox.state.thread) || Inbox.activeThread;
+                        if (!thread) { return; }
                         var payload = {
                                 credential_id: thread.credential_id,
                                 chat_id: thread.chat_id,
-                                text: text
+                                text: row.text,
+                                client_msg_id: row.client_msg_id
                         };
                         if (thread.topic_id !== null && thread.topic_id !== undefined) {
                                 payload.thread_id = thread.topic_id;
                         }
-                        if (Inbox.replyTo && Inbox.replyTo.mid) {
-                                payload.reply_to = Inbox.replyTo.mid;
+                        if (Number(row.reply_mid) > 0) {
+                                payload.reply_to = Number(row.reply_mid);
                         }
 
-                        buttonBusy($btn, true);
-                        post('unium_inbox_reply', payload).done(function () {
-                                $input.val('');
-                                Inbox.replyTo = null;
-                                Inbox.openThread(thread);
-                        }).fail(function (m) { alert(m); }).always(function () { buttonBusy($btn, false); });
+                        if ($btn && $btn.length) { buttonBusy($btn, true); }
+                        var key = Inbox.keyOf(row);
+                        post('unium_inbox_reply', payload).done(function (d) {
+                                delete Inbox.sending[row.client_msg_id];
+                                var stored = d && d.row && Number(d.row.id) > 0 ? d.row : null;
+                                if (stored) {
+                                        Inbox.reconcile(key, stored);
+                                        Inbox.announce(i18n.msgSent || 'Message sent');
+                                } else {
+                                        // No row back (older server): refresh quietly.
+                                        delete Inbox.failedText[key];
+                                        Inbox.openThread(thread, true);
+                                }
+                        }).fail(function (m) {
+                                delete Inbox.sending[row.client_msg_id];
+                                Inbox.markFailed(key, m);
+                        }).always(function () {
+                                if ($btn && $btn.length) { buttonBusy($btn, false); }
+                                var ta = document.getElementById('uniom-inbox-text');
+                                if (ta) { ta.focus(); }
+                        });
+                },
+
+                /** Swap the pending element for the stored row, in place. */
+                reconcile: function (pendingKey, stored) {
+                        var st = Inbox.state;
+                        if (!st || !st.thread) { return; }
+                        // A slow send can land after the reader switched threads:
+                        // never splice it into another conversation's list.
+                        if (String(stored.chat_id || '') !== String(st.thread.chat_id) ||
+                                (Number(stored.credential_id) && Number(stored.credential_id) !== Number(st.thread.credential_id))) {
+                                return;
+                        }
+                        var row = $.extend({}, stored);
+                        row.state = stored.state || 'sent';
+                        var idx = -1;
+                        $.each(st.msgs, function (i, m) {
+                                if (Inbox.keyOf(m) === String(pendingKey)) { idx = i; return false; }
+                        });
+                        if (idx > -1) {
+                                st.msgs[idx] = row;
+                        } else {
+                                st.msgs.push(row);
+                        }
+                        delete Inbox.failedText[pendingKey];
+
+                        // Keep the same DOM element: only its key and content change.
+                        var el = Inbox.rowMap.get(String(pendingKey));
+                        if (el) {
+                                Inbox.rowMap.delete(String(pendingKey));
+                                Inbox.rowMap.set(Inbox.keyOf(row), el);
+                        }
+                        Inbox.sortRows(st.msgs);
+                        Inbox.patchMessages({ scrollBottom: true });
+                },
+
+                markFailed: function (key, message) {
+                        var row = Inbox.rowByKey(key);
+                        if (!row) { return; }
+                        row.state = 'failed';
+                        row.error_text = String(message || i18n.failed || 'Failed');
+                        Inbox.failedText[key] = row.text;
+                        Inbox.patchMessages({ scrollBottom: true });
+                        Inbox.announce((i18n.sendFailed || 'Not sent') + ': ' + row.error_text);
+                },
+
+                /** Retry re-posts the same client_msg_id, so it cannot double-send. */
+                retry: function ($row) {
+                        var key = String($row.attr('data-key') || '');
+                        var row = Inbox.rowByKey(key);
+                        if (!row) { return; }
+                        row.state = 'queued';
+                        row.error_text = '';
+                        Inbox.patchMessages({ scrollBottom: true });
+                        Inbox.announce(i18n.tickQueued || 'Sending…');
+                        Inbox.postRow(row, $('#uniom-inbox-send'));
+                },
+
+                /** Cancel drops the bubble and puts the text back in the composer. */
+                cancelSend: function ($row) {
+                        var st = Inbox.state;
+                        var key = String($row.attr('data-key') || '');
+                        var row = Inbox.rowByKey(key);
+                        if (!st || !row) { return; }
+                        var text = String(Inbox.failedText[key] || row.text || '');
+                        st.msgs = $.grep(st.msgs, function (m) { return Inbox.keyOf(m) !== key; });
+                        delete Inbox.failedText[key];
+                        if (row.client_msg_id) { delete Inbox.sending[row.client_msg_id]; }
+                        Inbox.patchMessages();
+                        var ta = document.getElementById('uniom-inbox-text');
+                        if (ta && text) {
+                                ta.value = ta.value ? ta.value + '\n' + text : text;
+                                $(ta).trigger('input').trigger('focus');
+                        }
+                        InboxCtx.toast(i18n.textRestored || 'Text restored to the composer.', 'info');
+                },
+
+                /** aria-live feedback for send state and new messages. */
+                announce: function (message) {
+                        var el = document.getElementById('uniom-inbox-live');
+                        if (!el || !message) { return; }
+                        el.textContent = '';
+                        setTimeout(function () { el.textContent = String(message); }, 30);
                 },
 
                 sendMedia: function (e) {
@@ -2082,33 +2787,11 @@
                                 Inbox.state.supportedStates = d.supported !== false;
                                 Inbox.state.statesDone = true;
                                 Inbox.state.states = d.states || {};
-                                Inbox.applyStates();
+                                // Patch, don't rebuild: only the edited marker and
+                                // reactions of the affected rows change.
+                                Inbox.patchMessages();
                         }).fail(function () {
                                 if (Inbox.state && Inbox.state.sig === sig) { Inbox.state.statesDone = true; }
-                        });
-                },
-
-                applyStates: function () {
-                        var st = Inbox.state;
-                        if (!st || !st.states) { return; }
-                        $('#uniom-inbox-msgs .uniom-msg-row').each(function () {
-                                var $row = $(this);
-                                var s = st.states[String($row.attr('data-row'))];
-                                $row.find('.uniom-msg-edited').remove();
-                                $row.find('.uniom-msg-reactions').empty();
-                                if (!s) { return; }
-                                if (s.edited) {
-                                        $row.find('.uniom-msg-meta').append($('<span class="uniom-msg-edited">').text(i18n.edited || 'edited'));
-                                }
-                                if (s.reactions && s.reactions.length) {
-                                        var $chips = $row.find('.uniom-msg-reactions');
-                                        $.each(s.reactions, function (i, r) {
-                                                var emoji = r.emoji || r.reaction || r.type || '';
-                                                var count = Number(r.count || r.total_count || 0);
-                                                if (!emoji) { return; }
-                                                $chips.append($('<span class="uniom-react-chip">').text(count ? emoji + ' ' + count : emoji));
-                                        });
-                                }
                         });
                 },
 
@@ -2180,6 +2863,7 @@
                                 cur.hasMore = !!d.has_more;
                                 cur.hasNewer = !!d.has_newer;
                                 Inbox.renderMessages(cur.thread, {});
+                                Inbox.applyNewer();
                                 Inbox.flashRow(Number(d.focus || rowId));
                         }).fail(function (m) { alert(m); });
                 },
@@ -2233,6 +2917,17 @@
                                 });
                         }
 
+                        // Later modules may contribute items for this row.
+                        var extra = InboxCtx.hooks.run('messageActions', { row: Inbox.rowByKey(String($row.attr('data-key') || '')) });
+                        if (Array.isArray(extra)) {
+                                $.each(extra, function (i, item) {
+                                        if (!item || !item.label) { return; }
+                                        addItem(item.label, function () {
+                                                if (typeof item.onClick === 'function') { item.onClick(); }
+                                        }, item.className || '');
+                                });
+                        }
+
                         $('body').append($menu);
                         var w = $menu.outerWidth();
                         var h = $menu.outerHeight();
@@ -2274,9 +2969,14 @@
                         );
                         $bubble.empty().append($ta, $actions);
                         $ta.trigger('focus');
+                        // Polls patch around this row: the editor owns its bubble
+                        // until it closes, so typing and the caret survive a tick.
+                        $row[0].__uniomEditing = true;
+                        var key = String($row.attr('data-key') || '');
 
                         $actions.find('button').eq(1).on('click', function () {
-                                Inbox.renderMessages(st.thread, {});
+                                $row[0].__uniomEditing = false;
+                                Inbox.rebuildRow(key);
                         });
                         $actions.find('button').eq(0).on('click', function () {
                                 var text = $.trim($ta.val());
@@ -2292,12 +2992,14 @@
                                         $.each(st.msgs, function (i, x) {
                                                 if (String(x.id) === String($row.attr('data-row'))) {
                                                         x.text = text;
+                                                        x.edit_count = (Number(x.edit_count) || 0) + 1;
                                                         return false;
                                                 }
                                         });
                                         var rowId = String($row.attr('data-row'));
                                         st.states[rowId] = $.extend({}, st.states[rowId], { edited: true });
-                                        Inbox.renderMessages(st.thread, {});
+                                        $row[0].__uniomEditing = false;
+                                        Inbox.patchMessages();
                                 }).fail(function (m) {
                                         alert(m);
                                         buttonBusy($b, false);
@@ -2527,7 +3229,20 @@
                                 }
                         });
                         $(document).on('click', '#uniom-jump-latest', function () {
-                                if (Inbox.state) { Inbox.openThread(Inbox.state.thread); }
+                                // Reloads the newest page, which also clears a
+                                // detached window opened from search.
+                                if (Inbox.state) {
+                                        Inbox.state.hasNewer = false;
+                                        Inbox.openThread(Inbox.state.thread);
+                                }
+                        });
+                        $(document).on('click', '#uniom-inbox-msgs [data-act="retry"]', function (e) {
+                                e.preventDefault();
+                                Inbox.retry($(this).closest('.uniom-msg-row'));
+                        });
+                        $(document).on('click', '#uniom-inbox-msgs [data-act="cancel"]', function (e) {
+                                e.preventDefault();
+                                Inbox.cancelSend($(this).closest('.uniom-msg-row'));
                         });
                         $(document).on('click', '#uniom-thread-search-toggle', function (e) {
                                 e.stopPropagation();

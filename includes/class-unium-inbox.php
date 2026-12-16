@@ -71,13 +71,18 @@ class Uniom_Connect_Inbox {
  reactions LONGTEXT NULL,
  created DATETIME NOT NULL,
  is_read TINYINT(1) NOT NULL DEFAULT 0,
+ client_msg_id VARCHAR(64) NULL,
+ state VARCHAR(16) NOT NULL DEFAULT 'sent',
+ error_text VARCHAR(255) NULL,
+ edit_count SMALLINT NOT NULL DEFAULT 0,
  PRIMARY KEY  (id),
  KEY chat_id (chat_id),
  KEY created (created),
  KEY is_read (is_read),
  KEY account_chat (credential_id, chat_id),
  KEY account_thread (credential_id, chat_id, thread_id),
- KEY account_created (credential_id, created)
+ KEY account_created (credential_id, created),
+ KEY account_client_msg (credential_id, client_msg_id)
 			) {$charset};";
 
 		dbDelta( $sql );
@@ -719,7 +724,7 @@ class Uniom_Connect_Inbox {
 	 * @param string $topic_title   Topic name when known.
 	 * @param array|null $media     Normalized media (see extract_media).
 	 * @param int        $reply_mid Remote message id this reply quotes.
-	 * @return bool
+	 * @return int Stored row id (0 when the insert failed).
 	 */
 	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0 ) {
 		global $wpdb;
@@ -791,7 +796,7 @@ class Uniom_Connect_Inbox {
 			$chat_title = (string) $me;
 		}
 
-		return (bool) $wpdb->insert(
+		$inserted = $wpdb->insert(
 			self::table(),
 			array(
 				'update_id'      => 0,
@@ -814,6 +819,124 @@ class Uniom_Connect_Inbox {
 				'created'        => current_time( 'mysql' ),
 				'is_read'        => 1,
 			)
+		);
+
+		return $inserted ? (int) $wpdb->insert_id : 0;
+	}
+
+	/**
+	 * Normalize an idempotency key supplied by the browser.
+	 *
+	 * @param string $value Raw value.
+	 * @return string 64 chars max, [A-Za-z0-9_.:-] only.
+	 */
+	public static function sanitize_client_msg_id( $value ) {
+		$value = preg_replace( '/[^A-Za-z0-9_.:\-]/', '', (string) $value );
+		return substr( (string) $value, 0, 64 );
+	}
+
+	/**
+	 * The stored row for one idempotency key, so a retried send is never sent
+	 * (or stored) twice.
+	 *
+	 * @param int    $credential_id Account the message belongs to.
+	 * @param string $client_msg_id Idempotency key.
+	 * @return array|null
+	 */
+	public static function find_by_client_msg_id( $credential_id, $client_msg_id ) {
+		global $wpdb;
+
+		$client_msg_id = self::sanitize_client_msg_id( $client_msg_id );
+		if ( '' === $client_msg_id ) {
+			return null;
+		}
+		$credential_id = (int) $credential_id;
+		if ( ! $credential_id ) {
+			$credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
+		}
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT * FROM ' . self::table() . ' WHERE credential_id = %d AND client_msg_id = %s ORDER BY id DESC LIMIT 1',
+				$credential_id,
+				$client_msg_id
+			),
+			ARRAY_A
+		);
+
+		return $row ? $row : null;
+	}
+
+	/**
+	 * Remember which browser send a stored row belongs to.
+	 *
+	 * @param int    $row_id        Stored row id.
+	 * @param string $client_msg_id Idempotency key.
+	 * @return bool
+	 */
+	public static function stamp_client_msg_id( $row_id, $client_msg_id ) {
+		global $wpdb;
+
+		$row_id        = (int) $row_id;
+		$client_msg_id = self::sanitize_client_msg_id( $client_msg_id );
+		if ( $row_id <= 0 || '' === $client_msg_id ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return false !== $wpdb->update(
+			self::table(),
+			array( 'client_msg_id' => $client_msg_id ),
+			array( 'id' => $row_id )
+		);
+	}
+
+	/**
+	 * One row in the shape the Inbox UI consumes: the columns the renderer
+	 * needs plus the stable names the client contract uses.
+	 *
+	 * @param array $row Raw row from the inbox table.
+	 * @return array
+	 */
+	public static function ui_row( $row ) {
+		if ( ! is_array( $row ) ) {
+			return array();
+		}
+
+		$get = static function ( $key, $default = '' ) use ( $row ) {
+			return isset( $row[ $key ] ) ? $row[ $key ] : $default;
+		};
+		$mid = (int) $get( 'message_id', 0 );
+		$tid = (int) $get( 'thread_id', 0 );
+		$st  = (string) $get( 'state' );
+
+		return array(
+			'id'              => (int) $get( 'id', 0 ),
+			'chat_id'         => (string) $get( 'chat_id' ),
+			'credential_id'   => (int) $get( 'credential_id', 0 ),
+			'mid'             => $mid,
+			'message_id'      => $mid,
+			'direction'       => (string) $get( 'direction', 'in' ),
+			'text'            => (string) $get( 'text' ),
+			'date'            => (string) $get( 'created' ),
+			'created'         => (string) $get( 'created' ),
+			'state'           => '' !== $st ? $st : 'sent',
+			'reply_mid'       => (int) $get( 'reply_mid', 0 ),
+			'topic_id'        => $tid,
+			'thread_id'       => $tid,
+			'topic_title'     => (string) $get( 'topic_title' ),
+			'chat_type'       => (string) $get( 'chat_type' ),
+			'chat_title'      => (string) $get( 'chat_title' ),
+			'sender_id'       => (string) $get( 'sender_id' ),
+			'sender_name'     => (string) $get( 'sender_name' ),
+			'sender_username' => (string) $get( 'sender_username' ),
+			'update_id'       => (int) $get( 'update_id', 0 ),
+			'is_read'         => (int) $get( 'is_read', 0 ),
+			'reactions'       => $get( 'reactions', null ),
+			'media'           => $get( 'media', null ),
+			'client_msg_id'   => (string) $get( 'client_msg_id' ),
+			'edit_count'      => (int) $get( 'edit_count', 0 ),
+			'error_text'      => (string) $get( 'error_text' ),
 		);
 	}
 
