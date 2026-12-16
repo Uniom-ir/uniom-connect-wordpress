@@ -1253,13 +1253,14 @@
          * The flag lives in the states map, not on the row object: the poll
          * merge replaces `st.msgs[i]` with the server copy, and a local field
          * would vanish with it (the message would come back on the next tick).
-         * `row.text` is deliberately left intact so the deletion is a view
-         * concern and can be undone later.
+         * Only the flag is written — reactions, the edit marker and the body
+         * stay as they were, so the deletion remains a view concern that can be
+         * undone, and the server keeps owning its own fields.
          */
         function tombstone(row) {
                 if (!row) { return; }
                 row.__tombstone = true;
-                CTX.setState(Number(row.id), { tombstone: true, reactions: [], edited: false });
+                CTX.setState(Number(row.id), { tombstone: true });
                 // Force the row through buildRow so decorateRow repaints it.
                 CTX.rebuild(CTX.keyOf(row));
                 CTX.announce(T('actDeleted', 'This message was deleted'));

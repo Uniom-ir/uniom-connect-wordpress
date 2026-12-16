@@ -69,7 +69,8 @@
 .uniom-msg-row.is-tombstone .uniom-msg-text,
 .uniom-msg-row.is-tombstone .uniom-msg-media,
 .uniom-msg-row.is-tombstone .uniom-msg-media-slot,
-.uniom-msg-row.is-tombstone .uniom-msg-reactions {
+.uniom-msg-row.is-tombstone .uniom-msg-reactions,
+.uniom-msg-row.is-tombstone .uniom-msg-edited {
         display: none;
 }
 .uniom-msg-row.is-tombstone .uniom-msg {

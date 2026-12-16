@@ -3074,11 +3074,24 @@
                                 if (!Inbox.state || Inbox.state.sig !== sig) { return; }
                                 Inbox.state.supportedStates = d.supported !== false;
                                 Inbox.state.statesDone = true;
-                                // Merge, never replace: the map also carries
-                                // module-owned state (a "deleted for me"
-                                // tombstone) that the server knows nothing
-                                // about. Replacing it would resurrect the row.
-                                Inbox.state.states = $.extend({}, Inbox.state.states || {}, d.states || {});
+                                // Merge per message id, not per map: the server
+                                // answers a sparse {reactions, edited, deleted}
+                                // per message, and the very same object also
+                                // carries module-owned view flags (a "deleted
+                                // for me" tombstone). Replacing the object — or
+                                // the whole map — would drop them and resurrect
+                                // the row. Server fields stay authoritative.
+                                var previous = Inbox.state.states || {};
+                                var merged = {};
+                                $.each(d.states || {}, function (key, value) {
+                                        merged[key] = $.extend({}, previous[key] || {}, value || {});
+                                });
+                                $.each(previous, function (key, value) {
+                                        // Ids the server did not answer keep their
+                                        // local entry (tombstones, optimistic edits).
+                                        if (!merged[key]) { merged[key] = value; }
+                                });
+                                Inbox.state.states = merged;
                                 // Read capability per account/platform. It gates the
                                 // quick-reaction strip for modules; the latched
                                 // write failure lives in reactionsWriteFailed and
