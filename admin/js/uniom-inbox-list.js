@@ -1,5 +1,5 @@
 /**
- * Uniom Connect â€” inbox thread list, chat state and settings drawer.
+ * Uniom Connect — inbox thread list, chat state and settings drawer.
  *
  * Task 5 of the inbox parity program. Everything attaches to
  * `window.UniomInboxCtx`; the core keeps its flat list when this file is
@@ -508,9 +508,11 @@
 		if (draft) {
 			return T('t5Draft', 'Draft:') + ' ' + draft.slice(0, 100);
 		}
-		var text = String(t.last_text || '').replace(/\s+/g, ' ').slice(0, 120);
+		var text = String(t.last_text || '').replace(/\s+/g, ' ').trim();
 		var prefix = t.last_dir === 'out' ? (I18N.you || 'You') + ': ' : '';
-		if (!text) { text = '…'; }
+		// Directional marks / zero-width joiners alone are not a preview.
+		var plain = text.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+		text = plain ? text.slice(0, 120) : '…';
 		return prefix + text;
 	}
 
@@ -596,8 +598,12 @@
 		}
 
 		var preview = previewText(t);
-		if (failed) { preview = T('t5Failed', 'Not sent') + (preview ? ' Â· ' + preview : ''); }
-		if (parts.preview.textContent !== preview) { parts.preview.textContent = preview; }
+		if (failed) { preview = T('t5Failed', 'Not sent') + (preview ? ' · ' + preview : ''); }
+		// Compare against data-base, not textContent: WordPress swaps emoji for
+		// <img class="emoji"> nodes, so textContent legitimately differs.
+		if (parts.preview.getAttribute('data-base') !== preview) {
+			parts.preview.textContent = preview;
+		}
 		parts.preview.setAttribute('data-base', preview);
 		parts.preview.classList.remove('is-draft');
 
@@ -635,7 +641,7 @@
 		}
 
 		var label = title;
-		if (unread > 0) { label += ' â€” ' + num(unread); }
+		if (unread > 0) { label += ' — ' + num(unread); }
 		row.setAttribute('aria-label', label);
 		row.title = title;
 	}
@@ -1233,7 +1239,7 @@
 	function savePrefs() {
 		if (!state.prefs) { return; }
 		var status = document.getElementById('uniom-tl-saved');
-		if (status) { status.textContent = I18N.saving || 'Savingâ€¦'; }
+		if (status) { status.textContent = I18N.saving || 'Saving…'; }
 		clearTimeout(state.saveTimer);
 		state.saveTimer = setTimeout(function () {
 			CTX.post('unium_inbox_save_prefs', { prefs: JSON.stringify(state.prefs) }).done(function () {
@@ -1609,7 +1615,7 @@
 		sync.textContent = T('t5Sync', 'Sync now');
 		sync.addEventListener('click', function () {
 			var refresh = document.getElementById('uniom-inbox-refresh');
-			CTX.toast(T('t5SyncStarted', 'Checking every linked accountâ€¦'), 'info');
+			CTX.toast(T('t5SyncStarted', 'Checking every linked account…'), 'info');
 			if (refresh) { refresh.click(); }
 		});
 		actions.appendChild(sync);
