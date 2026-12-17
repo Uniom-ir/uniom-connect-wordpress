@@ -2091,6 +2091,14 @@ class Uniom_Connect_Inbox {
 			'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 			'ppt'  => 'application/vnd.ms-powerpoint',
 			'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+			// Archives and containers the composer accepted before the media
+			// module existed (bare extension check + 50 MB cap). They travel as
+			// documents: never inline, never previewed.
+			'rar'  => 'application/vnd.rar',
+			'7z'   => 'application/x-7z-compressed',
+			'gz'   => 'application/gzip',
+			'tar'  => 'application/x-tar',
+			'mkv'  => 'video/x-matroska',
 		);
 	}
 

@@ -710,6 +710,12 @@ class Uniom_Connect_Media {
 			'application/pdf'         => 'pdf',
 			'application/zip'         => 'zip',
 			'application/x-tgsticker' => 'tgs',
+			'application/vnd.rar'     => 'rar',
+			'application/x-rar'       => 'rar',
+			'application/x-7z-compressed' => '7z',
+			'application/gzip'        => 'gz',
+			'application/x-tar'       => 'tar',
+			'video/x-matroska'        => 'mkv',
 		);
 		$mime = strtolower( trim( explode( ';', (string) $mime )[0] ) );
 		if ( isset( $by_mime[ $mime ] ) ) {
@@ -1307,14 +1313,15 @@ class Uniom_Connect_Media {
 		if ( 0 === strpos( $mime, 'image/' ) && 'image/svg+xml' !== $mime ) {
 			return true;
 		}
-		if ( 0 === strpos( $mime, 'video/' ) || 0 === strpos( $mime, 'audio/' ) ) {
-			return true;
-		}
-		return in_array(
-			$mime,
-			array( 'application/pdf', 'text/plain', 'text/csv' ),
-			true
+		// Only the containers a browser actually plays inline. Everything else
+		// that happens to be labelled audio/video (Matroska, for one) is served
+		// as an attachment.
+		$playable = array(
+			'video/mp4', 'video/webm', 'video/quicktime',
+			'audio/ogg', 'audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/x-wav', 'audio/flac', 'audio/aac',
+			'application/pdf', 'text/plain', 'text/csv',
 		);
+		return in_array( $mime, $playable, true );
 	}
 
 	/**
@@ -1362,8 +1369,13 @@ class Uniom_Connect_Media {
 		if ( 0 === strpos( $mime, 'video/' ) ) { return 'video'; }
 		if ( 0 === strpos( $mime, 'text/' ) ) { return 'text'; }
 		if ( 'application/pdf' === $mime ) { return 'pdf'; }
-		if ( in_array( $mime, array( 'application/zip', 'application/x-zip-compressed' ), true ) ) { return 'zip'; }
-		if ( in_array( $mime, array( 'application/gzip', 'application/x-gzip', 'application/x-compressed-tar' ), true ) ) { return 'gzip'; }
+		$archives = array(
+			'application/zip', 'application/x-zip-compressed',
+			'application/gzip', 'application/x-gzip', 'application/x-compressed-tar',
+			'application/x-tar', 'application/x-7z-compressed',
+			'application/vnd.rar', 'application/x-rar', 'application/rar-compressed', 'application/rar',
+		);
+		if ( in_array( $mime, $archives, true ) ) { return 'archive'; }
 		if ( 'application/x-tgsticker' === $mime ) { return 'sticker'; }
 		if ( in_array(
 			$mime,
@@ -1419,10 +1431,10 @@ class Uniom_Connect_Media {
 			return true;
 		}
 		// OOXML documents live inside a zip; Telegram stickers are gzip.
-		if ( in_array( $ext, array( 'docx', 'xlsx', 'pptx' ), true ) && in_array( $sf, array( 'zip', 'gzip' ), true ) ) {
+		if ( in_array( $ext, array( 'docx', 'xlsx', 'pptx' ), true ) && in_array( $sf, array( 'archive' ), true ) ) {
 			return true;
 		}
-		if ( 'tgs' === $ext && in_array( $sf, array( 'gzip', 'zip' ), true ) ) {
+		if ( 'tgs' === $ext && in_array( $sf, array( 'archive' ), true ) ) {
 			return true;
 		}
 		// Legacy Office files are OLE containers finfo labels as "other".
@@ -1449,7 +1461,22 @@ class Uniom_Connect_Media {
 		$ext     = isset( $checked['ext'] ) ? strtolower( (string) $checked['ext'] ) : '';
 
 		if ( '' === $type || '' === $ext ) {
-			return new WP_Error( 'uniom_media_type', __( 'This file type is not supported.', 'uniom-connect' ) );
+			// WordPress compares the declared type with finfo byte for byte and
+			// then requires it in get_allowed_mime_types(). Its list spells rar
+			// as application/rar and gz as application/x-gzip while finfo reports
+			// application/x-rar and application/gzip, so those two can never pass
+			// there. Archive and container extensions are therefore decided by
+			// family against our own table; everything else keeps WordPress'
+			// exact rule.
+			$ours = wp_check_filetype( $name, self::mime_map() );
+			$type = isset( $ours['type'] ) ? strtolower( (string) $ours['type'] ) : '';
+			$ext  = isset( $ours['ext'] ) ? strtolower( (string) $ours['ext'] ) : '';
+			if (
+				'' === $type || '' === $ext
+				|| ! in_array( $ext, self::alias_tolerant_exts(), true )
+			) {
+				return new WP_Error( 'uniom_media_type', __( 'This file type is not supported.', 'uniom-connect' ) );
+			}
 		}
 		$sniffed = self::finfo_mime( $tmp );
 		if ( ! self::types_agree( $type, $sniffed, $ext ) ) {
@@ -1459,6 +1486,15 @@ class Uniom_Connect_Media {
 			'type' => $type,
 			'ext'  => $ext,
 		);
+	}
+
+	/**
+	 * Extensions whose MIME alias differs between WordPress and finfo.
+	 *
+	 * @return string[]
+	 */
+	private static function alias_tolerant_exts() {
+		return array( 'rar', 'gz', 'tgz', 'tar', '7z', 'zip', 'mkv' );
 	}
 
 	/**
@@ -1486,6 +1522,9 @@ class Uniom_Connect_Media {
 			'application/vnd.ms-powerpoint',
 			'application/vnd.openxmlformats-officedocument.presentationml.presentation',
 			'application/rtf',
+			'application/vnd.rar', 'application/x-rar',
+			'application/x-7z-compressed', 'application/gzip', 'application/x-tar',
+			'video/x-matroska',
 			'text/plain', 'text/csv',
 		);
 
@@ -1737,7 +1776,9 @@ class Uniom_Connect_Media {
 	private static function route_upload( $mime, $ext, $size, $as_file, $hint, $cap_photo ) {
 		$mime = strtolower( (string) $mime );
 		$is_image = 0 === strpos( $mime, 'image/' );
-		$is_video = 0 === strpos( $mime, 'video/' );
+		// Only containers the messenger accepts as video go to sendVideo;
+		// Matroska and anything else labelled video travels as a document.
+		$is_video = in_array( $mime, array( 'video/mp4', 'video/webm', 'video/quicktime' ), true );
 		$is_audio = 0 === strpos( $mime, 'audio/' );
 
 		// A recording the composer marks as a voice note is a voice message

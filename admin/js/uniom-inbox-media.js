@@ -302,14 +302,19 @@
         /* Kind classification                                                 */
         /* ------------------------------------------------------------------ */
 
-        var IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'avif'];
-        var VIDEO_EXT = ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'ogv'];
+        // Mirrors the server table: only what the messenger plays inline counts
+        // as video/photo here, so the tray and the optimistic bubble match the
+        // bubble the message will actually become.
+        var IMAGE_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'];
+        var VIDEO_EXT = ['mp4', 'mov', 'm4v', 'webm'];
         var AUDIO_EXT = ['mp3', 'ogg', 'opus', 'wav', 'm4a', 'aac', 'flac'];
 
         function kindOf(file) {
                 var mime = String(file.type || '').toLowerCase();
                 var ext = extOf(file.name);
                 if (isImageMime(mime) || IMAGE_EXT.indexOf(ext) >= 0) { return 'photo'; }
+                // Matroska is a container the messenger only takes as a document.
+                if (mime === 'video/x-matroska') { return 'document'; }
                 if (isVideoMime(mime) || VIDEO_EXT.indexOf(ext) >= 0) { return 'video'; }
                 if (isAudioMime(mime) || AUDIO_EXT.indexOf(ext) >= 0) { return 'audio'; }
                 return 'document';

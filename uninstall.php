@@ -13,6 +13,82 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 /**
+ * Remove the media cache tree this plugin wrote.
+ *
+ * The cache is a directory with two sub-directories (thumbnails, posters), so
+ * a flat scandir left them behind and the final rmdir() failed. This walks the
+ * tree, unlinks only files whose names match the plugin's own pattern (plus the
+ * index.php / .htaccess guards it writes) and removes a directory only when
+ * nothing foreign is left inside it.
+ *
+ * @param string $dir Absolute cache directory.
+ * @param bool   $dry List what would be removed without touching the disk.
+ * @return array{files:int, dirs:int, skipped:int, removed:string[]}
+ */
+function unium_connect_purge_media( $dir, $dry = false ) {
+	$out   = array(
+		'files'   => 0,
+		'dirs'    => 0,
+		'skipped' => 0,
+		'removed' => array(),
+	);
+	$dir   = rtrim( (string) $dir, '/\\' );
+	if ( '' === $dir || ! is_dir( $dir ) ) {
+		return $out;
+	}
+
+	$guards = array( 'index.php', '.htaccess' );
+	$roots  = array( $dir );
+	foreach ( array( 'thumbs', 'posters' ) as $sub ) {
+		if ( is_dir( $dir . '/' . $sub ) ) {
+			$roots[] = $dir . '/' . $sub;
+		}
+	}
+
+	foreach ( $roots as $root ) {
+		$entries = @scandir( $root ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( ! is_array( $entries ) ) {
+			continue;
+		}
+		foreach ( $entries as $entry ) {
+			if ( '.' === $entry || '..' === $entry ) {
+				continue;
+			}
+			$path = $root . '/' . $entry;
+			if ( is_dir( $path ) ) {
+				$out['skipped']++; // handled through its own root, or left alone
+				continue;
+			}
+			$ours = (bool) preg_match( '/^[a-f0-9]{40}\.[a-z0-9]{2,5}$/', $entry ) || in_array( $entry, $guards, true );
+			if ( ! $ours ) {
+				$out['skipped']++;
+				continue;
+			}
+			$out['removed'][] = $path;
+			$out['files']++;
+			if ( ! $dry ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+				@unlink( $path );
+			}
+		}
+	}
+
+	if ( $dry ) {
+		return $out;
+	}
+
+	// Deepest directory first, and only when it is empty.
+	foreach ( array_reverse( $roots ) as $root ) {
+		$left = @scandir( $root ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		$left = is_array( $left ) ? array_diff( $left, array( '.', '..' ) ) : array();
+		if ( empty( $left ) && @rmdir( $root ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions
+			$out['dirs']++;
+		}
+	}
+	return $out;
+}
+
+/**
  * Purge one site's Uniom Connect data.
  */
 function unium_connect_purge_site() {
@@ -47,12 +123,14 @@ function unium_connect_purge_site() {
 		);
 	}
 
-	// Custom tables (queue, locks, log, inbox) — prefix-safe.
+	// Custom tables (queue, locks, log, inbox, per-user chat state) — prefix-safe.
 	$suffixes = array(
 		'uniom_connect_queue',
 		'uniom_connect_queue_locks',
 		'uniom_connect_log',
 		'uniom_connect_inbox',
+		// Per-user chat state (folder, drafts, media preferences).
+		'uniom_inbox_user_state',
 		'uniom_connect_directory',
 		'unium_connect_log',
 		'unium_connect_logs',
@@ -68,6 +146,13 @@ function unium_connect_purge_site() {
 	$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE meta_key IN ({$keys})" );
 	$wpdb->query( "DELETE FROM {$wpdb->prefix}wc_orders_meta WHERE meta_key IN ({$keys})" );
 	// phpcs:enable
+
+	// Cached messenger media: the flat files, the thumbnail and poster
+	// directories, and the directory itself.
+	$unium_connect_uploads = wp_upload_dir( null, false );
+	if ( empty( $unium_connect_uploads['error'] ) ) {
+		unium_connect_purge_media( trailingslashit( $unium_connect_uploads['basedir'] ) . 'uniom-connect-media' );
+	}
 }
 
 // Network-activated: every site decides for itself. Site-activated: only the
