@@ -8,1035 +8,777 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Every minute (Uniom Connect)"
 msgstr "كل دقيقة (يونيوم كونكت)"
 
-msgctxt "uniom-connect"
 msgid "Uniom API error %1$d: %2$s"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Unknown error"
 msgstr "خطأ غير معروف"
 
-msgctxt "uniom-connect"
 msgid "No Uniom PAT is connected."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect"
 msgstr "يونيوم كونكت"
 
-msgctxt "uniom-connect"
 msgid "Sending…"
 msgstr "جارٍ الإرسال…"
 
-msgctxt "uniom-connect"
 msgid "Saved"
 msgstr "تم الحفظ"
 
-msgctxt "uniom-connect"
 msgid "Saving…"
 msgstr "جارٍ الحفظ…"
 
-msgctxt "uniom-connect"
 msgid "Copied"
 msgstr "تم النسخ"
 
-msgctxt "uniom-connect"
 msgid "Request failed"
 msgstr "فشل الطلب"
 
-msgctxt "uniom-connect"
 msgid "Remove this item? This cannot be undone."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Message delivered"
 msgstr "تم تسليم الرسالة"
 
-msgctxt "uniom-connect"
 msgid "Search chats…"
 msgstr "ابحث في المحادثات…"
 
-msgctxt "uniom-connect"
 msgid "No chats found"
 msgstr "لا محادثات"
 
-msgctxt "uniom-connect"
 msgid "Test message sent — check your messenger"
 msgstr "أُرسلت الرسالة التجريبية — تحقق من مراسلك"
 
-msgctxt "uniom-connect"
 msgid "connected"
 msgstr "متصل"
 
-msgctxt "uniom-connect"
 msgid "problem"
 msgstr "مشكلة"
 
-msgctxt "uniom-connect"
 msgid "Receiving via webhook"
 msgstr "الاستقبال عبر الـWebhook"
 
-msgctxt "uniom-connect"
 msgid "Plan:"
 msgstr "الخطة:"
 
-msgctxt "uniom-connect"
 msgid "Wallet"
 msgstr "المحفظة"
 
-msgctxt "uniom-connect"
 msgid "Account"
 msgstr "الحساب"
 
-msgctxt "uniom-connect"
 msgid "API calls"
 msgstr "نداءات API"
 
-msgctxt "uniom-connect"
 msgid "Messages"
 msgstr "الرسائل"
 
-msgctxt "uniom-connect"
 msgid "Sent"
 msgstr "مُرسلة"
 
-msgctxt "uniom-connect"
 msgid "Received"
 msgstr "مستلمة"
 
-msgctxt "uniom-connect"
 msgid "Time"
 msgstr "الوقت"
 
-msgctxt "uniom-connect"
 msgid "Event"
 msgstr "الحدث"
 
-msgctxt "uniom-connect"
 msgid "To"
 msgstr "إلى"
 
-msgctxt "uniom-connect"
 msgid "Status"
 msgstr "الحالة"
 
-msgctxt "uniom-connect"
 msgid "Message"
 msgstr "الرسالة"
 
-msgctxt "uniom-connect"
 msgid "sent"
 msgstr "مُرسلة"
 
-msgctxt "uniom-connect"
 msgid "No messages yet."
 msgstr "لا رسائل بعد."
 
-msgctxt "uniom-connect"
 msgid "Retry"
 msgstr "إعادة المحاولة"
 
-msgctxt "uniom-connect"
 msgid "Write a reply…"
 msgstr "اكتب ردًا…"
 
-msgctxt "uniom-connect"
 msgid "Send"
 msgstr "إرسال"
 
-msgctxt "uniom-connect"
 msgid "Conversations"
 msgstr "المحادثات"
 
-msgctxt "uniom-connect"
 msgid "No conversations yet. Customer replies will appear here."
 msgstr "لا محادثات بعد. ستظهر ردود العملاء هنا."
 
-msgctxt "uniom-connect"
 msgid "Select a conversation to read it and reply."
 msgstr "اختر محادثة لقراءتها والرد عليها."
 
-msgctxt "uniom-connect"
 msgid "Bot token"
 msgstr "رمز البوت"
 
-msgctxt "uniom-connect"
 msgid "Link bot"
 msgstr "ربط البوت"
 
-msgctxt "uniom-connect"
 msgid "Send code"
 msgstr "إرسال الرمز"
 
-msgctxt "uniom-connect"
 msgid "Account phone number"
 msgstr "رقم هاتف الحساب"
 
-msgctxt "uniom-connect"
 msgid "Scan this QR in the messenger app:"
 msgstr "امسح رمز QR هذا في تطبيق المراسلة:"
 
-msgctxt "uniom-connect"
 msgid "I scanned it — refresh"
 msgstr "مسحته — تحديث"
 
-msgctxt "uniom-connect"
 msgid "Enter this pairing code in WhatsApp → Linked devices:"
 msgstr "أدخل رمز الاقتران هذا في واتساب ← الأجهزة المرتبطة:"
 
-msgctxt "uniom-connect"
 msgid "I entered it — refresh"
 msgstr "أدخلته — تحديث"
 
-msgctxt "uniom-connect"
 msgid "Two-factor password"
 msgstr "كلمة مرور التحقق بخطوتين"
 
-msgctxt "uniom-connect"
 msgid "Verify password"
 msgstr "تأكيد كلمة المرور"
 
-msgctxt "uniom-connect"
 msgid "Verify code"
 msgstr "تأكيد الرمز"
 
-msgctxt "uniom-connect"
 msgid "Linked! Selecting it…"
 msgstr "تم الربط! جارٍ التحديد…"
 
-msgctxt "uniom-connect"
 msgid "Key ready — continue to the last step."
 msgstr "المفتاح جاهز — انتقل إلى الخطوة الأخيرة."
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect is almost ready."
 msgstr "يونيوم كونكت شبه جاهز."
 
-msgctxt "uniom-connect"
 msgid "Run the setup wizard"
 msgstr "شغّل معالج الإعداد"
 
-msgctxt "uniom-connect"
 msgid "View logs"
 msgstr "عرض السجلات"
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Connect account"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "You do not have permission to access this page."
 msgstr "لا تملك صلاحية الوصول لهذه الصفحة."
 
-msgctxt "uniom-connect"
 msgid "Dashboard"
 msgstr "لوحة التحكم"
 
-msgctxt "uniom-connect"
 msgid "Accounts"
 msgstr "الحسابات"
 
-msgctxt "uniom-connect"
 msgid "Notifications"
 msgstr "الإشعارات"
 
-msgctxt "uniom-connect"
 msgid "Inbox"
 msgstr "البريد الوارد"
 
-msgctxt "uniom-connect"
 msgid "Logs"
 msgstr "السجلات"
 
-msgctxt "uniom-connect"
 msgid "Advanced"
 msgstr "متقدم"
 
-msgctxt "uniom-connect"
 msgid "Refresh status"
 msgstr "تحديث الحالة"
 
-msgctxt "uniom-connect"
 msgid "Connection"
 msgstr "الاتصال"
 
-msgctxt "uniom-connect"
 msgid "Checking…"
 msgstr "جارٍ التحقق…"
 
-msgctxt "uniom-connect"
 msgid "Messenger account"
 msgstr "حساب المراسلة"
 
-msgctxt "uniom-connect"
 msgid "Identity"
 msgstr "الهوية"
 
-msgctxt "uniom-connect"
 msgid "Uniom account"
 msgstr "حساب Uniom"
 
-msgctxt "uniom-connect"
 msgid "Connected since"
 msgstr "متصل منذ"
 
-msgctxt "uniom-connect"
 msgid "Usage & billing"
 msgstr "الاستخدام والفواتير"
 
-msgctxt "uniom-connect"
 msgid "Loading from Uniom…"
 msgstr "جارٍ التحميل من Uniom…"
 
-msgctxt "uniom-connect"
 msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Today"
 msgstr "اليوم"
 
-msgctxt "uniom-connect"
 msgid "Delivered"
 msgstr "تم التسليم"
 
-msgctxt "uniom-connect"
 msgid "In queue"
 msgstr "في الطابور"
 
-msgctxt "uniom-connect"
 msgid "Failed"
 msgstr "فشل"
 
-msgctxt "uniom-connect"
 msgid "24h errors"
 msgstr "أخطاء 24 ساعة"
 
-msgctxt "uniom-connect"
 msgid "Send a test message"
 msgstr "إرسال رسالة تجريبية"
 
-msgctxt "uniom-connect"
 msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Send test"
 msgstr "إرسال تجربة"
 
-msgctxt "uniom-connect"
 msgid "WooCommerce"
 msgstr "ووكومرس"
 
-msgctxt "uniom-connect"
 msgid "Content"
 msgstr "المحتوى"
 
-msgctxt "uniom-connect"
 msgid "Users & security"
 msgstr "المستخدمون والأمان"
 
-msgctxt "uniom-connect"
 msgid "Off"
 msgstr "إيقاف"
 
-msgctxt "uniom-connect"
 msgid "Channel / team chats"
 msgstr "القناة / محادثات الفريق"
 
-msgctxt "uniom-connect"
 msgid "Customer private chat"
 msgstr "محادثة العميل الخاصة"
 
-msgctxt "uniom-connect"
 msgid "Channel + customer"
 msgstr "القناة + العميل"
 
-msgctxt "uniom-connect"
 msgid "Delivery mode"
 msgstr "وضع الإرسال"
 
-msgctxt "uniom-connect"
 msgid "This event has no customer-facing variant — private mode is disabled for it."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Send to chats"
 msgstr "إرسال إلى المحادثات"
 
-msgctxt "uniom-connect"
 msgid "Search your channels & groups…"
 msgstr "ابحث في قنواتك ومجموعاتك…"
 
-msgctxt "uniom-connect"
 msgid "Leave empty to use the default team chats."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Message template"
 msgstr "قالب الرسالة"
 
-msgctxt "uniom-connect"
 msgid "Site"
 msgstr "الموقع"
 
-msgctxt "uniom-connect"
 msgid "Save notifications"
 msgstr "حفظ الإشعارات"
 
-msgctxt "uniom-connect"
 msgid "Receiving replies"
 msgstr "استقبال الردود"
 
-msgctxt "uniom-connect"
 msgid "Polling"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "checks every minute, works on any host"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Webhook"
 msgstr "Webhook"
 
-msgctxt "uniom-connect"
 msgid "instant push, needs a public HTTPS URL"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Copy"
 msgstr "نسخ"
 
-msgctxt "uniom-connect"
 msgid "Activate webhook"
 msgstr "تنشيط الـWebhook"
 
-msgctxt "uniom-connect"
 msgid "Remove webhook"
 msgstr "إزالة الـWebhook"
 
-msgctxt "uniom-connect"
 msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "All statuses"
 msgstr "كل الحالات"
 
-msgctxt "uniom-connect"
 msgid "Queued"
 msgstr "في الطابور"
 
-msgctxt "uniom-connect"
 msgid "Retrying"
 msgstr "إعادة المحاولة"
 
-msgctxt "uniom-connect"
 msgid "All events"
 msgstr "كل الأحداث"
 
-msgctxt "uniom-connect"
 msgid "Search text, chat…"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Customer messages"
 msgstr "رسائل العملاء"
 
-msgctxt "uniom-connect"
 msgid "How to message customers"
 msgstr "كيفية مراسلة العملاء"
 
-msgctxt "uniom-connect"
 msgid "Opt-in"
 msgstr "بالموافقة"
 
-msgctxt "uniom-connect"
 msgid "checkout checkbox decides"
 msgstr "خانة الدفع تحدد"
 
-msgctxt "uniom-connect"
 msgid "Direct"
 msgstr "مباشر"
 
-msgctxt "uniom-connect"
 msgid "always message the billing phone"
 msgstr "مراسلة هاتف الفاتورة دائمًا"
 
-msgctxt "uniom-connect"
 msgid "Never"
 msgstr "أبدًا"
 
-msgctxt "uniom-connect"
 msgid "team chats only"
 msgstr "محادثات الفريق فقط"
 
-msgctxt "uniom-connect"
 msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Message formatting"
 msgstr "تنسيق الرسائل"
 
-msgctxt "uniom-connect"
 msgid "Parse mode"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "HTML (recommended)"
 msgstr "HTML (موصى به)"
 
-msgctxt "uniom-connect"
 msgid "Plain text"
 msgstr "نص عادي"
 
-msgctxt "uniom-connect"
 msgid "Disable link previews in messages"
 msgstr "تعطيل معاينات الروابط في الرسائل"
 
-msgctxt "uniom-connect"
 msgid "Send through the background queue (recommended — never slows checkout)"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "API endpoint"
 msgstr "نقطة نهاية API"
 
-msgctxt "uniom-connect"
 msgid "Uniom API base URL"
 msgstr "العنوان الأساسي لـ API يونيوم"
 
-msgctxt "uniom-connect"
 msgid "Change only if you run a proxy or a private Uniom instance."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Connection management"
 msgstr "إدارة الاتصال"
 
-msgctxt "uniom-connect"
 msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Disconnect Uniom"
 msgstr "قطع اتصال Uniom"
 
-msgctxt "uniom-connect"
 msgid "Save settings"
 msgstr "حفظ الإعدادات"
 
-msgctxt "uniom-connect"
 msgid "Permission denied."
 msgstr "تم رفض الإذن."
 
-msgctxt "uniom-connect"
 msgid "Invalid payload."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Settings saved."
 msgstr "تم حفظ الإعدادات."
 
-msgctxt "uniom-connect"
 msgid "Pick a chat first."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Test message delivered."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Not retryable."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Queued for retry."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Could not retry."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "No PAT connected."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Could not reach the Uniom API."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "No Uniom API key is configured. Run the setup wizard."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Unknown API error"
 msgstr "خطأ API غير معروف"
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "%s attachment"
 msgstr "مرفق %s"
 
-msgctxt "uniom-connect"
 msgid "New order"
 msgstr "طلب جديد"
 
-msgctxt "uniom-connect"
 msgid "Fires the moment an order is created (checkout, admin, REST)."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Order status changed"
 msgstr "تغير حالة الطلب"
 
-msgctxt "uniom-connect"
 msgid "Any status transition (processing, completed, cancelled …)."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Customer invoice / receipt"
 msgstr "فاتورة / إيصال العميل"
 
-msgctxt "uniom-connect"
 msgid "A clean receipt note sent to the customer when payment completes."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Order note added"
 msgstr "أُضيفت ملاحظة على الطلب"
 
-msgctxt "uniom-connect"
 msgid "Admin/staff notes on an order."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "📝 Note on order #{order_id}\n{note_text}\n— {note_author}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Low stock"
 msgstr "مخزون منخفض"
 
-msgctxt "uniom-connect"
 msgid "Product stock fell below its threshold."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "⚠️ Low stock: {product_name}\nRemaining: {stock_quantity}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Out of stock"
 msgstr "نفد المخزون"
 
-msgctxt "uniom-connect"
 msgid "Product went out of stock."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "❌ OUT OF STOCK: {product_name}\n{admin_url}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Post published → channel"
 msgstr "نشر مقال ← القناة"
 
-msgctxt "uniom-connect"
 msgid "Announce new content in your channel; edits are synced automatically."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Product published → channel"
 msgstr "نشر منتج ← القناة"
 
-msgctxt "uniom-connect"
 msgid "Announce new products; price edits keep the channel post in sync."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "🏷️ New product: {product_name}\n💰 {product_price}\n\n{product_url}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "New user registered"
 msgstr "تسجيل مستخدم جديد"
 
-msgctxt "uniom-connect"
 msgid "A new customer account was created."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "👤 New user: {user_name} ({user_email})\nRole: {user_role}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Failed login attempts"
 msgstr "محاولات دخول فاشلة"
 
-msgctxt "uniom-connect"
 msgid "Security alert for repeated failed logins."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "🔐 Failed login: {user_name}\nIP: {user_ip} — {site_name}"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "In stock"
 msgstr "متوفر"
 
-msgctxt "uniom-connect"
 msgid "Connect"
 msgstr "اتصال"
 
-msgctxt "uniom-connect"
 msgid "Secure token"
 msgstr "رمز آمن"
 
-msgctxt "uniom-connect"
 msgid "Messenger"
 msgstr "المراسلة"
 
-msgctxt "uniom-connect"
 msgid "API key"
 msgstr "مفتاح API"
 
-msgctxt "uniom-connect"
 msgid "Targets"
 msgstr "الأهداف"
 
-msgctxt "uniom-connect"
 msgid "How do you want to connect?"
 msgstr "كيف تريد الاتصال؟"
 
-msgctxt "uniom-connect"
 msgid "Log in with phone"
 msgstr "تسجيل الدخول بالهاتف"
 
-msgctxt "uniom-connect"
 msgid "Receive a verification code by SMS — we create everything for you automatically. Full features."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Paste a personal token (PAT)"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Created in the Uniom dashboard → Settings → API tokens. Full features."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Paste an API key"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Already have a uniom_… key? Fastest, but account & billing panels stay off."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Your Uniom phone number"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Send verification code"
 msgstr "إرسال رمز التحقق"
 
-msgctxt "uniom-connect"
 msgid "Verification code"
 msgstr "رمز التحقق"
 
-msgctxt "uniom-connect"
 msgid "Verify & continue"
 msgstr "تحقق وتابع"
 
-msgctxt "uniom-connect"
 msgid "Personal access token"
 msgstr "رمز وصول شخصي"
 
-msgctxt "uniom-connect"
 msgid "Save token & continue"
 msgstr "حفظ الرمز ومتابعة"
 
-msgctxt "uniom-connect"
 msgid "Save key & finish"
 msgstr "حفظ المفتاح وإنهاء"
 
-msgctxt "uniom-connect"
 msgid "Secure site token"
 msgstr "رمز أمان للموقع"
 
-msgctxt "uniom-connect"
 msgid "A dedicated personal token is being created for this website — it can be revoked independently of your other sessions."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Which messenger should send your notifications?"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "+ Link another messenger account"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Messaging key"
 msgstr "مفتاح المراسلة"
 
-msgctxt "uniom-connect"
 msgid "A dedicated uniom_ key is being created and bound to the selected messenger account."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Pick your notification targets"
 msgstr "اختر أهداف الإشعار"
 
-msgctxt "uniom-connect"
 msgid "Team chats (order alerts)"
 msgstr "محادثات الفريق (تنبيهات الطلبات)"
 
-msgctxt "uniom-connect"
 msgid "Search channels, groups, chats…"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Default channel (content announcements)"
 msgstr "القناة الافتراضية (إعلانات المحتوى)"
 
-msgctxt "uniom-connect"
 msgid "Send a test message & finish"
 msgstr "أرسل رسالة تجريبية وأنجز"
 
-msgctxt "uniom-connect"
 msgid "Account management"
 msgstr "إدارة الحسابات"
 
-msgctxt "uniom-connect"
 msgid "You connected with a bare API key. Reconnect via phone login (or a PAT) to manage linked messenger accounts from here."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Linked messenger accounts"
 msgstr "حسابات المراسلة المتصلة"
 
-msgctxt "uniom-connect"
 msgid "Adding or removing accounts here talks to Uniom directly — your messengers stay connected even when this plugin is off."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Enter a valid phone number."
 msgstr "أدخل رقم هاتف صالحًا."
 
-msgctxt "uniom-connect"
 msgid "Code sent."
 msgstr "تم إرسال الرمز."
 
-msgctxt "uniom-connect"
 msgid "Session expired — request a new code."
 msgstr "انتهت الجلسة — اطلب رمزًا جديدًا."
 
-msgctxt "uniom-connect"
 msgid "Enter the code you received."
 msgstr "أدخل الرمز الذي استلمته."
 
-msgctxt "uniom-connect"
 msgid "Login failed — wrong code?"
 msgstr "فشل تسجيل الدخول — هل الرمز خاطئ؟"
 
-msgctxt "uniom-connect"
 msgid "Could not create the site token."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Logged in. A dedicated token for this site was created."
 msgstr "تم تسجيل الدخول. أُنشئ رمز مخصص لهذا الموقع."
 
-msgctxt "uniom-connect"
 msgid "Tokens start with pat_."
 msgstr "تبدأ الرموز بـ pat_."
 
-msgctxt "uniom-connect"
 msgid "Token verified and saved."
 msgstr "تم التحقق من الرمز وحفظه."
 
-msgctxt "uniom-connect"
 msgid "API keys start with uniom_."
 msgstr "تبدأ مفاتيح API بـ uniom_."
 
-msgctxt "uniom-connect"
 msgid "Key verified — connected in limited mode."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Sending from this"
 msgstr "الإرسال من هذا"
 
-msgctxt "uniom-connect"
 msgid "online"
 msgstr "متصل"
 
-msgctxt "uniom-connect"
 msgid "offline"
 msgstr "غير متصل"
 
-msgctxt "uniom-connect"
 msgid "needs re-login"
 msgstr "يحتاج إعادة دخول"
 
-msgctxt "uniom-connect"
 msgid "Test"
 msgstr "اختبار"
 
-msgctxt "uniom-connect"
 msgid "Use this"
 msgstr "استخدم هذا"
 
-msgctxt "uniom-connect"
 msgid "Unlink"
 msgstr "فصل"
 
-msgctxt "uniom-connect"
 msgid "No PAT connected — use phone login or paste a token."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "No messenger accounts linked yet — add one below."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Choose a platform first."
 msgstr "اختر منصة أولاً."
 
-msgctxt "uniom-connect"
 msgid "Linking session expired — start again."
 msgstr "انتهت جلسة الربط — ابدأ من جديد."
 
-msgctxt "uniom-connect"
 msgid "Enter the bot token first."
 msgstr "أدخل رمز البوت أولاً."
 
-msgctxt "uniom-connect"
 msgid "Invalid selection."
 msgstr "اختيار غير صالح."
 
-msgctxt "uniom-connect"
 msgid "Key creation failed."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Messenger selected and a dedicated key was created."
 msgstr "تم اختيار المراسلة وأُنشئ مفتاح مخصص."
 
-msgctxt "uniom-connect"
 msgid "✅ Uniom Connect is live!\nThis is a test from %s — order alerts will arrive like this."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Setup complete!"
 msgstr "اكتمل الإعداد!"
 
-msgctxt "uniom-connect"
 msgid "Invalid request."
 msgstr "طلب غير صالح."
 
-msgctxt "uniom-connect"
 msgid "This account is currently sending for the site — pick another one first."
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Account unlinked."
 msgstr "تم فصل الحساب."
 
-msgctxt "uniom-connect"
 msgid "Connection test passed."
 msgstr "نجح اختبار الاتصال."
 
-msgctxt "uniom-connect"
 msgid "Disconnected. You can reconnect any time."
 msgstr "تم قطع الاتصال. يمكنك إعادة الاتصال في أي وقت."
 
-msgctxt "uniom-connect"
 msgid "No chat selected."
 msgstr "لم تُحدد محادثة."
 
-msgctxt "uniom-connect"
 msgid "Write a message first."
 msgstr "اكتب رسالة أولاً."
 
-msgctxt "uniom-connect"
 msgid "Sent."
 msgstr "تم الإرسال."
 
-msgctxt "uniom-connect"
 msgid "Webhook removed — polling is active again."
 msgstr "أُزيل الـWebhook — عاد التحقق الدوري."
 
-msgctxt "uniom-connect"
 msgid "Webhook activated — replies now arrive instantly."
 msgstr "تم تنشيط الـWebhook — تصل الردود فورًا الآن."
 
-msgctxt "uniom-connect"
 msgid "messenger"
 msgstr "مراسلة"
 
-msgctxt "uniom-connect"
 msgid "Send my order updates to my %s (via my billing phone number)"
 msgstr ""
 
-msgctxt "uniom-connect"
 msgid "Send order summary to team chats"
 msgstr "إرسال ملخص الطلب لمحادثات الفريق"
 
-msgctxt "uniom-connect"
 msgid "Send receipt to customer"
 msgstr "إرسال الإيصال للعميل"
 
-msgctxt "uniom-connect"
 msgid "Send now via Uniom"
 msgstr "أرسل الآن عبر Uniom"
 

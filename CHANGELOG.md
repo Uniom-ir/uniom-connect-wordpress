@@ -22,6 +22,48 @@ WooCommerce outbound release pass — customer lifecycle notifications and deliv
 - `order_new` defaults to team-only (channel); the customer receives the payment receipt instead of a duplicate "new order" DM.
 - Tested up to WooCommerce 11.3.
 
+## 2.3.1
+
+Messaging polish for the inbox.
+
+### Added
+- Advanced → "Inbox display" toggle to hide the messenger/account line under conversations.
+
+### Improved
+- Cleaner conversation lines: the messenger name is no longer repeated and the type text is gone (the icon shows it).
+- Messenger-style message times (HH:MM) with a day separator; the year shows only for older messages.
+- The Inbox tab unread counter is now deep blue.
+
+### Fixed
+- The logs "To" column shows a readable name, a kind chip (customer/group/channel/private) and the chat id.
+- Received message text is kept forever by default (no 30-day cleanup).
+
+## 2.3.0
+
+Inbox redesign and Telegram forum topics.
+
+### Added
+- Redesigned Inbox: chat-type icons and filters (private, groups, channels), account and messenger filters in one toolbar, unread-only view and search.
+- Telegram forum topics (subgroups): pick a topic, read its messages and reply into the right topic; "All messages" shows the whole group.
+
+### Improved
+- "Receiving replies" settings moved to Advanced; the Inbox shows the current receive mode with a link to change it.
+- Channels are read-only in the Inbox (post from the messenger app); accounts without an API key show a clear notice.
+- Taller message panel, friendlier empty states and Persian translations for the new Inbox.
+
+## 2.2.0
+
+Multi-account release.
+
+### Added
+- One inbox for every linked account: filter by account or messenger and see unread counts per account.
+- Every linked account can have its own API key; keys can be enabled one by one or all at once on the Accounts tab.
+- Replies, queued messages and logs remember which account sent or received the message.
+- Webhooks are set per account; old single-account installs upgrade automatically.
+
+### Improved
+- Persian translations for the new inbox and accounts screens.
+
 ## 2.1.1
 
 Visual & correctness pass, verified live on WordPress 7.1 (English + Persian/RTL).

@@ -1,6 +1,6 @@
 === Uniom Connect — یونیوم کانکت ===
 Contributors: uniom
-Tags: notifications, telegram, eitaa, bale, woocommerce, rtl, iran, messenger
+Tags: woocommerce, notifications, telegram, eitaa, bale
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -52,7 +52,7 @@ Uniom Connect links your store to the Uniom unified messaging platform (uniom.ir
 **Privacy & security**
 
 * Tokens encrypted at rest; never displayed again after setup
-* Full fa_IR and ar translations, RTL-native interface, English included
+* Complete Persian (fa_IR) translation, RTL-native interface, English included; Arabic covers the main admin screens
 
 == External services ==
 
@@ -61,7 +61,9 @@ This plugin connects to the Uniom messaging gateway to deliver notifications and
 * **Uniom API** — `https://api.uniom.ir` (the endpoint is configurable under Advanced, HTTPS only).
   * What it is used for: sending order/stock/content/user notifications to channels, groups and customers' private chats; creating and verifying API keys; listing linked messenger accounts and dialogs; reading usage/billing; receiving inbound replies via webhook or polling.
   * What data is sent: the message text you configure (which may include order id, customer name, billing phone, order total and items), the target chat id or the customer's billing phone number, and your Uniom API key/PAT in the request header. Data is sent only when an enabled event fires or you press a test/send button.
-  * Terms of service: https://uniom.ir — Privacy policy: https://uniom.ir
+  * Terms of service: https://uniom.ir/legal/terms-of-service
+  * Privacy policy: https://uniom.ir/legal/privacy-policy
+  * Acceptable use policy: https://uniom.ir/legal/acceptable-use-policy
   * The customer's billing phone is resolved to their messenger account by Uniom; with "Opt-in" mode the customer consents via a checkout checkbox first.
 
 No other external services are contacted. Tokens are encrypted at rest and never displayed again after setup.
@@ -92,8 +94,6 @@ Everything your Uniom account supports: Eitaa, Bale, Soroush Plus, Telegram, Rub
 Yes — the Accounts tab lists every linked messenger, lets you link new ones (OTP / bot token / QR / pair code), test them, and unlink them.
 
 == Screenshots ==
-
-These live in the wordpress.org SVN `assets/` folder (screenshot-1.png … screenshot-11.png), not in the plugin zip.
 
 1. Dashboard — connection status, usage & billing, today's delivery stats and a test sender (English)
 2. Accounts — linked messenger accounts with test / use / unlink actions (Persian, RTL)
@@ -167,6 +167,9 @@ These live in the wordpress.org SVN `assets/` folder (screenshot-1.png … scree
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Customer notifications get their own lifecycle messages (payment receipt, shipped, cancelled, refunded) and editing an order no longer sends a fake new-order alert. Review Notifications → Order status after updating.
 
 = 2.0.0 =
 Major upgrade: run the new setup wizard after updating to connect your Uniom account.
