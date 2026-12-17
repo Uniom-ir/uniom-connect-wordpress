@@ -413,7 +413,23 @@ class Uniom_Connect_Api {
 			$extra
 		);
 		// A slow bridge can need >15s; a timeout here is not retried, so be generous.
-		return $this->call( 'sendMessage', $params, array( 'retry_safe' => false, 'timeout' => 30 ) );
+		$result = $this->call( 'sendMessage', $params, array( 'retry_safe' => false, 'timeout' => 30 ) );
+
+		// Some bridges store a "-100…" id for channels but only accept the
+		// native id on writes (SoroushPlus). Retry once with the bare id when
+		// the platform answers "chat not found".
+		if ( is_wp_error( $result )
+			&& false !== stripos( $result->get_error_message(), 'chat not found' )
+			&& class_exists( 'Uniom_Connect_Directory' )
+		) {
+			$alt = Uniom_Connect_Directory::id_key( $params['chat_id'] );
+			if ( '' !== $alt && $alt !== (string) $params['chat_id'] ) {
+				$params['chat_id'] = $alt;
+				$result            = $this->call( 'sendMessage', $params, array( 'retry_safe' => false, 'timeout' => 30 ) );
+			}
+		}
+
+		return $result;
 	}
 
 	/**
@@ -565,13 +581,22 @@ class Uniom_Connect_Api {
 	 * @return true|WP_Error
 	 */
 	public function download_file( $file_path, $dest ) {
+		$max  = 50 * MB_IN_BYTES;
+		$url  = $this->download_url( $file_path );
+		$host = wp_parse_url( $url, PHP_URL_HOST );
+		$want = wp_parse_url( $this->base_url(), PHP_URL_HOST );
+		if ( ! $host || ! $want || strtolower( (string) $host ) !== strtolower( (string) $want ) ) {
+			return new WP_Error( 'uniom_download', __( 'Refusing to download from an unexpected host.', 'uniom-connect' ) );
+		}
 		$response = wp_remote_get(
-			$this->download_url( $file_path ),
+			$url,
 			array(
-				'timeout'     => 60,
-				'redirection' => 2,
-				'stream'      => true,
-				'filename'    => $dest,
+				'timeout'             => 60,
+				'redirection'         => 0,
+				'reject_unsafe_urls'  => true,
+				'limit_response_size' => $max,
+				'stream'              => true,
+				'filename'            => $dest,
 			)
 		);
 		if ( is_wp_error( $response ) ) {
@@ -581,7 +606,8 @@ class Uniom_Connect_Api {
 			return $response;
 		}
 		$code = (int) wp_remote_retrieve_response_code( $response );
-		if ( $code >= 400 || ! file_exists( $dest ) || 0 === (int) filesize( $dest ) ) {
+		$size = file_exists( $dest ) ? (int) filesize( $dest ) : 0;
+		if ( $code < 200 || $code >= 300 || 0 === $size || $size > $max ) {
 			if ( file_exists( $dest ) ) {
 				@unlink( $dest ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 			}

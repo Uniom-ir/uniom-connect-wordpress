@@ -1594,7 +1594,16 @@ class Uniom_Connect_Admin {
                                 );
                         }
                         try {
-                                $multi = \WpOrg\Requests\Requests::request_multiple( $requests, array( 'timeout' => 8 ) );
+                                $multi = \WpOrg\Requests\Requests::request_multiple(
+                                        $requests,
+                                        array(
+                                                'timeout'          => 8,
+                                                // The PAT rides in the Authorization header:
+                                                // a redirect must never forward it elsewhere.
+                                                'follow_redirects' => false,
+                                                'redirects'        => 0,
+                                        )
+                                );
                                 foreach ( $multi as $key => $response ) {
                                         if ( ! is_object( $response ) ) {
                                                 continue;
