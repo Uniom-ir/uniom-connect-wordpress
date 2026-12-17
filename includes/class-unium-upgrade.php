@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 class Uniom_Connect_Upgrade {
 
-	const DB_VERSION = 8;
+	const DB_VERSION = 9;
 	const OPTION     = 'unium_connect_db_version';
 
 	/**
@@ -28,6 +28,7 @@ class Uniom_Connect_Upgrade {
 		Uniom_Connect_Queue::install();
 		Uniom_Connect_Inbox::install();
 		Uniom_Connect_Directory::install();
+		Uniom_Connect_Inbox_State::install();
 		Uniom_Connect_Settings::migrate_legacy_account();
 		self::backfill_credential_columns();
 		self::upgrade_inbox_message_state();

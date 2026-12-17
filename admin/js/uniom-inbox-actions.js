@@ -1417,6 +1417,9 @@
                 CTX.setState(Number(row.id), { tombstone: true });
                 // Force the row through buildRow so decorateRow repaints it.
                 CTX.rebuild(CTX.keyOf(row));
+                // Let a module persist the choice (the list module stores it as
+                // a per-user hidden row, so it survives a reload).
+                CTX.hooks.run('messageHidden', { row: row });
                 CTX.announce(T('actDeleted', 'This message was deleted'));
         }
 

@@ -34,6 +34,11 @@ final class Uniom_Connect {
                         Uniom_Connect_Media::init();
                 }
 
+                // Per-user inbox state: chat flags, hidden messages, settings.
+                if ( class_exists( 'Uniom_Connect_Inbox_State' ) ) {
+                        Uniom_Connect_Inbox_State::init();
+                }
+
                 // Storefront / event integrations.
                 Uniom_Connect_Woo::init();
                 Uniom_Connect_Content::init();

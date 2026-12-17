@@ -1988,3 +1988,180 @@ msgstr "برای کادر پاسخ صندوق ورودی اعمال می‌شو�
 
 msgid "This message is too long (%1$d of %2$d characters). Shorten it and try again."
 msgstr "این پیام بیش از حد طولانی است (%1$d از %2$d نویسه). آن را کوتاه کنید و دوباره تلاش کنید."
+
+msgid "Inbox folders"
+msgstr "پوشه‌های صندوق پیام"
+
+msgid "Unread"
+msgstr "خوانده‌نشده"
+
+msgid "Archived"
+msgstr "بایگانی‌شده"
+
+msgid "Archived (%d)"
+msgstr "بایگانی‌شده (%d)"
+
+msgid "Back to the inbox"
+msgstr "بازگشت به صندوق پیام"
+
+msgid "No archived conversations."
+msgstr "گفت‌وگویی در بایگانی نیست."
+
+msgid "Your inbox is empty"
+msgstr "صندوق پیام شما خالی است"
+
+msgid "Customer replies appear here once an account is linked and the inbox is enabled. Open Accounts to link a messenger, or Contacts and chats below to start a conversation."
+msgstr "پاسخ مشتریان پس از اتصال یک حساب و فعال‌شدن صندوق پیام اینجا نمایش داده می‌شود. برای اتصال پیام‌رسان «حساب‌ها» را باز کنید یا از «مخاطبان و گفت‌وگوها» یک گفت‌وگو را شروع کنید."
+
+msgid "Open Accounts"
+msgstr "بازکردن حساب‌ها"
+
+msgid "No conversations in this folder."
+msgstr "در این پوشه گفت‌وگویی نیست."
+
+msgid "Pin conversation"
+msgstr "سنجاق‌کردن گفت‌وگو"
+
+msgid "Unpin conversation"
+msgstr "برداشتن سنجاق گفت‌وگو"
+
+msgid "Mute conversation"
+msgstr "بی‌صداکردن گفت‌وگو"
+
+msgid "Unmute conversation"
+msgstr "باصداکردن گفت‌وگو"
+
+msgid "Archive conversation"
+msgstr "بایگانی‌کردن گفت‌وگو"
+
+msgid "Unarchive conversation"
+msgstr "خروج از بایگانی"
+
+msgid "Mark as unread"
+msgstr "علامت‌گذاری به‌عنوان خوانده‌نشده"
+
+msgid "Conversation actions"
+msgstr "عملیات گفت‌وگو"
+
+msgid "Muted"
+msgstr "بی‌صدا"
+
+msgid "Preview hidden"
+msgstr "پیش‌نمایش پنهان است"
+
+msgid "Unread messages"
+msgstr "پیام‌های خوانده‌نشده"
+
+msgid "Unread: %d"
+msgstr "خوانده‌نشده: %d"
+
+msgid "Conversation pinned"
+msgstr "گفت‌وگو سنجاق شد"
+
+msgid "Conversation unpinned"
+msgstr "سنجاق گفت‌وگو برداشته شد"
+
+msgid "Conversation muted"
+msgstr "گفت‌وگو بی‌صدا شد"
+
+msgid "Conversation unmuted"
+msgstr "گفت‌وگو باصدا شد"
+
+msgid "Conversation archived"
+msgstr "گفت‌وگو بایگانی شد"
+
+msgid "Conversation unarchived"
+msgstr "گفت‌وگو از بایگانی خارج شد"
+
+msgid "Marked as unread"
+msgstr "به‌عنوان خوانده‌نشده علامت‌گذاری شد"
+
+msgid "That change could not be saved."
+msgstr "این تغییر ذخیره نشد."
+
+msgid "Inbox settings"
+msgstr "تنظیمات صندوق پیام"
+
+msgid "Close settings"
+msgstr "بستن تنظیمات"
+
+msgid "Theme"
+msgstr "پوسته"
+
+msgid "Light"
+msgstr "روشن"
+
+msgid "Dark"
+msgstr "تیره"
+
+msgid "Auto"
+msgstr "خودکار"
+
+msgid "Density"
+msgstr "فشردگی"
+
+msgid "Comfortable"
+msgstr "راحت"
+
+msgid "Compact"
+msgstr "فشرده"
+
+msgid "Message font size"
+msgstr "اندازهٔ قلم پیام"
+
+msgid "%d px"
+msgstr "%d پیکسل"
+
+msgid "Enter sends"
+msgstr "Enter ارسال می‌کند"
+
+msgid "Ctrl+Enter sends"
+msgstr "Ctrl+Enter ارسال می‌کند"
+
+msgid "Show message preview in the list"
+msgstr "نمایش پیش‌نمایش پیام در فهرست"
+
+msgid "Show folder counts"
+msgstr "نمایش شمارندهٔ پوشه‌ها"
+
+msgid "Play a sound on a new message"
+msgstr "پخش صدا هنگام پیام جدید"
+
+msgid "Desktop notifications"
+msgstr "اعلان‌های دسکتاپ"
+
+msgid "Allow notifications"
+msgstr "اجازهٔ اعلان‌ها"
+
+msgid "Desktop notifications are allowed."
+msgstr "اعلان‌های دسکتاپ مجاز است."
+
+msgid "The browser blocked notifications for this site."
+msgstr "مرورگر اعلان‌ها را برای این سایت مسدود کرده است."
+
+msgid "This browser does not support desktop notifications."
+msgstr "این مرورگر از اعلان‌های دسکتاپ پشتیبانی نمی‌کند."
+
+msgid "Media"
+msgstr "رسانه"
+
+msgid "Download media automatically"
+msgstr "دانلود خودکار رسانه"
+
+msgid "Largest auto-download"
+msgstr "بزرگ‌ترین حجم دانلود خودکار"
+
+msgid "%d MB"
+msgstr "%d مگابایت"
+
+msgid "Media downloading is turned off for the whole site."
+msgstr "دانلود رسانه برای کل سایت خاموش است."
+
+msgid "Checking every linked account…"
+msgstr "در حال بررسی همهٔ حساب‌های متصل…"
+
+msgid "Preferences saved"
+msgstr "تنظیمات ذخیره شد"
+
+msgid "Preferences could not be saved."
+msgstr "تنظیمات ذخیره نشد."

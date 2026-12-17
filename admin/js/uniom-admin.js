@@ -1122,6 +1122,30 @@
                         Inbox.announce(message);
                 },
 
+                /** "HH:MM" / "Yesterday" label for a stored wall-clock value. */
+                when: function (raw) {
+                        return Inbox.when(raw);
+                },
+
+                /** Digits in the site locale (Persian numerals included). */
+                number: function (n) {
+                        return Inbox.num(n);
+                },
+
+                /** Current send-key mode: 'enter' or 'ctrl-enter'. */
+                getSendKey: function () {
+                        return Inbox.sendKey === 'ctrl-enter' ? 'ctrl-enter' : 'enter';
+                },
+
+                /**
+                 * Change the send-key mode for this page load. The inbox keydown
+                 * handler reads Inbox.sendKey on every key, so no rebinding is
+                 * needed; the setting panel persists the choice per user.
+                 */
+                setSendKey: function (value) {
+                        Inbox.sendKey = value === 'ctrl-enter' ? 'ctrl-enter' : 'enter';
+                },
+
                 registerComposerButton: function (spec) {
                         // No-op stub: Task 3 fills the composer. Storing the spec
                         // keeps calls harmless when nothing consumes it yet.
@@ -1480,12 +1504,51 @@
                         Inbox.setTabBadge(Number(facets.total_unread || 0));
                 },
 
+                /** Open (or re-open) one conversation from the list. */
+                selectThread: function (t, $btn) {
+                        Inbox.threadKey = null;
+                        Inbox.activeThread = {
+                                credential_id: parseInt(t.credential_id, 10) || 0,
+                                chat_id: String(t.chat_id),
+                                chat_title: String(t.chat_title || '') === String(t.chat_id) ? '' : String(t.chat_title || ''),
+                                account_label: t.account_label || '',
+                                platform: t.platform || '',
+                                platform_label: t.platform_label || '',
+                                chat_type: t.chat_type || '',
+                                type_group: t.type_group || 'private',
+                                is_forum: !!parseInt(t.is_forum, 10),
+                                topic_count: parseInt(t.topic_count, 10) || 0,
+                                account_missing: !!t.account_missing,
+                                topic_id: null
+                        };
+                        if ($btn && $btn.length) {
+                                $('#uniom-threads .uniom-inbox-thread-btn').removeClass('is-active').attr('aria-pressed', 'false');
+                                $btn.addClass('is-active').attr('aria-pressed', 'true');
+                        }
+                        Inbox.openThread(Inbox.activeThread);
+                },
+
                 loadThreads: function () {
                         post('unium_inbox_threads', Inbox.filtersPayload()).done(function (d) {
                                 Inbox.applyFacets(d.facets);
+                                Inbox.dirSeq = (Inbox.dirSeq || 0) + 1;
+
+                                // A module may take over the whole list (folders,
+                                // keyed rows, per-folder scroll). Returning anything
+                                // but undefined claims the render.
+                                var claimed = InboxCtx.hooks.run('renderThreads', {
+                                        threads: d.threads || [],
+                                        facets: d.facets || null,
+                                        container: document.getElementById('uniom-threads'),
+                                        open: function (t) { Inbox.selectThread(t, null); }
+                                });
+                                if (claimed !== undefined) {
+                                        var $scroll = $('#uniom-threads .uniom-tl-scroll');
+                                        Inbox.directoryResults($scroll.length ? $scroll : $('#uniom-threads'));
+                                        return;
+                                }
 
                                 var $list = $('#uniom-threads').empty();
-                                Inbox.dirSeq = (Inbox.dirSeq || 0) + 1;
                                 if (!d.threads.length) {
                                         $list.append('<p class="uniom-inbox-nothing">' + esc(i18n.noConv || 'No conversations yet. Customer replies will appear here.') + '</p>');
                                 }
@@ -1538,24 +1601,7 @@
                                                 $btn.addClass('is-offline').attr('title', i18n.acctNoKey || 'This account has no API key — replies are disabled.');
                                         }
                                         $btn.on('click', function () {
-                                                Inbox.threadKey = null;
-                                                Inbox.activeThread = {
-                                                        credential_id: parseInt(t.credential_id, 10) || 0,
-                                                        chat_id: String(t.chat_id),
-                                                        chat_title: title === String(t.chat_id) ? '' : title,
-                                                        account_label: t.account_label || '',
-                                                        platform: t.platform || '',
-                                                        platform_label: t.platform_label || '',
-                                                        chat_type: t.chat_type || '',
-                                                        type_group: type,
-                                                        is_forum: !!parseInt(t.is_forum, 10),
-                                                        topic_count: parseInt(t.topic_count, 10) || 0,
-                                                        account_missing: !!t.account_missing,
-                                                        topic_id: null
-                                                };
-                                                $list.find('.uniom-inbox-thread-btn').removeClass('is-active').attr('aria-pressed', 'false');
-                                                $btn.addClass('is-active').attr('aria-pressed', 'true');
-                                                Inbox.openThread(Inbox.activeThread);
+                                                Inbox.selectThread(t, $btn);
                                         });
                                         $list.append($btn);
                                 });
@@ -2280,6 +2326,10 @@
                         InboxCtx.state.credentialId = st.thread ? st.thread.credential_id : 0;
                         InboxCtx.state.chatId = st.thread ? String(st.thread.chat_id) : '';
                         InboxCtx.state.rows = Inbox.rowMap;
+                        // Every patch is a chance for a module to add view-only
+                        // chrome (unread divider, jump count) without touching
+                        // the row builder.
+                        InboxCtx.hooks.run('rowsPatched', { msgs: msgs, thread: st.thread });
                 },
 
                 /** Re-apply the scroll anchor now and before the next paint. */
@@ -2874,6 +2924,7 @@ mediaBubble: function (m) {
                                 var stored = d && d.row && Number(d.row.id) > 0 ? d.row : null;
                                 if (stored) {
                                         Inbox.reconcile(key, stored);
+                                        InboxCtx.hooks.run('sendOk', { row: stored });
                                         Inbox.announce(i18n.msgSent || 'Message sent');
                                 } else {
                                         // No row back (older server): refresh quietly.
@@ -2957,6 +3008,7 @@ mediaBubble: function (m) {
                         row.error_text = String(message || i18n.failed || 'Failed');
                         Inbox.failedText[key] = row.text;
                         Inbox.patchMessages({ scrollBottom: true });
+                        InboxCtx.hooks.run('sendFailed', { row: row });
                         Inbox.announce((i18n.sendFailed || 'Not sent') + ': ' + row.error_text);
                 },
 
@@ -2983,6 +3035,7 @@ mediaBubble: function (m) {
                         delete Inbox.failedText[key];
                         if (row.client_msg_id) { delete Inbox.sending[row.client_msg_id]; }
                         Inbox.patchMessages();
+                        InboxCtx.hooks.run('sendCleared', { row: row });
                         var ta = document.getElementById('uniom-inbox-text');
                         if (ta && text) {
                                 ta.value = ta.value ? ta.value + '\n' + text : text;

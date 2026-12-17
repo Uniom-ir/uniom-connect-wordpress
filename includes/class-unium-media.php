@@ -199,6 +199,17 @@ class Uniom_Connect_Media {
 			$cap_file = min( $cap_file, max( MB_IN_BYTES, $server_cap - 65536 ) );
 		}
 
+		// Task 5 owns the settings UI; the gate and its defaults live here.
+		// The panel stores one preference per user, so the gate is per user
+		// too — with the site-wide option still able to lock it off.
+		$gate     = class_exists( 'Uniom_Connect_Inbox_State' )
+			? Uniom_Connect_Inbox_State::media_gate()
+			: array(
+				'policy' => (string) Uniom_Connect_Settings::get( 'inbox_media_autodownload', 'images' ),
+				'max'    => 0,
+			);
+		$autoload = isset( $gate['policy'] ) ? (string) $gate['policy'] : 'images';
+
 		return array(
 			'enabled'      => self::enabled(),
 			'maxPhoto'     => min( (int) apply_filters( 'uniom_connect_media_max_photo', 10 * MB_IN_BYTES ), $cap_file ),
@@ -207,8 +218,9 @@ class Uniom_Connect_Media {
 			'maxBatch'     => 10,
 			'maxVoice'     => 300,
 			'album'        => self::albums_supported(),
-			// Task 5 owns the settings UI; the gate and its defaults live here.
-			'autodownload' => (string) Uniom_Connect_Settings::get( 'inbox_media_autodownload', 'images' ),
+			'autodownload' => $autoload,
+			// Byte ceiling for the automatic fetch (0 = no extra cap).
+			'autodownloadMax' => isset( $gate['max'] ) ? (int) $gate['max'] : 0,
 			// Same table the server validates against: the picker cannot offer
 			// a type the uploader would refuse.
 			'accept'       => '.' . implode( ',.', array_keys( self::mime_map() ) ),

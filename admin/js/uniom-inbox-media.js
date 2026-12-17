@@ -1697,10 +1697,14 @@
         var state = { autoLoad: {} };
 
         /** Auto-download gate: thumbnails for images, everything else on demand. */
-        function shouldAutoLoad(kind) {
+        function shouldAutoLoad(kind, media) {
                 var policy = String(CFG.autodownload || 'images');
-                if (policy === 'all') { return true; }
                 if (policy === 'none') { return false; }
+                // Byte ceiling from the in-inbox settings panel (0 = no cap).
+                var cap = Number(CFG.autodownloadMax) || 0;
+                var size = Number(media && media.file_size) || 0;
+                if (cap > 0 && size > cap) { return false; }
+                if (policy === 'all') { return true; }
                 return kind === 'photo' || kind === 'sticker' || kind === 'animation';
         }
 
@@ -1733,7 +1737,7 @@
                 // Only kinds that fetch bytes on render are gated. A video or a
                 // document bubble loads nothing until the reader asks for it.
                 var gated = kind === 'photo' || kind === 'sticker' || kind === 'animation';
-                if (gated && !state.autoLoad[key] && !shouldAutoLoad(kind)) {
+                if (gated && !state.autoLoad[key] && !shouldAutoLoad(kind, media)) {
                         payload.el.appendChild(deferredNode(media, row, T('medTapToLoad', 'Tap to load')));
                         return true;
                 }

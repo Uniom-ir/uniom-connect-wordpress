@@ -945,6 +945,10 @@ class Uniom_Connect_Wizard {
                                 } elseif ( ! $has_topic_rail ) {
                                         Uniom_Connect_Inbox::mark_read( $credential_id, $chat_id );
                                 }
+                                // Opening the chat clears "mark as unread" too.
+                                if ( class_exists( 'Uniom_Connect_Inbox_State' ) ) {
+                                        Uniom_Connect_Inbox_State::clear_unread( $credential_id, $chat_id );
+                                }
                         }
                         // topics() was already loaded above; zero the unread we
                         // just cleared instead of running the query twice.

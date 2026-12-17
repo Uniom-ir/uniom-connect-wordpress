@@ -80,6 +80,8 @@ if ( file_exists( UNIOM_CONNECT_DIR . 'includes/class-unium-media.php' ) ) {
 	require_once UNIOM_CONNECT_DIR . 'includes/class-unium-media.php';
 }
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-directory.php';
+// Per-user inbox state (flags, hidden messages, settings panel).
+require_once UNIOM_CONNECT_DIR . 'includes/class-unium-inbox-state.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-upgrade.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-events.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-woo.php';
