@@ -1312,12 +1312,14 @@
 		var host = document.querySelector('.uniom-inbox');
 		if (!host || document.getElementById('uniom-inbox-settings')) { return; }
 
-		var gear = el('button', 'button uniom-tl-gear');
+		var gear = el('button', 'button uniom-tl-gear uniom-inbox-settings-btn');
 		gear.type = 'button';
 		gear.id = 'uniom-inbox-settings-btn';
+		gear.setAttribute('data-uniom-settings', '1');
 		gear.setAttribute('aria-haspopup', 'dialog');
 		gear.setAttribute('aria-expanded', 'false');
 		gear.setAttribute('aria-controls', 'uniom-inbox-settings');
+		gear.setAttribute('aria-label', T('t5Settings', 'Inbox settings'));
 		gear.setAttribute('title', T('t5Settings', 'Inbox settings'));
 		gear.innerHTML = GEAR_SVG + '<span class="uniom-tl-gear-label">' + T('t5Settings', 'Inbox settings') + '</span>';
 		var toolbar = host.querySelector('.uniom-inbox-toolbar-row');
@@ -1329,6 +1331,7 @@
 
 		var drawer = el('aside', 'uniom-tl-settings');
 		drawer.id = 'uniom-inbox-settings';
+		drawer.setAttribute('data-uniom-settings-panel', '1');
 		drawer.setAttribute('role', 'dialog');
 		drawer.setAttribute('aria-modal', 'true');
 		drawer.setAttribute('aria-labelledby', 'uniom-tl-settings-title');
@@ -1694,6 +1697,15 @@
 		bindGlobal();
 		buildShell();
 		buildDrawer();
+		// Stable programmatic handle for tests and automation.
+		window.UniomInboxSettings = {
+			open: function () { openDrawer(); },
+			close: function () { closeDrawer(true); },
+			toggle: function () {
+				if (state.drawer && state.drawer.hasAttribute('hidden')) { openDrawer(); }
+				else { closeDrawer(true); }
+			}
+		};
 		loadChatState();
 		loadPrefs();
 

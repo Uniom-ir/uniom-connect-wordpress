@@ -222,12 +222,15 @@
         }
 
         /**
-         * Plain text run: long digit clusters are wrapped in <bdi> so a phone
-         * number or id does not re-order the sentence around it (RTL first).
+         * Plain text run: Latin segments, ids and phone numbers are wrapped in
+         * <bdi> so they stay LTR and their punctuation lands on the correct
+         * side inside an RTL paragraph (and vice versa).
          */
         function appendPlainRun(parent, src) {
                 if (!src) { return; }
-                var re = /(\d[\d\s()\-]{5,}\d)/g;
+                // A maximal ASCII run (spaces included) stays one LTR unit;
+                // digit clusters with separators cover codes and phone numbers.
+                var re = /(\+?[A-Za-z0-9][A-Za-z0-9 .,_:/+\-()#@]*[A-Za-z0-9]|[A-Za-z0-9]|\d[\d\s()\-]{3,}\d)/g;
                 var last = 0;
                 var hit;
                 while ((hit = re.exec(src)) !== null) {

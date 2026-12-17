@@ -27,6 +27,24 @@
 	--uniom-av7-ink: #334155;
 
 	--uniom-msg-size: 13.5px;
+
+	/* Secondary / meta / icon ink and row fills (QA round 1). Light values
+	 * keep the previous look; the dark block below swaps them as a set. */
+	--uniom-text-secondary: #475569;
+	--uniom-text-meta: #4f5f74;
+	--uniom-icon: #516176;
+	--uniom-row-hover: #f1f5f9;
+	--uniom-row-active: #eaf3fb;
+	--uniom-tab-active-ink: #135e96;
+	--uniom-placeholder: #5f6f83;
+	--uniom-accent-ink: #1a5f96;
+	--uniom-tick: #5f6f83;
+	--uniom-tick-ok: #15803d;
+	--uniom-ok: #15803d;
+	--uniom-ok-soft: #ecfdf5;
+	--uniom-chip-count-bg: rgba(15, 23, 42, .08);
+	--uniom-switch-track: #cbd5e1;
+	--uniom-switch-knob: #ffffff;
 }
 
 /* ------------------------------------------------------------------ */
@@ -232,6 +250,84 @@
 .uniom-tl-empty-title { font-size: 13.5px; color: var(--uniom-navy); }
 .uniom-tl-empty-body { margin: 0; line-height: 1.7; }
 .uniom-tl-empty-link { margin-top: 4px; text-decoration: none; }
+
+/* ------------------------------------------------------------------ */
+/* Theme-mapped ink and fills (QA round 1)                             */
+/* ------------------------------------------------------------------ */
+
+/* Every secondary/meta/icon colour in the inbox resolves through a token so
+ * light and dark are swapped as a set instead of one-off overrides. */
+.uniom-inbox .uniom-tl-tab { color: var(--uniom-text-secondary); }
+.uniom-inbox .uniom-tl-tab:hover { color: var(--uniom-navy); }
+.uniom-inbox .uniom-tl-tab.is-active { color: var(--uniom-tab-active-ink); }
+.uniom-inbox .uniom-tl-count { color: var(--uniom-text-meta); }
+.uniom-inbox .uniom-tl-tab.is-active .uniom-tl-count { color: #fff; }
+
+.uniom-inbox .uniom-inbox-thread-btn { color: var(--uniom-ink); }
+.uniom-inbox .uniom-inbox-thread-btn:hover { background: var(--uniom-row-hover); }
+.uniom-inbox .uniom-inbox-thread-btn.is-active {
+	background: var(--uniom-row-active);
+	border-inline-start-color: var(--uniom-blue);
+}
+.uniom-inbox .uniom-inbox-thread-btn.is-active:hover { background: var(--uniom-row-active); }
+.uniom-inbox .uniom-inbox-thread-btn.is-muted .uniom-thread-title { color: var(--uniom-text-meta); }
+
+.uniom-inbox .uniom-inbox-time,
+.uniom-inbox .uniom-msg-meta,
+.uniom-inbox .uniom-msg-time,
+.uniom-inbox .uniom-day-sep,
+.uniom-inbox .uniom-conv-sub,
+.uniom-inbox .uniom-thread-sub,
+.uniom-inbox .uniom-tl-archived-row .uniom-thread-title,
+.uniom-inbox .uniom-topic-pill { color: var(--uniom-text-meta); }
+
+.uniom-inbox .uniom-inbox-preview,
+.uniom-inbox .uniom-tl-section-title,
+.uniom-inbox .uniom-tl-hint,
+.uniom-inbox .uniom-tl-range-out,
+.uniom-inbox .uniom-tl-empty,
+.uniom-inbox .uniom-tl-empty-body { color: var(--uniom-text-secondary); }
+
+.uniom-inbox .uniom-icon-btn { color: var(--uniom-icon); }
+.uniom-inbox .uniom-icon-btn:hover { color: var(--uniom-blue); }
+
+.uniom-inbox .uniom-tl-flag { color: var(--uniom-icon); }
+.uniom-inbox .uniom-tl-flag.is-pin { color: var(--uniom-accent-ink); }
+.uniom-inbox .uniom-tl-platform { color: var(--uniom-text-meta); }
+.uniom-inbox .uniom-tl-archived-row[aria-pressed="true"] .uniom-tl-archive-glyph { color: var(--uniom-accent-ink); }
+
+.uniom-inbox .uniom-mode-link { color: var(--uniom-accent-ink); }
+.uniom-inbox .uniom-mode-pill {
+	background: var(--uniom-blue-soft);
+	color: var(--uniom-accent-ink);
+}
+.uniom-inbox .uniom-mode-pill.is-webhook {
+	background: var(--uniom-ok-soft);
+	color: var(--uniom-ok);
+}
+.uniom-inbox .uniom-chip { color: var(--uniom-text-secondary); }
+.uniom-inbox .uniom-chip.is-active { color: #fff; }
+.uniom-inbox .uniom-chip-count { background: var(--uniom-chip-count-bg); color: var(--uniom-text-meta); }
+.uniom-inbox .uniom-chip.is-active .uniom-chip-count {
+	background: rgba(255, 255, 255, .25);
+	color: #fff;
+}
+
+.uniom-inbox ::placeholder { color: var(--uniom-placeholder); opacity: 1; }
+
+/* WP's .wp-core-ui .button outranks a bare .uniom-tl-gear: keep the trigger
+ * on the inbox surface in both themes. */
+.wp-core-ui .uniom-inbox .uniom-tl-gear.uniom-tl-gear {
+	background: var(--uniom-surface);
+	border: 1px solid var(--uniom-line);
+	color: var(--uniom-ink);
+	box-shadow: none;
+}
+.wp-core-ui .uniom-inbox .uniom-tl-gear.uniom-tl-gear:hover {
+	background: var(--uniom-row-hover);
+	border-color: var(--uniom-blue);
+	color: var(--uniom-navy);
+}
 
 /* ------------------------------------------------------------------ */
 /* Density + message size (live)                                       */
@@ -454,7 +550,7 @@
 	inline-size: 34px;
 	block-size: 19px;
 	border-radius: 999px;
-	background: var(--uniom-line);
+	background: var(--uniom-switch-track);
 	transition: background .15s ease;
 }
 .uniom-tl-switch-track::after {
@@ -465,7 +561,7 @@
 	inline-size: 15px;
 	block-size: 15px;
 	border-radius: 50%;
-	background: var(--uniom-surface);
+	background: var(--uniom-switch-knob);
 	box-shadow: 0 1px 2px rgba(15, 23, 42, .25);
 	transition: inset-inline-start .15s ease;
 }
@@ -489,6 +585,38 @@
 .uniom-tl-actions .button { align-self: flex-start; }
 
 /* ------------------------------------------------------------------ */
+/* Bidi isolation (QA round 1)                                        */
+/* ------------------------------------------------------------------ */
+
+/* The body picks its base direction per paragraph; the Task 2 autolinker
+ * isolates URLs, ids and phone runs in <bdi>, so Latin stays LTR. */
+.uniom-inbox .uniom-msg-text { unicode-bidi: plaintext; }
+
+/* Every text run that is not the body: quoted text, reply banner, sender
+ * names, titles and platform labels get their own base direction. */
+.uniom-inbox .uniom-msg-quote,
+.uniom-inbox .uniom-tk-quote,
+.uniom-inbox .uniom-reply-quote-text,
+.uniom-inbox .uniom-msg-sender-name,
+.uniom-inbox .uniom-thread-title,
+.uniom-inbox .uniom-thread-sub,
+.uniom-inbox .uniom-conv-title strong,
+.uniom-inbox .uniom-conv-sub,
+.uniom-inbox .uniom-tl-platform { unicode-bidi: plaintext; }
+
+/* File names / ids are one unit: never re-ordered by the surrounding RTL. */
+.uniom-inbox .uniom-doc-name,
+.uniom-inbox .uniom-doc-sub,
+.uniom-inbox .uniom-mt-name,
+.uniom-inbox .uniom-mt-sub,
+.uniom-inbox .uniom-aud-name,
+.uniom-inbox .uniom-pv-name,
+.uniom-lb-title strong,
+.uniom-tl-flag,
+.uniom-tl-count,
+.uniom-badge-unread { unicode-bidi: isolate; }
+
+/* ------------------------------------------------------------------ */
 /* Dark theme: token swap scoped to the inbox                          */
 /* ------------------------------------------------------------------ */
 
@@ -508,8 +636,25 @@
 	--uniom-blue-soft: rgba(96, 165, 250, .14);
 	--uniom-danger-ink: #fca5a5;
 	--uniom-danger-soft: #3a1d1d;
-	--uniom-tick: #64748b;
+	--uniom-tick: #94a3b8;
 	--uniom-tick-ok: #86efac;
+	--uniom-ok: #4ade80;
+
+	/* Secondary/meta/icon ink and fills: every pair below is >= 4.5:1 for
+	 * body text and >= 3:1 for icons against its own surface (including the
+	 * hover and active row fills). */
+	--uniom-text-secondary: #cfd9e6;
+	--uniom-text-meta: #aebccd;
+	--uniom-icon: #c3cedd;
+	--uniom-row-hover: #182231;
+	--uniom-row-active: #1e2f49;
+	--uniom-tab-active-ink: #bfdbfe;
+	--uniom-placeholder: #9aabc0;
+	--uniom-accent-ink: #93c5fd;
+	--uniom-ok-soft: rgba(52, 211, 153, .16);
+	--uniom-chip-count-bg: rgba(148, 163, 184, .2);
+	--uniom-switch-track: #4a5c78;
+	--uniom-switch-knob: #eef2f8;
 	--uniom-av0-bg: #1e3a8a;
 	--uniom-av0-ink: #dbeafe;
 	--uniom-av1-bg: #4c1d95;
@@ -567,11 +712,62 @@
 	color: var(--uniom-ink);
 }
 
-[data-uniom-theme="dark"] .uniom-inbox .uniom-inbox-thread-btn.is-active {
-	background: rgba(96, 165, 250, .16);
-	border-inline-start-color: var(--uniom-blue);
+/* Floating Task 2-4 surfaces cannot inherit the inbox tokens; their inputs
+ * kept the light background while inheriting the dialog's light-on-dark ink. */
+[data-uniom-theme="dark"] .uniom-act-forward .uniom-input,
+[data-uniom-theme="dark"] .uniom-act-dialog .uniom-input,
+[data-uniom-theme="dark"] .uniom-cmp-emoji .uniom-input,
+[data-uniom-theme="dark"] .uniom-msg-menu .uniom-input,
+[data-uniom-theme="dark"] .uniom-profile-panel .uniom-input {
+	background: var(--uniom-bg);
+	border-color: var(--uniom-line);
+	color: var(--uniom-ink);
 }
-[data-uniom-theme="dark"] .uniom-inbox .uniom-inbox-thread-btn:hover { background: var(--uniom-bg); }
+[data-uniom-theme="dark"] .uniom-act-forward ::placeholder,
+[data-uniom-theme="dark"] .uniom-act-dialog ::placeholder,
+[data-uniom-theme="dark"] .uniom-cmp-emoji ::placeholder,
+[data-uniom-theme="dark"] .uniom-profile-panel ::placeholder {
+	color: var(--uniom-placeholder);
+	opacity: 1;
+}
+
+/* Secondary WP buttons follow the drawer/dialog surface in dark. */
+[data-uniom-theme="dark"] .uniom-inbox .uniom-tl-settings .button:not(.button-primary),
+[data-uniom-theme="dark"] .uniom-act-dialog .button:not(.button-primary),
+[data-uniom-theme="dark"] .uniom-act-forward .button:not(.button-primary) {
+	background: var(--uniom-bg);
+	border-color: var(--uniom-line);
+	color: var(--uniom-ink);
+}
+[data-uniom-theme="dark"] .uniom-inbox .uniom-tl-settings .button:not(.button-primary):hover,
+[data-uniom-theme="dark"] .uniom-act-dialog .button:not(.button-primary):hover,
+[data-uniom-theme="dark"] .uniom-act-forward .button:not(.button-primary):hover {
+	background: var(--uniom-row-hover);
+	border-color: var(--uniom-blue);
+	color: var(--uniom-navy);
+}
+
+[data-uniom-theme="dark"] .uniom-inbox {
+	/* The toolbar and status line sit above the card: give the wrapper the
+	 * same surface so their light ink never lands on the page background. */
+	background: var(--uniom-bg);
+	border-radius: var(--uniom-radius);
+}
+[data-uniom-theme="dark"] .uniom-inbox .uniom-inbox-toolbar,
+[data-uniom-theme="dark"] .uniom-inbox .uniom-unread-toggle,
+[data-uniom-theme="dark"] .uniom-inbox .uniom-chip {
+	background: var(--uniom-surface);
+	border-color: var(--uniom-line);
+	color: var(--uniom-ink);
+}
+[data-uniom-theme="dark"] .uniom-inbox .uniom-chip { color: var(--uniom-text-secondary); }
+[data-uniom-theme="dark"] .uniom-inbox .uniom-chip.is-active {
+	background: var(--uniom-blue);
+	border-color: var(--uniom-blue);
+	color: #fff;
+}
+[data-uniom-theme="dark"] .uniom-inbox .uniom-unread-toggle span { color: var(--uniom-ink); }
+
 [data-uniom-theme="dark"] .uniom-inbox .uniom-thread-avatar {
 	border-color: var(--uniom-line);
 }
@@ -615,6 +811,7 @@
 	--uniom-blue-soft: rgba(96, 165, 250, .14);
 	--uniom-danger-ink: #fca5a5;
 	--uniom-danger-soft: #3a1d1d;
+	--uniom-placeholder: #9aabc0;
 	background: var(--uniom-surface);
 	border-color: var(--uniom-line);
 	color: var(--uniom-ink);
