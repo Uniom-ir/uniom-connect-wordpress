@@ -2520,3 +2520,39 @@ msgid "%1$s · %2$d chat"
 msgid_plural "%1$s · %2$d chats"
 msgstr[0] "%1$s · %2$d چت"
 msgstr[1] "%1$s · %2$d چت"
+
+msgid "Accounts, delivery behaviour and the dangerous corners."
+msgstr "حساب‌ها، رفتار تحویل پیام و بخش‌های خطرناک."
+
+msgid "Settings sections"
+msgstr "بخش‌های تنظیمات"
+
+msgid "Delivery"
+msgstr "تحویل پیام"
+
+msgid "Danger"
+msgstr "خطر"
+
+msgid "Who sends, and from which account."
+msgstr "چه کسی می‌فرستد و از کدام حساب."
+
+msgid "Formatting, endpoint and how replies arrive."
+msgstr "قالب‌بندی، آدرس API و روش رسیدن پاسخ‌ها."
+
+msgid "How customers are messaged and how the inbox looks."
+msgstr "نحوهٔ پیام‌دادن به مشتری و ظاهر صندوق پیام."
+
+msgid "Irreversible actions."
+msgstr "کارهای بازگشت‌ناپذیر."
+
+msgid "Current"
+msgstr "فعلی"
+
+msgid "Disconnecting unlinks every account from this site and stops sending. Previous messages are kept."
+msgstr "قطع اتصال، همهٔ حساب‌ها را از این سایت جدا می‌کند و ارسال را متوقف می‌کند. پیام‌های قبلی پاک نمی‌شوند."
+
+msgid "To confirm, type the word disconnect"
+msgstr "برای تأیید، کلمهٔ قطع را بنویسید"
+
+msgid "disconnect"
+msgstr "قطع"

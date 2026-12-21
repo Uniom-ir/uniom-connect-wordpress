@@ -3950,6 +3950,11 @@ mediaBubble: function (m) {
                 init: function () {
                         Shell.bindSender();
                         Shell.bindAnchors();
+                        Shell.bindDanger();
+                        // In-page links (section nav, the popover's "Add account")
+                        // change only the fragment, so the ready-time pass above
+                        // never sees them.
+                        $(window).on('hashchange', Shell.bindAnchors);
                 },
 
                 /**
@@ -4018,6 +4023,71 @@ mediaBubble: function (m) {
                         window.scrollTo(0, Math.max(0, top));
                         node.setAttribute('tabindex', '-1');
                         try { node.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+                },
+
+                /**
+                 * Two-step disconnect. The first click only opens a dialog that
+                 * asks for the confirmation word; the destructive button then
+                 * forwards the click to the existing handler, which keeps its
+                 * nonce, its action and its redirect.
+                 */
+                bindDanger: function () {
+                        var $btn = $('#uniom-disconnect');
+                        var $dialog = $('#uniom-disconnect-dialog');
+                        var $scrim = $('#uniom-disconnect-scrim');
+                        var $word = $('#uniom-disconnect-word');
+                        var $go = $('#uniom-disconnect-go');
+                        if (!$btn.length || !$dialog.length) { return; }
+
+                        var want = String($btn.attr('data-confirm-word') || 'disconnect').trim().toLowerCase();
+
+                        var open = function () {
+                                $dialog.prop('hidden', false);
+                                $scrim.prop('hidden', false);
+                                $word.val('');
+                                $go.prop('disabled', true);
+                                setTimeout(function () { $word.trigger('focus'); }, 30);
+                        };
+                        var close = function () {
+                                $dialog.prop('hidden', true);
+                                $scrim.prop('hidden', true);
+                        };
+
+                        // Capture phase: this listener runs before the handler
+                        // Advanced.init binds on the button, so the click cannot
+                        // reach it until the word has been typed.
+                        document.addEventListener('click', function (e) {
+                                if (!e.target || !e.target.closest) { return; }
+                                var btn = e.target.closest('#uniom-disconnect');
+                                if (!btn || btn.getAttribute('data-uniom-gate') === 'pass') { return; }
+                                e.preventDefault();
+                                e.stopPropagation();
+                                open();
+                        }, true);
+
+                        $word.on('input keyup', function () {
+                                $go.prop('disabled', String($word.val() || '').trim().toLowerCase() !== want);
+                        });
+
+                        $go.on('click', function () {
+                                if ($go.prop('disabled')) { return; }
+                                close();
+                                $btn.attr('data-uniom-gate', 'pass');
+                                // The typed word is the confirmation: the handler's
+                                // own window.confirm would ask the same question twice.
+                                var nativeConfirm = window.confirm;
+                                window.confirm = function () { return true; };
+                                try { $btn[0].click(); } finally {
+                                        window.confirm = nativeConfirm;
+                                        $btn.removeAttr('data-uniom-gate');
+                                }
+                        });
+
+                        $('#uniom-disconnect-cancel').on('click', close);
+                        $scrim.on('click', close);
+                        $(document).on('keydown', function (e) {
+                                if (e.key === 'Escape' && !$dialog.prop('hidden')) { close(); }
+                        });
                 }
         };
 

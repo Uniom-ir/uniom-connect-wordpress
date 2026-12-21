@@ -1144,7 +1144,7 @@ class Uniom_Connect_Admin {
          * them, unchanged.
          */
         private static function render_overview() {
-                $logs  = Uniom_Connect_Logger::stats_24h();
+                $stats = self::overview_stats();
                 $queue = Uniom_Connect_Queue::counts();
                 $views = Uniom_Connect_Accounts::views();
                 ?>
@@ -1156,10 +1156,10 @@ class Uniom_Connect_Admin {
 
                         <?php self::overview_banner(); ?>
                         <?php self::overview_checklist( $views ); ?>
-                        <?php self::overview_kpis( $logs, $queue, $views ); ?>
+                        <?php self::overview_kpis( $stats, $queue, $views ); ?>
 
                         <div class="uniom-ui-cols">
-                                <?php self::overview_today(); ?>
+                                <?php self::overview_today( $stats ); ?>
                                 <?php self::overview_active_events(); ?>
                         </div>
 
@@ -1167,6 +1167,44 @@ class Uniom_Connect_Admin {
                         <?php self::overview_connection(); ?>
                 </div>
                 <?php
+        }
+
+        /**
+         * The numbers behind the KPI strip and the "today" column.
+         *
+         * They come from the Reports query (the same union the Reports tab
+         * counts) so the two screens can never disagree; when the Reports
+         * class is absent the log counters are used instead.
+         *
+         * @return array{sent:int,failed:int,queued:int,received:int,by_event:array,source:string}
+         */
+        private static function overview_stats() {
+                $stats = array(
+                        'sent'     => 0,
+                        'failed'   => 0,
+                        'queued'   => 0,
+                        'received' => 0,
+                        'by_event' => array(),
+                        'source'   => 'log',
+                );
+
+                if ( class_exists( 'Uniom_Connect_Reports' ) ) {
+                        $summary = Uniom_Connect_Reports::summary( Uniom_Connect_Reports::normalize( array( 'days' => 1 ) ) );
+                        $stats['sent']     = (int) $summary['sent'];
+                        $stats['failed']   = (int) $summary['failed'];
+                        $stats['queued']   = (int) $summary['queued'];
+                        $stats['received'] = (int) $summary['received'];
+                        $stats['by_event'] = (array) $summary['by_event'];
+                        $stats['source']   = 'reports';
+                        return $stats;
+                }
+
+                $logs            = Uniom_Connect_Logger::stats_24h();
+                $queue           = Uniom_Connect_Queue::counts();
+                $stats['sent']   = (int) $logs['sent'];
+                $stats['failed'] = (int) $logs['failed'];
+                $stats['queued'] = (int) $queue['pending'];
+                return $stats;
         }
 
         /**
@@ -1306,11 +1344,11 @@ class Uniom_Connect_Admin {
         /**
          * Four KPIs: today's delivered, failed, queued and the account count.
          *
-         * @param array   $logs  Logger stats.
+         * @param array   $stats Delivered/failed/queued for the last 24 hours.
          * @param array   $queue Queue counts.
          * @param array[] $views Account views.
          */
-        private static function overview_kpis( $logs, $queue, $views ) {
+        private static function overview_kpis( $stats, $queue, $views ) {
                 $accounts = count( $views );
                 $default  = self::default_account( $views );
                 $sender   = $default ? self::account_labels( $default ) : array( '—', '' );
@@ -1318,13 +1356,13 @@ class Uniom_Connect_Admin {
                 <div class="uniom-ui-kpis">
                         <div class="uniom-ui-kpi">
                                 <div class="uniom-ui-kpi-label"><?php esc_html_e( 'Delivered (24h)', 'uniom-connect' ); ?></div>
-                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $logs['sent'] ) ); ?></div>
+                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $stats['sent'] ) ); ?></div>
                                 <div class="uniom-ui-kpi-foot"><?php esc_html_e( 'Delivered to a messenger', 'uniom-connect' ); ?></div>
                         </div>
-                        <div class="uniom-ui-kpi" data-tone="<?php echo $logs['failed'] ? 'bad' : 'ok'; ?>">
+                        <div class="uniom-ui-kpi" data-tone="<?php echo $stats['failed'] ? 'bad' : 'ok'; ?>">
                                 <div class="uniom-ui-kpi-label"><?php esc_html_e( 'Failed (24h)', 'uniom-connect' ); ?></div>
-                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $logs['failed'] ) ); ?></div>
-                                <div class="uniom-ui-kpi-foot"><?php echo $logs['failed'] ? esc_html__( 'See the cause in Reports', 'uniom-connect' ) : esc_html__( 'No errors', 'uniom-connect' ); ?></div>
+                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $stats['failed'] ) ); ?></div>
+                                <div class="uniom-ui-kpi-foot"><?php echo $stats['failed'] ? esc_html__( 'See the cause in Reports', 'uniom-connect' ) : esc_html__( 'No errors', 'uniom-connect' ); ?></div>
                         </div>
                         <div class="uniom-ui-kpi" data-tone="<?php echo $queue['pending'] ? 'warn' : ''; ?>">
                                 <div class="uniom-ui-kpi-label"><?php esc_html_e( 'In queue', 'uniom-connect' ); ?></div>
@@ -1353,13 +1391,11 @@ class Uniom_Connect_Admin {
         /**
          * Left column: today's per-event numbers (reused from Reports) and the
          * seven-day delivered strip.
+         *
+         * @param array $stats Numbers already computed for the KPI strip.
          */
-        private static function overview_today() {
-                // Per-event numbers come from the Reports query, so the number
-                // here is always the same number Reports shows for 24 hours.
-                $summary = class_exists( 'Uniom_Connect_Reports' )
-                        ? Uniom_Connect_Reports::summary( Uniom_Connect_Reports::normalize( array( 'days' => 1 ) ) )
-                        : null;
+        private static function overview_today( $stats ) {
+                $by_event = isset( $stats['by_event'] ) ? (array) $stats['by_event'] : array();
                 $week    = self::week_sent();
                 $max     = 0;
                 foreach ( $week['days'] as $day ) {
@@ -1372,7 +1408,7 @@ class Uniom_Connect_Admin {
                                 <h3><?php esc_html_e( 'Today', 'uniom-connect' ); ?></h3>
                                 <span class="uniom-ui-hint"><?php esc_html_e( 'Last 24 hours', 'uniom-connect' ); ?></span>
                         </div>
-                        <?php if ( empty( $summary['by_event'] ) ) : ?>
+                        <?php if ( empty( $by_event ) ) : ?>
                                 <p class="uniom-ui-empty"><?php esc_html_e( 'No notification was sent in the last 24 hours.', 'uniom-connect' ); ?></p>
                         <?php else : ?>
                                 <table class="uniom-ui-table">
@@ -1384,7 +1420,7 @@ class Uniom_Connect_Admin {
                                                 </tr>
                                         </thead>
                                         <tbody>
-                                                <?php foreach ( array_slice( $summary['by_event'], 0, 5 ) as $row ) : ?>
+                                                <?php foreach ( array_slice( $by_event, 0, 5 ) as $row ) : ?>
                                                         <tr>
                                                                 <td class="uniom-ui-row-title"><?php echo esc_html( $row['label'] ); ?></td>
                                                                 <td class="uniom-ui-num"><?php echo esc_html( number_format_i18n( $row['sent'] ) ); ?></td>
@@ -2018,228 +2054,360 @@ class Uniom_Connect_Admin {
         }
 
         /* ---------------------------------------------------------------------
-         * Advanced.
+         * Settings: accounts + the former Advanced cards, one page.
          * ------------------------------------------------------------------- */
 
         /**
          * Settings tab.
          *
-         * Interim: the Advanced cards are still rendered as one page. The next
-         * commit regroups them into Accounts / Delivery / Messages / Danger.
+         * Four sections, each with an anchor id so deep links such as
+         * tab=settings#uniom-accounts land on the card they name:
+         * accounts → delivery → messages → danger. Every card of the old
+         * Advanced tab is rendered by one of the section functions below, so
+         * no field, id or AJAX hook disappears.
          */
         private static function render_settings() {
-                self::render_advanced();
+                ?>
+                <div class="uniom-ui-page">
+                        <div class="uniom-ui-pagehead">
+                                <h2 class="uniom-ui-pagehead-title"><?php esc_html_e( 'Settings', 'uniom-connect' ); ?></h2>
+                                <p class="uniom-ui-pagehead-sub"><?php esc_html_e( 'Accounts, delivery behaviour and the dangerous corners.', 'uniom-connect' ); ?></p>
+                        </div>
+
+                        <nav class="uniom-ui-section-nav" aria-label="<?php esc_attr_e( 'Settings sections', 'uniom-connect' ); ?>">
+                                <a href="#uniom-accounts"><?php esc_html_e( 'Accounts', 'uniom-connect' ); ?></a>
+                                <a href="#uniom-delivery"><?php esc_html_e( 'Delivery', 'uniom-connect' ); ?></a>
+                                <a href="#uniom-messages"><?php esc_html_e( 'Messages', 'uniom-connect' ); ?></a>
+                                <a href="#uniom-danger"><?php esc_html_e( 'Danger', 'uniom-connect' ); ?></a>
+                        </nav>
+
+                        <section class="uniom-ui-section" id="uniom-accounts">
+                                <div class="uniom-ui-section-head">
+                                        <h3><?php esc_html_e( 'Accounts', 'uniom-connect' ); ?></h3>
+                                        <p><?php esc_html_e( 'Who sends, and from which account.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <?php Uniom_Connect_Wizard::render_accounts_manager(); ?>
+                        </section>
+
+                        <section class="uniom-ui-section" id="uniom-delivery">
+                                <div class="uniom-ui-section-head">
+                                        <h3><?php esc_html_e( 'Delivery', 'uniom-connect' ); ?></h3>
+                                        <p><?php esc_html_e( 'Formatting, endpoint and how replies arrive.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <div class="uniom-grid">
+                                        <?php self::settings_message_formatting(); ?>
+                                        <?php self::settings_api_endpoint(); ?>
+                                        <?php self::settings_receiving(); ?>
+                                </div>
+                        </section>
+
+                        <section class="uniom-ui-section" id="uniom-messages">
+                                <div class="uniom-ui-section-head">
+                                        <h3><?php esc_html_e( 'Messages', 'uniom-connect' ); ?></h3>
+                                        <p><?php esc_html_e( 'How customers are messaged and how the inbox looks.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <div class="uniom-grid">
+                                        <?php self::settings_customer_messages(); ?>
+                                        <?php self::settings_inbox_display(); ?>
+                                        <?php self::settings_directory(); ?>
+                                </div>
+                        </section>
+
+                        <section class="uniom-ui-section" id="uniom-danger">
+                                <div class="uniom-ui-section-head">
+                                        <h3><?php esc_html_e( 'Danger', 'uniom-connect' ); ?></h3>
+                                        <p><?php esc_html_e( 'Irreversible actions.', 'uniom-connect' ); ?></p>
+                                </div>
+                                <?php self::settings_danger(); ?>
+                        </section>
+
+                        <div class="uniom-actions">
+                                <button type="button" class="button button-primary" id="uniom-save-advanced"><?php esc_html_e( 'Save settings', 'uniom-connect' ); ?></button>
+                                <span class="uniom-save-status" aria-live="polite"></span>
+                        </div>
+                </div>
+                <?php
         }
 
         /**
-         * Advanced tab.
+         * Legacy entry point: the old Advanced tab is now the body of Settings.
          */
         private static function render_advanced() {
-                $customer_mode = Uniom_Connect_Settings::get( 'customer_mode', 'optin' );
+                self::render_settings();
+        }
+
+        /**
+         * Delivery: message formatting card.
+         */
+        private static function settings_message_formatting() {
+                ?>
+                <section class="uniom-card">
+                        <h2><?php esc_html_e( 'Message formatting', 'uniom-connect' ); ?></h2>
+                        <div class="uniom-field">
+                                <label class="uniom-label" for="uniom-parse-mode"><?php esc_html_e( 'Parse mode', 'uniom-connect' ); ?></label>
+                                <select id="uniom-parse-mode" name="parse_mode" class="uniom-select">
+                                        <option value="HTML" <?php selected( Uniom_Connect_Settings::get( 'parse_mode', 'HTML' ), 'HTML' ); ?>><?php esc_html_e( 'HTML (recommended)', 'uniom-connect' ); ?></option>
+                                        <option value="" <?php selected( Uniom_Connect_Settings::get( 'parse_mode', 'HTML' ), '' ); ?>><?php esc_html_e( 'Plain text', 'uniom-connect' ); ?></option>
+                                </select>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" name="disable_preview" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'disable_preview', true ) ); ?>>
+                                        <span><?php esc_html_e( 'Disable link previews in messages', 'uniom-connect' ); ?></span>
+                                </label>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" name="queue_enabled" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'queue_enabled', true ) ); ?>>
+                                        <span><?php esc_html_e( 'Send through the background queue (recommended — never slows checkout)', 'uniom-connect' ); ?></span>
+                                </label>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-label" for="uniom-composer-send-key"><?php esc_html_e( 'Send key', 'uniom-connect' ); ?></label>
+                                <select id="uniom-composer-send-key" name="composer_send_key" class="uniom-select">
+                                        <option value="enter" <?php selected( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), 'enter' ); ?>><?php esc_html_e( 'Enter sends, Shift+Enter adds a line', 'uniom-connect' ); ?></option>
+                                        <option value="ctrl-enter" <?php selected( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), 'ctrl-enter' ); ?>><?php esc_html_e( 'Ctrl/⌘+Enter sends, Enter adds a line', 'uniom-connect' ); ?></option>
+                                </select>
+                                <p class="uniom-hint"><?php esc_html_e( 'Applies to the Inbox reply box. Persian and other IME compositions never send on Enter.', 'uniom-connect' ); ?></p>
+                        </div>
+                </section>
+                <?php
+        }
+
+        /**
+         * Delivery: API endpoint card.
+         */
+        private static function settings_api_endpoint() {
+                ?>
+                <section class="uniom-card">
+                        <h2><?php esc_html_e( 'API endpoint', 'uniom-connect' ); ?></h2>
+                        <div class="uniom-field">
+                                <label class="uniom-label" for="uniom-api-base"><?php esc_html_e( 'Uniom API base URL', 'uniom-connect' ); ?></label>
+                                <input type="url" id="uniom-api-base" name="api_base" class="uniom-input" value="<?php echo esc_attr( Uniom_Connect_Settings::get( 'api_base', 'https://api.uniom.ir' ) ); ?>">
+                                <p class="uniom-hint"><?php esc_html_e( 'Change only if you run a proxy or a private Uniom instance.', 'uniom-connect' ); ?></p>
+                        </div>
+                </section>
+                <?php
+        }
+
+        /**
+         * Delivery: polling vs webhook, plus the webhook controls.
+         */
+        private static function settings_receiving() {
                 $mode          = Uniom_Connect_Settings::get( 'inbox_mode', 'poll' );
                 $webhook_url   = Uniom_Connect_Inbox::webhook_url();
                 $webhook_https = 0 === strpos( strtolower( $webhook_url ), 'https://' );
-                $views         = Uniom_Connect_Accounts::views();
-                $dir_states    = Uniom_Connect_Directory::states();
                 ?>
-                <div class="uniom-grid">
-                        <section class="uniom-card">
-                                <h2><?php esc_html_e( 'Customer messages', 'uniom-connect' ); ?></h2>
-                                <div class="uniom-field">
-                                        <span class="uniom-label"><?php esc_html_e( 'How to message customers', 'uniom-connect' ); ?></span>
-                                        <div class="uniom-radios" role="radiogroup">
-                                                <label class="uniom-radio">
-                                                        <input type="radio" name="customer_mode" value="optin" <?php checked( $customer_mode, 'optin' ); ?>>
-                                                        <span><strong><?php esc_html_e( 'Opt-in', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'checkout checkbox decides', 'uniom-connect' ); ?></span>
-                                                </label>
-                                                <label class="uniom-radio">
-                                                        <input type="radio" name="customer_mode" value="direct" <?php checked( $customer_mode, 'direct' ); ?>>
-                                                        <span><strong><?php esc_html_e( 'Direct', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'always message the billing phone', 'uniom-connect' ); ?></span>
-                                                </label>
-                                                <label class="uniom-radio">
-                                                        <input type="radio" name="customer_mode" value="off" <?php checked( $customer_mode, 'off' ); ?>>
-                                                        <span><strong><?php esc_html_e( 'Never', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'team chats only', 'uniom-connect' ); ?></span>
-                                                </label>
-                                        </div>
-                                        <p class="uniom-hint"><?php esc_html_e( 'Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first.', 'uniom-connect' ); ?></p>
-                                </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" name="checkout_field" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'checkout_field', true ) ); ?>>
-                                                <span><?php esc_html_e( 'Show the opt-in checkbox at checkout (opt-in mode only)', 'uniom-connect' ); ?></span>
-                                        </label>
-                                        <p class="uniom-hint uniom-consent-warning"><?php esc_html_e( 'Turning this off hides the consent field at checkout, so messages go to every customer without their explicit opt-in. To respect your customers’ privacy, we recommend keeping it on, or choosing “Never” above.', 'uniom-connect' ); ?></p>
-                                </div>
-                        </section>
+                <section class="uniom-card uniom-inbox-setup uniom-ui-span">
+                        <h2><?php esc_html_e( 'Receiving replies', 'uniom-connect' ); ?></h2>
+                        <div class="uniom-inbox-modes" role="radiogroup" aria-label="<?php esc_attr_e( 'Receiving replies', 'uniom-connect' ); ?>">
+                                <label class="uniom-radio<?php echo 'poll' === $mode ? ' is-current' : ''; ?>">
+                                        <input type="radio" name="inbox_mode" value="poll" <?php checked( $mode, 'poll' ); ?>>
+                                        <span><strong><?php esc_html_e( 'Polling', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'checks every minute, works on any host', 'uniom-connect' ); ?></span>
+                                        <?php if ( 'poll' === $mode ) : ?>
+                                                <span class="uniom-tag"><?php esc_html_e( 'Current', 'uniom-connect' ); ?></span>
+                                        <?php endif; ?>
+                                </label>
+                                <label class="uniom-radio<?php echo 'webhook' === $mode ? ' is-current' : ''; ?>">
+                                        <input type="radio" name="inbox_mode" value="webhook" <?php checked( $mode, 'webhook' ); ?>>
+                                        <span><strong><?php esc_html_e( 'Webhook', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'instant push, needs a public HTTPS URL', 'uniom-connect' ); ?></span>
+                                        <?php if ( 'webhook' === $mode ) : ?>
+                                                <span class="uniom-tag"><?php esc_html_e( 'Current', 'uniom-connect' ); ?></span>
+                                        <?php endif; ?>
+                                </label>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" id="uniom-inbox-self-updates" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_self_updates', true ) ); ?>>
+                                        <span><?php esc_html_e( 'Show messages sent from my other devices as outgoing', 'uniom-connect' ); ?></span>
+                                </label>
+                                <span class="uniom-inline-result" id="uniom-inbox-self-result" aria-live="polite"></span>
+                        </div>
+                        <div class="uniom-inbox-webhook-row" id="uniom-webhook-row">
+                                <code id="uniom-webhook-url"><?php echo esc_html( $webhook_url ); ?></code>
+                                <button type="button" class="button" id="uniom-webhook-copy"><?php esc_html_e( 'Copy', 'uniom-connect' ); ?></button>
+                                <button type="button" class="button button-primary" id="uniom-webhook-activate" <?php disabled( ! $webhook_https ); ?>><?php esc_html_e( 'Activate webhook', 'uniom-connect' ); ?></button>
+                                <button type="button" class="button" id="uniom-webhook-remove" hidden><?php esc_html_e( 'Remove webhook', 'uniom-connect' ); ?></button>
+                        </div>
+                        <?php if ( ! $webhook_https ) : ?>
+                                <p class="uniom-inline-result is-warn"><?php esc_html_e( 'Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute.', 'uniom-connect' ); ?></p>
+                        <?php endif; ?>
+                        <p class="uniom-hint"><?php esc_html_e( 'Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically.', 'uniom-connect' ); ?></p>
+                </section>
+                <?php
+        }
 
-                        <section class="uniom-card">
-                                <h2><?php esc_html_e( 'Message formatting', 'uniom-connect' ); ?></h2>
-                                <div class="uniom-field">
-                                        <span class="uniom-label"><?php esc_html_e( 'Parse mode', 'uniom-connect' ); ?></span>
-                                        <select name="parse_mode" class="uniom-select">
-                                                <option value="HTML" <?php selected( Uniom_Connect_Settings::get( 'parse_mode', 'HTML' ), 'HTML' ); ?>><?php esc_html_e( 'HTML (recommended)', 'uniom-connect' ); ?></option>
-                                                <option value="" <?php selected( Uniom_Connect_Settings::get( 'parse_mode', 'HTML' ), '' ); ?>><?php esc_html_e( 'Plain text', 'uniom-connect' ); ?></option>
-                                        </select>
-                                </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" name="disable_preview" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'disable_preview', true ) ); ?>>
-                                                <span><?php esc_html_e( 'Disable link previews in messages', 'uniom-connect' ); ?></span>
-                                        </label>
-                                </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" name="queue_enabled" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'queue_enabled', true ) ); ?>>
-                                                <span><?php esc_html_e( 'Send through the background queue (recommended — never slows checkout)', 'uniom-connect' ); ?></span>
-                                        </label>
-                                </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-label" for="uniom-composer-send-key"><?php esc_html_e( 'Send key', 'uniom-connect' ); ?></label>
-                                        <select id="uniom-composer-send-key" name="composer_send_key" class="uniom-select">
-                                                <option value="enter" <?php selected( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), 'enter' ); ?>><?php esc_html_e( 'Enter sends, Shift+Enter adds a line', 'uniom-connect' ); ?></option>
-                                                <option value="ctrl-enter" <?php selected( Uniom_Connect_Settings::get( 'composer_send_key', 'enter' ), 'ctrl-enter' ); ?>><?php esc_html_e( 'Ctrl/⌘+Enter sends, Enter adds a line', 'uniom-connect' ); ?></option>
-                                        </select>
-                                        <p class="uniom-hint"><?php esc_html_e( 'Applies to the Inbox reply box. Persian and other IME compositions never send on Enter.', 'uniom-connect' ); ?></p>
-                                </div>
-                        </section>
-
-                        <section class="uniom-card">
-                                <h2><?php esc_html_e( 'API endpoint', 'uniom-connect' ); ?></h2>
-                                <div class="uniom-field">
-                                        <span class="uniom-label"><?php esc_html_e( 'Uniom API base URL', 'uniom-connect' ); ?></span>
-                                        <input type="url" name="api_base" class="uniom-input" value="<?php echo esc_attr( Uniom_Connect_Settings::get( 'api_base', 'https://api.uniom.ir' ) ); ?>">
-                                        <p class="uniom-hint"><?php esc_html_e( 'Change only if you run a proxy or a private Uniom instance.', 'uniom-connect' ); ?></p>
-                                </div>
-                        </section>
-
-                        <section class="uniom-card uniom-inbox-setup">
-                                <h2><?php esc_html_e( 'Receiving replies', 'uniom-connect' ); ?></h2>
-                                <div class="uniom-inbox-modes">
+        /**
+         * Messages: customer messaging policy.
+         */
+        private static function settings_customer_messages() {
+                $customer_mode = Uniom_Connect_Settings::get( 'customer_mode', 'optin' );
+                ?>
+                <section class="uniom-card">
+                        <h2><?php esc_html_e( 'Customer messages', 'uniom-connect' ); ?></h2>
+                        <div class="uniom-field">
+                                <span class="uniom-label"><?php esc_html_e( 'How to message customers', 'uniom-connect' ); ?></span>
+                                <div class="uniom-radios" role="radiogroup">
                                         <label class="uniom-radio">
-                                                <input type="radio" name="inbox_mode" value="poll" <?php checked( $mode, 'poll' ); ?>>
-                                                <span><strong><?php esc_html_e( 'Polling', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'checks every minute, works on any host', 'uniom-connect' ); ?></span>
+                                                <input type="radio" name="customer_mode" value="optin" <?php checked( $customer_mode, 'optin' ); ?>>
+                                                <span><strong><?php esc_html_e( 'Opt-in', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'checkout checkbox decides', 'uniom-connect' ); ?></span>
                                         </label>
                                         <label class="uniom-radio">
-                                                <input type="radio" name="inbox_mode" value="webhook" <?php checked( $mode, 'webhook' ); ?>>
-                                                <span><strong><?php esc_html_e( 'Webhook', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'instant push, needs a public HTTPS URL', 'uniom-connect' ); ?></span>
+                                                <input type="radio" name="customer_mode" value="direct" <?php checked( $customer_mode, 'direct' ); ?>>
+                                                <span><strong><?php esc_html_e( 'Direct', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'always message the billing phone', 'uniom-connect' ); ?></span>
+                                        </label>
+                                        <label class="uniom-radio">
+                                                <input type="radio" name="customer_mode" value="off" <?php checked( $customer_mode, 'off' ); ?>>
+                                                <span><strong><?php esc_html_e( 'Never', 'uniom-connect' ); ?></strong> — <?php esc_html_e( 'team chats only', 'uniom-connect' ); ?></span>
                                         </label>
                                 </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" id="uniom-inbox-self-updates" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_self_updates', true ) ); ?>>
-                                                <span><?php esc_html_e( 'Show messages sent from my other devices as outgoing', 'uniom-connect' ); ?></span>
-                                        </label>
-                                        <span class="uniom-inline-result" id="uniom-inbox-self-result" aria-live="polite"></span>
-                                </div>
-                                <div class="uniom-inbox-webhook-row" id="uniom-webhook-row">
-                                        <code id="uniom-webhook-url"><?php echo esc_html( $webhook_url ); ?></code>
-                                        <button type="button" class="button" id="uniom-webhook-copy"><?php esc_html_e( 'Copy', 'uniom-connect' ); ?></button>
-                                        <button type="button" class="button button-primary" id="uniom-webhook-activate" <?php disabled( ! $webhook_https ); ?>><?php esc_html_e( 'Activate webhook', 'uniom-connect' ); ?></button>
-                                        <button type="button" class="button" id="uniom-webhook-remove" hidden><?php esc_html_e( 'Remove webhook', 'uniom-connect' ); ?></button>
-                                </div>
-                                <?php if ( ! $webhook_https ) : ?>
-                                        <p class="uniom-inline-result is-warn"><?php esc_html_e( 'Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute.', 'uniom-connect' ); ?></p>
-                                <?php endif; ?>
-                                <p class="uniom-hint"><?php esc_html_e( 'Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically.', 'uniom-connect' ); ?></p>
-                        </section>
+                                <p class="uniom-hint"><?php esc_html_e( 'Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first.', 'uniom-connect' ); ?></p>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" name="checkout_field" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'checkout_field', true ) ); ?>>
+                                        <span><?php esc_html_e( 'Show the opt-in checkbox at checkout (opt-in mode only)', 'uniom-connect' ); ?></span>
+                                </label>
+                                <p class="uniom-hint uniom-consent-warning"><?php esc_html_e( 'Turning this off hides the consent field at checkout, so messages go to every customer without their explicit opt-in. To respect your customers’ privacy, we recommend keeping it on, or choosing “Never” above.', 'uniom-connect' ); ?></p>
+                        </div>
+                </section>
+                <?php
+        }
 
-                        <section class="uniom-card">
-                                <h2><?php esc_html_e( 'Inbox display', 'uniom-connect' ); ?></h2>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" name="inbox_show_account" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_show_account', true ) ); ?>>
-                                                <span><?php esc_html_e( 'Show the messenger and account name under each conversation', 'uniom-connect' ); ?></span>
-                                        </label>
-                                        <p class="uniom-hint"><?php esc_html_e( 'Turn this off if you only care about the message itself — the messenger icon still shows where it came from.', 'uniom-connect' ); ?></p>
-                                </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" name="inbox_show_admin_chats" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_show_admin_chats', false ) ); ?>>
-                                                <span><?php esc_html_e( 'Show my groups and channels in the Inbox', 'uniom-connect' ); ?></span>
-                                        </label>
-                                        <p class="uniom-hint"><?php esc_html_e( 'Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored.', 'uniom-connect' ); ?></p>
-                                </div>
-                                <div class="uniom-field">
-                                        <label class="uniom-label" for="uniom-quick-replies"><?php esc_html_e( 'Quick replies', 'uniom-connect' ); ?></label>
-                                        <textarea id="uniom-quick-replies" name="quick_replies" class="uniom-input uniom-quick-replies-input" rows="3" placeholder="<?php esc_attr_e( 'Hello! How can I help?', 'uniom-connect' ); ?>"><?php echo esc_textarea( (string) Uniom_Connect_Settings::get( 'quick_replies', '' ) ); ?></textarea>
-                                        <p class="uniom-hint"><?php esc_html_e( 'One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each.', 'uniom-connect' ); ?></p>
-                                </div>
-                                <div class="uniom-field uniom-directory">
-                                        <span class="uniom-label"><?php esc_html_e( 'Contacts & chat directory', 'uniom-connect' ); ?></span>
-                                        <ul class="uniom-dir-accounts" id="uniom-dir-accounts">
-                                                <?php foreach ( $views as $view ) : ?>
-                                                        <?php
-                                                        $vid    = (int) $view['id'];
-                                                        $state  = isset( $dir_states[ $vid ] ) ? $dir_states[ $vid ] : null;
-                                                        $caps   = Uniom_Connect_Directory::platform_capabilities( $view['platform'] );
+        /**
+         * Messages: how the inbox looks, including quick replies.
+         */
+        private static function settings_inbox_display() {
+                ?>
+                <section class="uniom-card">
+                        <h2><?php esc_html_e( 'Inbox display', 'uniom-connect' ); ?></h2>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" name="inbox_show_account" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_show_account', true ) ); ?>>
+                                        <span><?php esc_html_e( 'Show the messenger and account name under each conversation', 'uniom-connect' ); ?></span>
+                                </label>
+                                <p class="uniom-hint"><?php esc_html_e( 'Turn this off if you only care about the message itself — the messenger icon still shows where it came from.', 'uniom-connect' ); ?></p>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" name="inbox_show_admin_chats" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'inbox_show_admin_chats', false ) ); ?>>
+                                        <span><?php esc_html_e( 'Show my groups and channels in the Inbox', 'uniom-connect' ); ?></span>
+                                </label>
+                                <p class="uniom-hint"><?php esc_html_e( 'Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored.', 'uniom-connect' ); ?></p>
+                        </div>
+                        <div class="uniom-field">
+                                <label class="uniom-label" for="uniom-quick-replies"><?php esc_html_e( 'Quick replies', 'uniom-connect' ); ?></label>
+                                <textarea id="uniom-quick-replies" name="quick_replies" class="uniom-input uniom-quick-replies-input" rows="3" placeholder="<?php esc_attr_e( 'Hello! How can I help?', 'uniom-connect' ); ?>"><?php echo esc_textarea( (string) Uniom_Connect_Settings::get( 'quick_replies', '' ) ); ?></textarea>
+                                <p class="uniom-hint"><?php esc_html_e( 'One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each.', 'uniom-connect' ); ?></p>
+                        </div>
+                </section>
+                <?php
+        }
 
-                                                        if ( ! $view['has_key'] ) {
-                                                                $line = __( 'No API key yet', 'uniom-connect' );
-                                                        } elseif ( $state && ! empty( $state['last_sync_ts'] ) ) {
-                                                                $line = sprintf(
-                                                                        /* translators: %s: human time diff, e.g. "2 hours" */
-                                                                        __( 'Synced %s ago', 'uniom-connect' ),
-                                                                        human_time_diff( (int) $state['last_sync_ts'] )
+        /**
+         * Messages: the contacts & chat directory (it feeds the inbox composer,
+         * so it lives with the inbox cards rather than under Delivery).
+         */
+        private static function settings_directory() {
+                $views      = Uniom_Connect_Accounts::views();
+                $dir_states = Uniom_Connect_Directory::states();
+                ?>
+                <section class="uniom-card uniom-ui-span">
+                        <h2><?php esc_html_e( 'Contacts & chat directory', 'uniom-connect' ); ?></h2>
+                        <div class="uniom-field uniom-directory">
+                                <ul class="uniom-dir-accounts" id="uniom-dir-accounts">
+                                        <?php foreach ( $views as $view ) : ?>
+                                                <?php
+                                                $vid    = (int) $view['id'];
+                                                $state  = isset( $dir_states[ $vid ] ) ? $dir_states[ $vid ] : null;
+                                                $caps   = Uniom_Connect_Directory::platform_capabilities( $view['platform'] );
+
+                                                if ( ! $view['has_key'] ) {
+                                                        $line = __( 'No API key yet', 'uniom-connect' );
+                                                } elseif ( $state && ! empty( $state['last_sync_ts'] ) ) {
+                                                        $line = sprintf(
+                                                                /* translators: %s: human time diff, e.g. "2 hours" */
+                                                                __( 'Synced %s ago', 'uniom-connect' ),
+                                                                human_time_diff( (int) $state['last_sync_ts'] )
+                                                        );
+                                                        if ( ! empty( $state['counts'] ) ) {
+                                                                $line .= ' · ' . sprintf(
+                                                                        /* translators: 1: chat count, 2: contact count, 3: owned chat count */
+                                                                        __( '%1$d chats, %2$d contacts, %3$d owned', 'uniom-connect' ),
+                                                                        (int) $state['counts']['dialogs'],
+                                                                        (int) $state['counts']['contacts'],
+                                                                        (int) $state['counts']['admins']
                                                                 );
-                                                                if ( ! empty( $state['counts'] ) ) {
-                                                                        $line .= ' · ' . sprintf(
-                                                                                /* translators: 1: chat count, 2: contact count, 3: owned chat count */
-                                                                                __( '%1$d chats, %2$d contacts, %3$d owned', 'uniom-connect' ),
-                                                                                (int) $state['counts']['dialogs'],
-                                                                                (int) $state['counts']['contacts'],
-                                                                                (int) $state['counts']['admins']
-                                                                        );
-                                                                }
-                                                                if ( isset( $state['status'] ) && 'ok' !== $state['status'] ) {
-                                                                        $line .= ' · ' . __( 'some items could not be read', 'uniom-connect' );
-                                                                }
-                                                        } else {
-                                                                $line = __( 'Never synced', 'uniom-connect' );
                                                         }
+                                                        if ( isset( $state['status'] ) && 'ok' !== $state['status'] ) {
+                                                                $line .= ' · ' . __( 'some items could not be read', 'uniom-connect' );
+                                                        }
+                                                } else {
+                                                        $line = __( 'Never synced', 'uniom-connect' );
+                                                }
 
-                                                        $cap_bits = array();
-                                                        if ( ! $caps['contacts'] ) {
-                                                                $cap_bits[] = __( 'this messenger does not expose a contact list — its directory is built from chats', 'uniom-connect' );
-                                                        }
-                                                        if ( ! $caps['history'] ) {
-                                                                $cap_bits[] = __( 'history will be fetched once the messenger service is reachable', 'uniom-connect' );
-                                                        }
-                                                        ?>
-                                                        <li class="uniom-dir-account" data-credential="<?php echo esc_attr( (string) $vid ); ?>">
-                                                                <span class="uniom-dir-name"><?php echo esc_html( Uniom_Connect_Accounts::filter_label( $view ) ); ?></span>
-                                                                <span class="uniom-dir-state" data-dir-state>
-                                                                        <?php echo esc_html( $line ); ?>
-                                                                        <?php if ( $cap_bits ) : ?>
-                                                                                <span class="uniom-muted"> — <?php echo esc_html( implode( '; ', $cap_bits ) ); ?></span>
-                                                                        <?php endif; ?>
-                                                                </span>
-                                                                <button type="button" class="button button-small uniom-dir-sync" data-credential="<?php echo esc_attr( (string) $vid ); ?>" <?php disabled( ! $view['has_key'] ); ?>><?php esc_html_e( 'Sync now', 'uniom-connect' ); ?></button>
-                                                        </li>
-                                                <?php endforeach; ?>
-                                        </ul>
-                                        <div class="uniom-field-row">
-                                                <button type="button" class="button" id="uniom-directory-sync-all"><?php esc_html_e( 'Sync all accounts', 'uniom-connect' ); ?></button>
-                                                <span class="uniom-inline-result" id="uniom-directory-result" aria-live="polite"></span>
-                                        </div>
-                                        <p class="uniom-hint"><?php esc_html_e( 'The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to.', 'uniom-connect' ); ?></p>
+                                                $cap_bits = array();
+                                                if ( ! $caps['contacts'] ) {
+                                                        $cap_bits[] = __( 'this messenger does not expose a contact list — its directory is built from chats', 'uniom-connect' );
+                                                }
+                                                if ( ! $caps['history'] ) {
+                                                        $cap_bits[] = __( 'history will be fetched once the messenger service is reachable', 'uniom-connect' );
+                                                }
+                                                ?>
+                                                <li class="uniom-dir-account" data-credential="<?php echo esc_attr( (string) $vid ); ?>">
+                                                        <span class="uniom-dir-name"><?php echo esc_html( Uniom_Connect_Accounts::filter_label( $view ) ); ?></span>
+                                                        <span class="uniom-dir-state" data-dir-state>
+                                                                <?php echo esc_html( $line ); ?>
+                                                                <?php if ( $cap_bits ) : ?>
+                                                                        <span class="uniom-muted"> — <?php echo esc_html( implode( '; ', $cap_bits ) ); ?></span>
+                                                                <?php endif; ?>
+                                                        </span>
+                                                        <button type="button" class="button button-small uniom-dir-sync" data-credential="<?php echo esc_attr( (string) $vid ); ?>" <?php disabled( ! $view['has_key'] ); ?>><?php esc_html_e( 'Sync now', 'uniom-connect' ); ?></button>
+                                                </li>
+                                        <?php endforeach; ?>
+                                </ul>
+                                <div class="uniom-field-row">
+                                        <button type="button" class="button" id="uniom-directory-sync-all"><?php esc_html_e( 'Sync all accounts', 'uniom-connect' ); ?></button>
+                                        <span class="uniom-inline-result" id="uniom-directory-result" aria-live="polite"></span>
                                 </div>
-                        </section>
+                                <p class="uniom-hint"><?php esc_html_e( 'The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to.', 'uniom-connect' ); ?></p>
+                        </div>
+                </section>
+                <?php
+        }
 
-                        <section class="uniom-card uniom-card-danger">
-                                <h2><?php esc_html_e( 'Connection management', 'uniom-connect' ); ?></h2>
-                                <p class="uniom-muted"><?php esc_html_e( 'Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched.', 'uniom-connect' ); ?></p>
-                                <div class="uniom-field">
-                                        <label class="uniom-check">
-                                                <input type="checkbox" name="delete_data_on_uninstall" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'delete_data_on_uninstall', false ) ); ?>>
-                                                <span><?php esc_html_e( 'Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted', 'uniom-connect' ); ?></span>
-                                        </label>
-                                </div>
-                                <button type="button" class="button button-link-delete" id="uniom-disconnect"><?php esc_html_e( 'Disconnect Uniom', 'uniom-connect' ); ?></button>
-                        </section>
-                </div>
-                <div class="uniom-actions">
-                        <button type="button" class="button button-primary" id="uniom-save-advanced"><?php esc_html_e( 'Save settings', 'uniom-connect' ); ?></button>
-                        <span class="uniom-save-status" aria-live="polite"></span>
+        /**
+         * Danger: connection management behind a typed confirmation.
+         */
+        private static function settings_danger() {
+                $confirm_word = __( 'disconnect', 'uniom-connect' );
+                ?>
+                <section class="uniom-card uniom-card-danger uniom-ui-danger">
+                        <h2><?php esc_html_e( 'Connection management', 'uniom-connect' ); ?></h2>
+                        <p class="uniom-muted"><?php esc_html_e( 'Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched.', 'uniom-connect' ); ?></p>
+                        <div class="uniom-field">
+                                <label class="uniom-check">
+                                        <input type="checkbox" name="delete_data_on_uninstall" value="1" <?php checked( (bool) Uniom_Connect_Settings::get( 'delete_data_on_uninstall', false ) ); ?>>
+                                        <span><?php esc_html_e( 'Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted', 'uniom-connect' ); ?></span>
+                                </label>
+                        </div>
+                        <p class="uniom-ui-danger-note"><?php esc_html_e( 'Disconnecting unlinks every account from this site and stops sending. Previous messages are kept.', 'uniom-connect' ); ?></p>
+                        <button type="button" class="button button-link-delete" id="uniom-disconnect" data-confirm-word="<?php echo esc_attr( $confirm_word ); ?>"><?php esc_html_e( 'Disconnect Uniom', 'uniom-connect' ); ?></button>
+                </section>
+
+                <div class="uniom-ui-scrim" id="uniom-disconnect-scrim" hidden></div>
+                <div class="uniom-ui-modal" id="uniom-disconnect-dialog" role="dialog" aria-modal="true" aria-labelledby="uniom-disconnect-title" hidden>
+                        <h2 id="uniom-disconnect-title"><?php esc_html_e( 'Disconnect Uniom', 'uniom-connect' ); ?></h2>
+                        <p><?php esc_html_e( 'Disconnecting unlinks every account from this site and stops sending. Previous messages are kept.', 'uniom-connect' ); ?></p>
+                        <label class="uniom-label" for="uniom-disconnect-word">
+                                <?php esc_html_e( 'To confirm, type the word disconnect', 'uniom-connect' ); ?>
+                                <code class="uniom-ui-word"><?php echo esc_html( $confirm_word ); ?></code>
+                        </label>
+                        <input type="text" id="uniom-disconnect-word" class="uniom-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <div class="uniom-ui-modal-actions">
+                                <button type="button" class="button button-primary" id="uniom-disconnect-go" disabled><?php esc_html_e( 'Disconnect Uniom', 'uniom-connect' ); ?></button>
+                                <button type="button" class="button" id="uniom-disconnect-cancel"><?php esc_html_e( 'Cancel', 'uniom-connect' ); ?></button>
+                        </div>
                 </div>
                 <?php
         }

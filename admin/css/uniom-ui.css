@@ -10,7 +10,8 @@
  *   1. tokens          5. cards + checklist
  *   2. page head       6. KPIs
  *   3. header chip     7. columns, tables, status, bars
- *   4. banner          8. responsive (<=900px) + overflow guards
+ *   4. banner          8. settings page + dialog
+ *                      9. responsive (<=900px) + overflow guards
  */
 
 /* ---------------------------------------------------------------- 1. tokens */
@@ -659,7 +660,165 @@
         text-overflow: ellipsis;
 }
 
-/* ------------------------------------------------------------ 8. responsive */
+/* ------------------------------------------------------- 8. settings page  */
+
+.uniom-wrap .uniom-ui-section {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+}
+
+.uniom-wrap .uniom-ui-section + .uniom-ui-section {
+        margin-top: 10px;
+}
+
+.uniom-wrap .uniom-ui-section-head h3 {
+        margin: 0 0 2px;
+        font-family: 'Estedad', 'Vazirmatn', 'Sahel', Tahoma, sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--uniom-navy);
+}
+
+.uniom-wrap .uniom-ui-section-head p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--uniom-muted);
+}
+
+.uniom-wrap .uniom-ui-section > .uniom-card,
+.uniom-wrap .uniom-ui-section .uniom-grid > .uniom-card {
+        margin-bottom: 0;
+}
+
+/* A card that would otherwise leave a half-empty row on its own
+   (the webhook controls, the directory list). */
+.uniom-wrap .uniom-ui-span {
+        grid-column: 1 / -1;
+}
+
+/* Jump list: the page is long, the four anchors are one line. */
+.uniom-wrap .uniom-ui-section-nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        background: var(--uniom-ui-surface-2);
+        border: 1px solid var(--uniom-line);
+        border-radius: var(--uniom-ui-radius);
+}
+
+.uniom-wrap .uniom-ui-section-nav a {
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--uniom-line);
+        background: var(--uniom-surface);
+        color: var(--uniom-blue);
+}
+
+.uniom-wrap .uniom-ui-section-nav a:hover,
+.uniom-wrap .uniom-ui-section-nav a:focus-visible {
+        background: var(--uniom-blue-soft);
+}
+
+/* Selected receive mode: the radio is already checked, the tag makes the
+   current state readable without hunting for the dot. */
+.uniom-wrap .uniom-radio.is-current {
+        border-color: var(--uniom-blue);
+        background: var(--uniom-blue-soft);
+}
+
+.uniom-wrap .uniom-radio.is-current .uniom-tag {
+        margin-inline-start: auto;
+        border-color: var(--uniom-blue);
+        color: var(--uniom-blue);
+        background: var(--uniom-surface);
+}
+
+/* Danger card: its own surface so the destructive area cannot be mistaken
+   for a setting. */
+.uniom-wrap .uniom-ui-danger {
+        border-color: var(--uniom-ui-bad-line);
+}
+
+.uniom-wrap .uniom-ui-danger > h2 {
+        color: var(--uniom-ui-bad-ink);
+}
+
+.uniom-wrap .uniom-ui-danger-note {
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        color: var(--uniom-ui-bad-ink);
+}
+
+/* Two-step disconnect dialog. */
+.uniom-wrap .uniom-ui-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        background: rgb(16 24 40 / 45%);
+}
+
+.uniom-wrap .uniom-ui-scrim[hidden],
+.uniom-wrap .uniom-ui-modal[hidden] {
+        display: none;
+}
+
+.uniom-wrap .uniom-ui-modal {
+        position: fixed;
+        z-index: 100001;
+        inset-block-start: 50%;
+        inset-inline-start: 50%;
+        transform: translate(-50%, -50%);
+        width: min(440px, calc(100vw - 32px));
+        padding: 18px;
+        background: var(--uniom-surface);
+        border: 1px solid var(--uniom-ui-line-strong);
+        border-radius: var(--uniom-ui-radius);
+        box-shadow: 0 16px 40px rgb(16 24 40 / 18%);
+}
+
+.uniom-wrap .uniom-ui-modal h2 {
+        margin: 0 0 6px;
+        padding: 0;
+        border: 0;
+        font-family: 'Estedad', 'Vazirmatn', 'Sahel', Tahoma, sans-serif;
+        font-size: 15.5px;
+        color: var(--uniom-navy);
+}
+
+.uniom-wrap .uniom-ui-modal p {
+        margin: 0 0 12px;
+        font-size: 12.5px;
+        color: var(--uniom-ink);
+}
+
+.uniom-wrap .uniom-ui-modal .uniom-label {
+        display: block;
+        margin-bottom: 6px;
+}
+
+.uniom-wrap .uniom-ui-word {
+        display: inline-block;
+        margin-inline-start: 6px;
+        padding: 1px 7px;
+        border: 1px solid var(--uniom-ui-line-strong);
+        border-radius: 4px;
+        background: var(--uniom-ui-surface-2);
+        font-family: var(--uniom-ui-mono);
+        font-size: 11.5px;
+}
+
+.uniom-wrap .uniom-ui-modal-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+}
+
+/* ------------------------------------------------------------ 9. responsive */
 
 @media (max-width: 980px) {
         .uniom-wrap .uniom-ui-cols {
@@ -747,8 +906,20 @@
                 font-size: 13px;
         }
 
-        .uniom-wrap .uniom-ui-table-rows tr:hover td {
+.uniom-wrap .uniom-ui-table-rows tr:hover td {
                 background: none;
+        }
+
+        /* Account cards: logo + text + three actions do not fit one line on a
+           phone, so the action row wraps under the account instead of pushing
+           the card past the viewport. */
+        .uniom-wrap .uniom-credential {
+                flex-wrap: wrap;
+        }
+
+        .uniom-wrap .uniom-credential-actions {
+                flex-wrap: wrap;
+                width: 100%;
         }
 }
 
