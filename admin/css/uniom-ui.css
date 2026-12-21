@@ -942,3 +942,75 @@
 .uniom-wrap .uniom-ui-connection-row {
         margin-top: 0;
 }
+/* ---------------------------------------------------------------- polish pass
+   Applied after the first phase; all of these are corrections found in visual QA
+   of the real plugin, not new features. */
+
+/* KPI cards breathe: label, value and footnote were touching. */
+.uniom-wrap .uniom-ui-kpi { padding: 14px 16px; }
+.uniom-wrap .uniom-ui-kpi-label { margin-bottom: 2px; line-height: 1.5; }
+.uniom-wrap .uniom-ui-kpi-value { line-height: 1.35; }
+.uniom-wrap .uniom-ui-kpi-foot { margin-top: 3px; }
+
+/* Empty week: say it instead of showing a flat strip of bars. */
+.uniom-wrap .uniom-ui-week-empty {
+  margin: 0;
+  padding: 18px 4px 8px;
+  color: var(--uniom-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Sender popover needs to sit above the cards, not blend into them. */
+.uniom-wrap .uniom-sender-pop {
+  box-shadow: 0 10px 28px rgba(15, 23, 42, .16), 0 2px 6px rgba(15, 23, 42, .08);
+  border-color: #c3c4c7;
+}
+
+/* Settings: inputs should not stretch the full width of a wide screen. */
+.uniom-wrap .uniom-ui-section input[type="text"],
+.uniom-wrap .uniom-ui-section input[type="url"],
+.uniom-wrap .uniom-ui-section input[type="password"],
+.uniom-wrap .uniom-ui-section textarea { max-width: 560px; }
+
+/* Settings: clearer separation between the four groups. */
+.uniom-wrap .uniom-ui-section + .uniom-ui-section { margin-top: 22px; }
+.uniom-wrap .uniom-ui-section > .uniom-ui-section-head {
+  border-bottom: 1px solid var(--uniom-line);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+/* The danger action is destructive: make it read that way. */
+.uniom-wrap .uniom-ui-section.is-danger .button-link-delete,
+.uniom-wrap #uniom-disconnect {
+  background: var(--uniom-bad);
+  border: 1px solid var(--uniom-bad);
+  color: #fff;
+  text-decoration: none;
+  padding: 4px 12px;
+  border-radius: 4px;
+  min-height: 32px;
+}
+.uniom-wrap #uniom-disconnect:hover,
+.uniom-wrap .uniom-ui-section.is-danger .button-link-delete:hover {
+  background: #a01f20;
+  border-color: #a01f20;
+  color: #fff;
+}
+
+/* The test-message card was a full-width strip under the grid. Keep it a card
+   that matches the KPI row instead of a lone control on a line. */
+.uniom-wrap .uniom-ui-test { max-width: 560px; }
+.uniom-wrap .uniom-ui-test .uniom-ui-test-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.uniom-wrap .uniom-ui-test select { min-width: 220px; }
+
+@media (max-width: 900px) {
+  .uniom-wrap .uniom-ui-kpis { grid-template-columns: 1fr 1fr; }
+  .uniom-wrap .uniom-ui-test select { min-width: 0; width: 100%; }
+}

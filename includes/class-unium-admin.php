@@ -1447,16 +1447,20 @@ class Uniom_Connect_Admin {
                                         </span>
                                 </div>
                                 <div class="uniom-ui-bars" role="img" aria-label="<?php esc_attr_e( 'Delivered messages per day, last seven days', 'uniom-connect' ); ?>">
-                                        <?php foreach ( $week['days'] as $day ) : ?>
-                                                <?php $pct = (int) round( ( $day['count'] / $max ) * 100 ); ?>
-                                                <span class="uniom-ui-bar<?php echo $day['count'] === $max && $day['count'] > 0 ? ' is-peak' : ''; ?>" style="--h:<?php echo esc_attr( (string) max( 3, $pct ) ); ?>%">
-                                                        <i aria-hidden="true"></i>
-                                                        <?php if ( $day['count'] > 0 ) : ?>
-                                                                <em><?php echo esc_html( number_format_i18n( $day['count'] ) ); ?></em>
-                                                        <?php endif; ?>
-                                                        <small><?php echo esc_html( $day['label'] ); ?></small>
-                                                </span>
-                                        <?php endforeach; ?>
+                                        <?php if ( $week['total'] > 0 ) : ?>
+                                                <?php foreach ( $week['days'] as $day ) : ?>
+                                                        <?php $pct = (int) round( ( $day['count'] / $max ) * 100 ); ?>
+                                                        <span class="uniom-ui-bar<?php echo $day['count'] === $max && $day['count'] > 0 ? ' is-peak' : ''; ?>" style="--h:<?php echo esc_attr( (string) max( 3, $pct ) ); ?>%">
+                                                                <i aria-hidden="true"></i>
+                                                                <?php if ( $day['count'] > 0 ) : ?>
+                                                                        <em><?php echo esc_html( number_format_i18n( $day['count'] ) ); ?></em>
+                                                                <?php endif; ?>
+                                                                <small><?php echo esc_html( $day['label'] ); ?></small>
+                                                        </span>
+                                                <?php endforeach; ?>
+                                        <?php else : ?>
+                                                <p class="uniom-ui-week-empty"><?php esc_html_e( 'Nothing has been delivered in the last seven days yet.', 'uniom-connect' ); ?></p>
+                                        <?php endif; ?>
                                 </div>
                         </div>
                 </section>

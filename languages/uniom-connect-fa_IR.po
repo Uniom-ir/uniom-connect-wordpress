@@ -2556,3 +2556,5 @@ msgstr "برای تأیید، کلمهٔ قطع را بنویسید"
 
 msgid "disconnect"
 msgstr "قطع"
+msgid "Nothing has been delivered in the last seven days yet."
+msgstr "هنوز در هفت روز گذشته ارسالی ثبت نشده است."
