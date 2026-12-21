@@ -457,7 +457,7 @@ msgstr "یونیوم کانکت پس از خطاهای مکرر ارسال را 
 msgid "Unknown API error"
 msgstr "خطای نامشخص API"
 
-msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
+msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Reports tab."
 msgstr "یونیوم کانکت: %1$d از %2$d پیام در ۲۴ ساعت گذشته ناموفق بود. برگه گزارش‌ها را ببینید."
 
 msgid "%s attachment"
@@ -894,7 +894,7 @@ msgstr "✅ پیام آزمایشی یونیوم کانکت از %1$s"
 msgid "If you can read this, notifications will reach this chat."
 msgstr "اگر این پیام را می‌بینید، اطلاع‌رسانی‌ها به این گفت‌وگو می‌رسند."
 
-msgid "Test message queued. Delivery appears in Logs within a minute."
+msgid "Test message queued. Delivery appears in Reports within a minute."
 msgstr "پیام آزمایشی در صف قرار گرفت. نتیجه در عرض یک دقیقه در گزارش‌ها دیده می‌شود."
 
 msgid "Saved on this site. Connect the account with phone login to apply it to Uniom."
@@ -2165,3 +2165,358 @@ msgstr "تنظیمات ذخیره شد"
 
 msgid "Preferences could not be saved."
 msgstr "تنظیمات ذخیره نشد."
+
+msgid "Reports"
+msgstr "گزارش‌ها"
+
+msgid "Date range"
+msgstr "بازه زمانی"
+
+msgid "24 hours"
+msgstr "۲۴ ساعت"
+
+msgid "7 days"
+msgstr "۷ روز"
+
+msgid "30 days"
+msgstr "۳۰ روز"
+
+msgid "90 days"
+msgstr "۹۰ روز"
+
+msgid "All time"
+msgstr "همه زمان‌ها"
+
+msgid "Source"
+msgstr "منبع"
+
+msgid "All sources"
+msgstr "همه منابع"
+
+msgid "System notifications"
+msgstr "اعلان‌های سیستم"
+
+msgid "Manual sends"
+msgstr "ارسال‌های دستی"
+
+msgid "Incoming replies"
+msgstr "پاسخ‌های دریافتی"
+
+msgid "Direction"
+msgstr "جهت"
+
+msgid "All directions"
+msgstr "همه جهت‌ها"
+
+msgid "Outgoing"
+msgstr "خروجی"
+
+msgid "Incoming"
+msgstr "دریافتی"
+
+msgid "Canceled"
+msgstr "لغوشده"
+
+msgid "Export CSV"
+msgstr "خروجی CSV"
+
+msgid "By account"
+msgstr "به تفکیک حساب"
+
+msgid "By event"
+msgstr "به تفکیک رویداد"
+
+msgid "Success rate"
+msgstr "نرخ موفقیت"
+
+msgid "Total"
+msgstr "مجموع"
+
+msgid "Rate"
+msgstr "نرخ"
+
+msgid "No messages in this range."
+msgstr "در این بازه پیامی نیست."
+
+msgid "System"
+msgstr "سیستم"
+
+msgid "Manual"
+msgstr "دستی"
+
+msgid "Incoming message"
+msgstr "پیام دریافتی"
+
+msgid "Manual send"
+msgstr "ارسال دستی"
+
+msgid "outgoing"
+msgstr "خروجی"
+
+msgid "incoming"
+msgstr "دریافتی"
+
+msgid "Recipient"
+msgstr "گیرنده"
+
+msgid "Kind"
+msgstr "نوع"
+
+msgid "Attempts: %d"
+msgstr "تلاش‌ها: %d"
+
+msgid "Open in Inbox"
+msgstr "باز کردن در صندوق پیام"
+
+msgid "Cancel this queued message? It will not be sent."
+msgstr "این پیام در صف لغو شود؟ ارسال نخواهد شد."
+
+msgid "Removed from the queue."
+msgstr "از صف حذف شد."
+
+msgid "This item cannot be retried."
+msgstr "این مورد قابل تلاش مجدد نیست."
+
+msgid "This item can no longer be canceled."
+msgstr "این مورد دیگر قابل لغو نیست."
+
+msgid "Text"
+msgstr "متن"
+
+msgid "Document"
+msgstr "سند"
+
+msgid "Voice"
+msgstr "پیام صوتی"
+
+msgid "Other"
+msgstr "سایر"
+
+msgid "Page %1$d of %2$d"
+msgstr "صفحه %1$d از %2$d"
+
+msgid "You do not have permission to export reports."
+msgstr "اجازه صادرات گزارش‌ها را ندارید."
+
+msgid "Test message"
+msgstr "پیام آزمایشی"
+
+msgid "Post edit sync"
+msgstr "همگام‌سازی ویرایش نوشته"
+
+msgid "Product edit sync"
+msgstr "همگام‌سازی ویرایش محصول"
+
+msgid "Unknown"
+msgstr "نامشخص"
+
+msgid "View reports"
+msgstr "مشاهده گزارش‌ها"
+
+msgid "Attempts"
+msgstr "تعداد تلاش"
+
+msgid "Error"
+msgstr "خطا"
+
+msgid "Actions"
+msgstr "گزینه‌ها"
+
+msgid "No data."
+msgstr "داده‌ای نیست."
+
+msgid "Overview"
+msgstr "نمای کلی"
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Delivery health, the next step and today’s numbers."
+msgstr "وضعیت ارسال، کار بعدی و آمار امروز."
+
+msgid "No account connected"
+msgstr "حسابی متصل نیست"
+
+msgid "Add a messenger account in Settings to start sending."
+msgstr "برای شروع، از تنظیمات یک حساب پیام‌رسان اضافه کنید."
+
+msgid "Reports lists the cause of each failure and lets you retry it."
+msgstr "گزارش‌ها علت هر خطا را نشان می‌دهند و امکان تلاش دوباره می‌دهند."
+
+msgid "%s needs attention"
+msgstr "%s نیاز به بررسی دارد"
+
+msgid "Messages from that account are not delivered until it reconnects."
+msgstr "تا وصل‌شدن دوبارهٔ این حساب، پیام‌هایش ارسال نمی‌شوند."
+
+msgid "Ready to start"
+msgstr "آماده برای شروع"
+
+msgid "Nothing has been sent yet — turn on one notification."
+msgstr "هنوز پیامی ارسال نشده؛ یک اطلاع‌رسانی را روشن کنید."
+
+msgid "Everything is working"
+msgstr "همه‌چیز کار می‌کند"
+
+msgid "No failures in the last 24 hours."
+msgstr "در ۲۴ ساعت گذشته خطایی ثبت نشده."
+
+msgid "Needs re-login"
+msgstr "نیاز به ورود دوباره"
+
+msgid "Offline"
+msgstr "آفلاین"
+
+msgid "No inbox key"
+msgstr "بدون کلید صندوق"
+
+msgid "Healthy"
+msgstr "سالم"
+
+msgid "Settings → Accounts"
+msgstr "تنظیمات ← حساب‌ها"
+
+msgid "Sending accounts"
+msgstr "حساب‌های فرستنده"
+
+msgid "No account connected yet."
+msgstr "هنوز حسابی متصل نیست."
+
+msgid "Default"
+msgstr "پیش‌فرض"
+
+msgid "Make default"
+msgstr "پیش‌فرض کن"
+
+msgid "Manage accounts"
+msgstr "مدیریت حساب‌ها"
+
+msgid "Add account"
+msgstr "افزودن حساب"
+
+msgid "See the failures"
+msgstr "دیدن خطاها"
+
+msgid "Turn on a notification"
+msgstr "روشن‌کردن یک اطلاع‌رسانی"
+
+msgid "A messenger account is connected"
+msgstr "یک حساب پیام‌رسان متصل است"
+
+msgid "A destination chat is chosen"
+msgstr "مقصد پیام‌ها انتخاب شده است"
+
+msgid "At least one notification is on"
+msgstr "حداقل یک اطلاع‌رسانی روشن است"
+
+msgid "Getting started"
+msgstr "راه‌اندازی"
+
+msgid "%1$d of %2$d done"
+msgstr "%1$d از %2$d انجام شد"
+
+msgid "Delivered (24h)"
+msgstr "تحویل‌شده (۲۴ ساعت)"
+
+msgid "Delivered to a messenger"
+msgstr "تحویل به پیام‌رسان"
+
+msgid "Failed (24h)"
+msgstr "ناموفق (۲۴ ساعت)"
+
+msgid "See the cause in Reports"
+msgstr "علت را در گزارش‌ها ببینید"
+
+msgid "No errors"
+msgstr "بدون خطا"
+
+msgid "Waiting to be sent"
+msgstr "در انتظار ارسال"
+
+msgid "Nothing waiting"
+msgstr "چیزی در انتظار نیست"
+
+msgid "Sending from %s"
+msgstr "ارسال از %s"
+
+msgid "Last 24 hours"
+msgstr "۲۴ ساعت گذشته"
+
+msgid "No notification was sent in the last 24 hours."
+msgstr "در ۲۴ ساعت گذشته هیچ اطلاع‌رسانی‌ای ارسال نشده."
+
+msgid "Last 7 days"
+msgstr "۷ روز گذشته"
+
+msgid "%s delivered"
+msgstr "%s ارسال موفق"
+
+msgid "Delivered messages per day, last seven days"
+msgstr "ارسال‌های موفق هر روز، هفت روز گذشته"
+
+msgid "Team chats"
+msgstr "چت تیم"
+
+msgid "Customer chat"
+msgstr "چت مشتری"
+
+msgid "Team + customer"
+msgstr "تیم + مشتری"
+
+msgid "Notifications that are on"
+msgstr "اطلاع‌رسانی‌های روشن"
+
+msgid "%1$s of %2$s"
+msgstr "%1$s از %2$s"
+
+msgid "Nothing is on yet"
+msgstr "هنوز چیزی روشن نیست"
+
+msgid "Turn on an event and its message goes out automatically."
+msgstr "با روشن‌کردن یک رویداد، پیامش خودکار ارسال می‌شود."
+
+msgid "Open notifications"
+msgstr "رفتن به اطلاع‌رسانی‌ها"
+
+msgid "Destination"
+msgstr "مقصد"
+
+msgid "Last result"
+msgstr "آخرین نتیجه"
+
+msgid "%s · default chats"
+msgstr "%s · چت‌های پیش‌فرض"
+
+msgid "Not sent yet"
+msgstr "هنوز ارسال نشده"
+
+msgid "%s ago"
+msgstr "%s پیش"
+
+msgid "Notification"
+msgstr "اطلاع‌رسانی"
+
+msgid "%d send failed in the last 24 hours"
+msgid_plural "%d sends failed in the last 24 hours"
+msgstr[0] "%d ارسال در ۲۴ ساعت گذشته ناموفق بوده"
+msgstr[1] "%d ارسال در ۲۴ ساعت گذشته ناموفق بوده"
+
+msgid "All %d send of the last 24 hours was delivered."
+msgid_plural "All %d sends of the last 24 hours were delivered."
+msgstr[0] "همهٔ %d ارسال ۲۴ ساعت گذشته تحویل شد."
+msgstr[1] "همهٔ %d ارسال ۲۴ ساعت گذشته تحویل شد."
+
+msgid "%d connected account"
+msgid_plural "%d connected accounts"
+msgstr[0] "%d حساب متصل"
+msgstr[1] "%d حساب متصل"
+
+msgid "%d needs a check"
+msgid_plural "%d need a check"
+msgstr[0] "%d حساب نیاز به بررسی دارد"
+msgstr[1] "%d حساب نیاز به بررسی دارند"
+
+msgid "%1$s · %2$d chat"
+msgid_plural "%1$s · %2$d chats"
+msgstr[0] "%1$s · %2$d چت"
+msgstr[1] "%1$s · %2$d چت"

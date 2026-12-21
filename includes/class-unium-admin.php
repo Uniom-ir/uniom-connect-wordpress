@@ -28,8 +28,10 @@ class Uniom_Connect_Admin {
                 add_action( 'wp_ajax_unium_save_settings', array( __CLASS__, 'ajax_save_settings' ) );
                 add_action( 'wp_ajax_unium_test_send', array( __CLASS__, 'ajax_test_send' ) );
                 add_action( 'wp_ajax_unium_dialogs', array( __CLASS__, 'ajax_dialogs' ) );
-                add_action( 'wp_ajax_unium_logs', array( __CLASS__, 'ajax_logs' ) );
-                add_action( 'wp_ajax_unium_log_retry', array( __CLASS__, 'ajax_log_retry' ) );
+                add_action( 'wp_ajax_unium_reports', array( __CLASS__, 'ajax_reports' ) );
+                add_action( 'wp_ajax_unium_report_retry', array( __CLASS__, 'ajax_report_retry' ) );
+                add_action( 'wp_ajax_unium_report_cancel', array( __CLASS__, 'ajax_report_cancel' ) );
+                add_action( 'admin_post_unium_reports_csv', array( __CLASS__, 'export_reports_csv' ) );
                 add_action( 'wp_ajax_unium_usage', array( __CLASS__, 'ajax_usage' ) );
                 add_action( 'wp_ajax_unium_connection', array( __CLASS__, 'ajax_connection' ) );
                 add_action( 'wp_ajax_unium_queue_process', array( __CLASS__, 'ajax_queue_process' ) );
@@ -167,6 +169,19 @@ class Uniom_Connect_Admin {
                         array(),
                         $css_ver
                 );
+
+                // The verified-UI layer: overrides only, scoped to .uniom-wrap.
+                // Loaded last so it can win against the base sheet without
+                // !important.
+                $ui_file = UNIOM_CONNECT_DIR . 'admin/css/uniom-ui.css';
+                if ( file_exists( $ui_file ) ) {
+                        wp_enqueue_style(
+                                'uniom-connect-ui',
+                                UNIOM_CONNECT_URL . 'admin/css/uniom-ui.css',
+                                array( 'uniom-connect-admin' ),
+                                (string) filemtime( $ui_file )
+                        );
+                }
                 wp_enqueue_script(
                         'uniom-connect-admin',
                         UNIOM_CONNECT_URL . 'admin/js/uniom-admin.js',
@@ -308,14 +323,58 @@ class Uniom_Connect_Admin {
                                         'loadingChats' => __( 'Loading chats…', 'uniom-connect' ),
                                         'noSendableChats' => __( 'No chats available to send to.', 'uniom-connect' ),
                                         'viaPlugin'   => __( 'Sent via Uniom Connect', 'uniom-connect' ),
-                                        'colTime'     => __( 'Time', 'uniom-connect' ),
-                                        'colEvent'    => __( 'Event', 'uniom-connect' ),
-                                        'colTo'       => __( 'To', 'uniom-connect' ),
-                                        'colStatus'   => __( 'Status', 'uniom-connect' ),
-                                        'colMessage'  => __( 'Message', 'uniom-connect' ),
                                         'statusSent'  => __( 'sent', 'uniom-connect' ),
                                         'noMessages'  => __( 'No messages yet.', 'uniom-connect' ),
                                         'btnRetry'    => __( 'Retry', 'uniom-connect' ),
+
+                                        // Reports tab.
+                                        'repTitle'       => __( 'Reports', 'uniom-connect' ),
+                                        'repSent'        => __( 'Delivered', 'uniom-connect' ),
+                                        'repFailed'      => __( 'Failed', 'uniom-connect' ),
+                                        'repQueued'      => __( 'In queue', 'uniom-connect' ),
+                                        'repCanceled'    => __( 'Canceled', 'uniom-connect' ),
+                                        'repReceived'    => __( 'Received', 'uniom-connect' ),
+                                        'repSuccess'     => __( 'Success rate', 'uniom-connect' ),
+                                        'repTotal'       => __( 'Total', 'uniom-connect' ),
+                                        'repRate'        => __( 'Rate', 'uniom-connect' ),
+                                        'repNoData'      => __( 'No messages in this range.', 'uniom-connect' ),
+                                        'repSrcSystem'   => __( 'System', 'uniom-connect' ),
+                                        'repSrcManual'   => __( 'Manual', 'uniom-connect' ),
+                                        'repSrcInbound'  => __( 'Incoming', 'uniom-connect' ),
+                                        'repIncomingMsg' => __( 'Incoming message', 'uniom-connect' ),
+                                        'repManualSend'  => __( 'Manual send', 'uniom-connect' ),
+                                        'repOutgoing'    => __( 'outgoing', 'uniom-connect' ),
+                                        'repIncoming'    => __( 'incoming', 'uniom-connect' ),
+                                        'repColTime'     => __( 'Time', 'uniom-connect' ),
+                                        'repColSource'   => __( 'Source', 'uniom-connect' ),
+                                        'repColEvent'    => __( 'Event', 'uniom-connect' ),
+                                        'repColAccount'  => __( 'Account', 'uniom-connect' ),
+                                        'repColTo'       => __( 'Recipient', 'uniom-connect' ),
+                                        'repColKind'     => __( 'Kind', 'uniom-connect' ),
+                                        'repColStatus'   => __( 'Status', 'uniom-connect' ),
+                                        'repColMessage'  => __( 'Message', 'uniom-connect' ),
+                                        'repColActions'  => __( 'Actions', 'uniom-connect' ),
+                                        'repAttempts'    => __( 'Attempts: %d', 'uniom-connect' ),
+                                        'repCancel'      => __( 'Cancel', 'uniom-connect' ),
+                                        'repOpenInbox'   => __( 'Open in Inbox', 'uniom-connect' ),
+                                        'repConfirmCancel' => __( 'Cancel this queued message? It will not be sent.', 'uniom-connect' ),
+                                        'repCanceledOk'  => __( 'Removed from the queue.', 'uniom-connect' ),
+                                        'repRetriedOk'   => __( 'Queued for retry.', 'uniom-connect' ),
+                                        'repRetryFail'   => __( 'This item cannot be retried.', 'uniom-connect' ),
+                                        'repCancelFail'  => __( 'This item can no longer be canceled.', 'uniom-connect' ),
+                                        'repKindText'    => __( 'Text', 'uniom-connect' ),
+                                        'repKindPhoto'   => __( 'Photo', 'uniom-connect' ),
+                                        'repKindVideo'   => __( 'Video', 'uniom-connect' ),
+                                        'repKindDocument'=> __( 'Document', 'uniom-connect' ),
+                                        'repKindAudio'   => __( 'Audio', 'uniom-connect' ),
+                                        'repKindVoice'   => __( 'Voice', 'uniom-connect' ),
+                                        'repKindSticker' => __( 'Sticker', 'uniom-connect' ),
+                                        'repKindLocation'=> __( 'Location', 'uniom-connect' ),
+                                        'repKindContact' => __( 'Contact', 'uniom-connect' ),
+                                        'repKindOther'   => __( 'Other', 'uniom-connect' ),
+                                        'repPrev'        => __( 'Previous', 'uniom-connect' ),
+                                        'repNext'        => __( 'Next', 'uniom-connect' ),
+                                        'repPage'        => __( 'Page %1$d of %2$d', 'uniom-connect' ),
                                         'replyPh'     => __( 'Write a reply…', 'uniom-connect' ),
                                         'btnSend'     => __( 'Send', 'uniom-connect' ),
                                         'conversations' => __( 'Conversations', 'uniom-connect' ),
@@ -591,14 +650,14 @@ class Uniom_Connect_Admin {
                 $health = get_transient( 'unium_connect_health_notice' );
                 if ( $health ) {
                         echo '<div class="notice notice-warning"><p>' . esc_html( $health ) . ' '
-                                . '<a href="' . esc_url( admin_url( 'admin.php?page=uniom-connect&tab=logs' ) ) . '">'
-                                . esc_html__( 'View logs', 'uniom-connect' ) . '</a></p></div>';
+                                . '<a href="' . esc_url( admin_url( 'admin.php?page=uniom-connect&tab=reports' ) ) . '">'
+                                . esc_html__( 'View reports', 'uniom-connect' ) . '</a></p></div>';
                 }
 
                 if ( Uniom_Connect_Settings::is_connected() && ! Uniom_Connect_Settings::has_account_access() ) {
                         echo '<div class="notice notice-info"><p>'
                                 . esc_html__( 'Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets.', 'uniom-connect' )
-                                . ' <a class="button button-small" href="' . esc_url( admin_url( 'admin.php?page=uniom-connect&tab=advanced' ) ) . '">'
+                                . ' <a class="button button-small" href="' . esc_url( admin_url( 'admin.php?page=uniom-connect&tab=settings#uniom-accounts' ) ) . '">'
                                 . esc_html__( 'Connect account', 'uniom-connect' ) . '</a></p></div>';
                 }
         }
@@ -606,6 +665,24 @@ class Uniom_Connect_Admin {
         /* ---------------------------------------------------------------------
          * Page router.
          * ------------------------------------------------------------------- */
+
+        /**
+         * Legacy tab keys mapped onto the five-tab IA.
+         *
+         * `accounts` became a section of Settings, `advanced` became Settings
+         * itself, `logs` was already an alias of Reports and `dashboard` is
+         * now called Overview.
+         *
+         * @return array<string,string>
+         */
+        public static function tab_aliases() {
+                return array(
+                        'dashboard' => 'overview',
+                        'accounts'  => 'settings',
+                        'advanced'  => 'settings',
+                        'logs'      => 'reports',
+                );
+        }
 
         /**
          * Main page: wizard when not connected, tabs when connected.
@@ -616,25 +693,51 @@ class Uniom_Connect_Admin {
                 }
 
                 $connected = Uniom_Connect_Settings::is_connected();
-                $tab       = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'dashboard'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+                $requested = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
                 if ( ! $connected ) {
                         Uniom_Connect_Wizard::render_wizard();
                         return;
                 }
 
+                $aliases = self::tab_aliases();
+                $tab     = isset( $aliases[ $requested ] ) ? $aliases[ $requested ] : $requested;
+
                 $tabs = array(
-                        'dashboard' => array( __( 'Dashboard', 'uniom-connect' ), 'dashboard' ),
-                        'accounts'  => array( __( 'Accounts', 'uniom-connect' ), 'plug' ),
-                        'events'    => array( __( 'Notifications', 'uniom-connect' ), 'bell' ),
-                        'inbox'     => array( __( 'Inbox', 'uniom-connect' ), 'inbox' ),
-                        'logs'      => array( __( 'Logs', 'uniom-connect' ), 'list' ),
-                        'advanced'  => array( __( 'Advanced', 'uniom-connect' ), 'settings' ),
+                        'overview' => array( __( 'Overview', 'uniom-connect' ), 'dashboard' ),
+                        'events'   => array( __( 'Notifications', 'uniom-connect' ), 'bell' ),
+                        'inbox'    => array( __( 'Inbox', 'uniom-connect' ), 'inbox' ),
+                        'reports'  => array( __( 'Reports', 'uniom-connect' ), 'chart' ),
+                        'settings' => array( __( 'Settings', 'uniom-connect' ), 'settings' ),
                 );
                 $tabs = apply_filters( 'uniom_connect_admin_tabs', $tabs );
 
+                // A filtered-out or unknown tab falls back to the first one
+                // instead of rendering an empty content area.
+                if ( ! isset( $tabs[ $tab ] ) ) {
+                        $tab = 'overview';
+                }
+
+                /*
+                 * Old links rewrite themselves to the canonical URL. A PHP
+                 * redirect is impossible here: wp-admin has already printed
+                 * its header by the time a menu callback runs, so headers are
+                 * sent. location.replace() is safe from loops — the target URL
+                 * uses a canonical tab key that no alias maps again.
+                 */
+                $canonical = '';
+                if ( $requested !== $tab ) {
+                        $canonical = admin_url( 'admin.php?page=uniom-connect&tab=' . $tab );
+                        if ( 'accounts' === $requested ) {
+                                $canonical .= '#uniom-accounts';
+                        }
+                }
+
                 $unread = Uniom_Connect_Inbox::unread_count();
                 ?>
+                <?php if ( $canonical ) : ?>
+                        <script>window.location.replace(<?php echo wp_json_encode( $canonical ); ?>);</script>
+                <?php endif; ?>
                 <div class="wrap uniom-wrap" dir="auto">
                         <header class="uniom-header">
                                 <div class="uniom-brand">
@@ -648,6 +751,7 @@ class Uniom_Connect_Admin {
                                         </div>
                                 </div>
                                 <div class="uniom-header-actions">
+                                        <?php self::render_sender_chip(); ?>
                                         <button type="button" class="button" id="uniom-refresh-connection" data-nonce="<?php echo esc_attr( wp_create_nonce( 'uniom_admin' ) ); ?>">
                                                 <span class="dashicons dashicons-update" aria-hidden="true"></span> <?php esc_html_e( 'Refresh status', 'uniom-connect' ); ?>
                                         </button>
@@ -669,8 +773,8 @@ class Uniom_Connect_Admin {
                         <div class="uniom-content">
                                 <?php
                                 switch ( $tab ) {
-                                        case 'accounts':
-                                                Uniom_Connect_Wizard::render_accounts_manager();
+                                        case 'overview':
+                                                self::render_overview();
                                                 break;
                                         case 'events':
                                                 self::render_events();
@@ -678,14 +782,15 @@ class Uniom_Connect_Admin {
                                         case 'inbox':
                                                 self::render_inbox();
                                                 break;
-                                        case 'logs':
-                                                self::render_logs();
+                                        case 'reports':
+                                                self::render_reports();
                                                 break;
-                                        case 'advanced':
-                                                self::render_advanced();
+                                        case 'settings':
+                                                self::render_settings();
                                                 break;
                                         default:
-                                                self::render_dashboard();
+                                                // Third-party tabs registered through the filter.
+                                                self::render_overview();
                                 }
                                 ?>
                         </div>
@@ -694,19 +799,777 @@ class Uniom_Connect_Admin {
         }
 
         /* ---------------------------------------------------------------------
-         * Dashboard.
+         * Health, sender chip, small shared numbers.
          * ------------------------------------------------------------------- */
 
         /**
-         * Dashboard tab.
+         * One health verdict for the whole plugin.
+         *
+         * Every surface that speaks about health (sender chip, overview
+         * banner) calls this — there is no second opinion. Rule: the answer is
+         * never "ok" while a send failed in the last 24 hours or an account
+         * cannot deliver.
+         *
+         * @return array{0:string,1:string,2:string} [key (ok|issue|idle|off), label, detail]
+         */
+        public static function health_summary() {
+                $views = Uniom_Connect_Accounts::views();
+                $logs  = Uniom_Connect_Logger::stats_24h();
+
+                if ( ! $views ) {
+                        return array(
+                                'off',
+                                __( 'No account connected', 'uniom-connect' ),
+                                __( 'Add a messenger account in Settings to start sending.', 'uniom-connect' ),
+                        );
+                }
+
+                if ( $logs['failed'] > 0 ) {
+                        return array(
+                                'issue',
+                                sprintf(
+                                        /* translators: %d: number of failed sends */
+                                        _n( '%d send failed in the last 24 hours', '%d sends failed in the last 24 hours', $logs['failed'], 'uniom-connect' ),
+                                        $logs['failed']
+                                ),
+                                __( 'Reports lists the cause of each failure and lets you retry it.', 'uniom-connect' ),
+                        );
+                }
+
+                $broken = self::broken_accounts();
+                if ( $broken ) {
+                        return array(
+                                'issue',
+                                sprintf(
+                                        /* translators: %s: account name */
+                                        __( '%s needs attention', 'uniom-connect' ),
+                                        $broken[0]
+                                ),
+                                __( 'Messages from that account are not delivered until it reconnects.', 'uniom-connect' ),
+                        );
+                }
+
+                if ( 0 === self::total_sent() ) {
+                        return array(
+                                'idle',
+                                __( 'Ready to start', 'uniom-connect' ),
+                                __( 'Nothing has been sent yet — turn on one notification.', 'uniom-connect' ),
+                        );
+                }
+
+                return array(
+                        'ok',
+                        __( 'Everything is working', 'uniom-connect' ),
+                        $logs['sent'] > 0
+                                ? sprintf(
+                                        /* translators: %d: number of delivered sends */
+                                        _n( 'All %d send of the last 24 hours was delivered.', 'All %d sends of the last 24 hours were delivered.', $logs['sent'], 'uniom-connect' ),
+                                        $logs['sent']
+                                )
+                                : __( 'No failures in the last 24 hours.', 'uniom-connect' ),
+                );
+        }
+
+        /**
+         * Labels of accounts that cannot deliver right now.
+         *
+         * @return string[]
+         */
+        private static function broken_accounts() {
+                $broken = array();
+                foreach ( Uniom_Connect_Accounts::views() as $view ) {
+                        if ( empty( $view['is_active'] ) || ! empty( $view['needs_reauth'] ) || empty( $view['is_on'] ) ) {
+                                $broken[] = $view['identity_name'] ? $view['identity_name'] : $view['platform_label'];
+                        }
+                }
+                return $broken;
+        }
+
+        /**
+         * Sends that ever reached a messenger (drives "has it ever worked?").
+         *
+         * @return int
+         */
+        private static function total_sent() {
+                static $total = null;
+                if ( null === $total ) {
+                        global $wpdb;
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                        $total = (int) $wpdb->get_var( 'SELECT COUNT(*) FROM ' . Uniom_Connect_Logger::table() . " WHERE status = 'sent'" );
+                }
+                return $total;
+        }
+
+        /**
+         * Event keys that are switched on.
+         *
+         * @return array<string,array> key => merged config.
+         */
+        private static function enabled_events() {
+                $on = array();
+                foreach ( Uniom_Connect_Settings::event_schema() as $key => $schema ) {
+                        $config = Uniom_Connect_Settings::get_event( $key );
+                        if ( ! empty( $config['enabled'] ) && ! empty( $config['mode'] ) && 'off' !== $config['mode'] ) {
+                                $on[ $key ] = $config;
+                        }
+                }
+                return $on;
+        }
+
+        /**
+         * Status + time of the newest log row per event.
+         *
+         * @return array<string,array{status:string,created:string}>
+         */
+        private static function last_event_results() {
+                static $map = null;
+                if ( null !== $map ) {
+                        return $map;
+                }
+                global $wpdb;
+                $table = Uniom_Connect_Logger::table();
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $rows = $wpdb->get_results(
+                        "SELECT l.event, l.status, l.created
+                         FROM {$table} l
+                         INNER JOIN ( SELECT event, MAX(id) AS mid FROM {$table} WHERE event <> '' GROUP BY event ) m
+                                 ON m.mid = l.id",
+                        ARRAY_A
+                );
+                $map = array();
+                foreach ( (array) $rows as $row ) {
+                        $map[ (string) $row['event'] ] = array(
+                                'status'  => (string) $row['status'],
+                                'created' => (string) $row['created'],
+                        );
+                }
+                return $map;
+        }
+
+        /**
+         * Delivered count per day for the last seven days (oldest first).
+         *
+         * One grouped query on the log's `created` index. Days without a row
+         * are real zeros, never invented numbers.
+         *
+         * @return array{days:array<int,array{label:string,count:int}>,total:int}
+         */
+        private static function week_sent() {
+                global $wpdb;
+                $table = Uniom_Connect_Logger::table();
+                $since = wp_date( 'Y-m-d 00:00:00', time() - 6 * DAY_IN_SECONDS );
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                $rows = $wpdb->get_results(
+                        $wpdb->prepare(
+                                "SELECT DATE(created) AS day, COUNT(*) AS sent FROM {$table} WHERE status = 'sent' AND created >= %s GROUP BY DATE(created)",
+                                $since
+                        ),
+                        ARRAY_A
+                );
+                $by_day = array();
+                foreach ( (array) $rows as $row ) {
+                        $by_day[ (string) $row['day'] ] = (int) $row['sent'];
+                }
+
+                $days  = array();
+                $total = 0;
+                for ( $i = 6; $i >= 0; $i-- ) {
+                        $ts    = time() - $i * DAY_IN_SECONDS;
+                        $key   = wp_date( 'Y-m-d', $ts );
+                        $count = isset( $by_day[ $key ] ) ? $by_day[ $key ] : 0;
+                        $total += $count;
+                        $days[] = array(
+                                'label' => wp_date( 'D', $ts ),
+                                'count' => $count,
+                        );
+                }
+                return array(
+                        'days'  => $days,
+                        'total' => $total,
+                );
+        }
+
+        /**
+         * Default sending account view (falls back to the first account).
+         *
+         * @param array[]|null $views Optional pre-fetched views.
+         * @return array|null
+         */
+        private static function default_account( $views = null ) {
+                $views = null === $views ? Uniom_Connect_Accounts::views() : $views;
+                if ( ! $views ) {
+                        return null;
+                }
+                $default_id = (int) Uniom_Connect_Settings::get_default_credential_id();
+                foreach ( $views as $view ) {
+                        if ( (int) $view['id'] === $default_id ) {
+                                return $view;
+                        }
+                }
+                $first = reset( $views );
+                return $first ? $first : null;
+        }
+
+        /**
+         * Human label + handle for one account view.
+         *
+         * @param array $view Account view.
+         * @return array{0:string,1:string} [name, handle]
+         */
+        private static function account_labels( $view ) {
+                $name = ! empty( $view['identity_name'] ) ? $view['identity_name'] : $view['platform_label'];
+                $handle = ! empty( $view['phone_masked'] ) ? $view['phone_masked'] : $view['platform_label'];
+                return array( $name, $handle );
+        }
+
+        /**
+         * Status pill data for one account.
+         *
+         * @param array $view Account view.
+         * @return array{0:string,1:string} [health key, label]
+         */
+        private static function account_health( $view ) {
+                if ( ! empty( $view['needs_reauth'] ) ) {
+                        return array( 'issue', __( 'Needs re-login', 'uniom-connect' ) );
+                }
+                if ( empty( $view['is_active'] ) || empty( $view['is_on'] ) ) {
+                        return array( 'issue', __( 'Offline', 'uniom-connect' ) );
+                }
+                if ( empty( $view['has_key'] ) ) {
+                        return array( 'idle', __( 'No inbox key', 'uniom-connect' ) );
+                }
+                return array( 'ok', __( 'Healthy', 'uniom-connect' ) );
+        }
+
+        /**
+         * Sender chip + account popover in the page header.
+         */
+        private static function render_sender_chip() {
+                $views   = Uniom_Connect_Accounts::views();
+                $default = self::default_account( $views );
+                $health  = self::health_summary();
+                $settings_url = admin_url( 'admin.php?page=uniom-connect&tab=settings' );
+
+                if ( $default ) {
+                        list( $name, $handle ) = self::account_labels( $default );
+                } else {
+                        $name   = __( 'No account connected', 'uniom-connect' );
+                        $handle = __( 'Settings → Accounts', 'uniom-connect' );
+                }
+
+                $broken = count( self::broken_accounts() );
+                ?>
+                <div class="uniom-sender-wrap">
+                        <button type="button" class="uniom-sender" id="uniom-sender"
+                                aria-haspopup="dialog" aria-expanded="false" aria-controls="uniom-sender-pop">
+                                <span class="uniom-sender-main">
+                                        <span class="uniom-sender-name"><?php echo esc_html( $name ); ?></span>
+                                        <span class="uniom-sender-handle uniom-mono"><?php echo esc_html( $handle ); ?></span>
+                                </span>
+                                <span class="uniom-sender-state" data-health="<?php echo esc_attr( $health[0] ); ?>"><?php echo esc_html( $health[1] ); ?></span>
+                        </button>
+
+                        <div class="uniom-popover" id="uniom-sender-pop" role="dialog" aria-label="<?php esc_attr_e( 'Sending accounts', 'uniom-connect' ); ?>" hidden>
+                                <div class="uniom-pop-head">
+                                        <span>
+                                                <?php
+                                                echo esc_html(
+                                                        sprintf(
+                                                                /* translators: %d: number of linked accounts */
+                                                                _n( '%d connected account', '%d connected accounts', count( $views ), 'uniom-connect' ),
+                                                                count( $views )
+                                                        )
+                                                );
+                                                ?>
+                                        </span>
+                                        <?php if ( $broken ) : ?>
+                                                <span class="uniom-pop-warn">
+                                                        <?php
+                                                        echo esc_html(
+                                                                sprintf(
+                                                                        /* translators: %d: number of accounts needing attention */
+                                                                        _n( '%d needs a check', '%d need a check', $broken, 'uniom-connect' ),
+                                                                        $broken
+                                                                )
+                                                        );
+                                                        ?>
+                                                </span>
+                                        <?php endif; ?>
+                                </div>
+                                <ul class="uniom-pop-list">
+                                        <?php if ( ! $views ) : ?>
+                                                <li class="uniom-pop-row"><?php esc_html_e( 'No account connected yet.', 'uniom-connect' ); ?></li>
+                                        <?php endif; ?>
+                                        <?php foreach ( $views as $view ) : ?>
+                                                <?php
+                                                list( $acc_name, $acc_handle ) = self::account_labels( $view );
+                                                list( $acc_health, $acc_label ) = self::account_health( $view );
+                                                ?>
+                                                <li class="uniom-pop-row">
+                                                        <span class="uniom-pop-acc">
+                                                                <b><?php echo esc_html( $acc_name ); ?></b>
+                                                                <span class="uniom-mono"><?php echo esc_html( $acc_handle ); ?></span>
+                                                        </span>
+                                                        <span class="uniom-pop-state" data-health="<?php echo esc_attr( $acc_health ); ?>"><?php echo esc_html( $acc_label ); ?></span>
+                                                        <?php if ( ! empty( $view['is_default'] ) ) : ?>
+                                                                <span class="uniom-tag"><?php esc_html_e( 'Default', 'uniom-connect' ); ?></span>
+                                                        <?php else : ?>
+                                                                <button type="button" class="button button-small" data-uniom-default="<?php echo esc_attr( (string) $view['id'] ); ?>">
+                                                                        <?php esc_html_e( 'Make default', 'uniom-connect' ); ?>
+                                                                </button>
+                                                        <?php endif; ?>
+                                                </li>
+                                        <?php endforeach; ?>
+                                </ul>
+                                <div class="uniom-pop-foot">
+                                        <a class="button button-small" href="<?php echo esc_url( $settings_url . '#uniom-accounts' ); ?>"><?php esc_html_e( 'Manage accounts', 'uniom-connect' ); ?></a>
+                                        <a class="button button-small" href="<?php echo esc_url( $settings_url . '#uniom-add-account' ); ?>"><?php esc_html_e( 'Add account', 'uniom-connect' ); ?></a>
+                                </div>
+                        </div>
+                </div>
+                <?php
+        }
+
+        /* ---------------------------------------------------------------------
+         * Overview (formerly "Dashboard").
+         * ------------------------------------------------------------------- */
+
+        /**
+         * Overview tab.
+         *
+         * Layout follows the verified design: one banner carrying health and
+         * the single next action, the first-run checklist, four KPIs, then the
+         * two columns (today's numbers + the notifications that are on). The
+         * connection, usage and test cards of the old dashboard live on below
+         * them, unchanged.
+         */
+        private static function render_overview() {
+                $logs  = Uniom_Connect_Logger::stats_24h();
+                $queue = Uniom_Connect_Queue::counts();
+                $views = Uniom_Connect_Accounts::views();
+                ?>
+                <div class="uniom-ui-page">
+                        <div class="uniom-ui-pagehead">
+                                <h2 class="uniom-ui-pagehead-title"><?php esc_html_e( 'Overview', 'uniom-connect' ); ?></h2>
+                                <p class="uniom-ui-pagehead-sub"><?php esc_html_e( 'Delivery health, the next step and today’s numbers.', 'uniom-connect' ); ?></p>
+                        </div>
+
+                        <?php self::overview_banner(); ?>
+                        <?php self::overview_checklist( $views ); ?>
+                        <?php self::overview_kpis( $logs, $queue, $views ); ?>
+
+                        <div class="uniom-ui-cols">
+                                <?php self::overview_today(); ?>
+                                <?php self::overview_active_events(); ?>
+                        </div>
+
+                        <?php self::overview_test(); ?>
+                        <?php self::overview_connection(); ?>
+                </div>
+                <?php
+        }
+
+        /**
+         * Legacy entry point kept alive for any caller of render_dashboard().
          */
         private static function render_dashboard() {
-                $queue = Uniom_Connect_Queue::counts();
-                $logs  = Uniom_Connect_Logger::stats_24h();
-                $me    = Uniom_Connect_Settings::get( 'bot_identity' );
+                self::render_overview();
+        }
+
+        /**
+         * Banner: health + the one next action, priority failure → account →
+         * no notification on → never sent → nothing to do.
+         */
+        private static function overview_banner() {
+                $health = self::health_summary();
+                $next   = self::next_action();
+
+                $icons = array(
+                        'ok'    => '✓',
+                        'issue' => '!',
+                        'idle'  => '→',
+                        'off'   => '·',
+                );
+                $icon  = isset( $icons[ $health[0] ] ) ? $icons[ $health[0] ] : '·';
+                ?>
+                <section class="uniom-ui-banner" data-h="<?php echo esc_attr( $health[0] ); ?>" role="status">
+                        <span class="uniom-ui-banner-ic" aria-hidden="true"><?php echo esc_html( $icon ); ?></span>
+                        <div class="uniom-ui-banner-copy">
+                                <p class="uniom-ui-banner-title"><?php echo esc_html( $health[1] ); ?></p>
+                                <p class="uniom-ui-banner-text"><?php echo esc_html( $health[2] ); ?></p>
+                        </div>
+                        <?php if ( $next ) : ?>
+                                <div class="uniom-ui-banner-act">
+                                        <a class="button button-primary" href="<?php echo esc_url( $next['url'] ); ?>"><?php echo esc_html( $next['label'] ); ?></a>
+                                </div>
+                        <?php endif; ?>
+                </section>
+                <?php
+        }
+
+        /**
+         * The single next action, resolved server-side.
+         *
+         * @return array{label:string,url:string}|null
+         */
+        private static function next_action() {
+                $settings_url = admin_url( 'admin.php?page=uniom-connect&tab=settings' );
+
+                if ( Uniom_Connect_Logger::stats_24h()['failed'] > 0 ) {
+                        return array(
+                                'label' => __( 'See the failures', 'uniom-connect' ),
+                                'url'   => admin_url( 'admin.php?page=uniom-connect&tab=reports' ),
+                        );
+                }
+
+                if ( ! Uniom_Connect_Accounts::views() || self::broken_accounts() ) {
+                        return array(
+                                'label' => __( 'Manage accounts', 'uniom-connect' ),
+                                'url'   => $settings_url . '#uniom-accounts',
+                        );
+                }
+
+                if ( ! self::enabled_events() ) {
+                        return array(
+                                'label' => __( 'Turn on a notification', 'uniom-connect' ),
+                                'url'   => admin_url( 'admin.php?page=uniom-connect&tab=events' ),
+                        );
+                }
+
+                if ( 0 === self::total_sent() ) {
+                        return array(
+                                'label' => __( 'Send a test message', 'uniom-connect' ),
+                                'url'   => '#uniom-test',
+                        );
+                }
+
+                return null;
+        }
+
+        /**
+         * First-run checklist. Only while nothing was ever delivered.
+         *
+         * @param array   $logs  Logger stats.
+         * @param array[] $views Account views.
+         */
+        private static function overview_checklist( $views ) {
+                if ( self::total_sent() > 0 ) {
+                        return;
+                }
+
+                $has_destination = ! empty( Uniom_Connect_Settings::get( 'admin_chats', array() ) )
+                        || '' !== (string) Uniom_Connect_Settings::get( 'default_channel', '' );
+                $has_event       = (bool) self::enabled_events();
+
+                $items = array(
+                        array( (bool) $views, __( 'A messenger account is connected', 'uniom-connect' ), admin_url( 'admin.php?page=uniom-connect&tab=settings#uniom-accounts' ) ),
+                        array( $has_destination, __( 'A destination chat is chosen', 'uniom-connect' ), admin_url( 'admin.php?page=uniom-connect&tab=settings#uniom-messages' ) ),
+                        array( $has_event, __( 'At least one notification is on', 'uniom-connect' ), admin_url( 'admin.php?page=uniom-connect&tab=events' ) ),
+                        array( false, __( 'Send a test message', 'uniom-connect' ), '#uniom-test' ),
+                );
+
+                $done = 0;
+                foreach ( $items as $item ) {
+                        if ( $item[0] ) {
+                                $done++;
+                        }
+                }
+                ?>
+                <section class="uniom-ui-card">
+                        <div class="uniom-ui-card-head">
+                                <h3><?php esc_html_e( 'Getting started', 'uniom-connect' ); ?></h3>
+                                <span class="uniom-ui-hint">
+                                        <?php
+                                        echo esc_html(
+                                                sprintf(
+                                                        /* translators: 1: completed steps, 2: total steps */
+                                                        __( '%1$d of %2$d done', 'uniom-connect' ),
+                                                        number_format_i18n( $done ),
+                                                        number_format_i18n( count( $items ) )
+                                                )
+                                        );
+                                        ?>
+                                </span>
+                        </div>
+                        <ul class="uniom-ui-chk">
+                                <?php foreach ( $items as $item ) : ?>
+                                        <li class="<?php echo $item[0] ? 'is-done' : ''; ?>">
+                                                <span class="uniom-ui-chk-box" aria-hidden="true"><?php echo $item[0] ? '✓' : ''; ?></span>
+                                                <a href="<?php echo esc_url( $item[2] ); ?>"><?php echo esc_html( $item[1] ); ?></a>
+                                        </li>
+                                <?php endforeach; ?>
+                        </ul>
+                </section>
+                <?php
+        }
+
+        /**
+         * Four KPIs: today's delivered, failed, queued and the account count.
+         *
+         * @param array   $logs  Logger stats.
+         * @param array   $queue Queue counts.
+         * @param array[] $views Account views.
+         */
+        private static function overview_kpis( $logs, $queue, $views ) {
+                $accounts = count( $views );
+                $default  = self::default_account( $views );
+                $sender   = $default ? self::account_labels( $default ) : array( '—', '' );
+                ?>
+                <div class="uniom-ui-kpis">
+                        <div class="uniom-ui-kpi">
+                                <div class="uniom-ui-kpi-label"><?php esc_html_e( 'Delivered (24h)', 'uniom-connect' ); ?></div>
+                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $logs['sent'] ) ); ?></div>
+                                <div class="uniom-ui-kpi-foot"><?php esc_html_e( 'Delivered to a messenger', 'uniom-connect' ); ?></div>
+                        </div>
+                        <div class="uniom-ui-kpi" data-tone="<?php echo $logs['failed'] ? 'bad' : 'ok'; ?>">
+                                <div class="uniom-ui-kpi-label"><?php esc_html_e( 'Failed (24h)', 'uniom-connect' ); ?></div>
+                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $logs['failed'] ) ); ?></div>
+                                <div class="uniom-ui-kpi-foot"><?php echo $logs['failed'] ? esc_html__( 'See the cause in Reports', 'uniom-connect' ) : esc_html__( 'No errors', 'uniom-connect' ); ?></div>
+                        </div>
+                        <div class="uniom-ui-kpi" data-tone="<?php echo $queue['pending'] ? 'warn' : ''; ?>">
+                                <div class="uniom-ui-kpi-label"><?php esc_html_e( 'In queue', 'uniom-connect' ); ?></div>
+                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $queue['pending'] ) ); ?></div>
+                                <div class="uniom-ui-kpi-foot"><?php echo $queue['pending'] ? esc_html__( 'Waiting to be sent', 'uniom-connect' ) : esc_html__( 'Nothing waiting', 'uniom-connect' ); ?></div>
+                        </div>
+                        <div class="uniom-ui-kpi">
+                                <div class="uniom-ui-kpi-label"><?php esc_html_e( 'Accounts', 'uniom-connect' ); ?></div>
+                                <div class="uniom-ui-kpi-value"><?php echo esc_html( number_format_i18n( $accounts ) ); ?></div>
+                                <div class="uniom-ui-kpi-foot">
+                                        <?php
+                                        echo esc_html(
+                                                sprintf(
+                                                        /* translators: %s: name of the default sending account */
+                                                        __( 'Sending from %s', 'uniom-connect' ),
+                                                        $sender[0]
+                                                )
+                                        );
+                                        ?>
+                                </div>
+                        </div>
+                </div>
+                <?php
+        }
+
+        /**
+         * Left column: today's per-event numbers (reused from Reports) and the
+         * seven-day delivered strip.
+         */
+        private static function overview_today() {
+                // Per-event numbers come from the Reports query, so the number
+                // here is always the same number Reports shows for 24 hours.
+                $summary = class_exists( 'Uniom_Connect_Reports' )
+                        ? Uniom_Connect_Reports::summary( Uniom_Connect_Reports::normalize( array( 'days' => 1 ) ) )
+                        : null;
+                $week    = self::week_sent();
+                $max     = 0;
+                foreach ( $week['days'] as $day ) {
+                        $max = max( $max, $day['count'] );
+                }
+                $max = max( 1, $max );
+                ?>
+                <section class="uniom-ui-card">
+                        <div class="uniom-ui-card-head">
+                                <h3><?php esc_html_e( 'Today', 'uniom-connect' ); ?></h3>
+                                <span class="uniom-ui-hint"><?php esc_html_e( 'Last 24 hours', 'uniom-connect' ); ?></span>
+                        </div>
+                        <?php if ( empty( $summary['by_event'] ) ) : ?>
+                                <p class="uniom-ui-empty"><?php esc_html_e( 'No notification was sent in the last 24 hours.', 'uniom-connect' ); ?></p>
+                        <?php else : ?>
+                                <table class="uniom-ui-table">
+                                        <thead>
+                                                <tr>
+                                                        <th scope="col"><?php esc_html_e( 'Notification', 'uniom-connect' ); ?></th>
+                                                        <th scope="col" class="uniom-ui-num"><?php esc_html_e( 'Delivered', 'uniom-connect' ); ?></th>
+                                                        <th scope="col" class="uniom-ui-num"><?php esc_html_e( 'Failed', 'uniom-connect' ); ?></th>
+                                                </tr>
+                                        </thead>
+                                        <tbody>
+                                                <?php foreach ( array_slice( $summary['by_event'], 0, 5 ) as $row ) : ?>
+                                                        <tr>
+                                                                <td class="uniom-ui-row-title"><?php echo esc_html( $row['label'] ); ?></td>
+                                                                <td class="uniom-ui-num"><?php echo esc_html( number_format_i18n( $row['sent'] ) ); ?></td>
+                                                                <td class="uniom-ui-num <?php echo $row['failed'] ? 'is-bad' : ''; ?>"><?php echo esc_html( number_format_i18n( $row['failed'] ) ); ?></td>
+                                                        </tr>
+                                                <?php endforeach; ?>
+                                        </tbody>
+                                </table>
+                        <?php endif; ?>
+
+                        <div class="uniom-ui-week">
+                                <div class="uniom-ui-week-head">
+                                        <span><?php esc_html_e( 'Last 7 days', 'uniom-connect' ); ?></span>
+                                        <span class="uniom-ui-hint">
+                                                <?php
+                                                echo esc_html(
+                                                        sprintf(
+                                                                /* translators: %s: number of delivered messages */
+                                                                __( '%s delivered', 'uniom-connect' ),
+                                                                number_format_i18n( $week['total'] )
+                                                        )
+                                                );
+                                                ?>
+                                        </span>
+                                </div>
+                                <div class="uniom-ui-bars" role="img" aria-label="<?php esc_attr_e( 'Delivered messages per day, last seven days', 'uniom-connect' ); ?>">
+                                        <?php foreach ( $week['days'] as $day ) : ?>
+                                                <?php $pct = (int) round( ( $day['count'] / $max ) * 100 ); ?>
+                                                <span class="uniom-ui-bar<?php echo $day['count'] === $max && $day['count'] > 0 ? ' is-peak' : ''; ?>" style="--h:<?php echo esc_attr( (string) max( 3, $pct ) ); ?>%">
+                                                        <i aria-hidden="true"></i>
+                                                        <?php if ( $day['count'] > 0 ) : ?>
+                                                                <em><?php echo esc_html( number_format_i18n( $day['count'] ) ); ?></em>
+                                                        <?php endif; ?>
+                                                        <small><?php echo esc_html( $day['label'] ); ?></small>
+                                                </span>
+                                        <?php endforeach; ?>
+                                </div>
+                        </div>
+                </section>
+                <?php
+        }
+
+        /**
+         * Right column: the notifications that are on, with their destination
+         * and the newest result for each one.
+         */
+        private static function overview_active_events() {
+                $schema  = Uniom_Connect_Settings::event_schema();
+                $on      = self::enabled_events();
+                $last    = self::last_event_results();
+                $modes   = array(
+                        'channel' => __( 'Team chats', 'uniom-connect' ),
+                        'private' => __( 'Customer chat', 'uniom-connect' ),
+                        'both'    => __( 'Team + customer', 'uniom-connect' ),
+                );
+                $status_labels = array(
+                        'sent'     => __( 'Delivered', 'uniom-connect' ),
+                        'failed'   => __( 'Failed', 'uniom-connect' ),
+                        'retrying' => __( 'Retrying', 'uniom-connect' ),
+                        'queued'   => __( 'In queue', 'uniom-connect' ),
+                        'canceled' => __( 'Canceled', 'uniom-connect' ),
+                );
+                ?>
+                <section class="uniom-ui-card">
+                        <div class="uniom-ui-card-head">
+                                <h3><?php esc_html_e( 'Notifications that are on', 'uniom-connect' ); ?></h3>
+                                <span class="uniom-ui-hint">
+                                        <?php
+                                        echo esc_html(
+                                                sprintf(
+                                                        /* translators: 1: enabled notifications, 2: all notifications */
+                                                        __( '%1$s of %2$s', 'uniom-connect' ),
+                                                        number_format_i18n( count( $on ) ),
+                                                        number_format_i18n( count( $schema ) )
+                                                )
+                                        );
+                                        ?>
+                                </span>
+                                <a class="uniom-ui-link" href="<?php echo esc_url( admin_url( 'admin.php?page=uniom-connect&tab=events' ) ); ?>"><?php esc_html_e( 'All', 'uniom-connect' ); ?></a>
+                        </div>
+
+                        <?php if ( ! $on ) : ?>
+                                <div class="uniom-ui-empty">
+                                        <b><?php esc_html_e( 'Nothing is on yet', 'uniom-connect' ); ?></b>
+                                        <p><?php esc_html_e( 'Turn on an event and its message goes out automatically.', 'uniom-connect' ); ?></p>
+                                        <a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=uniom-connect&tab=events' ) ); ?>"><?php esc_html_e( 'Open notifications', 'uniom-connect' ); ?></a>
+                                </div>
+                        <?php else : ?>
+                                <table class="uniom-ui-table uniom-ui-table-rows">
+                                        <thead>
+                                                <tr>
+                                                        <th scope="col"><?php esc_html_e( 'Event', 'uniom-connect' ); ?></th>
+                                                        <th scope="col"><?php esc_html_e( 'Destination', 'uniom-connect' ); ?></th>
+                                                        <th scope="col"><?php esc_html_e( 'Last result', 'uniom-connect' ); ?></th>
+                                                </tr>
+                                        </thead>
+                                        <tbody>
+                                                <?php foreach ( array_slice( $on, 0, 5, true ) as $key => $config ) : ?>
+                                                        <?php
+                                                        $label    = isset( $schema[ $key ]['label'] ) ? $schema[ $key ]['label'] : $key;
+                                                        $mode     = isset( $modes[ $config['mode'] ] ) ? $modes[ $config['mode'] ] : $config['mode'];
+                                                        $targets  = isset( $config['chats'] ) ? (array) $config['chats'] : array();
+                                                        $dest     = $targets
+                                                                ? sprintf(
+                                                                        /* translators: 1: delivery mode, 2: number of destinations */
+                                                                        _n( '%1$s · %2$d chat', '%1$s · %2$d chats', count( $targets ), 'uniom-connect' ),
+                                                                        $mode,
+                                                                        count( $targets )
+                                                                )
+                                                                : sprintf(
+                                                                        /* translators: %s: delivery mode */
+                                                                        __( '%s · default chats', 'uniom-connect' ),
+                                                                        $mode
+                                                                );
+                                                        $result   = isset( $last[ $key ] ) ? $last[ $key ] : null;
+                                                        ?>
+                                                        <tr>
+                                                                <td class="uniom-ui-row-title"><?php echo esc_html( $label ); ?></td>
+                                                                <td class="uniom-ui-muted"><?php echo esc_html( $dest ); ?></td>
+                                                                <td>
+                                                                        <?php if ( ! $result ) : ?>
+                                                                                <span class="uniom-ui-st" data-tone="off"><?php esc_html_e( 'Not sent yet', 'uniom-connect' ); ?></span>
+                                                                        <?php else : ?>
+                                                                                <?php
+                                                                                $state = (string) $result['status'];
+                                                                                $tone  = 'ok';
+                                                                                if ( in_array( $state, array( 'failed', 'retrying' ), true ) ) {
+                                                                                        $tone = 'bad';
+                                                                                } elseif ( in_array( $state, array( 'queued', 'canceled' ), true ) ) {
+                                                                                        $tone = 'off';
+                                                                                }
+                                                                                ?>
+                                                                                <span class="uniom-ui-st" data-tone="<?php echo esc_attr( $tone ); ?>">
+                                                                                        <?php echo esc_html( isset( $status_labels[ $state ] ) ? $status_labels[ $state ] : $state ); ?>
+                                                                                </span>
+                                                                                <span class="uniom-ui-muted uniom-ui-when">
+                                                                                        <?php
+                                                                                        echo esc_html(
+                                                                                                sprintf(
+                                                                                                        /* translators: %s: human time difference, e.g. "2 hours" */
+                                                                                                        __( '%s ago', 'uniom-connect' ),
+                                                                                                        human_time_diff( strtotime( $result['created'] ) )
+                                                                                                )
+                                                                                        );
+                                                                                        ?>
+                                                                                </span>
+                                                                        <?php endif; ?>
+                                                                </td>
+                                                        </tr>
+                                                <?php endforeach; ?>
+                                        </tbody>
+                                </table>
+                        <?php endif; ?>
+                </section>
+                <?php
+        }
+
+        /**
+         * Test-message card (unchanged behaviour, moved under the KPIs).
+         */
+        private static function overview_test() {
+                ?>
+                <section class="uniom-card uniom-card-test" id="uniom-test">
+                        <h2><?php esc_html_e( 'Send a test message', 'uniom-connect' ); ?></h2>
+                        <p class="uniom-muted"><?php esc_html_e( 'Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification.', 'uniom-connect' ); ?></p>
+                        <div class="uniom-test-form">
+                                <select id="uniom-test-chat" class="uniom-select" disabled>
+                                        <option><?php esc_html_e( 'Loading chats…', 'uniom-connect' ); ?></option>
+                                </select>
+                                <button type="button" class="button button-primary" id="uniom-test-send"><?php esc_html_e( 'Send test', 'uniom-connect' ); ?></button>
+                        </div>
+                        <div class="uniom-inline-result" id="uniom-test-result" aria-live="polite"></div>
+                </section>
+                <?php
+        }
+
+        /**
+         * Connection + usage cards (live AJAX panels, kept from the old
+         * dashboard so no capability disappears).
+         */
+        private static function overview_connection() {
+                $me       = Uniom_Connect_Settings::get( 'bot_identity' );
                 $platform = Uniom_Connect_Settings::get( 'credential_platform' );
                 ?>
-                <div class="uniom-grid">
+                <div class="uniom-grid uniom-ui-connection-row">
                         <section class="uniom-card uniom-card-connection">
                                 <h2><?php esc_html_e( 'Connection', 'uniom-connect' ); ?></h2>
                                 <div id="uniom-connection-body" class="uniom-card-body">
@@ -745,40 +1608,6 @@ class Uniom_Connect_Admin {
                                                 </p>
                                         <?php endif; ?>
                                 </div>
-                        </section>
-
-                        <section class="uniom-card">
-                                <h2><?php esc_html_e( 'Today', 'uniom-connect' ); ?></h2>
-                                <div class="uniom-stats">
-                                        <div class="uniom-stat">
-                                                <b class="uniom-stat-ok"><?php echo esc_html( number_format_i18n( $queue['done_today'] ) ); ?></b>
-                                                <span><?php esc_html_e( 'Delivered', 'uniom-connect' ); ?></span>
-                                        </div>
-                                        <div class="uniom-stat">
-                                                <b><?php echo esc_html( number_format_i18n( $queue['pending'] ) ); ?></b>
-                                                <span><?php esc_html_e( 'In queue', 'uniom-connect' ); ?></span>
-                                        </div>
-                                        <div class="uniom-stat">
-                                                <b class="<?php echo $queue['failed'] ? 'uniom-stat-bad' : 'uniom-stat-ok'; ?>"><?php echo esc_html( number_format_i18n( $queue['failed'] ) ); ?></b>
-                                                <span><?php esc_html_e( 'Failed', 'uniom-connect' ); ?></span>
-                                        </div>
-                                        <div class="uniom-stat">
-                                                <b class="<?php echo $logs['failed'] ? 'uniom-stat-warn' : 'uniom-stat-ok'; ?>"><?php echo esc_html( number_format_i18n( $logs['failed'] ) ); ?></b>
-                                                <span><?php esc_html_e( '24h errors', 'uniom-connect' ); ?></span>
-                                        </div>
-                                </div>
-                        </section>
-
-                        <section class="uniom-card uniom-card-test">
-                                <h2><?php esc_html_e( 'Send a test message', 'uniom-connect' ); ?></h2>
-                                <p class="uniom-muted"><?php esc_html_e( 'Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification.', 'uniom-connect' ); ?></p>
-                                <div class="uniom-test-form">
-                                        <select id="uniom-test-chat" class="uniom-select" disabled>
-                                                <option><?php esc_html_e( 'Loading chats…', 'uniom-connect' ); ?></option>
-                                        </select>
-                                        <button type="button" class="button button-primary" id="uniom-test-send"><?php esc_html_e( 'Send test', 'uniom-connect' ); ?></button>
-                                </div>
-                                <div class="uniom-inline-result" id="uniom-test-result" aria-live="polite"></div>
                         </section>
                 </div>
                 <?php
@@ -993,7 +1822,7 @@ class Uniom_Connect_Admin {
                 $mode         = Uniom_Connect_Settings::get( 'inbox_mode', 'poll' );
                 $views        = Uniom_Connect_Accounts::views();
                 $health       = Uniom_Connect_Accounts::health();
-                $advanced_url = admin_url( 'admin.php?page=uniom-connect&tab=advanced' );
+                $advanced_url = admin_url( 'admin.php?page=uniom-connect&tab=settings#uniom-delivery' );
                 ?>
                 <div class="uniom-inbox" data-inbox>
                         <div class="uniom-inbox-topline">
@@ -1095,35 +1924,112 @@ class Uniom_Connect_Admin {
          * ------------------------------------------------------------------- */
 
         /**
-         * Logs tab.
+         * Reports tab: KPI strip, breakdown tables and the audit list.
          */
-        private static function render_logs() {
+        private static function render_reports() {
+                $views  = Uniom_Connect_Accounts::views();
+                $events = Uniom_Connect_Reports::events_available();
                 ?>
-                <section class="uniom-card uniom-logs">
-                        <div class="uniom-logs-filters">
-                                <select id="uniom-log-status" class="uniom-select">
-                                        <option value=""><?php esc_html_e( 'All statuses', 'uniom-connect' ); ?></option>
-                                        <option value="sent"><?php esc_html_e( 'Sent', 'uniom-connect' ); ?></option>
-                                        <option value="queued"><?php esc_html_e( 'Queued', 'uniom-connect' ); ?></option>
-                                        <option value="retrying"><?php esc_html_e( 'Retrying', 'uniom-connect' ); ?></option>
-                                        <option value="failed"><?php esc_html_e( 'Failed', 'uniom-connect' ); ?></option>
-                                </select>
-                                <select id="uniom-log-event" class="uniom-select">
-                                        <option value=""><?php esc_html_e( 'All events', 'uniom-connect' ); ?></option>
-                                        <?php foreach ( Uniom_Connect_Settings::event_schema() as $key => $event ) : ?>
-                                                <option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $event['label'] ); ?></option>
-                                        <?php endforeach; ?>
-                                </select>
-                                <input type="search" id="uniom-log-search" class="uniom-input" placeholder="<?php esc_attr_e( 'Search text, chat…', 'uniom-connect' ); ?>">
+                <div class="uniom-reports" id="uniom-reports"
+                        data-inbox-url="<?php echo esc_url( admin_url( 'admin.php?page=uniom-connect&tab=inbox' ) ); ?>"
+                        data-csv-url="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=unium_reports_csv' ), 'uniom_reports_csv' ) ); ?>">
+                        <div class="uniom-reports-filters">
+                                <div class="uniom-range-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Date range', 'uniom-connect' ); ?>">
+                                        <button type="button" class="uniom-range is-active" data-days="1" role="tab" aria-selected="true"><?php esc_html_e( '24 hours', 'uniom-connect' ); ?></button>
+                                        <button type="button" class="uniom-range" data-days="7" role="tab" aria-selected="false"><?php esc_html_e( '7 days', 'uniom-connect' ); ?></button>
+                                        <button type="button" class="uniom-range" data-days="30" role="tab" aria-selected="false"><?php esc_html_e( '30 days', 'uniom-connect' ); ?></button>
+                                        <button type="button" class="uniom-range" data-days="90" role="tab" aria-selected="false"><?php esc_html_e( '90 days', 'uniom-connect' ); ?></button>
+                                        <button type="button" class="uniom-range" data-days="0" role="tab" aria-selected="false"><?php esc_html_e( 'All time', 'uniom-connect' ); ?></button>
+                                </div>
+
+                                <div class="uniom-reports-selects">
+                                        <label class="screen-reader-text" for="uniom-report-source"><?php esc_html_e( 'Source', 'uniom-connect' ); ?></label>
+                                        <select id="uniom-report-source" class="uniom-select">
+                                                <option value=""><?php esc_html_e( 'All sources', 'uniom-connect' ); ?></option>
+                                                <option value="system"><?php esc_html_e( 'System notifications', 'uniom-connect' ); ?></option>
+                                                <option value="manual"><?php esc_html_e( 'Manual sends', 'uniom-connect' ); ?></option>
+                                                <option value="inbound"><?php esc_html_e( 'Incoming replies', 'uniom-connect' ); ?></option>
+                                        </select>
+
+                                        <label class="screen-reader-text" for="uniom-report-direction"><?php esc_html_e( 'Direction', 'uniom-connect' ); ?></label>
+                                        <select id="uniom-report-direction" class="uniom-select">
+                                                <option value="all"><?php esc_html_e( 'All directions', 'uniom-connect' ); ?></option>
+                                                <option value="out"><?php esc_html_e( 'Outgoing', 'uniom-connect' ); ?></option>
+                                                <option value="in"><?php esc_html_e( 'Incoming', 'uniom-connect' ); ?></option>
+                                        </select>
+
+                                        <label class="screen-reader-text" for="uniom-report-status"><?php esc_html_e( 'Status', 'uniom-connect' ); ?></label>
+                                        <select id="uniom-report-status" class="uniom-select">
+                                                <option value=""><?php esc_html_e( 'All statuses', 'uniom-connect' ); ?></option>
+                                                <option value="sent"><?php esc_html_e( 'Sent', 'uniom-connect' ); ?></option>
+                                                <option value="queued"><?php esc_html_e( 'Queued', 'uniom-connect' ); ?></option>
+                                                <option value="retrying"><?php esc_html_e( 'Retrying', 'uniom-connect' ); ?></option>
+                                                <option value="failed"><?php esc_html_e( 'Failed', 'uniom-connect' ); ?></option>
+                                                <option value="canceled"><?php esc_html_e( 'Canceled', 'uniom-connect' ); ?></option>
+                                                <option value="received"><?php esc_html_e( 'Received', 'uniom-connect' ); ?></option>
+                                        </select>
+
+                                        <label class="screen-reader-text" for="uniom-report-event"><?php esc_html_e( 'Event', 'uniom-connect' ); ?></label>
+                                        <select id="uniom-report-event" class="uniom-select">
+                                                <option value=""><?php esc_html_e( 'All events', 'uniom-connect' ); ?></option>
+                                                <?php foreach ( $events as $key => $label ) : ?>
+                                                        <option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
+                                                <?php endforeach; ?>
+                                        </select>
+
+                                        <label class="screen-reader-text" for="uniom-report-account"><?php esc_html_e( 'Account', 'uniom-connect' ); ?></label>
+                                        <select id="uniom-report-account" class="uniom-select">
+                                                <option value="0"><?php esc_html_e( 'All accounts', 'uniom-connect' ); ?></option>
+                                                <?php foreach ( $views as $view ) : ?>
+                                                        <option value="<?php echo esc_attr( (string) $view['id'] ); ?>"><?php echo esc_html( Uniom_Connect_Accounts::filter_label( $view ) ); ?></option>
+                                                <?php endforeach; ?>
+                                        </select>
+                                </div>
+
+                                <div class="uniom-reports-tools">
+                                        <input type="search" id="uniom-report-search" class="uniom-input" placeholder="<?php esc_attr_e( 'Search text, chat…', 'uniom-connect' ); ?>">
+                                        <a class="button" id="uniom-report-export" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=unium_reports_csv' ), 'uniom_reports_csv' ) ); ?>">
+                                                <span class="dashicons dashicons-download" aria-hidden="true"></span>
+                                                <?php esc_html_e( 'Export CSV', 'uniom-connect' ); ?>
+                                        </a>
+                                </div>
                         </div>
-                        <div id="uniom-logs-table"></div>
-                </section>
+
+                        <div class="uniom-stats uniom-report-kpis" id="uniom-report-kpis" aria-live="polite">
+                                <div class="uniom-stat"><b>—</b><span><?php esc_html_e( 'Loading…', 'uniom-connect' ); ?></span></div>
+                        </div>
+
+                        <div class="uniom-grid uniom-report-breakdowns">
+                                <section class="uniom-card">
+                                        <h2><?php esc_html_e( 'By account', 'uniom-connect' ); ?></h2>
+                                        <div id="uniom-report-by-account"></div>
+                                </section>
+                                <section class="uniom-card">
+                                        <h2><?php esc_html_e( 'By event', 'uniom-connect' ); ?></h2>
+                                        <div id="uniom-report-by-event"></div>
+                                </section>
+                        </div>
+
+                        <section class="uniom-card uniom-logs">
+                                <div id="uniom-reports-table"></div>
+                        </section>
+                </div>
                 <?php
         }
 
         /* ---------------------------------------------------------------------
          * Advanced.
          * ------------------------------------------------------------------- */
+
+        /**
+         * Settings tab.
+         *
+         * Interim: the Advanced cards are still rendered as one page. The next
+         * commit regroups them into Accounts / Delivery / Messages / Danger.
+         */
+        private static function render_settings() {
+                self::render_advanced();
+        }
 
         /**
          * Advanced tab.
@@ -1403,7 +2309,7 @@ class Uniom_Connect_Admin {
                 }
 
                 $message = Uniom_Connect_Settings::get( 'queue_enabled', true )
-                        ? __( 'Test message queued. Delivery appears in Logs within a minute.', 'uniom-connect' )
+                        ? __( 'Test message queued. Delivery appears in Reports within a minute.', 'uniom-connect' )
                         : __( 'Test message delivered.', 'uniom-connect' );
                 wp_send_json_success( array( 'message' => $message ) );
         }
@@ -1479,69 +2385,158 @@ class Uniom_Connect_Admin {
                 wp_send_json_success( array( 'dialogs' => $out ) );
         }
 
+        /* ---------------------------------------------------------------------
+         * Reports (audit over log + inbox).
+         * ------------------------------------------------------------------- */
+
         /**
-         * Logs list (AJAX, paginated).
+         * Read the report filters from the request.
+         *
+         * @return array Normalised args.
          */
-        public static function ajax_logs() {
-                self::guard();
-
-                $result = Uniom_Connect_Logger::query(
-                        array(
-                                'status'   => isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '',
-                                'event'    => isset( $_POST['event'] ) ? sanitize_key( wp_unslash( $_POST['event'] ) ) : '',
-                                'search'   => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
-                                'per_page' => 20,
-                                'page'     => isset( $_POST['page'] ) ? max( 1, (int) $_POST['page'] ) : 1,
-                        )
+        private static function report_args() {
+                // phpcs:disable WordPress.Security.NonceVerification.Missing -- guard() runs first.
+                $raw = array(
+                        'days'          => isset( $_POST['days'] ) ? (int) $_POST['days'] : 1,
+                        'direction'     => isset( $_POST['direction'] ) ? sanitize_key( wp_unslash( $_POST['direction'] ) ) : 'all',
+                        'status'        => isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '',
+                        'source'        => isset( $_POST['source'] ) ? sanitize_key( wp_unslash( $_POST['source'] ) ) : '',
+                        'event'         => isset( $_POST['event'] ) ? sanitize_key( wp_unslash( $_POST['event'] ) ) : '',
+                        'credential_id' => isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0,
+                        'search'        => isset( $_POST['search'] ) ? sanitize_text_field( wp_unslash( $_POST['search'] ) ) : '',
+                        'page'          => isset( $_POST['page'] ) ? max( 1, (int) $_POST['page'] ) : 1,
                 );
-
-                // Attach queue row ids so failed items can be retried, and a
-                // readable recipient label so the "To" column makes sense.
-                global $wpdb;
-                $titles = array();
-                foreach ( $result['items'] as &$row ) {
-                        $queue_id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . Uniom_Connect_Queue::table() . ' WHERE log_id = %d', $row['id'] ) );
-                        $row['queue_id'] = $queue_id ? (int) $queue_id : 0;
-
-                        $chat_id = isset( $row['chat_id'] ) ? (string) $row['chat_id'] : '';
-                        $title   = '';
-                        if ( '' !== $chat_id && 0 !== strpos( $chat_id, '+' ) ) {
-                                $cache_key = (int) $row['credential_id'] . '|' . $chat_id;
-                                if ( ! isset( $titles[ $cache_key ] ) ) {
-                                        $titles[ $cache_key ] = $wpdb->get_var(
-                                                $wpdb->prepare(
-                                                        'SELECT chat_title FROM ' . Uniom_Connect_Inbox::table() . " WHERE credential_id = %d AND chat_id = %s AND chat_title <> '' ORDER BY id DESC LIMIT 1",
-                                                        (int) $row['credential_id'],
-                                                        $chat_id
-                                                )
-                                        );
-                                }
-                                $title = (string) $titles[ $cache_key ];
-                        }
-
-                        if ( '' !== $chat_id && preg_match( '/^\+\d{7,}$/', $chat_id ) ) {
-                                $row['to_label'] = Uniom_Connect_Api::mask_phone( $chat_id );
-                        } else {
-                                $row['to_label'] = '' !== $title ? $title : ( ! empty( $row['chat_label'] ) ? $row['chat_label'] : $chat_id );
-                        }
-                }
-                unset( $row );
-
-                wp_send_json_success( $result );
+                // phpcs:enable WordPress.Security.NonceVerification.Missing
+                return Uniom_Connect_Reports::normalize( $raw );
         }
 
         /**
-         * Retry a failed message (AJAX).
+         * Reports list + KPI strip (AJAX).
          */
-        public static function ajax_log_retry() {
+        public static function ajax_reports() {
+                self::guard();
+
+                $args = self::report_args();
+                wp_send_json_success(
+                        array(
+                                'list'    => Uniom_Connect_Reports::query( $args ),
+                                'summary' => Uniom_Connect_Reports::summary( $args ),
+                        )
+                );
+        }
+
+        /**
+         * Retry a failed report row (AJAX).
+         */
+        public static function ajax_report_retry() {
                 self::guard();
 
                 $queue_id = isset( $_POST['queue_id'] ) ? (int) $_POST['queue_id'] : 0;
-                if ( ! $queue_id ) {
-                        wp_send_json_error( array( 'message' => __( 'Not retryable.', 'uniom-connect' ) ) );
+                $ok       = $queue_id ? Uniom_Connect_Queue::retry( $queue_id ) : false;
+                wp_send_json_success(
+                        array(
+                                'retried' => (bool) $ok,
+                                'message' => $ok ? __( 'Queued for retry.', 'uniom-connect' ) : __( 'This item cannot be retried.', 'uniom-connect' ),
+                        )
+                );
+        }
+
+        /**
+         * Cancel a queued report row (AJAX).
+         */
+        public static function ajax_report_cancel() {
+                self::guard();
+
+                $queue_id = isset( $_POST['queue_id'] ) ? (int) $_POST['queue_id'] : 0;
+                $ok       = $queue_id ? Uniom_Connect_Queue::cancel( $queue_id ) : false;
+                wp_send_json_success(
+                        array(
+                                'canceled' => (bool) $ok,
+                                'message'  => $ok ? __( 'Removed from the queue.', 'uniom-connect' ) : __( 'This item can no longer be canceled.', 'uniom-connect' ),
+                        )
+                );
+        }
+
+        /**
+         * CSV export of the current filters (admin-post, nonce + capability).
+         */
+        public static function export_reports_csv() {
+                if ( ! current_user_can( self::CAPABILITY ) ) {
+                        wp_die( esc_html__( 'You do not have permission to export reports.', 'uniom-connect' ) );
                 }
-                $ok = Uniom_Connect_Queue::retry( $queue_id );
-                wp_send_json_success( array( 'message' => $ok ? __( 'Queued for retry.', 'uniom-connect' ) : __( 'Could not retry.', 'uniom-connect' ) ) );
+                check_admin_referer( 'uniom_reports_csv' );
+
+                // phpcs:disable WordPress.Security.NonceVerification.Recommended -- verified above.
+                $raw = array(
+                        'days'          => isset( $_GET['days'] ) ? (int) $_GET['days'] : 1,
+                        'direction'     => isset( $_GET['direction'] ) ? sanitize_key( wp_unslash( $_GET['direction'] ) ) : 'all',
+                        'status'        => isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '',
+                        'source'        => isset( $_GET['source'] ) ? sanitize_key( wp_unslash( $_GET['source'] ) ) : '',
+                        'event'         => isset( $_GET['event'] ) ? sanitize_key( wp_unslash( $_GET['event'] ) ) : '',
+                        'credential_id' => isset( $_GET['credential_id'] ) ? (int) $_GET['credential_id'] : 0,
+                        'search'        => isset( $_GET['search'] ) ? sanitize_text_field( wp_unslash( $_GET['search'] ) ) : '',
+                );
+                // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+                $args  = Uniom_Connect_Reports::normalize( $raw );
+                $items = Uniom_Connect_Reports::export( $args );
+
+                $platforms = array();
+                foreach ( Uniom_Connect_Accounts::views() as $view ) {
+                        $platforms[ (int) $view['id'] ] = Uniom_Connect_Accounts::filter_label( $view );
+                }
+
+                nocache_headers();
+                header( 'Content-Type: text/csv; charset=utf-8' );
+                header( 'Content-Disposition: attachment; filename="uniom-reports-' . wp_date( 'Ymd-His' ) . '.csv"' );
+
+                $out = fopen( 'php://output', 'w' );
+                // BOM so Excel opens Persian/Arabic text in UTF-8.
+                fwrite( $out, "\xEF\xBB\xBF" );
+
+                fputcsv(
+                        $out,
+                        array(
+                                __( 'Time', 'uniom-connect' ),
+                                __( 'Source', 'uniom-connect' ),
+                                __( 'Event', 'uniom-connect' ),
+                                __( 'Account', 'uniom-connect' ),
+                                __( 'Recipient', 'uniom-connect' ),
+                                __( 'Kind', 'uniom-connect' ),
+                                __( 'Status', 'uniom-connect' ),
+                                __( 'Attempts', 'uniom-connect' ),
+                                __( 'Message', 'uniom-connect' ),
+                                __( 'Error', 'uniom-connect' ),
+                        )
+                );
+
+                $source_labels = array(
+                        'system'  => __( 'System', 'uniom-connect' ),
+                        'manual'  => __( 'Manual', 'uniom-connect' ),
+                        'inbound' => __( 'Incoming', 'uniom-connect' ),
+                );
+
+                foreach ( $items as $item ) {
+                        fputcsv(
+                                $out,
+                                array(
+                                        $item['created'],
+                                        isset( $source_labels[ $item['source'] ] ) ? $source_labels[ $item['source'] ] : $item['source'],
+                                        $item['event_label'],
+                                        isset( $platforms[ $item['credential_id'] ] ) ? $platforms[ $item['credential_id'] ] : $item['platform'],
+                                        $item['recipient'],
+                                        $item['kind'],
+                                        Uniom_Connect_Reports::status_label( $item['status'] ),
+                                        (string) $item['attempts'],
+                                        // Formula-injection guard: a body starting
+                                        // with = + - @ would run in Excel.
+                                        '=' === substr( $item['body'], 0, 1 ) ? "'" . $item['body'] : $item['body'],
+                                        $item['error'],
+                                )
+                        );
+                }
+                fclose( $out );
+                exit;
         }
 
         /**

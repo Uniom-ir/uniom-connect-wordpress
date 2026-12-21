@@ -18,6 +18,11 @@
                 return $('<span>').text(s == null ? '' : String(s)).html();
         }
 
+        /** esc() plus quote escaping — required inside attribute values. */
+        function escAttr(s) {
+                return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
         function formatNum(n) {
                 var v = Number(n);
                 if (isNaN(v)) { return '0'; }
@@ -816,76 +821,298 @@
         };
 
         /* ------------------------------------------------------------------ */
-        /* Logs                                                                */
+        /* Reports                                                             */
         /* ------------------------------------------------------------------ */
 
-        var Logs = {
+        var Reports = {
 
                 page: 1,
 
-                init: function () {
-                        if (!$('#uniom-logs-table').length) { return; }
+                args: function () {
+                        return {
+                                days: parseInt($('.uniom-range.is-active').data('days'), 10) || 0,
+                                source: $('#uniom-report-source').val() || '',
+                                direction: $('#uniom-report-direction').val() || 'all',
+                                status: $('#uniom-report-status').val() || '',
+                                event: $('#uniom-report-event').val() || '',
+                                credential_id: parseInt($('#uniom-report-account').val(), 10) || 0,
+                                search: $.trim($('#uniom-report-search').val() || ''),
+                                page: Reports.page
+                        };
+                },
 
-                        $('#uniom-log-status, #uniom-log-event').on('change', function () { Logs.page = 1; Logs.load(); });
-                        $('#uniom-log-search').on('input', function () {
-                                clearTimeout(Logs.t);
-                                Logs.t = setTimeout(function () { Logs.page = 1; Logs.load(); }, 350);
+                init: function () {
+                        if (!$('#uniom-reports').length) { return; }
+
+                        $('.uniom-range').on('click', function () {
+                                $('.uniom-range').removeClass('is-active').attr('aria-selected', 'false');
+                                $(this).addClass('is-active').attr('aria-selected', 'true');
+                                Reports.page = 1;
+                                Reports.load();
                         });
 
-                        Logs.load();
+                        $('#uniom-report-source, #uniom-report-direction, #uniom-report-status, #uniom-report-event, #uniom-report-account')
+                                .on('change', function () { Reports.page = 1; Reports.load(); });
+
+                        $('#uniom-report-search').on('input', function () {
+                                clearTimeout(Reports.t);
+                                Reports.t = setTimeout(function () { Reports.page = 1; Reports.load(); }, 350);
+                        });
+
+                        $(document).on('click', '#uniom-reports [data-retry]', function () {
+                                var $b = $(this).prop('disabled', true);
+                                post('unium_report_retry', { queue_id: $b.data('retry') }).done(function (d) {
+                                        Reports.toast(d.message, d.retried ? 'ok' : 'warn');
+                                        Reports.load();
+                                }).fail(function (m) {
+                                        $b.prop('disabled', false);
+                                        Reports.toast(m, 'bad');
+                                });
+                        });
+
+                        $(document).on('click', '#uniom-reports [data-cancel]', function () {
+                                if (!window.confirm(i18n.repConfirmCancel || 'Cancel this queued message?')) { return; }
+                                var $b = $(this).prop('disabled', true);
+                                post('unium_report_cancel', { queue_id: $b.data('cancel') }).done(function (d) {
+                                        Reports.toast(d.message, d.canceled ? 'ok' : 'warn');
+                                        Reports.load();
+                                }).fail(function (m) {
+                                        $b.prop('disabled', false);
+                                        Reports.toast(m, 'bad');
+                                });
+                        });
+
+                        $(document).on('click', '#uniom-reports [data-open-inbox]', function () {
+                                var $b = $(this);
+                                Reports.openInbox($b.data('open-inbox'), String($b.data('chat') || ''));
+                        });
+
+                        $(document).on('click', '#uniom-reports [data-toggle]', function () {
+                                $(this).toggleClass('is-open');
+                        });
+
+                        $(document).on('click', '#uniom-reports [data-pg]', function () {
+                                Reports.page += $(this).data('pg') === 'next' ? 1 : -1;
+                                Reports.load();
+                        });
+
+                        $('#uniom-report-export').on('click', function (e) {
+                                e.preventDefault();
+                                Reports.exportCsv();
+                        });
+
+                        Reports.load();
+                },
+
+                /** Small inline toast at the top of the tab. */
+                toast: function (msg, type) {
+                        if (!msg) { return; }
+                        var $holder = $('#uniom-reports .uniom-toasts');
+                        if (!$holder.length) {
+                                $holder = $('<div class="uniom-toasts" role="status" aria-live="polite">').appendTo('#uniom-reports');
+                        }
+                        var $t = $('<div class="uniom-toast">').addClass('is-' + (type || 'info')).text(String(msg));
+                        $holder.append($t);
+                        setTimeout(function () {
+                                $t.addClass('is-out');
+                                setTimeout(function () { $t.remove(); }, 320);
+                        }, 3600);
+                },
+
+                /** Hand the current filters to the inbox through sessionStorage. */
+                openInbox: function (credentialId, chatId) {
+                        if (!chatId) { return; }
+                        try {
+                                window.sessionStorage.setItem('uniomOpenThread', JSON.stringify({
+                                        credential_id: parseInt(credentialId, 10) || 0,
+                                        chat_id: String(chatId)
+                                }));
+                        } catch (e) { /* private mode: plain navigation still works */ }
+                        var url = $('#uniom-reports').data('inbox-url');
+                        if (url) { window.location.href = url; }
+                },
+
+                exportCsv: function () {
+                        var base = $('#uniom-reports').data('csv-url');
+                        if (!base) { return; }
+                        var a = Reports.args();
+                        var qs = $.param({
+                                days: a.days,
+                                source: a.source,
+                                direction: a.direction,
+                                status: a.status,
+                                event: a.event,
+                                credential_id: a.credential_id,
+                                search: a.search
+                        });
+                        window.location.href = base + '&' + qs;
+                },
+
+                statusLabel: function (status) {
+                        var map = {
+                                sent: i18n.statusSent || 'Sent',
+                                queued: i18n.repQueued || 'Queued',
+                                retrying: i18n.btnRetry || 'Retrying',
+                                failed: i18n.repFailed || 'Failed',
+                                canceled: i18n.repCanceled || 'Canceled',
+                                received: i18n.repReceived || 'Received'
+                        };
+                        return map[status] || status;
+                },
+
+                sourceLabel: function (source) {
+                        var map = {
+                                system: i18n.repSrcSystem || 'System',
+                                manual: i18n.repSrcManual || 'Manual',
+                                inbound: i18n.repSrcInbound || 'Incoming'
+                        };
+                        return map[source] || source;
+                },
+
+                kindLabel: function (kind) {
+                        var map = {
+                                text: i18n.repKindText || 'Text',
+                                photo: i18n.repKindPhoto || 'Photo',
+                                video: i18n.repKindVideo || 'Video',
+                                document: i18n.repKindDocument || 'Document',
+                                audio: i18n.repKindAudio || 'Audio',
+                                voice: i18n.repKindVoice || 'Voice',
+                                sticker: i18n.repKindSticker || 'Sticker',
+                                location: i18n.repKindLocation || 'Location',
+                                contact: i18n.repKindContact || 'Contact'
+                        };
+                        return map[kind] || i18n.repKindOther || 'Other';
                 },
 
                 load: function () {
-                        var $wrap = $('#uniom-logs-table').html('<p class="uniom-loading"><span class="spinner is-active"></span></p>');
-                        post('unium_logs', {
-                                status: $('#uniom-log-status').val(),
-                                event: $('#uniom-log-event').val(),
-                                search: $('#uniom-log-search').val(),
-                                page: Logs.page
-                        }).done(function (d) {
-                                var rows = '';
-                                $.each(d.items, function (i, r) {
-                                        var retry = (r.status === 'failed' || r.status === 'retrying') && r.queue_id
-                                                ? ' <button type="button" class="button button-small" data-retry="' + r.queue_id + '">' + esc(i18n.btnRetry || 'Retry') + '</button>'
-                                                : '';
-                                        var statusLabel = r.status === 'sent' ? (i18n.statusSent || 'sent') : r.status;
-                                        var toCell = '<td style="direction:ltr;white-space:nowrap">' + esc(r.to_label || r.chat_label || r.chat_id) + '</td>';
-                                        rows +=
-                                                '<tr>' +
-                                                '<td class="uniom-log-time">' + esc(r.created) + '</td>' +
-                                                '<td>' + esc(r.event) + '</td>' +
-                                                toCell +
-                                                '<td><span class="uniom-status uniom-status-' + esc(r.status) + '">' + esc(statusLabel) + '</span></td>' +
-                                                '<td class="uniom-log-text" data-toggle>' + esc(r.text) + '</td>' +
-                                                '<td>' + retry + '</td>' +
-                                                '</tr>';
-                                });
-                                if (!rows) { rows = '<tr><td colspan="6" class="uniom-muted" style="text-align:center;padding:24px">' + esc(i18n.noMessages || 'No messages yet.') + '</td></tr>'; }
+                        var $table = $('#uniom-reports-table').html('<p class="uniom-loading"><span class="spinner is-active"></span></p>');
+                        var $kpis = $('#uniom-report-kpis');
 
-                                var totalPages = Math.max(1, Math.ceil(d.total / 20));
-                                var pager = '<div class="uniom-pagination">' +
-                                        '<button type="button" class="button button-small" data-pg="prev"' + (Logs.page <= 1 ? ' disabled' : '') + '>‹</button>' +
-                                        '<span>' + Logs.page + ' / ' + totalPages + '</span>' +
-                                        '<button type="button" class="button button-small" data-pg="next"' + (Logs.page >= totalPages ? ' disabled' : '') + '>›</button>' +
-                                        '</div>';
-
-                                $wrap.html('<table class="uniom-table"><thead><tr>' +
-                                        '<th>' + esc(i18n.colTime || 'Time') + '</th><th>' + esc(i18n.colEvent || 'Event') + '</th><th>' + esc(i18n.colTo || 'To') + '</th><th>' + esc(i18n.colStatus || 'Status') + '</th><th>' + esc(i18n.colMessage || 'Message') + '</th><th></th>' +
-                                        '</tr></thead><tbody>' + rows + '</tbody></table>' + pager);
-
-                                // Interactions.
-                                $wrap.find('[data-toggle]').on('click', function () { $(this).toggleClass('is-open'); });
-                                $wrap.find('[data-retry]').on('click', function () {
-                                        var $b = $(this).prop('disabled', true);
-                                        post('unium_log_retry', { queue_id: $b.data('retry') }).done(function () { Logs.load(); }).fail(function (m) { alert(m); });
-                                });
-                                $wrap.find('[data-pg]').on('click', function () {
-                                        Logs.page += $(this).data('pg') === 'next' ? 1 : -1;
-                                        Logs.load();
-                                });
+                        post('unium_reports', Reports.args()).done(function (d) {
+                                Reports.renderKpis($kpis, d.summary || {});
+                                Reports.renderBreakdown('#uniom-report-by-account', (d.summary || {}).by_account, 'account');
+                                Reports.renderBreakdown('#uniom-report-by-event', (d.summary || {}).by_event, 'event');
+                                Reports.renderTable($table, d.list || { items: [], page: 1, pages: 1, total: 0 });
                         }).fail(function (m) {
-                                $wrap.html('<p class="uniom-hint">' + esc(m) + '</p>');
+                                $table.html('<p class="uniom-hint">' + esc(m) + '</p>');
                         });
+                },
+
+                renderKpis: function ($wrap, summary) {
+                        var rate = parseInt(summary.success, 10) || 0;
+                        var cells = [
+                                { v: String(formatNum(summary.sent)), l: i18n.repSent || 'Delivered', c: 'uniom-stat-ok' },
+                                { v: String(formatNum(summary.failed)), l: i18n.repFailed || 'Failed', c: summary.failed ? 'uniom-stat-bad' : 'uniom-stat-ok' },
+                                { v: String(formatNum(summary.queued)), l: i18n.repQueued || 'In queue', c: summary.queued ? 'uniom-stat-warn' : '' },
+                                { v: String(formatNum(summary.canceled)), l: i18n.repCanceled || 'Canceled', c: '' },
+                                { v: String(formatNum(summary.received)), l: i18n.repReceived || 'Received', c: '' },
+                                { v: rate + '%', l: i18n.repSuccess || 'Success rate', c: rate >= 95 ? 'uniom-stat-ok' : (rate >= 80 ? 'uniom-stat-warn' : 'uniom-stat-bad') }
+                        ];
+                        var html = '';
+                        $.each(cells, function (i, cell) {
+                                html += '<div class="uniom-stat"><b class="' + cell.c + '">' + esc(cell.v) + '</b><span>' + esc(cell.l) + '</span></div>';
+                        });
+                        $wrap.html(html);
+                },
+
+                renderBreakdown: function (selector, rows, kind) {
+                        var $wrap = $(selector);
+                        if (!$wrap.length) { return; }
+                        if (!rows || !rows.length) {
+                                $wrap.html('<p class="uniom-muted">' + esc(i18n.repNoData || 'No data.') + '</p>');
+                                return;
+                        }
+                        var body = '';
+                        $.each(rows, function (i, r) {
+                                var label = kind === 'account' ? (r.label || r.platform) : (r.label || r.event);
+                                var rate = r.total > 0 ? Math.round((r.sent / r.total) * 100) : 0;
+                                body += '<tr>' +
+                                        '<td class="uniom-breakdown-label">' + esc(label) + '</td>' +
+                                        '<td class="uniom-breakdown-num">' + esc(formatNum(r.total)) + '</td>' +
+                                        '<td class="uniom-breakdown-num uniom-stat-ok">' + esc(formatNum(r.sent)) + '</td>' +
+                                        '<td class="uniom-breakdown-num' + (r.failed ? ' uniom-stat-bad' : '') + '">' + esc(formatNum(r.failed)) + '</td>' +
+                                        '<td class="uniom-breakdown-num">' + esc(rate) + '%</td>' +
+                                        '</tr>';
+                        });
+                        $wrap.html('<table class="uniom-table uniom-breakdown"><thead><tr>' +
+                                '<th></th><th>' + esc(i18n.repTotal || 'Total') + '</th><th>' + esc(i18n.repSent || 'Delivered') + '</th><th>' + esc(i18n.repFailed || 'Failed') + '</th><th>' + esc(i18n.repRate || 'Rate') + '</th>' +
+                                '</tr></thead><tbody>' + body + '</tbody></table>');
+                },
+
+                renderTable: function ($wrap, list) {
+                        var rows = '';
+                        $.each(list.items || [], function (i, r) {
+                                var isIn = r.direction === 'in';
+                                var isFailed = r.status === 'failed' || r.status === 'retrying';
+                                var rowClass = isIn ? 'is-incoming' : (isFailed ? 'is-failed' : (r.status === 'queued' ? 'is-queued' : ''));
+
+                                var account = r.account_label || r.platform || '';
+                                var icon = platformIcon(r.platform);
+                                var acctCell = icon
+                                        ? '<img class="uniom-mini-logo" loading="lazy" alt="" src="' + esc(icon) + '"> '
+                                        : '';
+                                acctCell += esc(account || '—');
+
+                                var eventCell = r.event
+                                        ? esc(r.event_label)
+                                        : '<span class="uniom-muted">' + esc(isIn ? (i18n.repIncomingMsg || 'Incoming') : (i18n.repManualSend || 'Manual')) + '</span>';
+
+                                var errorBit = r.error
+                                        ? '<div class="uniom-report-error">' + esc(r.error) + '</div>'
+                                        : '';
+                                var attemptBit = r.attempts > 1
+                                        ? '<div class="uniom-muted">' + esc((i18n.repAttempts || 'Attempts: %d').replace('%d', r.attempts)) + '</div>'
+                                        : '';
+
+                                var actions = '';
+                                if (isFailed && r.queue_id) {
+                                        actions += '<button type="button" class="button button-small" data-retry="' + r.queue_id + '">' + esc(i18n.btnRetry || 'Retry') + '</button> ';
+                                }
+                                if (r.status === 'queued' && r.queue_id) {
+                                        actions += '<button type="button" class="button button-small" data-cancel="' + r.queue_id + '">' + esc(i18n.repCancel || 'Cancel') + '</button> ';
+                                }
+                                if (r.chat_id) {
+                                        actions += '<button type="button" class="button button-small button-link" data-open-inbox="' +
+                                                escAttr(r.credential_id) + '" data-chat="' + escAttr(r.chat_id) + '">' + esc(i18n.repOpenInbox || 'Open in Inbox') + '</button>';
+                                }
+
+                                rows += '<tr class="uniom-report-row ' + rowClass + '">' +
+                                        '<td class="uniom-log-time">' + esc(r.created) + '</td>' +
+                                        '<td><span class="uniom-report-source is-' + esc(r.source) + '">' + esc(Reports.sourceLabel(r.source)) + '</span></td>' +
+                                        '<td>' + eventCell + '</td>' +
+                                        '<td class="uniom-report-account">' + acctCell + '</td>' +
+                                        '<td class="uniom-report-to" dir="auto">' + esc(r.recipient) + '</td>' +
+                                        '<td>' + esc(Reports.kindLabel(r.kind)) + '</td>' +
+                                        '<td><span class="uniom-status uniom-status-' + esc(r.status) + '">' + esc(Reports.statusLabel(r.status)) + '</span>' +
+                                                attemptBit + '</td>' +
+                                        '<td class="uniom-log-text" data-toggle title="' + escAttr(r.body) + '">' + esc(r.body) + errorBit + '</td>' +
+                                        '<td class="uniom-report-actions">' + actions + '</td>' +
+                                        '</tr>';
+                        });
+
+                        if (!rows) {
+                                rows = '<tr><td colspan="9" class="uniom-muted" style="text-align:center;padding:24px">' + esc(i18n.repNoData || 'No messages in this range.') + '</td></tr>';
+                        }
+
+                        var page = list.page || 1;
+                        var pages = list.pages || 1;
+                        var pager = '<div class="uniom-pagination">' +
+                                '<button type="button" class="button button-small" data-pg="prev"' + (page <= 1 ? ' disabled' : '') + '>‹</button>' +
+                                '<span>' + esc((i18n.repPage || 'Page %1$d of %2$d').replace('%1$d', page).replace('%2$d', pages)) + '</span>' +
+                                '<button type="button" class="button button-small" data-pg="next"' + (page >= pages ? ' disabled' : '') + '>›</button>' +
+                                '</div>';
+
+                        $wrap.html('<div class="uniom-report-scroll"><table class="uniom-table uniom-report-table"><thead><tr>' +
+                                '<th>' + esc(i18n.repColTime || 'Time') + '</th>' +
+                                '<th>' + esc(i18n.repColSource || 'Source') + '</th>' +
+                                '<th>' + esc(i18n.repColEvent || 'Event') + '</th>' +
+                                '<th>' + esc(i18n.repColAccount || 'Account') + '</th>' +
+                                '<th>' + esc(i18n.repColTo || 'Recipient') + '</th>' +
+                                '<th>' + esc(i18n.repColKind || 'Kind') + '</th>' +
+                                '<th>' + esc(i18n.repColStatus || 'Status') + '</th>' +
+                                '<th>' + esc(i18n.repColMessage || 'Message') + '</th>' +
+                                '<th>' + esc(i18n.repColActions || '') + '</th>' +
+                                '</tr></thead><tbody>' + rows + '</tbody></table></div>' + pager);
                 }
         };
 
@@ -1201,6 +1428,7 @@
 
                         Inbox.loadThreads();
                         Inbox.bindUi();
+                        Inbox.consumeDeepLink();
 
                         // WP-Cron waits for site traffic; nudge a poll when the
                         // tab opens so a quiet store still shows new replies.
@@ -1351,6 +1579,33 @@
                                         $b.hide();
                                 }).fail(function (m) { alert(m); }).always(function () { buttonBusy($b, false); });
                         });
+                },
+
+                /** Open a conversation handed over by the Reports tab. */
+                consumeDeepLink: function () {
+                        var raw = null;
+                        try { raw = window.sessionStorage.getItem('uniomOpenThread'); } catch (e) { return; }
+                        if (!raw) { return; }
+                        try { window.sessionStorage.removeItem('uniomOpenThread'); } catch (e) { /* ignore */ }
+
+                        var want;
+                        try { want = JSON.parse(raw); } catch (e) { return; }
+                        if (!want || !want.chat_id) { return; }
+
+                        var tries = 0;
+                        var timer = setInterval(function () {
+                                tries++;
+                                if (!document.getElementById('uniom-threads') || tries > 20) {
+                                        clearInterval(timer);
+                                        return;
+                                }
+                                var sel = '.uniom-inbox-thread-btn[data-chat="' + String(want.chat_id).replace(/["\\]/g, '') + '"][data-credential="' + (parseInt(want.credential_id, 10) || 0) + '"]';
+                                var $btn = $(sel).first();
+                                if ($btn.length) {
+                                        clearInterval(timer);
+                                        $btn.trigger('click');
+                                }
+                        }, 250);
                 },
 
                 refreshOpen: function () {
@@ -3687,6 +3942,86 @@ mediaBubble: function (m) {
         };
 
         /* ------------------------------------------------------------------ */
+        /* Shell: sender chip, settings anchors                                */
+        /* ------------------------------------------------------------------ */
+
+        var Shell = {
+
+                init: function () {
+                        Shell.bindSender();
+                        Shell.bindAnchors();
+                },
+
+                /**
+                 * Header sender chip: open/close the account popover, promote
+                 * an account to default with the same AJAX action the accounts
+                 * manager uses for "Use this".
+                 */
+                bindSender: function () {
+                        var $chip = $('#uniom-sender');
+                        var $pop = $('#uniom-sender-pop');
+                        if (!$chip.length || !$pop.length) { return; }
+
+                        var isOpen = function () { return $chip.attr('aria-expanded') === 'true'; };
+                        var close = function () {
+                                $pop.prop('hidden', true);
+                                $chip.attr('aria-expanded', 'false');
+                        };
+                        var open = function () {
+                                $pop.prop('hidden', false);
+                                $chip.attr('aria-expanded', 'true');
+                        };
+
+                        $chip.on('click', function (e) {
+                                e.preventDefault();
+                                if (isOpen()) { close(); } else { open(); }
+                        });
+
+                        // Outside click and Esc both close; focus returns to the chip.
+                        $(document).on('click', function (e) {
+                                if (!isOpen()) { return; }
+                                if (!$(e.target).closest('#uniom-sender, #uniom-sender-pop').length) { close(); }
+                        });
+                        $(document).on('keydown', function (e) {
+                                if (e.key !== 'Escape' || !isOpen()) { return; }
+                                close();
+                                $chip.trigger('focus');
+                        });
+
+                        $pop.on('click', '[data-uniom-default]', function () {
+                                var $btn = $(this);
+                                var id = parseInt($btn.attr('data-uniom-default'), 10) || 0;
+                                if (!id) { return; }
+                                buttonBusy($btn, true);
+                                post('unium_wizard_select_credential', { credential_id: id }).done(function () {
+                                        // Chip and account rows are rendered server-side,
+                                        // so a reload is the honest way to refresh them.
+                                        window.location.reload();
+                                }).fail(function (m) {
+                                        buttonBusy($btn, false);
+                                        window.alert(m);
+                                });
+                        });
+                },
+
+                /**
+                 * Deep links like tab=settings#uniom-accounts land on the card
+                 * they name and open it when it is a collapsed <details>.
+                 */
+                bindAnchors: function () {
+                        if (!window.location.hash || window.location.hash.length < 2) { return; }
+                        var id = window.location.hash.replace('#', '');
+                        var node = document.getElementById(id);
+                        if (!node) { return; }
+                        if (node.tagName === 'DETAILS') { node.open = true; }
+                        var top = node.getBoundingClientRect().top + (window.pageYOffset || 0) - 40;
+                        window.scrollTo(0, Math.max(0, top));
+                        node.setAttribute('tabindex', '-1');
+                        try { node.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+                }
+        };
+
+        /* ------------------------------------------------------------------ */
         /* Boot                                                                */
         /* ------------------------------------------------------------------ */
 
@@ -3695,10 +4030,11 @@ mediaBubble: function (m) {
                 Accounts.bindCredentialActions();
                 Events.init();
                 Dashboard.init();
-                Logs.init();
+                Reports.init();
                 Inbox.init();
                 Advanced.init();
                 ChatPicker.init();
+                Shell.init();
 
                 if ($('#uniom-finish').length) {
                         $('#uniom-finish').on('click', Wizard.finish);
