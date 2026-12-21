@@ -276,8 +276,9 @@ They expect the site at `http://localhost:8080` with admin/admin and write into
    `admin/js/uniom-admin.js` and `languages/uniom-connect-fa_IR.po|mo` were already modified in the
    working tree when I started (the Reports tab, inbox work, etc.). I had to edit those same files,
    so staging them brings that earlier work into my commits — unavoidable without rewriting
-   history, and I did not revert any of it. `git diff fff7016..HEAD --stat` therefore shows 3282
-   insertions, of which roughly half predates this task. The other 12 dirty entries (CHANGELOG,
+   history, and I did not revert any of it. `git diff --shortstat fff7016..18f18d7` (the two code
+   commits) reads `5 files changed, 3282 insertions(+), 378 deletions(-)`, of which roughly half
+   predates this task. The other 12 dirty entries (CHANGELOG,
    `uniom-admin.css`, the inbox/queue/upgrade files, `pot`, `uniom-connect.php`, `admin/fonts/uniom/`,
    `includes/class-unium-reports.php`, `ui-experiments/`) were left exactly as found.
 2. **`includes/class-unium-reports.php` is still untracked.** The overview depends on
