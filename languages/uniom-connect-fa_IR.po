@@ -2558,3 +2558,15 @@ msgid "disconnect"
 msgstr "قطع"
 msgid "Nothing has been delivered in the last seven days yet."
 msgstr "هنوز در هفت روز گذشته ارسالی ثبت نشده است."
+
+msgid "This message is sent from the default account: %s"
+msgstr "این پیام از حساب پیش‌فرض ارسال می‌شود: %s"
+
+msgid "Default (%s)"
+msgstr "پیش‌فرض (%s)"
+
+msgid "Sender account"
+msgstr "حساب فرستنده"
+
+msgid "Unknown account."
+msgstr "حساب ناشناخته است."

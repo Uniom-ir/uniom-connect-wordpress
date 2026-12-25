@@ -913,6 +913,35 @@ class Uniom_Connect_Api {
 	}
 
 	/**
+	 * Short, safe display form of a phone number: "0" + first three digits + "…"
+	 * (e.g. +989123456789 → 0912…). Normalises to digits and drops 98 / +98 / 0098.
+	 * Display only — never use the result for sending or matching.
+	 *
+	 * @param string $raw Raw phone.
+	 * @return string Empty string when the input has no digits.
+	 */
+	public static function short_phone( $raw ) {
+		$raw = trim( (string) $raw );
+		if ( '' === $raw ) {
+			return '';
+		}
+		$digits = preg_replace( '/\D/', '', $raw );
+		if ( '' === $digits ) {
+			return '';
+		}
+		if ( 0 === strpos( $digits, '0098' ) ) {
+			$digits = substr( $digits, 4 );
+		} elseif ( 0 === strpos( $digits, '98' ) && strlen( $digits ) > 10 ) {
+			$digits = substr( $digits, 2 );
+		}
+		$digits = ltrim( $digits, '0' );
+		if ( '' === $digits ) {
+			return '';
+		}
+		return '0' . substr( $digits, 0, 3 ) . '…';
+	}
+
+	/**
 	 * Mask a secret for display (uniom_abcd…wxyz / pat_abcd…).
 	 *
 	 * @param string $secret Raw secret.

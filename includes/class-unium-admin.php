@@ -277,6 +277,9 @@ class Uniom_Connect_Admin {
                                 'quickReplies' => array_values( Uniom_Connect_Settings::quick_replies() ),
                                 'logoUrl'   => self::brand_logo_url(),
                                 'icons'     => self::platform_icons(),
+                                // Chat picker: default sender + the accounts it can list.
+                                'defaultCredential' => (int) Uniom_Connect_Settings::get_default_credential_id(),
+                                'chatAccounts'      => self::chat_accounts(),
                                 // Media module limits + policy (absent when the
                                 // module is off: the script is not enqueued).
                                 'media'     => $media_on && class_exists( 'Uniom_Connect_Media' )
@@ -306,6 +309,9 @@ class Uniom_Connect_Admin {
                                         'searchChats' => __( 'Search chats…', 'uniom-connect' ),
                                         'noChats'     => __( 'No chats found', 'uniom-connect' ),
                                         'noAccess'    => __( 'No send access', 'uniom-connect' ),
+                                        'chatTypePrivate' => __( 'Private', 'uniom-connect' ),
+                                        'chatTypeGroup'   => __( 'Group', 'uniom-connect' ),
+                                        'chatTypeChannel' => __( 'Channel', 'uniom-connect' ),
                                         'testSent'    => __( 'Test message sent — check your messenger', 'uniom-connect' ),
                                         'connected'   => __( 'connected', 'uniom-connect' ),
                                         'problem'     => __( 'problem', 'uniom-connect' ),
@@ -1023,6 +1029,36 @@ class Uniom_Connect_Admin {
         }
 
         /**
+         * "ایتا — DM" label of the default sending account, or '' when none.
+         *
+         * @return string
+         */
+        private static function default_sender_label() {
+                $default = self::default_account();
+                return $default ? Uniom_Connect_Accounts::sender_label( $default ) : '';
+        }
+
+        /**
+         * Accounts the chat picker can list, for the admin JS.
+         *
+         * @return array[]
+         */
+        private static function chat_accounts() {
+                $out = array();
+                foreach ( Uniom_Connect_Accounts::senders() as $view ) {
+                        $out[] = array(
+                                'id'        => (int) $view['id'],
+                                'platform'  => (string) $view['platform'],
+                                'label'     => Uniom_Connect_Accounts::sender_label( $view ),
+                                'handle'    => Uniom_Connect_Accounts::sender_handle( $view ),
+                                'name'      => (string) $view['identity_name'],
+                                'isDefault' => ! empty( $view['is_default'] ),
+                        );
+                }
+                return $out;
+        }
+
+        /**
          * Status pill data for one account.
          *
          * @param array $view Account view.
@@ -1351,7 +1387,7 @@ class Uniom_Connect_Admin {
         private static function overview_kpis( $stats, $queue, $views ) {
                 $accounts = count( $views );
                 $default  = self::default_account( $views );
-                $sender   = $default ? self::account_labels( $default ) : array( '—', '' );
+                $sender   = $default ? Uniom_Connect_Accounts::sender_label( $default ) : '—';
                 ?>
                 <div class="uniom-ui-kpis">
                         <div class="uniom-ui-kpi">
@@ -1376,9 +1412,9 @@ class Uniom_Connect_Admin {
                                         <?php
                                         echo esc_html(
                                                 sprintf(
-                                                        /* translators: %s: name of the default sending account */
+                                                        /* translators: %s: label of the default sending account */
                                                         __( 'Sending from %s', 'uniom-connect' ),
-                                                        $sender[0]
+                                                        $sender
                                                 )
                                         );
                                         ?>
@@ -1586,9 +1622,23 @@ class Uniom_Connect_Admin {
          * Test-message card (unchanged behaviour, moved under the KPIs).
          */
         private static function overview_test() {
+                $sender_line = self::default_sender_label();
                 ?>
                 <section class="uniom-card uniom-card-test" id="uniom-test">
                         <h2><?php esc_html_e( 'Send a test message', 'uniom-connect' ); ?></h2>
+                        <?php if ( $sender_line ) : ?>
+                                <p class="uniom-muted uniom-sender-line" data-test-sender>
+                                        <?php
+                                        echo esc_html(
+                                                sprintf(
+                                                        /* translators: %s: label of the default sending account (messenger — account) */
+                                                        __( 'This message is sent from the default account: %s', 'uniom-connect' ),
+                                                        $sender_line
+                                                )
+                                        );
+                                        ?>
+                                </p>
+                        <?php endif; ?>
                         <p class="uniom-muted"><?php esc_html_e( 'Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification.', 'uniom-connect' ); ?></p>
                         <div class="uniom-test-form">
                                 <select id="uniom-test-chat" class="uniom-select" disabled>
@@ -1606,8 +1656,9 @@ class Uniom_Connect_Admin {
          * dashboard so no capability disappears).
          */
         private static function overview_connection() {
-                $me       = Uniom_Connect_Settings::get( 'bot_identity' );
-                $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                $me          = Uniom_Connect_Settings::get( 'bot_identity' );
+                $platform    = Uniom_Connect_Settings::get( 'credential_platform' );
+                $sender_line = self::default_sender_label();
                 ?>
                 <div class="uniom-grid uniom-ui-connection-row">
                         <section class="uniom-card uniom-card-connection">
@@ -1627,7 +1678,7 @@ class Uniom_Connect_Admin {
                                         <?php if ( Uniom_Connect_Settings::get( 'account_phone' ) ) : ?>
                                         <div class="uniom-kv-row">
                                                 <span><?php esc_html_e( 'Uniom account', 'uniom-connect' ); ?></span>
-                                                <strong><?php echo esc_html( Uniom_Connect_Api::mask_secret( (string) Uniom_Connect_Settings::get( 'account_phone' ) ) ); ?></strong>
+                                                <strong><?php echo esc_html( Uniom_Connect_Api::short_phone( (string) Uniom_Connect_Settings::get( 'account_phone' ) ) ); ?></strong>
                                         </div>
                                         <?php endif; ?>
                                         <div class="uniom-kv-row">
@@ -1639,6 +1690,19 @@ class Uniom_Connect_Admin {
 
                         <section class="uniom-card uniom-card-usage" id="uniom-usage-card">
                                 <h2><?php esc_html_e( 'Usage & billing', 'uniom-connect' ); ?></h2>
+                                <?php if ( $sender_line ) : ?>
+                                        <p class="uniom-muted uniom-sender-line" data-usage-sender>
+                                                <?php
+                                                echo esc_html(
+                                                        sprintf(
+                                                                /* translators: %s: label of the default sending account (messenger — account) */
+                                                                __( 'Sending from %s', 'uniom-connect' ),
+                                                                $sender_line
+                                                        )
+                                                );
+                                                ?>
+                                        </p>
+                                <?php endif; ?>
                                 <div class="uniom-card-body">
                                         <?php if ( Uniom_Connect_Settings::has_account_access() ) : ?>
                                                 <p class="uniom-loading"><span class="spinner is-active"></span> <?php esc_html_e( 'Loading from Uniom…', 'uniom-connect' ); ?></p>
@@ -1658,6 +1722,39 @@ class Uniom_Connect_Admin {
          * ------------------------------------------------------------------- */
 
         /**
+         * Per-event sender select. Value 0 inherits the default sending account.
+         *
+         * @param string $event_key     Event key.
+         * @param int    $selected      Stored account id (0 = default).
+         * @param array  $senders       Accounts that can send (Accounts::senders()).
+         * @param string $default_label Label of the inherit option.
+         */
+        private static function render_event_sender( $event_key, $selected, $senders, $default_label ) {
+                $selected = (int) $selected;
+                $ids      = array();
+                foreach ( $senders as $sender ) {
+                        $ids[] = (int) $sender['id'];
+                }
+                if ( $selected > 0 && ! in_array( $selected, $ids, true ) ) {
+                        $view = Uniom_Connect_Accounts::view( $selected );
+                        if ( $view ) {
+                                $senders[] = $view;
+                        }
+                }
+                ?>
+                <div class="uniom-event-sender">
+                        <label class="uniom-label" for="uniom-event-account-<?php echo esc_attr( $event_key ); ?>"><?php esc_html_e( 'Sender account', 'uniom-connect' ); ?></label>
+                        <select class="uniom-select" id="uniom-event-account-<?php echo esc_attr( $event_key ); ?>" name="events[<?php echo esc_attr( $event_key ); ?>][account]">
+                                <option value="0" <?php selected( $selected, 0 ); ?>><?php echo esc_html( $default_label ); ?></option>
+                                <?php foreach ( $senders as $sender ) : ?>
+                                        <option value="<?php echo esc_attr( (string) $sender['id'] ); ?>" <?php selected( $selected, (int) $sender['id'] ); ?>><?php echo esc_html( Uniom_Connect_Accounts::sender_label( $sender ) ); ?></option>
+                                <?php endforeach; ?>
+                        </select>
+                </div>
+                <?php
+        }
+
+        /**
          * Events tab.
          */
         private static function render_events() {
@@ -1675,6 +1772,15 @@ class Uniom_Connect_Admin {
                         'private' => __( 'Customer private chat', 'uniom-connect' ),
                         'both'    => __( 'Channel + customer', 'uniom-connect' ),
                 );
+                $senders        = Uniom_Connect_Accounts::senders();
+                $default_view   = self::default_account();
+                $default_sender = $default_view
+                        ? sprintf(
+                                /* translators: %s: label of the default sending account */
+                                __( 'Default (%s)', 'uniom-connect' ),
+                                Uniom_Connect_Accounts::sender_label( $default_view )
+                        )
+                        : __( 'Default account', 'uniom-connect' );
                 ?>
                 <form id="uniom-events-form" class="uniom-events">
                         <?php foreach ( $groups as $group_key => $group_label ) : ?>
@@ -1705,6 +1811,7 @@ class Uniom_Connect_Admin {
                                                                 <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span>
                                                         </div>
                                                         <div class="uniom-event-body">
+                                                                <?php self::render_event_sender( $event_key, (int) $config['account'], $senders, $default_sender ); ?>
                                                                 <?php if ( $is_dual ) : ?>
                                                                         <?php
                                                                         $team_on     = ! empty( $config['team_enabled'] );
@@ -2487,26 +2594,143 @@ class Uniom_Connect_Admin {
         }
 
         /**
-         * Browse dialogs (AJAX) — also refreshes the label cache.
+         * Browse dialogs (AJAX) — one account per call, cached for 5 minutes.
+         *
+         * Accepts:
+         *  - credential_id: chats of one linked account (omitted/0 = the default account).
+         *  - query:         legacy server-side name filter (old callers); bypasses the cache.
+         *  - context:       'test' keeps only chats that can plausibly receive a test.
          */
         public static function ajax_dialogs() {
                 self::guard();
 
-                $query = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
-                $context = isset( $_POST['context'] ) ? sanitize_key( wp_unslash( $_POST['context'] ) ) : '';
-                $api   = Uniom_Connect_Api::instance();
-                $dialogs = $api->get_dialogs( 100, $query );
+                $query     = isset( $_POST['query'] ) ? sanitize_text_field( wp_unslash( $_POST['query'] ) ) : '';
+                $context   = isset( $_POST['context'] ) ? sanitize_key( wp_unslash( $_POST['context'] ) ) : '';
+                $requested = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
+                $cred      = $requested > 0 ? $requested : (int) Uniom_Connect_Settings::get_default_credential_id();
 
-                if ( is_wp_error( $dialogs ) ) {
-                        wp_send_json_error( array( 'message' => $dialogs->get_error_message() ) );
+                if ( $cred > 0 && null === Uniom_Connect_Settings::get_account( $cred ) ) {
+                        wp_send_json_error( array( 'message' => __( 'Unknown account.', 'uniom-connect' ) ) );
                 }
 
-                if ( '' === $query ) {
-                        Uniom_Connect_Events::cache_chat_index( $dialogs );
+                $out = '' === $query ? self::cached_dialogs( $cred ) : self::query_dialogs( $cred, $query );
+                if ( is_wp_error( $out ) ) {
+                        wp_send_json_error( array( 'message' => $out->get_error_message() ) );
                 }
 
-                // Ownership map: flag channels the account definitively cannot post to.
-                $cred       = (int) Uniom_Connect_Settings::get_default_credential_id();
+                /*
+                 * Test-send picker: only chats the account can plausibly post to.
+                 * Channels the account merely follows are noise — they are only
+                 * kept when explicitly configured as a store target.
+                 */
+                if ( 'test' === $context ) {
+                        $targets  = array_map( 'strval', (array) Uniom_Connect_Settings::get( 'admin_chats', array() ) );
+                        $default  = (string) Uniom_Connect_Settings::get( 'default_channel', '' );
+                        $sendable = array();
+                        foreach ( $out as $row ) {
+                                if ( in_array( $row['type'], array( 'private', 'group', 'supergroup' ), true ) ) {
+                                        $sendable[] = $row;
+                                } elseif ( in_array( $row['id'], $targets, true ) || $row['id'] === $default ) {
+                                        $sendable[] = $row;
+                                }
+                        }
+                        $out = $sendable;
+                }
+
+                wp_send_json_success(
+                        array(
+                                'dialogs'       => $out,
+                                'credential_id' => $cred,
+                        )
+                );
+        }
+
+        /**
+         * Normalised dialogs of one account, cached in one transient array
+         * (key = credential id, TTL 5 minutes). Invalidated by directory sync,
+         * account add/remove and the inbox poll.
+         *
+         * @param int $cred Credential id (0 = legacy single-account install).
+         * @return array|WP_Error
+         */
+        private static function cached_dialogs( $cred ) {
+                $cred  = (int) $cred;
+                $cache = get_transient( Uniom_Connect_Directory::DIALOGS_CACHE );
+                $cache = is_array( $cache ) ? $cache : array();
+                if ( isset( $cache[ $cred ]['dialogs'] ) && is_array( $cache[ $cred ]['dialogs'] ) ) {
+                        return $cache[ $cred ]['dialogs'];
+                }
+
+                $raw = self::raw_dialogs( $cred, '' );
+                if ( is_wp_error( $raw ) ) {
+                        return $raw;
+                }
+                $rows = self::build_dialog_rows( $raw, $cred );
+
+                // Re-read right before writing: the picker asks every account in
+                // parallel, so a stale local copy would drop a sibling's entry.
+                $fresh          = get_transient( Uniom_Connect_Directory::DIALOGS_CACHE );
+                $fresh          = is_array( $fresh ) ? $fresh : $cache;
+                $fresh[ $cred ] = array(
+                        'fetched_at' => time(),
+                        'dialogs'    => $rows,
+                );
+                set_transient( Uniom_Connect_Directory::DIALOGS_CACHE, $fresh, Uniom_Connect_Directory::CACHE_TTL );
+                return $rows;
+        }
+
+        /**
+         * Server-side filtered dialogs (legacy callers). Never cached.
+         *
+         * @param int    $cred  Credential id.
+         * @param string $query Name filter.
+         * @return array|WP_Error
+         */
+        private static function query_dialogs( $cred, $query ) {
+                $raw = self::raw_dialogs( $cred, $query );
+                if ( is_wp_error( $raw ) ) {
+                        return $raw;
+                }
+                return self::build_dialog_rows( $raw, $cred );
+        }
+
+        /**
+         * @param int    $cred  Credential id.
+         * @param string $query Name filter.
+         * @return array|WP_Error Raw getDialogs rows.
+         */
+        private static function raw_dialogs( $cred, $query ) {
+                $api = $cred ? Uniom_Connect_Api::instance()->for_credential( $cred ) : Uniom_Connect_Api::instance();
+                $raw = $api->get_dialogs( 100, $query );
+                if ( ! is_wp_error( $raw ) && '' === $query ) {
+                        Uniom_Connect_Events::cache_chat_index( $raw );
+                }
+                return $raw;
+        }
+
+        /**
+         * Shape raw dialogs for the picker, stamped with their account.
+         *
+         * @param array $dialogs Raw getDialogs rows.
+         * @param int   $cred    Credential id.
+         * @return array
+         */
+        private static function build_dialog_rows( $dialogs, $cred ) {
+                $cred       = (int) $cred;
+                $view       = $cred ? Uniom_Connect_Accounts::view( $cred ) : null;
+                $platform   = $view ? (string) $view['platform'] : (string) Uniom_Connect_Settings::get( 'credential_platform' );
+                $acc_name   = $view ? (string) $view['identity_name'] : (string) Uniom_Connect_Settings::get( 'bot_identity' );
+                $acc_handle = $view
+                        ? Uniom_Connect_Accounts::sender_handle( $view )
+                        : Uniom_Connect_Api::short_phone( (string) Uniom_Connect_Settings::get( 'credential_phone' ) );
+                if ( '' === $acc_handle ) {
+                        $acc_handle = $acc_name;
+                }
+                $acc_label = $view
+                        ? Uniom_Connect_Accounts::sender_label( $view )
+                        : trim( Uniom_Connect_Accounts::platform_short_label( $platform ) . ( '' !== $acc_handle ? ' — ' . $acc_handle : '' ) );
+
+                // Ownership map of THIS account (never the default's): flag channels it cannot post to.
                 $access_map = Uniom_Connect_Directory::access_map( $cred );
 
                 $out = array();
@@ -2526,35 +2750,20 @@ class Uniom_Connect_Admin {
                                 }
                         }
                         $out[] = array(
-                                'id'       => $id,
-                                'type'     => $type,
-                                'title'    => isset( $d['title'] ) ? (string) $d['title'] : '',
-                                'name'     => trim( ( isset( $d['first_name'] ) ? $d['first_name'] : '' ) . ' ' . ( isset( $d['last_name'] ) ? $d['last_name'] : '' ) ),
-                                'username' => isset( $d['username'] ) ? (string) $d['username'] : '',
-                                'access'   => $access,
+                                'id'             => $id,
+                                'type'           => $type,
+                                'title'          => isset( $d['title'] ) ? (string) $d['title'] : '',
+                                'name'           => trim( ( isset( $d['first_name'] ) ? $d['first_name'] : '' ) . ' ' . ( isset( $d['last_name'] ) ? $d['last_name'] : '' ) ),
+                                'username'       => isset( $d['username'] ) ? (string) $d['username'] : '',
+                                'access'         => $access,
+                                'credential_id'  => $cred,
+                                'platform'       => $platform,
+                                'account_name'   => $acc_name,
+                                'account_handle' => $acc_handle,
+                                'account_label'  => $acc_label,
                         );
                 }
-
-                /*
-                 * Test-send picker: only chats the account can plausibly post to.
-                 * Channels the account merely follows are noise — they are only
-                 * kept when explicitly configured as a store target.
-                 */
-                if ( 'test' === $context ) {
-                        $targets = array_map( 'strval', (array) Uniom_Connect_Settings::get( 'admin_chats', array() ) );
-                        $default = (string) Uniom_Connect_Settings::get( 'default_channel', '' );
-                        $sendable = array();
-                        foreach ( $out as $row ) {
-                                if ( in_array( $row['type'], array( 'private', 'group', 'supergroup' ), true ) ) {
-                                        $sendable[] = $row;
-                                } elseif ( in_array( $row['id'], $targets, true ) || $row['id'] === $default ) {
-                                        $sendable[] = $row;
-                                }
-                        }
-                        $out = $sendable;
-                }
-
-                wp_send_json_success( array( 'dialogs' => $out ) );
+                return $out;
         }
 
         /* ---------------------------------------------------------------------
@@ -2843,7 +3052,7 @@ class Uniom_Connect_Admin {
                 $accounts = isset( $results['accounts']['accounts'] ) ? $results['accounts']['accounts'] : array();
                 foreach ( $accounts as &$account_row ) {
                         if ( isset( $account_row['phone'] ) ) {
-                                $account_row['phone'] = Uniom_Connect_Api::mask_phone( $account_row['phone'] );
+                                $account_row['phone'] = Uniom_Connect_Api::short_phone( $account_row['phone'] );
                         }
                 }
                 unset( $account_row );

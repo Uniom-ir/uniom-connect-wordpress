@@ -35,6 +35,13 @@ class Uniom_Connect_Directory {
 	const BACKFILL_DEPTH   = 200; // Messages per chat, newest first.
 	const TIME_BUDGET      = 22;  // Seconds per sync run (PHP-safe).
 
+	/** Transient holding every account's ownership map (array keyed by credential id). */
+	const ACCESS_CACHE = 'unium_connect_access_maps';
+	/** Transient holding every account's picker dialogs (array keyed by credential id). */
+	const DIALOGS_CACHE = 'unium_connect_dialogs_cache';
+	/** Lifetime of both picker caches. */
+	const CACHE_TTL = 300;
+
 	/** @var Uniom_Connect_Directory */
 	private static $instance = null;
 
@@ -187,17 +194,25 @@ class Uniom_Connect_Directory {
 	/**
 	 * Ownership map for an account's groups/channels: chat_key => {is_admin,
 	 * member_status}. The send-target picker uses it to flag channels the
-	 * account definitively cannot post to. One cheap query.
+	 * account definitively cannot post to. One cheap query, cached for 5
+	 * minutes per account inside one transient array.
 	 *
 	 * @param int $credential_id Account.
 	 * @return array<string,array{is_admin:int,member_status:string}>
 	 */
 	public static function access_map( $credential_id ) {
 		global $wpdb;
+		$credential_id = (int) $credential_id;
+		$maps          = get_transient( self::ACCESS_CACHE );
+		$maps          = is_array( $maps ) ? $maps : array();
+		if ( isset( $maps[ $credential_id ] ) && is_array( $maps[ $credential_id ] ) ) {
+			return $maps[ $credential_id ];
+		}
+
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				'SELECT chat_key, is_admin, member_status FROM ' . self::table() . " WHERE credential_id = %d AND chat_type IN ('group','supergroup','channel')",
-				(int) $credential_id
+				$credential_id
 			),
 			ARRAY_A
 		);
@@ -208,7 +223,47 @@ class Uniom_Connect_Directory {
 				'member_status' => (string) $r['member_status'],
 			);
 		}
+
+		$maps[ $credential_id ] = $map;
+		set_transient( self::ACCESS_CACHE, $maps, self::CACHE_TTL );
 		return $map;
+	}
+
+	/**
+	 * Drop cached ownership maps and cached dialog lists (one account, or
+	 * every account when 0). Call after directory sync, on account
+	 * add/remove and after an inbox poll that may have discovered new chats.
+	 *
+	 * @param int $credential_id Account (0 = everything).
+	 */
+	public static function forget_caches( $credential_id = 0 ) {
+		$credential_id = (int) $credential_id;
+
+		if ( ! $credential_id ) {
+			delete_transient( self::ACCESS_CACHE );
+			delete_transient( self::DIALOGS_CACHE );
+			return;
+		}
+
+		$maps = get_transient( self::ACCESS_CACHE );
+		if ( is_array( $maps ) && isset( $maps[ $credential_id ] ) ) {
+			unset( $maps[ $credential_id ] );
+			if ( $maps ) {
+				set_transient( self::ACCESS_CACHE, $maps, self::CACHE_TTL );
+			} else {
+				delete_transient( self::ACCESS_CACHE );
+			}
+		}
+
+		$dialogs = get_transient( self::DIALOGS_CACHE );
+		if ( is_array( $dialogs ) && isset( $dialogs[ $credential_id ] ) ) {
+			unset( $dialogs[ $credential_id ] );
+			if ( $dialogs ) {
+				set_transient( self::DIALOGS_CACHE, $dialogs, self::CACHE_TTL );
+			} else {
+				delete_transient( self::DIALOGS_CACHE );
+			}
+		}
 	}
 
 	/**
@@ -484,6 +539,9 @@ class Uniom_Connect_Directory {
 				),
 			)
 		);
+
+		// Ownership rows and dialog titles changed: the picker caches are stale.
+		self::forget_caches( $credential_id );
 
 		return $stats;
 	}

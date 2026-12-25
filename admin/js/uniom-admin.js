@@ -468,7 +468,13 @@
 
         var ChatPicker = {
 
-                debounceTimer: null,
+                memo: {},          // credential id (string) → dialog rows, page-lifetime memo
+                pending: {},       // credential id (string) → promise of the first fetch
+                openPicker: null,  // DOM node of the picker whose list is open
+                active: -1,        // keyboard-highlighted row index
+                bound: false,
+                prefetched: false, // every enabled account asked for once on first open
+                suppressFocus: false,
 
                 init: function () {
                         var $pickers = $('.uniom-chat-picker');
@@ -480,54 +486,272 @@
                                 ChatPicker.renderChips($(this), selected);
                         });
 
-                        // Search.
-                        $(document).off('focus', '[data-chat-search]').on('focus', '[data-chat-search]', function () { var $inp = $(this); var $res = $inp.closest('.uniom-chat-picker').find('[data-chat-results]'); if (!$.trim($inp.val()) && !$res.children().length) { ChatPicker.search($inp); } });
-                        $(document).off('input', '[data-chat-search]').on('input', '[data-chat-search]', function () {
-                                var $input = $(this);
-                                clearTimeout(ChatPicker.debounceTimer);
-                                ChatPicker.debounceTimer = setTimeout(function () {
-                                        ChatPicker.search($input);
-                                }, 350);
+                        if (ChatPicker.bound) { return; }
+                        ChatPicker.bound = true;
+
+                        $(document)
+                                // Search works on every focus and every keystroke: the list is local.
+                                .off('.uniomChat')
+                                .on('focus.uniomChat', '[data-chat-search]', function () {
+                                        if (ChatPicker.suppressFocus) { return; }
+                                        ChatPicker.show($(this).closest('.uniom-chat-picker'));
+                                })
+                                .on('input.uniomChat', '[data-chat-search]', function () {
+                                        ChatPicker.show($(this).closest('.uniom-chat-picker'));
+                                })
+                                .on('keydown.uniomChat', '[data-chat-search]', function (e) {
+                                        ChatPicker.key($(this).closest('.uniom-chat-picker'), e);
+                                })
+                                // Clicking outside dismisses the list.
+                                .on('mousedown.uniomChat', function (e) {
+                                        if (!ChatPicker.openPicker) { return; }
+                                        if ($(e.target).closest(ChatPicker.openPicker).length) { return; }
+                                        ChatPicker.close();
+                                })
+                                // Esc anywhere closes and returns focus to the search box.
+                                .on('keydown.uniomChat', function (e) {
+                                        if ('Escape' === e.key && ChatPicker.openPicker) {
+                                                e.preventDefault();
+                                                ChatPicker.close(true);
+                                        }
+                                });
+                },
+
+                /** Account that sends for this picker: the event's sender, else the default. */
+                credentialFor: function ($picker) {
+                        var $ev = $picker.closest('.uniom-event');
+                        if ($ev.length) {
+                                var chosen = parseInt($ev.find('.uniom-event-sender select').val(), 10) || 0;
+                                if (chosen > 0) { return chosen; }
+                        }
+                        return parseInt(Ajax.defaultCredential, 10) || 0;
+                },
+
+                accountMeta: function (cred) {
+                        var list = Ajax.chatAccounts || [];
+                        var key = String(cred);
+                        for (var i = 0; i < list.length; i++) {
+                                if (String(list[i].id) === key) { return list[i]; }
+                        }
+                        return { id: cred, platform: '', label: '', handle: '' };
+                },
+
+                /** One fetch per account, memoised for the page lifetime. */
+                fetch: function (cred) {
+                        var key = String(cred);
+                        if (ChatPicker.memo[key]) {
+                                return $.Deferred().resolve(ChatPicker.memo[key]).promise();
+                        }
+                        if (ChatPicker.pending[key]) { return ChatPicker.pending[key]; }
+                        var d = $.Deferred();
+                        ChatPicker.pending[key] = d.promise();
+                        post('unium_dialogs', { credential_id: cred }).done(function (data) {
+                                var rows = (data && data.dialogs) || [];
+                                ChatPicker.memo[key] = rows;
+                                delete ChatPicker.pending[key];
+                                d.resolve(rows);
+                        }).fail(function (m) {
+                                delete ChatPicker.pending[key];
+                                d.reject(m);
+                        });
+                        return d.promise();
+                },
+
+                /** First open: warm every enabled account in parallel (one call each). */
+                prefetchAll: function () {
+                        if (ChatPicker.prefetched) { return; }
+                        ChatPicker.prefetched = true;
+                        var ids = [];
+                        var list = Ajax.chatAccounts || [];
+                        for (var i = 0; i < list.length; i++) { ids.push(list[i].id); }
+                        var def = parseInt(Ajax.defaultCredential, 10) || 0;
+                        if (ids.indexOf(def) === -1) { ids.push(def); }
+                        $.each(ids, function (i, id) {
+                                var key = String(id);
+                                if (!ChatPicker.memo[key] && !ChatPicker.pending[key]) {
+                                        ChatPicker.fetch(id).fail(function () { /* the active picker reports its own error */ });
+                                }
                         });
                 },
 
-                search: function ($input) {
-                        var $picker = $input.closest('.uniom-chat-picker');
+                show: function ($picker) {
+                        if (!$picker || !$picker.length) { return; }
+                        if (ChatPicker.openPicker && ChatPicker.openPicker !== $picker[0]) {
+                                ChatPicker.close();
+                        }
+                        ChatPicker.openPicker = $picker[0];
+                        ChatPicker.active = -1;
                         var $results = $picker.find('[data-chat-results]');
-                        var q = $.trim($input.val());
+                        $results.prop('hidden', false);
+                        var cred = String(ChatPicker.credentialFor($picker));
 
-                        $results.empty().show().append($('<p class="uniom-hint" style="padding:10px 12px">').text(i18n.loadingChats || 'Loading chats…'));
+                        // Cached (second open): render at once, no "loading" text.
+                        if (ChatPicker.memo[cred]) {
+                                ChatPicker.render($picker);
+                                return;
+                        }
 
-                        post('unium_dialogs', { query: q }).done(function (d) {
-                                $results.empty();
-                                var existing = ChatPicker.selectedIds($picker);
-                                var rows = d.dialogs || [];
-                                $.each(rows.slice(0, 30), function (i, dg) {
-                                        var label = dg.title || dg.name || (dg.username ? '@' + dg.username : '') || dg.id;
-                                        var allowed = dg.access !== false;
-                                        var $opt = $('<button type="button" class="uniom-chat-option">')
-                                                .toggleClass('is-in', existing.indexOf(String(dg.id)) !== -1)
-                                                .toggleClass('is-disabled', !allowed)
-                                                .append(
-                                                        $('<strong>').text(label),
-                                                        $('<span class="uniom-chat-option-type">').text(dg.type)
-                                                );
-                                        if (!allowed) {
-                                                $opt.append($('<span class="uniom-chat-noaccess">').text(i18n.noAccess || 'No send access')).prop('disabled', true);
-                                        } else {
-                                                $opt.on('click', function () {
-                                                        ChatPicker.add($picker, String(dg.id), label);
-                                                        $results.hide();
-                                                        $input.val('');
-                                                });
-                                        }
-                                        $results.append($opt);
-                                });
-                                if (!rows.length) {
-                                        $results.append($('<p class="uniom-hint" style="padding:10px 12px">').text(i18n.noChats || 'No chats found'));
-                                }
+                        if (!$picker.data('loading')) {
+                                $picker.data('loading', true);
+                                $results.empty().append($('<p class="uniom-hint uniom-chat-picker-note">').text(i18n.loadingChats || 'Loading chats…'));
+                        }
+                        ChatPicker.prefetchAll();
+                        ChatPicker.fetch(cred).done(function () {
+                                $picker.removeData('loading');
+                                ChatPicker.decorateChips($picker, cred);
+                                if (ChatPicker.openPicker === $picker[0]) { ChatPicker.render($picker); }
                         }).fail(function (m) {
-                                $results.empty().show().append($('<p class="uniom-hint uniom-bad" style="padding:10px 12px">').text(m || i18n.failed || 'Request failed'));
+                                $picker.removeData('loading');
+                                if (ChatPicker.openPicker === $picker[0]) {
+                                        $results.empty().append($('<p class="uniom-hint uniom-bad uniom-chat-picker-note">').text(m || i18n.failed || 'Request failed'));
+                                }
+                        });
+                },
+
+                close: function (restoreFocus) {
+                        if (!ChatPicker.openPicker) { return; }
+                        var $p = $(ChatPicker.openPicker);
+                        $p.find('[data-chat-results]').prop('hidden', true).empty();
+                        $p.removeData('loading');
+                        ChatPicker.openPicker = null;
+                        ChatPicker.active = -1;
+                        if (restoreFocus) { ChatPicker.focusInput($p); }
+                },
+
+                focusInput: function ($picker) {
+                        var $inp = $picker.find('[data-chat-search]');
+                        if (!$inp.length || document.activeElement === $inp[0]) { return; }
+                        ChatPicker.suppressFocus = true;
+                        try { $inp.trigger('focus'); } finally {
+                                setTimeout(function () { ChatPicker.suppressFocus = false; }, 0);
+                        }
+                },
+
+                typeLabel: function (type) {
+                        switch (String(type || '').toLowerCase()) {
+                                case 'private': case 'user': return i18n.chatTypePrivate || 'Private';
+                                case 'group': case 'supergroup': return i18n.chatTypeGroup || 'Group';
+                                case 'channel': return i18n.chatTypeChannel || 'Channel';
+                                default: return type || '';
+                        }
+                },
+
+                /** Only channels can be closed to the sender; groups/private are always allowed. */
+                canSelect: function (dg) {
+                        return !('channel' === String(dg.type || '').toLowerCase() && dg.access === false);
+                },
+
+                /** Local, case-insensitive filter over the cached rows of this picker's sender. */
+                filtered: function ($picker) {
+                        var cred = String(ChatPicker.credentialFor($picker));
+                        var rows = ChatPicker.memo[cred] || [];
+                        var q = $.trim(String($picker.find('[data-chat-search]').val() || '')).toLowerCase();
+                        var out = [];
+                        $.each(rows, function (i, dg) {
+                                if (!ChatPicker.canSelect(dg)) { return; }
+                                if (q) {
+                                        var hay = [dg.title, dg.name, dg.username, dg.account_name, dg.account_handle, dg.account_label, dg.id].join(' ').toLowerCase();
+                                        if (hay.indexOf(q) === -1) { return; }
+                                }
+                                out.push(dg);
+                        });
+                        return out;
+                },
+
+                render: function ($picker) {
+                        var $results = $picker.find('[data-chat-results]').empty();
+                        var cred = String(ChatPicker.credentialFor($picker));
+                        var meta = ChatPicker.accountMeta(cred);
+                        var rows = ChatPicker.filtered($picker);
+                        var existing = ChatPicker.selectedIds($picker);
+                        $results.prop('hidden', false);
+
+                        $.each(rows.slice(0, 50), function (i, dg) {
+                                var label = dg.title || dg.name || (dg.username ? '@' + dg.username : '') || String(dg.id);
+                                var platform = dg.platform || meta.platform || '';
+                                var $opt = $('<button type="button" class="uniom-chat-option" role="option">')
+                                        .attr('data-platform', platform)
+                                        .toggleClass('is-in', existing.indexOf(String(dg.id)) !== -1);
+                                var $ic = platformIconImg(platform, 'uniom-chat-option-ic');
+                                if ($ic) {
+                                        $opt.append($ic);
+                                } else {
+                                        $opt.append($('<span class="uniom-chat-option-ic uniom-chat-option-ic-ph" aria-hidden="true">').text(String(label).charAt(0) || '?'));
+                                }
+                                $opt.append(
+                                        $('<strong>').text(label),
+                                        $('<span class="uniom-chat-option-acc">').text(String(dg.account_handle || dg.account_name || meta.handle || '')),
+                                        $('<span class="uniom-chat-option-type">').text(ChatPicker.typeLabel(dg.type))
+                                );
+                                $opt.on('click', function () {
+                                        ChatPicker.add($picker, String(dg.id), label, platform);
+                                        ChatPicker.close();
+                                        var $inp = $picker.find('[data-chat-search]');
+                                        $inp.val('');
+                                        ChatPicker.focusInput($picker);
+                                });
+                                $results.append($opt);
+                        });
+                        if (!rows.length) {
+                                $results.append($('<p class="uniom-hint uniom-chat-picker-note">').text(i18n.noChats || 'No chats found'));
+                        }
+                },
+
+                key: function ($picker, e) {
+                        var key = e.key;
+                        if ('Escape' === key) { return; } // handled once on the document
+                        var $results = $picker.find('[data-chat-results]');
+                        var $opts = $results.find('.uniom-chat-option');
+                        if ('ArrowDown' === key || 'ArrowUp' === key) {
+                                if (ChatPicker.openPicker !== $picker[0]) { ChatPicker.show($picker); return; }
+                                if (!$opts.length) { return; }
+                                e.preventDefault();
+                                var next = 'ArrowDown' === key ? ChatPicker.active + 1 : ChatPicker.active - 1;
+                                if (next < 0) { next = $opts.length - 1; }
+                                if (next >= $opts.length) { next = 0; }
+                                ChatPicker.active = next;
+                                $opts.removeClass('is-active').eq(next).addClass('is-active');
+                                var el = $opts.get(next);
+                                if (el && el.scrollIntoView) { el.scrollIntoView({ block: 'nearest' }); }
+                        } else if ('Enter' === key) {
+                                if (ChatPicker.openPicker !== $picker[0] || ChatPicker.active < 0) { return; }
+                                var $target = $opts.eq(ChatPicker.active);
+                                if ($target.length) {
+                                        e.preventDefault();
+                                        $target.trigger('click');
+                                }
+                        } else if ('Tab' === key) {
+                                ChatPicker.close();
+                        }
+                },
+
+                /** Sender changed: redraw the chips for the new account and refresh an open list. */
+                reset: function ($picker) {
+                        var wasOpen = ChatPicker.openPicker === $picker[0];
+                        $picker.find('[data-chat-search]').val('');
+                        ChatPicker.close();
+                        ChatPicker.decorateChips($picker);
+                        if (wasOpen) { ChatPicker.show($picker); }
+                },
+
+                /** Give chips picked before this page load the icon/colour of their account. */
+                decorateChips: function ($picker, cred) {
+                        var key = String(undefined === cred ? ChatPicker.credentialFor($picker) : cred);
+                        var rows = ChatPicker.memo[key] || [];
+                        var byId = {};
+                        $.each(rows, function (i, dg) { byId[String(dg.id)] = dg; });
+                        $picker.find('.uniom-chat-chip').each(function () {
+                                var $chip = $(this);
+                                if ($chip.attr('data-platform')) { return; }
+                                var row = byId[String($chip.attr('data-chat-id'))];
+                                if (!row) { return; }
+                                var platform = row.platform || '';
+                                if (!platform) { return; }
+                                $chip.attr('data-platform', platform);
+                                if (!$chip.find('.uniom-chat-chip-ic').length) {
+                                        var $ic = platformIconImg(platform, 'uniom-chat-chip-ic');
+                                        if ($ic) { $chip.prepend($ic); }
+                                }
                         });
                 },
 
@@ -542,22 +766,26 @@
                         $.each(idsAndLabels || [], function (i, v) {
                                 if (v && typeof v === 'object') {
                                         if (v.id !== undefined && v.id !== null && v.id !== '') {
-                                                ChatPicker.appendChip($sel, String(v.id), v.label || String(v.id));
+                                                ChatPicker.appendChip($sel, String(v.id), v.label || String(v.id), v.platform || '');
                                         }
                                 } else if (v !== undefined && v !== null && v !== '') {
-                                        ChatPicker.appendChip($sel, String(v), String(v));
+                                        ChatPicker.appendChip($sel, String(v), String(v), '');
                                 }
                         });
                 },
 
-                add: function ($picker, id, label) {
+                add: function ($picker, id, label, platform) {
                         if (ChatPicker.selectedIds($picker).indexOf(id) !== -1) { return; }
-                        ChatPicker.appendChip($picker.find('[data-selected-chats]'), id, label);
+                        ChatPicker.appendChip($picker.find('[data-selected-chats]'), id, label, platform || '');
                 },
 
-                appendChip: function ($sel, id, label) {
-                        var $chip = $('<span class="uniom-chat-chip">').attr('data-chat-id', id).append(
-                                $('<span>').text(label),
+                appendChip: function ($sel, id, label, platform) {
+                        var $chip = $('<span class="uniom-chat-chip">').attr('data-chat-id', id);
+                        if (platform) { $chip.attr('data-platform', platform); }
+                        var $ic = platformIconImg(platform, 'uniom-chat-chip-ic');
+                        if ($ic) { $chip.append($ic); }
+                        $chip.append(
+                                $('<span class="uniom-chat-chip-label">').text(label),
                                 $('<button type="button" aria-label="remove">').text('×').on('click', function () { $chip.remove(); })
                         );
                         $sel.append($chip);
@@ -630,6 +858,12 @@
                                 Events.syncDualChip($(this).closest('.uniom-event'));
                         });
 
+                        // Per-event sender: reload this event's chat picker for the chosen account.
+                        $(document).on('change', '.uniom-event-sender select', function () {
+                                var $ev = $(this).closest('.uniom-event');
+                                ChatPicker.reset($ev.find('.uniom-chat-picker'));
+                        });
+
                         // Save.
                         $('#uniom-events-form').on('submit', function (e) {
                                 e.preventDefault();
@@ -640,7 +874,7 @@
                                 // Build the payload object.
                                 var payload = { events: {} };
                                 $.each($form.serializeArray(), function (i, fld) {
-                                        var m = fld.name.match(/^events\[([a-z_]+)\]\[(enabled|mode|template|customer_template|team_enabled|customer_enabled)\]$/);
+                                        var m = fld.name.match(/^events\[([a-z_]+)\]\[(enabled|mode|template|customer_template|team_enabled|customer_enabled|account)\]$/);
                                         if (m) {
                                                 payload.events[m[1]] = payload.events[m[1]] || {};
                                                 payload.events[m[1]][m[2]] = fld.value;

@@ -302,7 +302,7 @@ class Uniom_Connect_Reports {
 			}
 			// Phone targets are masked like everywhere else in the admin.
 			if ( preg_match( '/^\+\d{7,}$/', $chat_id ) ) {
-				$recipient = Uniom_Connect_Api::mask_phone( $chat_id );
+				$recipient = Uniom_Connect_Api::short_phone( $chat_id );
 			}
 
 			$credential_id = (int) ( isset( $row['credential_id'] ) ? $row['credential_id'] : 0 );

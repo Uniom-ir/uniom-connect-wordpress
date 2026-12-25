@@ -4,6 +4,23 @@
  * so the layout mirrors automatically in Persian/Arabic.
  */
 
+/* Uniom UI typeface pair, both SIL OFL 1.1 (licenses in admin/fonts/uniom):
+   Estedad  → headings, brand, numbers that need weight
+   Vazirmatn → body and every control
+   JetBrains Mono → LTR ids, codes and tokens
+   Sahel stays last in the stack as the historical face. */
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/uniom/Vazirmatn-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/uniom/Vazirmatn-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/uniom/Vazirmatn-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/uniom/Vazirmatn-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+@font-face { font-family: 'Estedad'; src: url('../fonts/uniom/Estedad-SemiBold.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Estedad'; src: url('../fonts/uniom/Estedad-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Estedad'; src: url('../fonts/uniom/Estedad-ExtraBold.woff2') format('woff2'); font-weight: 800; font-style: normal; font-display: swap; }
+
+@font-face { font-family: 'JetBrains Mono'; src: url('../fonts/uniom/JetBrainsMono-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../fonts/uniom/JetBrainsMono-Medium.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+
 /* Same typeface as uniom.ir (Sahel, SIL OFL 1.1 — license in admin/fonts/sahel). */
 @font-face {
         font-family: 'Sahel';
@@ -89,9 +106,29 @@
 
 /* ---------- Page shell ---------- */
 
+/* Display face for headings only; body stays Vazirmatn for legibility at 13px. */
+.uniom-wrap h1,
+.uniom-wrap h2,
+.uniom-wrap h3,
+.uniom-wrap h4,
+.uniom-wrap .uniom-page-title,
+.uniom-wrap .uniom-card-title {
+        font-family: 'Estedad', 'Vazirmatn', 'Sahel', Tahoma, sans-serif;
+        font-weight: 700;
+        letter-spacing: 0;
+}
+
+/* Machine text: ids, endpoints, placeholders, tokens. */
+.uniom-wrap code,
+.uniom-wrap pre,
+.uniom-wrap kbd,
+.uniom-wrap .uniom-mono {
+        font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
 .uniom-wrap {
         --wp-admin-theme-color: var(--uniom-blue);
-        font-family: 'Sahel', Tahoma, sans-serif;
+        font-family: 'Vazirmatn', 'Sahel', Tahoma, sans-serif;
         max-width: 1200px;
         /* Center the whole UI — the old "hug the start edge" rule left a
          * large dead margin on the opposite side in both directions. */
@@ -407,7 +444,7 @@ html:not([dir="rtl"]) .uniom-i18n-fa { display: none; }
 
 textarea.uniom-input { min-height: 76px; resize: vertical; }
 
-.uniom-textarea { font-family: ui-monospace, Menlo, Consolas, monospace; max-width: 640px; direction: ltr; text-align: start; }
+.uniom-textarea { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; max-width: 640px; direction: ltr; text-align: start; }
 .uniom-otp { max-width: 180px; text-align: center; font-size: 20px; letter-spacing: 6px; font-weight: 700; }
 
 .uniom-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
@@ -748,13 +785,27 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
 .uniom-chat-picker-selected { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .uniom-chat-picker-selected:not(:empty) { min-height: 30px; }
 
+/* Pastel per messenger (keyed by platform slug). Ink stays #101828 (>= 4.5:1). */
+.uniom-chat-chip,
+.uniom-chat-option { background: #f3f5f9; color: #101828; }
+.uniom-chat-chip[data-platform="telegram"],
+.uniom-chat-option[data-platform="telegram"] { background: #e6f4ff; }
+.uniom-chat-chip[data-platform="eitaa"],
+.uniom-chat-option[data-platform="eitaa"] { background: #fff4e5; }
+.uniom-chat-chip[data-platform="bale"],
+.uniom-chat-option[data-platform="bale"] { background: #eafaf1; }
+.uniom-chat-chip[data-platform="rubika"],
+.uniom-chat-option[data-platform="rubika"] { background: #f3e8ff; }
+.uniom-chat-chip[data-platform="soroushplus"],
+.uniom-chat-option[data-platform="soroushplus"] { background: #e8f0fe; }
+.uniom-chat-chip[data-platform="whatsapp"],
+.uniom-chat-option[data-platform="whatsapp"] { background: #eaf7ee; }
+
 .uniom-chat-chip {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: #dbeafe;
-        border: 1px solid #bfdbfe;
-        color: #1e40af;
+        border: 1px solid rgba(16, 24, 40, .12);
         font-size: 12px;
         font-weight: 600;
         padding: 3px 8px;
@@ -763,11 +814,14 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         max-width: 100%;
 }
 
+.uniom-chat-chip-ic { width: 15px; height: 15px; object-fit: contain; flex: 0 0 auto; }
+.uniom-chat-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .uniom-chat-chip > button {
         border: none;
         background: none;
         cursor: pointer;
-        color: #1e40af;
+        color: #101828;
         padding: 0;
         line-height: 1;
         font-size: 14px;
@@ -782,9 +836,12 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         border: 1px solid var(--uniom-line);
         border-radius: 10px;
         box-shadow: 0 10px 30px rgba(15, 23, 42, .12);
-        max-height: 260px;
+        max-height: 280px;
         overflow: auto;
+        padding: 6px;
 }
+
+.uniom-chat-picker-note { padding: 10px 12px; margin: 0; }
 
 .uniom-chat-option {
         display: flex;
@@ -792,28 +849,49 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         gap: 10px;
         width: 100%;
         text-align: start;
-        padding: 9px 12px;
-        border: none;
-        border-bottom: 1px solid var(--uniom-bg);
-        background: none;
+        padding: 8px 10px;
+        margin-bottom: 4px;
+        border: 1px solid transparent;
+        border-radius: 8px;
         cursor: pointer;
         font-size: 13px;
 }
 
-.uniom-chat-option:hover { background: rgba(37, 99, 235, .05); }
+.uniom-chat-option:last-child { margin-bottom: 0; }
+.uniom-chat-option:hover,
+.uniom-chat-option.is-active { border-color: rgba(16, 24, 40, .22); filter: brightness(.97); }
+.uniom-chat-option-ic { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
+.uniom-chat-option-ic-ph {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(16, 24, 40, .08);
+        font-size: 11px;
+        font-weight: 700;
+}
 .uniom-chat-option .uniom-chat-option-type {
         font-size: 10.5px;
-        color: var(--uniom-muted);
-        border: 1px solid var(--uniom-line);
+        color: #344054;
+        background: rgba(255, 255, 255, .72);
+        border: 1px solid rgba(16, 24, 40, .12);
         padding: 1px 7px;
         border-radius: 999px;
         white-space: nowrap;
 }
-.uniom-chat-option strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uniom-chat-option .uniom-chat-option-acc {
+        font-size: 11px;
+        color: #344054;
+        white-space: nowrap;
+        max-width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+}
+.uniom-chat-option strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #101828; }
 .uniom-chat-option.is-in { opacity: .55; }
 
 .uniom-chat-option.is-disabled { opacity: .5; cursor: not-allowed; }
-.uniom-chat-option.is-disabled:hover { background: none; }
+.uniom-chat-option.is-disabled:hover { filter: none; border-color: transparent; }
 .uniom-chat-noaccess {
         font-size: 10.5px;
         color: #b91c1c;
@@ -823,6 +901,14 @@ html[dir="ltr"] .uniom-switch input:checked + .uniom-slider::before { transform:
         border-radius: 999px;
         white-space: nowrap;
 }
+
+/* Per-event sender select. */
+.uniom-event-sender { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.uniom-event-sender .uniom-label { margin: 0; }
+.uniom-event-sender select { min-width: 220px; max-width: 100%; }
+
+/* Sender lines on the usage / test cards. */
+.uniom-sender-line { margin: 0 0 10px; font-size: 12.5px; }
 
 .uniom-consent-warning {
         color: #92400e;
@@ -1753,6 +1839,128 @@ textarea.uniom-reply-input {
 .uniom-toast.is-bad { border-color: var(--uniom-bad); color: var(--uniom-bad); }
 .uniom-toast.is-ok { border-color: var(--uniom-ok); color: var(--uniom-ok); }
 .uniom-toast.is-out { opacity: 0; transform: translateY(6px); }
+.uniom-toast.is-warn { border-color: var(--uniom-warn); color: var(--uniom-warn); }
+
+/* ---------- Reports ---------- */
+
+.uniom-reports-filters {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 14px;
+        margin-bottom: 14px;
+}
+
+.uniom-range-tabs {
+        display: inline-flex;
+        border: 1px solid var(--uniom-line);
+        border-radius: 9px;
+        overflow: hidden;
+        background: var(--uniom-surface);
+}
+
+.uniom-range {
+        border: 0;
+        background: transparent;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        color: var(--uniom-muted);
+        cursor: pointer;
+        border-inline-end: 1px solid var(--uniom-line);
+}
+
+.uniom-range:last-child { border-inline-end: 0; }
+.uniom-range:hover { color: var(--uniom-blue); background: var(--uniom-blue-soft); }
+.uniom-range.is-active { background: var(--uniom-blue); color: #fff; font-weight: 600; }
+.uniom-range:focus-visible { outline: 2px solid var(--uniom-blue); outline-offset: -2px; }
+
+.uniom-reports-selects {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+}
+
+.uniom-reports-selects .uniom-select { width: auto; min-width: 140px; }
+
+.uniom-reports-tools {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-inline-start: auto;
+        align-items: center;
+}
+
+.uniom-reports-tools .uniom-input { min-width: 180px; width: auto; }
+
+#uniom-report-export .dashicons {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        vertical-align: text-bottom;
+        margin-inline-end: 2px;
+}
+
+.uniom-report-kpis { margin-bottom: 14px; }
+
+.uniom-report-breakdowns { margin-bottom: 14px; }
+
+.uniom-breakdown { font-size: 12.5px; }
+.uniom-breakdown td { padding: 7px 10px; }
+.uniom-breakdown-label { font-weight: 600; color: var(--uniom-ink); }
+.uniom-breakdown-num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.uniom-report-scroll { overflow-x: auto; }
+
+.uniom-report-table { min-width: 900px; }
+
+.uniom-report-table tbody tr.is-incoming td { background: rgba(37, 99, 235, .04); }
+.uniom-report-table tbody tr.is-failed td { background: rgba(220, 38, 38, .05); }
+.uniom-report-table tbody tr.is-queued td { background: rgba(217, 119, 6, .05); }
+
+.uniom-report-source {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .03em;
+        border-radius: 5px;
+        padding: 1px 6px;
+        background: var(--uniom-bg);
+        color: var(--uniom-muted);
+        border: 1px solid var(--uniom-line);
+}
+.uniom-report-source.is-system { background: var(--uniom-blue-soft); color: var(--uniom-blue-dark); border-color: transparent; }
+.uniom-report-source.is-inbound { background: #ede9fe; color: #5b21b6; border-color: transparent; }
+
+.uniom-report-kind {
+        font-size: 10px;
+        color: var(--uniom-muted);
+        border: 1px solid var(--uniom-line);
+        border-radius: 4px;
+        padding: 0 4px;
+        margin-inline-start: 4px;
+}
+
+.uniom-report-account { white-space: nowrap; }
+.uniom-mini-logo { width: 16px; height: 16px; vertical-align: text-bottom; border-radius: 3px; }
+.uniom-report-to { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.uniom-report-error { margin-top: 4px; color: var(--uniom-bad); font-size: 11.5px; white-space: pre-wrap; }
+.uniom-report-actions { white-space: nowrap; }
+.uniom-report-actions .button { margin-block-end: 3px; }
+
+.uniom-status-canceled { background: #e5e7eb; color: #374151; }
+.uniom-status-received { background: #ede9fe; color: #5b21b6; }
+.uniom-status-processing { background: #e0f2fe; color: #075985; }
+
+#uniom-reports .uniom-toasts {
+        position: fixed;
+        inset-block-end: 24px;
+}
+
+@media (max-width: 782px) {
+        .uniom-reports-tools { margin-inline-start: 0; }
+        .uniom-report-to { max-width: 130px; }
+}
 
 /* Jump-to-latest stays visible while a detached window has newer rows. */
 .uniom-jump-latest.is-newer { color: var(--uniom-blue-dark); border-color: var(--uniom-blue); }

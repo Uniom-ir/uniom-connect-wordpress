@@ -42,7 +42,7 @@ class Uniom_Connect_Accounts {
 				'platform'       => $platform,
 				'platform_label' => self::platform_label( $platform ),
 				'phone'          => isset( $account['phone'] ) ? (string) $account['phone'] : '',
-				'phone_masked'   => isset( $account['phone'] ) ? Uniom_Connect_Api::mask_secret( (string) $account['phone'] ) : '',
+				'phone_masked'   => isset( $account['phone'] ) ? Uniom_Connect_Api::short_phone( (string) $account['phone'] ) : '',
 				'identity_name'  => isset( $account['identity_name'] ) ? (string) $account['identity_name'] : '',
 				'identity_id'    => isset( $account['identity_id'] ) ? (int) $account['identity_id'] : 0,
 				'api_key_id'     => isset( $account['api_key_id'] ) ? (int) $account['api_key_id'] : 0,
@@ -68,6 +68,68 @@ class Uniom_Connect_Accounts {
 		$views = self::views();
 		$id    = (int) $id;
 		return isset( $views[ $id ] ) ? $views[ $id ] : null;
+	}
+
+	/**
+	 * Accounts that can send: active and holding an API key.
+	 *
+	 * @return array[]
+	 */
+	public static function senders() {
+		$out = array();
+		foreach ( self::views() as $view ) {
+			if ( ! empty( $view['is_active'] ) && ! empty( $view['has_key'] ) ) {
+				$out[] = $view;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Short localized platform name (e.g. "ایتا") for compact sender labels.
+	 *
+	 * @param string $platform Slug.
+	 * @return string
+	 */
+	public static function platform_short_label( $platform ) {
+		static $names = array(
+			'eitaa'       => 'ایتا',
+			'bale'        => 'بله',
+			'soroushplus' => 'سروش‌پلاس',
+			'telegram'    => 'تلگرام',
+			'rubika'      => 'روبیکا',
+			'whatsapp'    => 'واتساپ',
+			'instagram'   => 'اینستاگرام',
+			'basalam'     => 'باسلام',
+		);
+		$slug = strtolower( (string) $platform );
+		return isset( $names[ $slug ] ) ? $names[ $slug ] : ( $slug ? ucfirst( $slug ) : __( 'Messenger', 'uniom-connect' ) );
+	}
+
+	/**
+	 * Account handle: "@username" as stored, else the short phone (0902…).
+	 *
+	 * @param array $view Account view.
+	 * @return string
+	 */
+	public static function sender_handle( $view ) {
+		$name = isset( $view['identity_name'] ) ? trim( (string) $view['identity_name'] ) : '';
+		if ( '' !== $name ) {
+			return $name;
+		}
+		return isset( $view['phone_masked'] ) ? (string) $view['phone_masked'] : '';
+	}
+
+	/**
+	 * One-line sender label: "ایتا — @uniom_store" / "ایتا — DM".
+	 *
+	 * @param array $view Account view.
+	 * @return string
+	 */
+	public static function sender_label( $view ) {
+		$platform = self::platform_short_label( isset( $view['platform'] ) ? $view['platform'] : '' );
+		$handle   = self::sender_handle( $view );
+		return ( '' !== $handle && $handle !== $platform ) ? $platform . ' — ' . $handle : $platform;
 	}
 
 	/**
@@ -358,6 +420,9 @@ class Uniom_Connect_Accounts {
 		$id = (int) $id;
 		delete_transient( 'unium_connect_circuit_' . $id );
 		delete_transient( 'unium_connect_self_updates_' . $id );
+		if ( class_exists( 'Uniom_Connect_Directory' ) ) {
+			Uniom_Connect_Directory::forget_caches( $id );
+		}
 		Uniom_Connect_Settings::delete_account( $id );
 	}
 

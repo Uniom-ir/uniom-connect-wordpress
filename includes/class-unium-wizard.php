@@ -1822,6 +1822,10 @@ class Uniom_Connect_Wizard {
 
                 $credential_id = isset( $_POST['credential_id'] ) ? (int) $_POST['credential_id'] : 0;
                 $stats         = Uniom_Connect_Inbox::poll( $credential_id );
+                // A poll can discover new chats: never serve a stale picker list.
+                if ( class_exists( 'Uniom_Connect_Directory' ) ) {
+                        Uniom_Connect_Directory::forget_caches( $credential_id );
+                }
                 wp_send_json_success(
                         array(
                                 'synced'  => true,

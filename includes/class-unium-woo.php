@@ -548,7 +548,7 @@ class Uniom_Connect_Woo {
                 <p>
                         <label>
                                 <input type="checkbox" name="uniom_resend_customer" checked="checked">
-                                <?php esc_html_e( 'Send receipt to customer', 'uniom-connect' ); ?> <code><?php echo esc_html( Uniom_Connect_Api::mask_secret( $phone ) ); ?></code>
+                                <?php esc_html_e( 'Send receipt to customer', 'uniom-connect' ); ?> <code><?php echo esc_html( Uniom_Connect_Api::short_phone( $phone ) ); ?></code>
                         </label>
                 </p>
                 <?php endif; ?>
