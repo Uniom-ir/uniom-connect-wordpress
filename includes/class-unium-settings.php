@@ -104,7 +104,8 @@ class Uniom_Connect_Settings {
 		);
 
 		foreach ( self::event_schema() as $key => $schema ) {
-			$defaults['events'][ $key ] = $schema['defaults'];
+			$defaults['events'][ $key ]            = $schema['defaults'];
+			$defaults['events'][ $key ]['account'] = 0; // 0 = inherit the default sender.
 		}
 
 		return $defaults;
@@ -152,6 +153,7 @@ class Uniom_Connect_Settings {
 	 *  - mode:    delivery mode — off|channel|private|both
 	 *  - chats:   channel/group targets (subset of admin_chats or any chat id)
 	 *  - template: message template with {placeholders}
+	 *  - account: optional sender credential id (0 = inherit the default sender)
 	 *
 	 * @return array
 	 */
@@ -366,6 +368,7 @@ class Uniom_Connect_Settings {
 		$stored = self::get( 'events' );
 		$config = isset( $stored[ $event ] ) && is_array( $stored[ $event ] ) ? $stored[ $event ] : array();
 		$config = wp_parse_args( $config, $schema[ $event ]['defaults'] );
+		$config['account'] = isset( $config['account'] ) ? max( 0, (int) $config['account'] ) : 0;
 
 		// Dual-template events derive their mode from the two leg toggles, so an
 		// older stored mode never contradicts the customer/team switches.
@@ -673,7 +676,19 @@ class Uniom_Connect_Settings {
 		if ( $id === (int) self::get( 'credential_id' ) ) {
 			self::sync_default_fields( $account );
 		}
+		self::forget_picker_caches( $id );
 		return $account;
+	}
+
+	/**
+	 * Drop the picker caches (dialogs + ownership map) for one account.
+	 *
+	 * @param int $id Credential id.
+	 */
+	private static function forget_picker_caches( $id ) {
+		if ( class_exists( 'Uniom_Connect_Directory' ) ) {
+			Uniom_Connect_Directory::forget_caches( (int) $id );
+		}
 	}
 
 	/**
@@ -687,6 +702,7 @@ class Uniom_Connect_Settings {
 		unset( $accounts[ $id ] );
 		self::write_accounts( $accounts );
 		self::delete_account_api_key( $id );
+		self::forget_picker_caches( $id );
 		delete_option( 'unium_connect_updates_offset_' . $id );
 
 		if ( $id !== (int) self::get( 'credential_id' ) ) {
@@ -1033,6 +1049,7 @@ class Uniom_Connect_Settings {
 
 				$chats    = isset( $e['chats'] ) ? array_values( array_filter( array_map( 'strval', (array) $e['chats'] ) ) ) : array();
 				$template = isset( $e['template'] ) ? wp_check_invalid_utf8( (string) $e['template'] ) : $schema['defaults']['template'];
+				$account  = isset( $e['account'] ) ? max( 0, (int) $e['account'] ) : 0;
 
 				if ( ! empty( $schema['dual'] ) ) {
 					// Dual-template event (order_status): independent team + customer legs.
@@ -1057,6 +1074,7 @@ class Uniom_Connect_Settings {
 						'mode'              => $mode,
 						'chats'             => $chats,
 						'template'          => $template,
+						'account'           => $account,
 						'team_enabled'      => $team_enabled,
 						'customer_enabled'  => $customer_enabled,
 						'customer_statuses' => $statuses,
@@ -1070,6 +1088,7 @@ class Uniom_Connect_Settings {
 					'mode'     => isset( $e['mode'] ) && in_array( $e['mode'], array( 'off', 'channel', 'private', 'both' ), true ) ? $e['mode'] : $schema['defaults']['mode'],
 					'chats'    => $chats,
 					'template' => $template,
+					'account'  => $account,
 				);
 			}
 			$clean['events'] = $events;

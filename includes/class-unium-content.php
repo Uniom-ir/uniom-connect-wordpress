@@ -95,10 +95,13 @@ class Uniom_Connect_Content {
 
 		// Content announcements send immediately (admin context, not checkout)
 		// so the editor sees failures right away and the message id can be stored.
-		$api = Uniom_Connect_Api::instance();
+		$credential_id = Uniom_Connect_Events::credential_for( $event );
+		$account       = $credential_id ? Uniom_Connect_Settings::get_account( $credential_id ) : null;
+		$platform      = is_array( $account ) && ! empty( $account['platform'] ) ? (string) $account['platform'] : '';
+		$api           = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
 		$map = array();
 		foreach ( $chats as $chat_id ) {
-			$log_id = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'queued', Uniom_Connect_Events::chat_label( $chat_id ) );
+			$log_id = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'queued', Uniom_Connect_Events::chat_label( $chat_id ), $credential_id, $platform );
 			$result = $api->send_message( $chat_id, $text, $extra );
 			if ( is_wp_error( $result ) ) {
 				Uniom_Connect_Logger::mark_failed( $log_id, $result->get_error_message() );
@@ -155,7 +158,8 @@ class Uniom_Connect_Content {
 		);
 		$text = Uniom_Connect_Templates::render( $config['template'], $data );
 
-		$api   = Uniom_Connect_Api::instance();
+		$credential_id = Uniom_Connect_Events::credential_for( $event );
+		$api   = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
 		$extra = Uniom_Connect_Events::send_extras(); // Keep HTML formatting on edits.
 		foreach ( $map as $chat_id => $message_id ) {
 			$result = $api->edit_message_text( $chat_id, $message_id, $text, $extra );
@@ -178,7 +182,9 @@ class Uniom_Connect_Content {
 			return;
 		}
 
-		$api = Uniom_Connect_Api::instance();
+		$event         = ( 'product' === get_post_type( $post_id ) ) ? 'product_published' : 'post_published';
+		$credential_id = Uniom_Connect_Events::credential_for( $event );
+		$api           = $credential_id ? Uniom_Connect_Api::instance()->for_credential( $credential_id ) : Uniom_Connect_Api::instance();
 		foreach ( $map as $chat_id => $message_id ) {
 			$api->delete_message( $chat_id, $message_id );
 		}

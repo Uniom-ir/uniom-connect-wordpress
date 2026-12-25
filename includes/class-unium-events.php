@@ -48,7 +48,7 @@ class Uniom_Connect_Events {
                 $queued          = 0;
                 $customer_queued = 0;
                 $extra           = self::send_extras();
-                $credential_id   = (int) Uniom_Connect_Settings::get_default_credential_id();
+                $credential_id   = self::credential_for( $config );
                 $dedupe          = isset( $opts['dedupe'] ) ? $opts['dedupe'] : '';
 
                 // Channel / group / private-admin chats.
@@ -148,7 +148,7 @@ class Uniom_Connect_Events {
         public static function deliver_now( $event, $chat_id, $text, $extra = array(), $credential_id = 0 ) {
                 $credential_id = (int) $credential_id;
                 if ( ! $credential_id ) {
-                        $credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
+                        $credential_id = self::credential_for( $event );
                 }
                 $account  = $credential_id ? Uniom_Connect_Settings::get_account( $credential_id ) : array();
                 $platform = is_array( $account ) && ! empty( $account['platform'] ) ? (string) $account['platform'] : '';
@@ -169,10 +169,26 @@ class Uniom_Connect_Events {
                 $sent_type = isset( $sent_chat['type'] ) ? (string) $sent_chat['type'] : '';
                 if ( Uniom_Connect_Settings::get( 'inbox_enabled', true ) && in_array( $sent_type, array( 'private', 'group', 'supergroup' ), true ) ) {
                         $sent_to = isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $chat_id;
-                        Uniom_Connect_Inbox::record_outbound( $sent_to, $text, $message_id, $sent_chat, $credential_id );
+                        Uniom_Connect_Inbox::record_outbound( $sent_to, $text, $message_id, $sent_chat, $credential_id, 0, '', null, 0, null, null, 'notification' );
                 }
 
                 return $log_id;
+        }
+
+        /**
+         * Account that sends one event: the event's own sender when set,
+         * otherwise the site's default credential.
+         *
+         * @param string|array $event Event key or its config array.
+         * @return int Credential id (0 only when nothing is connected).
+         */
+        public static function credential_for( $event ) {
+                $config  = is_array( $event ) ? $event : Uniom_Connect_Settings::get_event( (string) $event );
+                $account = isset( $config['account'] ) ? (int) $config['account'] : 0;
+                if ( $account > 0 ) {
+                        return $account;
+                }
+                return (int) Uniom_Connect_Settings::get_default_credential_id();
         }
 
         /**
@@ -270,7 +286,8 @@ class Uniom_Connect_Events {
          * @param array $dialogs getDialogs result.
          */
         public static function cache_chat_index( $dialogs ) {
-                $index = array();
+                $index = get_transient( 'unium_connect_chat_index' );
+                $index = is_array( $index ) ? $index : array();
                 foreach ( (array) $dialogs as $d ) {
                         $label = '';
                         if ( ! empty( $d['title'] ) ) {
