@@ -83,6 +83,7 @@ class Uniom_Connect_Inbox {
  state VARCHAR(16) NOT NULL DEFAULT 'sent',
  error_text VARCHAR(255) NULL,
  edit_count SMALLINT NOT NULL DEFAULT 0,
+ origin VARCHAR(16) NOT NULL DEFAULT '',
  PRIMARY KEY  (id),
  KEY chat_id (chat_id),
  KEY created (created),
@@ -737,9 +738,12 @@ class Uniom_Connect_Inbox {
 	 *                                 separately from $text (which stays tag-free
 	 *                                 for previews) and only ever rendered as
 	 *                                 text nodes through the span whitelist.
+	 * @param string     $origin       '' for a human send, 'notification' when
+	 *                                 the queue worker mirrors a log row (the
+	 *                                 Reports tab uses it to avoid duplicates).
 	 * @return int Stored row id (0 when the insert failed).
 	 */
-	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0, $format = null, $format_text = null ) {
+	public static function record_outbound( $chat_id, $text, $message_id = 0, $chat = array(), $credential_id = 0, $thread_id = 0, $topic_title = '', $media = null, $reply_mid = 0, $format = null, $format_text = null, $origin = '' ) {
 		global $wpdb;
 
 		$credential_id = (int) $credential_id;
@@ -833,6 +837,7 @@ class Uniom_Connect_Inbox {
 				'format_text'    => ( is_string( $format_text ) && '' !== $format_text ) ? wp_check_invalid_utf8( $format_text ) : null,
 				'created'        => current_time( 'mysql' ),
 				'is_read'        => 1,
+				'origin'         => 'notification' === $origin ? 'notification' : '',
 			)
 		);
 

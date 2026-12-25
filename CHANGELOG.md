@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Reports tab replaces the old Logs tab. One audit view over everything the plugin sent or received: system notifications, manual sends and incoming replies, merged at query time from the log, queue and inbox tables (no data migration).
+- Filter bar: date range (24h / 7 / 30 / 90 days / all time), source, direction, status, event, account and text search.
+- KPI strip (delivered, failed, in queue, canceled, received, success rate) plus "by account" and "by event" breakdown tables.
+- Row actions: retry a failed send, cancel a pending queued message, open the conversation in the Inbox, export the filtered list to CSV.
+- Inbox rows now record where they came from (`origin` column): plugin notifications are tagged so the report never shows them twice.
+- Persian translation for the new strings.
+
+### Changed
+- The old Logs tab is gone; `tab=logs` links redirect to `tab=reports` and the dashboard notice points to the new tab.
+- `Queue::retry()` refuses done or in-flight rows, and the new `Queue::cancel()` only touches rows a worker has not claimed yet.
+
 ## 2.4.0
 
 WooCommerce outbound release pass — customer lifecycle notifications and delivery correctness, verified live on WordPress 7.1 / WooCommerce 11.3.

@@ -346,7 +346,7 @@ class Uniom_Connect_Queue {
 				if ( Uniom_Connect_Settings::get( 'inbox_enabled', true ) && in_array( $sent_type, array( 'private', 'group', 'supergroup' ), true ) ) {
 					// Phone targets resolve to a real chat — file the row under it.
 					$sent_to = isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $row->chat_id;
-					Uniom_Connect_Inbox::record_outbound( $sent_to, $row->text, $message_id, $sent_chat, $credential_id );
+					Uniom_Connect_Inbox::record_outbound( $sent_to, $row->text, $message_id, $sent_chat, $credential_id, 0, '', null, 0, null, null, 'notification' );
 				}
 
 				$stats['sent']++;
@@ -422,11 +422,22 @@ class Uniom_Connect_Queue {
 	/**
 	 * Retry a failed row (Logs screen → Retry button).
 	 *
+	 * Only rows that are not mid-send may be re-queued: a 'done' row was
+	 * already delivered (and sends are not idempotent), a 'processing' row is
+	 * owned by a worker right now.
+	 *
 	 * @param int $id Queue row id.
 	 * @return bool
 	 */
 	public static function retry( $id ) {
 		global $wpdb;
+		$row = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT status FROM ' . self::table() . ' WHERE id = %d', (int) $id ),
+			ARRAY_A
+		);
+		if ( ! $row || ! in_array( $row['status'], array( 'failed', 'canceled', 'pending' ), true ) ) {
+			return false;
+		}
 		$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $id ) );
 		$updated = $wpdb->update(
 			self::table(),
@@ -439,6 +450,47 @@ class Uniom_Connect_Queue {
 			array( 'id' => (int) $id )
 		);
 		return (bool) $updated;
+	}
+
+	/**
+	 * Cancel a pending row so no worker sends it.
+	 *
+	 * Only rows that have not been claimed yet can be canceled: a row already
+	 * 'processing' may be mid-send, and a 'done' row is history. The log row
+	 * that points at this queue item is flipped to 'canceled' too.
+	 *
+	 * @param int $id Queue row id.
+	 * @return bool
+	 */
+	public static function cancel( $id ) {
+		global $wpdb;
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT id, log_id, status FROM ' . self::table() . ' WHERE id = %d', (int) $id ),
+			ARRAY_A
+		);
+		if ( ! $row || 'pending' !== $row['status'] ) {
+			return false;
+		}
+
+		$updated = $wpdb->update(
+			self::table(),
+			array( 'status' => 'canceled', 'claimed_by' => '' ),
+			array( 'id' => (int) $id, 'status' => 'pending' )
+		);
+		if ( ! $updated ) {
+			return false;
+		}
+		$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $id ) );
+
+		if ( ! empty( $row['log_id'] ) ) {
+			$wpdb->update(
+				Uniom_Connect_Logger::table(),
+				array( 'status' => 'canceled' ),
+				array( 'id' => (int) $row['log_id'] )
+			);
+		}
+		return true;
 	}
 
 	/**

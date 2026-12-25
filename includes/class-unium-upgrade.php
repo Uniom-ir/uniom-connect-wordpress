@@ -13,14 +13,15 @@ defined( 'ABSPATH' ) || exit;
 
 class Uniom_Connect_Upgrade {
 
-	const DB_VERSION = 9;
+	const DB_VERSION = 10;
 	const OPTION     = 'unium_connect_db_version';
 
 	/**
 	 * Run pending upgrades once per DB version.
 	 */
 	public static function maybe_upgrade() {
-		if ( (int) get_option( self::OPTION, 0 ) >= self::DB_VERSION ) {
+		$installed = (int) get_option( self::OPTION, 0 );
+		if ( $installed >= self::DB_VERSION ) {
 			return;
 		}
 
@@ -32,6 +33,9 @@ class Uniom_Connect_Upgrade {
 		Uniom_Connect_Settings::migrate_legacy_account();
 		self::backfill_credential_columns();
 		self::upgrade_inbox_message_state();
+		if ( $installed < 10 ) {
+			self::backfill_inbox_origin();
+		}
 
 		// Directory sync runs daily; the manual button covers the first run.
 		if ( ! wp_next_scheduled( 'unium_connect_directory_sync' ) ) {
@@ -76,6 +80,34 @@ class Uniom_Connect_Upgrade {
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 			$wpdb->query( $wpdb->prepare( "UPDATE {$inbox} SET platform = %s WHERE credential_id = %d AND platform = ''", $platform, $default ) );
 		}
+	}
+
+	/**
+	 * Tag outbound inbox rows that are copies of a log row, so the Reports tab
+	 * can show each notification once. Matches on account + chat + message id
+	 * (message ids are per-chat, so all three are needed).
+	 *
+	 * Rows without a matching log row stay empty — they are manual sends.
+	 */
+	private static function backfill_inbox_origin() {
+		global $wpdb;
+
+		$inbox = Uniom_Connect_Inbox::table();
+		$log   = Uniom_Connect_Logger::table();
+		if ( ! self::column_exists( $inbox, 'origin' ) ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+		$wpdb->query(
+			"UPDATE {$inbox} i
+			 SET i.origin = 'notification'
+			 WHERE i.direction = 'out' AND i.origin = '' AND i.message_id > 0
+			   AND EXISTS ( SELECT 1 FROM {$log} l
+			                WHERE l.credential_id = i.credential_id
+			                  AND l.message_id = i.message_id
+			                  AND l.chat_id = i.chat_id )"
+		);
 	}
 
 	/**

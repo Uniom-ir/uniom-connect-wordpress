@@ -86,6 +86,7 @@ require_once UNIOM_CONNECT_DIR . 'includes/class-unium-upgrade.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-events.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-woo.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-content.php';
+require_once UNIOM_CONNECT_DIR . 'includes/class-unium-reports.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-admin.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-wizard.php';
 require_once UNIOM_CONNECT_DIR . 'includes/class-unium-connect.php';

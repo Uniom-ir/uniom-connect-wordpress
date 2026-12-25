@@ -118,7 +118,7 @@ final class Uniom_Connect {
                                 'uniom_connect_health_notice',
                                 sprintf(
                                         /* translators: 1: failed count, 2: total count */
-                                        __( 'Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab.', 'uniom-connect' ),
+                                        __( 'Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Reports tab.', 'uniom-connect' ),
                                         $stats['failed'],
                                         $total
                                 ),
