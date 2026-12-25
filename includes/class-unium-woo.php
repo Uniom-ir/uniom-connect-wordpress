@@ -334,6 +334,8 @@ class Uniom_Connect_Woo {
                                 array(
                                         'note_text'   => (string) $comment->comment_content,
                                         'note_author' => (string) $comment->comment_author,
+                                        // The triggering note itself is the real source for {note} on this event.
+                                        'note'        => (string) $comment->comment_content,
                                 )
                         ),
                         array( 'dedupe' => 'note_' . (int) $note_id )

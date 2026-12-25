@@ -710,7 +710,7 @@ class Uniom_Connect_Admin {
                 $tab     = isset( $aliases[ $requested ] ) ? $aliases[ $requested ] : $requested;
 
                 $tabs = array(
-                        'overview' => array( __( 'Overview', 'uniom-connect' ), 'dashboard' ),
+                        'overview' => array( __( 'Dashboard', 'uniom-connect' ), 'dashboard' ),
                         'events'   => array( __( 'Notifications', 'uniom-connect' ), 'bell' ),
                         'inbox'    => array( __( 'Inbox', 'uniom-connect' ), 'inbox' ),
                         'reports'  => array( __( 'Reports', 'uniom-connect' ), 'chart' ),
@@ -780,7 +780,7 @@ class Uniom_Connect_Admin {
                                 <?php
                                 switch ( $tab ) {
                                         case 'overview':
-                                                self::render_overview();
+                                                self::render_dashboard();
                                                 break;
                                         case 'events':
                                                 self::render_events();
@@ -796,7 +796,7 @@ class Uniom_Connect_Admin {
                                                 break;
                                         default:
                                                 // Third-party tabs registered through the filter.
-                                                self::render_overview();
+                                                self::render_dashboard();
                                 }
                                 ?>
                         </div>
@@ -1244,10 +1244,120 @@ class Uniom_Connect_Admin {
         }
 
         /**
-         * Legacy entry point kept alive for any caller of render_dashboard().
+         * Dashboard tab (the pre-five-tab dashboard, restored verbatim).
+         *
+         * The redesigned overview composition stays in render_overview() and
+         * its overview_* helpers above; the tab itself shows the old cards.
          */
         private static function render_dashboard() {
-                self::render_overview();
+                $queue    = Uniom_Connect_Queue::counts();
+                $logs     = Uniom_Connect_Logger::stats_24h();
+                $me       = Uniom_Connect_Settings::get( 'bot_identity' );
+                $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                $sender_line = self::default_sender_label();
+                ?>
+                <div class="uniom-grid">
+                        <section class="uniom-card uniom-card-connection">
+                                <h2><?php esc_html_e( 'Connection', 'uniom-connect' ); ?></h2>
+                                <div id="uniom-connection-body" class="uniom-card-body">
+                                        <p class="uniom-loading"><span class="spinner is-active"></span> <?php esc_html_e( 'Checking…', 'uniom-connect' ); ?></p>
+                                </div>
+                                <div class="uniom-kv">
+                                        <div class="uniom-kv-row">
+                                                <span><?php esc_html_e( 'Messenger account', 'uniom-connect' ); ?></span>
+                                                <strong id="uniom-kv-platform"><?php echo esc_html( Uniom_Connect_Woo::platform_display_name( $platform ) ); ?></strong>
+                                        </div>
+                                        <div class="uniom-kv-row">
+                                                <span><?php esc_html_e( 'Identity', 'uniom-connect' ); ?></span>
+                                                <strong id="uniom-kv-identity"><?php echo esc_html( $me ? $me : '—' ); ?></strong>
+                                        </div>
+                                        <?php if ( Uniom_Connect_Settings::get( 'account_phone' ) ) : ?>
+                                        <div class="uniom-kv-row">
+                                                <span><?php esc_html_e( 'Uniom account', 'uniom-connect' ); ?></span>
+                                                <strong><?php echo esc_html( Uniom_Connect_Api::short_phone( (string) Uniom_Connect_Settings::get( 'account_phone' ) ) ); ?></strong>
+                                        </div>
+                                        <?php endif; ?>
+                                        <div class="uniom-kv-row">
+                                                <span><?php esc_html_e( 'Connected since', 'uniom-connect' ); ?></span>
+                                                <strong><?php echo esc_html( Uniom_Connect_Settings::get( 'connected_at' ) ?: '—' ); ?></strong>
+                                        </div>
+                                </div>
+                        </section>
+
+                        <section class="uniom-card uniom-card-usage" id="uniom-usage-card">
+                                <h2><?php esc_html_e( 'Usage & billing', 'uniom-connect' ); ?></h2>
+                                <?php if ( $sender_line ) : ?>
+                                        <p class="uniom-muted uniom-sender-line" data-usage-sender>
+                                                <?php
+                                                echo esc_html(
+                                                        sprintf(
+                                                                /* translators: %s: label of the default sending account (messenger — account) */
+                                                                __( 'Sending from %s', 'uniom-connect' ),
+                                                                $sender_line
+                                                        )
+                                                );
+                                                ?>
+                                        </p>
+                                <?php endif; ?>
+                                <div class="uniom-card-body">
+                                        <?php if ( Uniom_Connect_Settings::has_account_access() ) : ?>
+                                                <p class="uniom-loading"><span class="spinner is-active"></span> <?php esc_html_e( 'Loading from Uniom…', 'uniom-connect' ); ?></p>
+                                        <?php else : ?>
+                                                <p class="uniom-muted">
+                                                        <?php esc_html_e( 'Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here.', 'uniom-connect' ); ?>
+                                                </p>
+                                        <?php endif; ?>
+                                </div>
+                        </section>
+
+                        <section class="uniom-card">
+                                <h2><?php esc_html_e( 'Today', 'uniom-connect' ); ?></h2>
+                                <div class="uniom-stats">
+                                        <div class="uniom-stat">
+                                                <b class="uniom-stat-ok"><?php echo esc_html( number_format_i18n( $queue['done_today'] ) ); ?></b>
+                                                <span><?php esc_html_e( 'Delivered', 'uniom-connect' ); ?></span>
+                                        </div>
+                                        <div class="uniom-stat">
+                                                <b><?php echo esc_html( number_format_i18n( $queue['pending'] ) ); ?></b>
+                                                <span><?php esc_html_e( 'In queue', 'uniom-connect' ); ?></span>
+                                        </div>
+                                        <div class="uniom-stat">
+                                                <b class="<?php echo $queue['failed'] ? 'uniom-stat-bad' : 'uniom-stat-ok'; ?>"><?php echo esc_html( number_format_i18n( $queue['failed'] ) ); ?></b>
+                                                <span><?php esc_html_e( 'Failed', 'uniom-connect' ); ?></span>
+                                        </div>
+                                        <div class="uniom-stat">
+                                                <b class="<?php echo $logs['failed'] ? 'uniom-stat-warn' : 'uniom-stat-ok'; ?>"><?php echo esc_html( number_format_i18n( $logs['failed'] ) ); ?></b>
+                                                <span><?php esc_html_e( '24h errors', 'uniom-connect' ); ?></span>
+                                        </div>
+                                </div>
+                        </section>
+
+                        <section class="uniom-card uniom-card-test">
+                                <h2><?php esc_html_e( 'Send a test message', 'uniom-connect' ); ?></h2>
+                                <?php if ( $sender_line ) : ?>
+                                        <p class="uniom-muted uniom-sender-line" data-test-sender>
+                                                <?php
+                                                echo esc_html(
+                                                        sprintf(
+                                                                /* translators: %s: label of the default sending account (messenger — account) */
+                                                                __( 'This message is sent from the default account: %s', 'uniom-connect' ),
+                                                                $sender_line
+                                                        )
+                                                );
+                                                ?>
+                                        </p>
+                                <?php endif; ?>
+                                <p class="uniom-muted"><?php esc_html_e( 'Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification.', 'uniom-connect' ); ?></p>
+                                <div class="uniom-test-form">
+                                        <select id="uniom-test-chat" class="uniom-select" disabled>
+                                                <option><?php esc_html_e( 'Loading chats…', 'uniom-connect' ); ?></option>
+                                        </select>
+                                        <button type="button" class="button button-primary" id="uniom-test-send"><?php esc_html_e( 'Send test', 'uniom-connect' ); ?></button>
+                                </div>
+                                <div class="uniom-inline-result" id="uniom-test-result" aria-live="polite"></div>
+                        </section>
+                </div>
+                <?php
         }
 
         /**
@@ -2701,7 +2811,11 @@ class Uniom_Connect_Admin {
          */
         private static function raw_dialogs( $cred, $query ) {
                 $api = $cred ? Uniom_Connect_Api::instance()->for_credential( $cred ) : Uniom_Connect_Api::instance();
-                $raw = $api->get_dialogs( 100, $query );
+                // Picker path: one fast attempt per account. The browser asks
+                // every account in parallel, so a dead platform must fail in
+                // 8 s instead of holding the list (and an Apache worker) for
+                // 3 x 25 s. Directory sync keeps the generous default.
+                $raw = $api->get_dialogs( 100, $query, 0, array( 'timeout' => 8, 'retries' => 0 ) );
                 if ( ! is_wp_error( $raw ) && '' === $query ) {
                         Uniom_Connect_Events::cache_chat_index( $raw );
                 }

@@ -310,9 +310,10 @@ class Uniom_Connect_Api {
 	 * @param int    $limit  Max dialogs (1-100).
 	 * @param string $query  Optional name filter.
 	 * @param int    $offset Paging offset (the API caps at the first 500).
+	 * @param array  $opts   Optional transport overrides (timeout, retries).
 	 * @return array|WP_Error
 	 */
-	public function get_dialogs( $limit = 100, $query = '', $offset = 0 ) {
+	public function get_dialogs( $limit = 100, $query = '', $offset = 0, $opts = array() ) {
 		$params = array( 'limit' => min( 100, max( 1, (int) $limit ) ) );
 		if ( '' !== $query ) {
 			$params['query'] = $query;
@@ -320,7 +321,22 @@ class Uniom_Connect_Api {
 		if ( $offset > 0 ) {
 			$params['offset'] = (int) $offset;
 		}
-		$result = $this->call( 'getDialogs', $params, array( 'timeout' => 25, 'bypass_circuit' => true ) );
+		$call_opts = wp_parse_args(
+			(array) $opts,
+			array(
+				'timeout' => 25,
+				'retries' => 2,
+			)
+		);
+		$result = $this->call(
+			'getDialogs',
+			$params,
+			array(
+				'timeout'        => max( 1, (int) $call_opts['timeout'] ),
+				'retries'        => max( 0, (int) $call_opts['retries'] ),
+				'bypass_circuit' => true,
+			)
+		);
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
