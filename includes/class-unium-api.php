@@ -954,6 +954,7 @@ class Uniom_Connect_Api {
 		if ( '' === $digits ) {
 			return '';
 		}
+		if ( strlen( $digits ) >= 10 ) { return '0' . substr( $digits, 0, 3 ) . '…' . substr( $digits, -2 ); }
 		return '0' . substr( $digits, 0, 3 ) . '…';
 	}
 
