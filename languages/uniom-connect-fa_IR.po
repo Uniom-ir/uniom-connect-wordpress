@@ -1,4 +1,3 @@
-# Persian translation for Uniom Connect.
 msgid ""
 msgstr ""
 "Project-Id-Version: Uniom Connect 2.1.1\n"
@@ -8,1037 +7,2566 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
 msgstr "افزونه یونیوم کانکت به PHP نسخه ۷٫۴ یا جدیدتر نیاز دارد. لطفاً PHP خود را ارتقا دهید."
 
-msgctxt "uniom-connect"
 msgid "Every minute (Uniom Connect)"
 msgstr "هر دقیقه (یونیوم کانکت)"
 
-msgctxt "uniom-connect"
 msgid "Uniom API error %1$d: %2$s"
 msgstr "خطای API یونیوم %1$d: %2$s"
 
-msgctxt "uniom-connect"
 msgid "Unknown error"
 msgstr "خطای نامشخص"
 
-msgctxt "uniom-connect"
 msgid "No Uniom PAT is connected."
 msgstr "هیچ توکن یونیومی متصل نیست."
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect"
 msgstr "یونیوم کانکت"
 
-msgctxt "uniom-connect"
 msgid "Sending…"
 msgstr "در حال ارسال…"
 
-msgctxt "uniom-connect"
 msgid "Saved"
 msgstr "ذخیره شد"
 
-msgctxt "uniom-connect"
 msgid "Saving…"
 msgstr "در حال ذخیره…"
 
-msgctxt "uniom-connect"
 msgid "Copied"
 msgstr "کپی شد"
 
-msgctxt "uniom-connect"
 msgid "Request failed"
 msgstr "درخواست ناموفق بود"
 
-msgctxt "uniom-connect"
 msgid "Remove this item? This cannot be undone."
 msgstr "این مورد حذف شود؟ این عمل بازگشت‌پذیر نیست."
 
-msgctxt "uniom-connect"
 msgid "Message delivered"
 msgstr "پیام تحویل شد"
 
-msgctxt "uniom-connect"
 msgid "Search chats…"
 msgstr "جستجوی گفت‌وگوها…"
 
-msgctxt "uniom-connect"
 msgid "No chats found"
 msgstr "گفت‌وگویی یافت نشد"
 
-msgctxt "uniom-connect"
 msgid "Test message sent — check your messenger"
 msgstr "پیام آزمایشی ارسال شد — پیام‌رسان خود را بررسی کنید"
 
-msgctxt "uniom-connect"
 msgid "connected"
 msgstr "متصل"
 
-msgctxt "uniom-connect"
 msgid "problem"
 msgstr "مشکل"
 
-msgctxt "uniom-connect"
 msgid "Receiving via webhook"
 msgstr "دریافت از طریق وب‌هوک"
 
-msgctxt "uniom-connect"
 msgid "Plan:"
 msgstr "پلن:"
 
-msgctxt "uniom-connect"
 msgid "Wallet"
 msgstr "کیف پول"
 
-msgctxt "uniom-connect"
 msgid "Account"
 msgstr "حساب"
 
-msgctxt "uniom-connect"
 msgid "API calls"
 msgstr "فراخوانی API"
 
-msgctxt "uniom-connect"
 msgid "Messages"
 msgstr "پیام‌ها"
 
-msgctxt "uniom-connect"
 msgid "Sent"
 msgstr "ارسال‌شده"
 
-msgctxt "uniom-connect"
 msgid "Received"
 msgstr "دریافتی"
 
-msgctxt "uniom-connect"
 msgid "Time"
 msgstr "زمان"
 
-msgctxt "uniom-connect"
 msgid "Event"
 msgstr "رویداد"
 
-msgctxt "uniom-connect"
 msgid "To"
 msgstr "به"
 
-msgctxt "uniom-connect"
 msgid "Status"
 msgstr "وضعیت"
 
-msgctxt "uniom-connect"
 msgid "Message"
 msgstr "پیام"
 
-msgctxt "uniom-connect"
 msgid "sent"
 msgstr "ارسال‌شده"
 
-msgctxt "uniom-connect"
 msgid "No messages yet."
 msgstr "هنوز پیامی نیست."
 
-msgctxt "uniom-connect"
 msgid "Retry"
 msgstr "تلاش مجدد"
 
-msgctxt "uniom-connect"
 msgid "Write a reply…"
 msgstr "پاسخی بنویسید…"
 
-msgctxt "uniom-connect"
 msgid "Send"
 msgstr "ارسال"
 
-msgctxt "uniom-connect"
 msgid "Conversations"
 msgstr "گفت‌وگوها"
 
-msgctxt "uniom-connect"
 msgid "No conversations yet. Customer replies will appear here."
 msgstr "هنوز گفت‌وگویی نیست. پاسخ‌های مشتریان اینجا نمایش داده می‌شوند."
 
-msgctxt "uniom-connect"
 msgid "Select a conversation to read it and reply."
 msgstr "یک گفت‌وگو را برای خواندن و پاسخ انتخاب کنید."
 
-msgctxt "uniom-connect"
 msgid "Bot token"
 msgstr "توکن ربات"
 
-msgctxt "uniom-connect"
 msgid "Link bot"
 msgstr "اتصال ربات"
 
-msgctxt "uniom-connect"
 msgid "Send code"
 msgstr "ارسال کد"
 
-msgctxt "uniom-connect"
 msgid "Account phone number"
 msgstr "شماره موبایل حساب"
 
-msgctxt "uniom-connect"
 msgid "Scan this QR in the messenger app:"
 msgstr "این QR را در برنامه پیام‌رسان اسکن کنید:"
 
-msgctxt "uniom-connect"
 msgid "I scanned it — refresh"
 msgstr "اسکن کردم — به‌روزرسانی"
 
-msgctxt "uniom-connect"
 msgid "Enter this pairing code in WhatsApp → Linked devices:"
 msgstr "این کد را در واتساپ ← دستگاه‌های متصل وارد کنید:"
 
-msgctxt "uniom-connect"
 msgid "I entered it — refresh"
 msgstr "وارد کردم — به‌روزرسانی"
 
-msgctxt "uniom-connect"
 msgid "Two-factor password"
 msgstr "رمز دو مرحله‌ای"
 
-msgctxt "uniom-connect"
 msgid "Verify password"
 msgstr "تأیید رمز"
 
-msgctxt "uniom-connect"
 msgid "Verify code"
 msgstr "تأیید کد"
 
-msgctxt "uniom-connect"
 msgid "Linked! Selecting it…"
 msgstr "متصل شد! در حال انتخاب…"
 
-msgctxt "uniom-connect"
 msgid "Key ready — continue to the last step."
 msgstr "کلید آماده است — به مرحله آخر بروید."
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect is almost ready."
 msgstr "یونیوم کانکت تقریباً آماده است."
 
-msgctxt "uniom-connect"
 msgid "Run the setup wizard"
 msgstr "اجرای جادوگر راه‌اندازی"
 
-msgctxt "uniom-connect"
 msgid "View logs"
 msgstr "مشاهده گزارش‌ها"
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
 msgstr "یونیوم کانکت در حالت محدود (فقط کلید API) کار می‌کند. با ورود شماره موبایل، مدیریت حساب، مصرف و صورتحساب فعال می‌شود."
 
-msgctxt "uniom-connect"
 msgid "Connect account"
 msgstr "اتصال حساب"
 
-msgctxt "uniom-connect"
 msgid "You do not have permission to access this page."
 msgstr "شما اجازه دسترسی به این صفحه را ندارید."
 
-msgctxt "uniom-connect"
 msgid "Dashboard"
 msgstr "داشبورد"
 
-msgctxt "uniom-connect"
 msgid "Accounts"
 msgstr "حساب‌ها"
 
-msgctxt "uniom-connect"
 msgid "Notifications"
 msgstr "اطلاع‌رسانی‌ها"
 
-msgctxt "uniom-connect"
 msgid "Inbox"
 msgstr "صندوق پیام"
 
-msgctxt "uniom-connect"
 msgid "Logs"
 msgstr "گزارش‌ها"
 
-msgctxt "uniom-connect"
 msgid "Advanced"
 msgstr "پیشرفته"
 
-msgctxt "uniom-connect"
 msgid "Refresh status"
 msgstr "به‌روزرسانی وضعیت"
 
-msgctxt "uniom-connect"
 msgid "Connection"
 msgstr "اتصال"
 
-msgctxt "uniom-connect"
 msgid "Checking…"
 msgstr "در حال بررسی…"
 
-msgctxt "uniom-connect"
 msgid "Messenger account"
 msgstr "حساب پیام‌رسان"
 
-msgctxt "uniom-connect"
 msgid "Identity"
 msgstr "هویت"
 
-msgctxt "uniom-connect"
 msgid "Uniom account"
 msgstr "حساب یونیوم"
 
-msgctxt "uniom-connect"
 msgid "Connected since"
 msgstr "متصل از"
 
-msgctxt "uniom-connect"
 msgid "Usage & billing"
 msgstr "مصرف و صورتحساب"
 
-msgctxt "uniom-connect"
 msgid "Loading from Uniom…"
 msgstr "در حال دریافت از یونیوم…"
 
-msgctxt "uniom-connect"
 msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
 msgstr "با ورود شماره موبایل، محدودیت پلن، مصرف ماهانه و موجودی کیف پول اینجا نمایش داده می‌شود."
 
-msgctxt "uniom-connect"
 msgid "Today"
 msgstr "امروز"
 
-msgctxt "uniom-connect"
 msgid "Delivered"
 msgstr "تحویل‌شده"
 
-msgctxt "uniom-connect"
 msgid "In queue"
 msgstr "در صف"
 
-msgctxt "uniom-connect"
 msgid "Failed"
 msgstr "ناموفق"
 
-msgctxt "uniom-connect"
 msgid "24h errors"
 msgstr "خطاهای ۲۴ ساعت"
 
-msgctxt "uniom-connect"
 msgid "Send a test message"
 msgstr "ارسال پیام آزمایشی"
 
-msgctxt "uniom-connect"
 msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
 msgstr "کل مسیر را آزمایش کنید: پیام شما دقیقاً مثل اطلاع‌رسانی سفارش از صف عبور می‌کند."
 
-msgctxt "uniom-connect"
 msgid "Send test"
 msgstr "ارسال آزمایشی"
 
-msgctxt "uniom-connect"
 msgid "WooCommerce"
 msgstr "ووکامرس"
 
-msgctxt "uniom-connect"
 msgid "Content"
 msgstr "محتوا"
 
-msgctxt "uniom-connect"
 msgid "Users & security"
 msgstr "کاربران و امنیت"
 
-msgctxt "uniom-connect"
 msgid "Off"
 msgstr "خاموش"
 
-msgctxt "uniom-connect"
 msgid "Channel / team chats"
 msgstr "کانال / گفت‌وگوی تیمی"
 
-msgctxt "uniom-connect"
 msgid "Customer private chat"
 msgstr "چت خصوصی مشتری"
 
-msgctxt "uniom-connect"
 msgid "Channel + customer"
 msgstr "کانال + مشتری"
 
-msgctxt "uniom-connect"
 msgid "Delivery mode"
 msgstr "حالت ارسال"
 
-msgctxt "uniom-connect"
 msgid "This event has no customer-facing variant — private mode is disabled for it."
 msgstr "این رویداد نسخه مشتری‌محور ندارد — حالت خصوصی برای آن غیرفعال است."
 
-msgctxt "uniom-connect"
 msgid "Send to chats"
 msgstr "ارسال به گفت‌وگوها"
 
-msgctxt "uniom-connect"
 msgid "Search your channels & groups…"
 msgstr "جستجوی کانال‌ها و گروه‌های شما…"
 
-msgctxt "uniom-connect"
 msgid "Leave empty to use the default team chats."
 msgstr "خالی بگذارید تا گفت‌وگوهای پیش‌فرض تیم استفاده شود."
 
-msgctxt "uniom-connect"
 msgid "Message template"
 msgstr "قالب پیام"
 
-msgctxt "uniom-connect"
 msgid "Site"
 msgstr "سایت"
 
-msgctxt "uniom-connect"
 msgid "Save notifications"
 msgstr "ذخیره اطلاع‌رسانی‌ها"
 
-msgctxt "uniom-connect"
 msgid "Receiving replies"
 msgstr "دریافت پاسخ‌ها"
 
-msgctxt "uniom-connect"
 msgid "Polling"
 msgstr "نظرسنجی دوره‌ای"
 
-msgctxt "uniom-connect"
 msgid "checks every minute, works on any host"
 msgstr "هر دقیقه بررسی می‌کند؛ روی هر میزبان کار می‌کند"
 
-msgctxt "uniom-connect"
 msgid "Webhook"
 msgstr "وب‌هوک"
 
-msgctxt "uniom-connect"
 msgid "instant push, needs a public HTTPS URL"
 msgstr "ارسال آنی؛ نیازمند آدرس HTTPS عمومی"
 
-msgctxt "uniom-connect"
 msgid "Copy"
 msgstr "کپی"
 
-msgctxt "uniom-connect"
 msgid "Activate webhook"
 msgstr "فعال‌سازی وب‌هوک"
 
-msgctxt "uniom-connect"
 msgid "Remove webhook"
 msgstr "حذف وب‌هوک"
 
-msgctxt "uniom-connect"
 msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling."
 msgstr "فعال‌سازی، آدرس بالا را در یونیوم ثبت می‌کند و پاسخ‌ها آنی می‌رسند. برای غیرفعال‌سازی به حالت نظرسنجی برگردید."
 
-msgctxt "uniom-connect"
 msgid "All statuses"
 msgstr "همه وضعیت‌ها"
 
-msgctxt "uniom-connect"
 msgid "Queued"
 msgstr "در صف"
 
-msgctxt "uniom-connect"
 msgid "Retrying"
 msgstr "تلاش مجدد"
 
-msgctxt "uniom-connect"
 msgid "All events"
 msgstr "همه رویدادها"
 
-msgctxt "uniom-connect"
 msgid "Search text, chat…"
 msgstr "جستجوی متن، گفت‌وگو…"
 
-msgctxt "uniom-connect"
 msgid "Customer messages"
 msgstr "پیام‌های مشتری"
 
-msgctxt "uniom-connect"
 msgid "How to message customers"
 msgstr "نحوه پیام‌رسانی به مشتریان"
 
-msgctxt "uniom-connect"
 msgid "Opt-in"
 msgstr "داوطلبانه"
 
-msgctxt "uniom-connect"
 msgid "checkout checkbox decides"
 msgstr "چک‌باکس پرداخت تعیین می‌کند"
 
-msgctxt "uniom-connect"
 msgid "Direct"
 msgstr "مستقیم"
 
-msgctxt "uniom-connect"
 msgid "always message the billing phone"
 msgstr "همیشه به شماره فاکتور پیام داده شود"
 
-msgctxt "uniom-connect"
 msgid "Never"
 msgstr "هرگز"
 
-msgctxt "uniom-connect"
 msgid "team chats only"
 msgstr "فقط گفت‌وگوهای تیمی"
 
-msgctxt "uniom-connect"
 msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
 msgstr "یونیوم شماره فاکتور را به چت خصوصی در پیام‌رسان متصل شما تبدیل می‌کند — مشتری نیازی به پیام دادن اول ندارد."
 
-msgctxt "uniom-connect"
 msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
 msgstr "نمایش چک‌باکس رضایت در صفحه پرداخت (فقط حالت داوطلبانه)"
 
-msgctxt "uniom-connect"
 msgid "Message formatting"
 msgstr "قالب‌بندی پیام"
 
-msgctxt "uniom-connect"
 msgid "Parse mode"
 msgstr "حالت تجزیه"
 
-msgctxt "uniom-connect"
 msgid "HTML (recommended)"
 msgstr "HTML (پیشنهادی)"
 
-msgctxt "uniom-connect"
 msgid "Plain text"
 msgstr "متن ساده"
 
-msgctxt "uniom-connect"
 msgid "Disable link previews in messages"
 msgstr "غیرفعال‌سازی پیش‌نمایش لینک در پیام‌ها"
 
-msgctxt "uniom-connect"
 msgid "Send through the background queue (recommended — never slows checkout)"
 msgstr "ارسال از طریق صف پس‌زمینه (پیشنهادی — پرداخت هرگز کند نمی‌شود)"
 
-msgctxt "uniom-connect"
 msgid "API endpoint"
 msgstr "نقطه اتصال API"
 
-msgctxt "uniom-connect"
 msgid "Uniom API base URL"
 msgstr "نشانی پایه API یونیوم"
 
-msgctxt "uniom-connect"
 msgid "Change only if you run a proxy or a private Uniom instance."
 msgstr "فقط اگر پروکسی یا نمونه خصوصی یونیوم دارید تغییر دهید."
 
-msgctxt "uniom-connect"
 msgid "Connection management"
 msgstr "مدیریت اتصال"
 
-msgctxt "uniom-connect"
 msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
 msgstr "قطع اتصال، توکن و کلید API ذخیره‌شده در این سایت را حذف می‌کند. حساب یونیوم و پیام‌رسان‌های متصل شما دست‌نخورده می‌مانند."
 
-msgctxt "uniom-connect"
 msgid "Disconnect Uniom"
 msgstr "قطع اتصال یونیوم"
 
-msgctxt "uniom-connect"
 msgid "Save settings"
 msgstr "ذخیره تنظیمات"
 
-msgctxt "uniom-connect"
 msgid "Permission denied."
 msgstr "دسترسی رد شد."
 
-msgctxt "uniom-connect"
 msgid "Invalid payload."
 msgstr "داده نامعتبر."
 
-msgctxt "uniom-connect"
 msgid "Settings saved."
 msgstr "تنظیمات ذخیره شد."
 
-msgctxt "uniom-connect"
 msgid "Pick a chat first."
 msgstr "ابتدا یک گفت‌وگو انتخاب کنید."
 
-msgctxt "uniom-connect"
-msgid "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat."
-msgstr "✅ پیام آزمایشی یونیوم کانکت از %1$s\n\nاگر این را می‌خوانید، اطلاع‌رسانی‌ها به این گفت‌وگو می‌رسند."
+msgid ""
+"✅ Uniom Connect test from %1$s\n"
+"\n"
+"If you can read this, notifications will reach this chat."
+msgstr ""
+"✅ پیام آزمایشی یونیوم کانکت از %1$s\n"
+"\n"
+"اگر این را می‌خوانید، اطلاع‌رسانی‌ها به این گفت‌وگو می‌رسند."
 
-msgctxt "uniom-connect"
 msgid "Test message delivered."
 msgstr "پیام آزمایشی تحویل شد."
 
-msgctxt "uniom-connect"
 msgid "Not retryable."
 msgstr "قابل تلاش مجدد نیست."
 
-msgctxt "uniom-connect"
 msgid "Queued for retry."
 msgstr "برای تلاش مجدد در صف قرار گرفت."
 
-msgctxt "uniom-connect"
 msgid "Could not retry."
 msgstr "تلاش مجدد ممکن نشد."
 
-msgctxt "uniom-connect"
 msgid "No PAT connected."
 msgstr "هیچ توکنی متصل نیست."
 
-msgctxt "uniom-connect"
 msgid "Could not reach the Uniom API."
 msgstr "ارتباط با API یونیوم برقرار نشد."
 
-msgctxt "uniom-connect"
 msgid "No Uniom API key is configured. Run the setup wizard."
 msgstr "کلید API یونیوم تنظیم نشده. جادوگر راه‌اندازی را اجرا کنید."
 
-msgctxt "uniom-connect"
 msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
 msgstr "یونیوم کانکت پس از خطاهای مکرر ارسال را متوقف کرده؛ چند دقیقه دیگر خودکار ادامه می‌دهد."
 
-msgctxt "uniom-connect"
 msgid "Unknown API error"
 msgstr "خطای نامشخص API"
 
-msgctxt "uniom-connect"
-msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
+msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Reports tab."
 msgstr "یونیوم کانکت: %1$d از %2$d پیام در ۲۴ ساعت گذشته ناموفق بود. برگه گزارش‌ها را ببینید."
 
-msgctxt "uniom-connect"
 msgid "%s attachment"
 msgstr "پیوست %s"
 
-msgctxt "uniom-connect"
 msgid "New order"
 msgstr "سفارش جدید"
 
-msgctxt "uniom-connect"
 msgid "Fires the moment an order is created (checkout, admin, REST)."
 msgstr "به محض ثبت سفارش (پرداخت، مدیریت، REST) فعال می‌شود."
 
-msgctxt "uniom-connect"
-msgid "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}"
-msgstr "🛒 سفارش جدید #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 مبلغ: {order_total}\n{order_items}\n{admin_url}"
+msgid ""
+"🛒 New order #{order_id}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"🧾 Total: {order_total}\n"
+"{order_items}\n"
+"{admin_url}"
+msgstr ""
+"🛒 سفارش جدید #{order_id}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"🧾 مبلغ: {order_total}\n"
+"{order_items}\n"
+"{admin_url}"
 
-msgctxt "uniom-connect"
 msgid "Order status changed"
 msgstr "تغییر وضعیت سفارش"
 
-msgctxt "uniom-connect"
 msgid "Any status transition (processing, completed, cancelled …)."
 msgstr "هر تغییر وضعیت (در حال انجام، تکمیل، لغو و…)."
 
-msgctxt "uniom-connect"
-msgid "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}"
-msgstr "📦 سفارش #{order_id} ← {order_status}\n👤 {customer_name}\n{admin_url}"
+msgid ""
+"📦 Order #{order_id} → {order_status}\n"
+"👤 {customer_name}\n"
+"{admin_url}"
+msgstr ""
+"📦 سفارش #{order_id} ← {order_status}\n"
+"👤 {customer_name}\n"
+"{admin_url}"
 
-msgctxt "uniom-connect"
 msgid "Customer invoice / receipt"
 msgstr "فاکتور / رسید مشتری"
 
-msgctxt "uniom-connect"
 msgid "A clean receipt note sent to the customer when payment completes."
 msgstr "رسید تمیزی که پس از تکمیل پرداخت برای مشتری ارسال می‌شود."
 
-msgctxt "uniom-connect"
-msgid "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!"
-msgstr "🧾 رسید پرداخت — سفارش #{order_id}\n{order_items}\n💰 پرداخت‌شده: {order_total}\n\nسپاس از خرید شما، {site_name}!"
+msgid ""
+"🧾 Payment receipt — Order #{order_id}\n"
+"{order_items}\n"
+"💰 Paid: {order_total}\n"
+"\n"
+"Thank you, {site_name}!"
+msgstr ""
+"🧾 رسید پرداخت — سفارش #{order_id}\n"
+"{order_items}\n"
+"💰 پرداخت‌شده: {order_total}\n"
+"\n"
+"سپاس از خرید شما، {site_name}!"
 
-msgctxt "uniom-connect"
 msgid "Order note added"
 msgstr "یادداشت سفارش اضافه شد"
 
-msgctxt "uniom-connect"
 msgid "Admin/staff notes on an order."
 msgstr "یادداشت‌های مدیر/کارکنان روی یک سفارش."
 
-msgctxt "uniom-connect"
-msgid "📝 Note on order #{order_id}\n{note_text}\n— {note_author}"
-msgstr "📝 یادداشت روی سفارش #{order_id}\n{note_text}\n— {note_author}"
+msgid ""
+"📝 Note on order #{order_id}\n"
+"{note_text}\n"
+"— {note_author}"
+msgstr ""
+"📝 یادداشت روی سفارش #{order_id}\n"
+"{note_text}\n"
+"— {note_author}"
 
-msgctxt "uniom-connect"
 msgid "Low stock"
 msgstr "موجودی کم"
 
-msgctxt "uniom-connect"
 msgid "Product stock fell below its threshold."
 msgstr "موجودی محصول از حد مجاز کمتر شد."
 
-msgctxt "uniom-connect"
-msgid "⚠️ Low stock: {product_name}\nRemaining: {stock_quantity}"
-msgstr "⚠️ موجودی کم: {product_name}\nباقی‌مانده: {stock_quantity}"
+msgid ""
+"⚠️ Low stock: {product_name}\n"
+"Remaining: {stock_quantity}"
+msgstr ""
+"⚠️ موجودی کم: {product_name}\n"
+"باقی‌مانده: {stock_quantity}"
 
-msgctxt "uniom-connect"
 msgid "Out of stock"
 msgstr "ناموجود"
 
-msgctxt "uniom-connect"
 msgid "Product went out of stock."
 msgstr "محصول ناموجود شد."
 
-msgctxt "uniom-connect"
-msgid "❌ OUT OF STOCK: {product_name}\n{admin_url}"
-msgstr "❌ ناموجود شد: {product_name}\n{admin_url}"
+msgid ""
+"❌ OUT OF STOCK: {product_name}\n"
+"{admin_url}"
+msgstr ""
+"❌ ناموجود شد: {product_name}\n"
+"{admin_url}"
 
-msgctxt "uniom-connect"
 msgid "Post published → channel"
 msgstr "انتشار نوشته ← کانال"
 
-msgctxt "uniom-connect"
 msgid "Announce new content in your channel; edits are synced automatically."
 msgstr "محتوای جدید را در کانال اعلام کنید؛ ویرایش‌ها خودکار همگام می‌شوند."
 
-msgctxt "uniom-connect"
-msgid "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
-msgstr "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
+msgid ""
+"✨ {post_title}\n"
+"\n"
+"{post_excerpt}\n"
+"\n"
+"🔗 {post_url}"
+msgstr ""
+"✨ {post_title}\n"
+"\n"
+"{post_excerpt}\n"
+"\n"
+"🔗 {post_url}"
 
-msgctxt "uniom-connect"
 msgid "Product published → channel"
 msgstr "انتشار محصول ← کانال"
 
-msgctxt "uniom-connect"
 msgid "Announce new products; price edits keep the channel post in sync."
 msgstr "محصولات جدید را اعلام کنید؛ ویرایش قیمت، پیام کانال را همگام نگه می‌دارد."
 
-msgctxt "uniom-connect"
-msgid "🏷️ New product: {product_name}\n💰 {product_price}\n\n{product_url}"
-msgstr "🏷️ محصول جدید: {product_name}\n💰 {product_price}\n\n{product_url}"
+msgid ""
+"🏷️ New product: {product_name}\n"
+"💰 {product_price}\n"
+"\n"
+"{product_url}"
+msgstr ""
+"🏷️ محصول جدید: {product_name}\n"
+"💰 {product_price}\n"
+"\n"
+"{product_url}"
 
-msgctxt "uniom-connect"
 msgid "New user registered"
 msgstr "کاربر جدید ثبت‌نام کرد"
 
-msgctxt "uniom-connect"
 msgid "A new customer account was created."
 msgstr "یک حساب مشتری جدید ساخته شد."
 
-msgctxt "uniom-connect"
-msgid "👤 New user: {user_name} ({user_email})\nRole: {user_role}"
-msgstr "👤 کاربر جدید: {user_name} ({user_email})\nنقش: {user_role}"
+msgid ""
+"👤 New user: {user_name} ({user_email})\n"
+"Role: {user_role}"
+msgstr ""
+"👤 کاربر جدید: {user_name} ({user_email})\n"
+"نقش: {user_role}"
 
-msgctxt "uniom-connect"
 msgid "Failed login attempts"
 msgstr "تلاش‌های ورود ناموفق"
 
-msgctxt "uniom-connect"
 msgid "Security alert for repeated failed logins."
 msgstr "هشدار امنیتی برای ورودهای ناموفق مکرر."
 
-msgctxt "uniom-connect"
-msgid "🔐 Failed login: {user_name}\nIP: {user_ip} — {site_name}"
-msgstr "🔐 ورود ناموفق: {user_name}\nآی‌پی: {user_ip} — {site_name}"
+msgid ""
+"🔐 Failed login: {user_name}\n"
+"IP: {user_ip} — {site_name}"
+msgstr ""
+"🔐 ورود ناموفق: {user_name}\n"
+"آی‌پی: {user_ip} — {site_name}"
 
-msgctxt "uniom-connect"
 msgid "In stock"
 msgstr "موجود"
 
-msgctxt "uniom-connect"
 msgid "Connect"
 msgstr "اتصال"
 
-msgctxt "uniom-connect"
 msgid "Secure token"
 msgstr "توکن امن"
 
-msgctxt "uniom-connect"
 msgid "Messenger"
 msgstr "پیام‌رسان"
 
-msgctxt "uniom-connect"
 msgid "API key"
 msgstr "کلید API"
 
-msgctxt "uniom-connect"
 msgid "Targets"
 msgstr "مقاصد"
 
-msgctxt "uniom-connect"
 msgid "How do you want to connect?"
 msgstr "چگونه می‌خواهید متصل شوید؟"
 
-msgctxt "uniom-connect"
 msgid "Log in with phone"
 msgstr "ورود با شماره موبایل"
 
-msgctxt "uniom-connect"
 msgid "Receive a verification code by SMS — we create everything for you automatically. Full features."
 msgstr "کد تأیید با پیامک دریافت کنید — همه چیز به‌طور خودکار برای شما ساخته می‌شود. امکانات کامل."
 
-msgctxt "uniom-connect"
 msgid "Paste a personal token (PAT)"
 msgstr "جای‌گذاری توکن شخصی (PAT)"
 
-msgctxt "uniom-connect"
 msgid "Created in the Uniom dashboard → Settings → API tokens. Full features."
 msgstr "از داشبورد یونیوم ← تنظیمات ← توکن‌های API ساخته می‌شود. امکانات کامل."
 
-msgctxt "uniom-connect"
 msgid "Paste an API key"
 msgstr "جای‌گذاری کلید API"
 
-msgctxt "uniom-connect"
 msgid "Already have a uniom_… key? Fastest, but account & billing panels stay off."
 msgstr "کلید uniom_… دارید؟ سریع‌ترین راه، اما پنل حساب و صورتحساب خاموش می‌ماند."
 
-msgctxt "uniom-connect"
 msgid "Your Uniom phone number"
 msgstr "شماره موبایل یونیوم شما"
 
-msgctxt "uniom-connect"
 msgid "Send verification code"
 msgstr "ارسال کد تأیید"
 
-msgctxt "uniom-connect"
 msgid "Verification code"
 msgstr "کد تأیید"
 
-msgctxt "uniom-connect"
 msgid "Verify & continue"
 msgstr "تأیید و ادامه"
 
-msgctxt "uniom-connect"
 msgid "Personal access token"
 msgstr "توکن دسترسی شخصی"
 
-msgctxt "uniom-connect"
 msgid "Save token & continue"
 msgstr "ذخیره توکن و ادامه"
 
-msgctxt "uniom-connect"
 msgid "Save key & finish"
 msgstr "ذخیره کلید و پایان"
 
-msgctxt "uniom-connect"
 msgid "Secure site token"
 msgstr "توکن امن سایت"
 
-msgctxt "uniom-connect"
 msgid "A dedicated personal token is being created for this website — it can be revoked independently of your other sessions."
 msgstr "یک توکن شخصی اختصاصی برای این وب‌سایت ساخته می‌شود — مستقل از سایر نشست‌های شما قابل لغو است."
 
-msgctxt "uniom-connect"
 msgid "Which messenger should send your notifications?"
 msgstr "کدام پیام‌رسان اطلاع‌رسانی‌های شما را ارسال کند؟"
 
-msgctxt "uniom-connect"
 msgid "+ Link another messenger account"
 msgstr "+ اتصال پیام‌رسان دیگر"
 
-msgctxt "uniom-connect"
 msgid "Messaging key"
 msgstr "کلید پیام‌رسانی"
 
-msgctxt "uniom-connect"
 msgid "A dedicated uniom_ key is being created and bound to the selected messenger account."
 msgstr "یک کلید uniom_ اختصاصی ساخته و به پیام‌رسان انتخاب‌شده متصل می‌شود."
 
-msgctxt "uniom-connect"
 msgid "Pick your notification targets"
 msgstr "مقاصد اطلاع‌رسانی را انتخاب کنید"
 
-msgctxt "uniom-connect"
 msgid "Team chats (order alerts)"
 msgstr "گفت‌وگوهای تیمی (هشدار سفارش)"
 
-msgctxt "uniom-connect"
 msgid "Search channels, groups, chats…"
 msgstr "جستجوی کانال‌ها، گروه‌ها، گفت‌وگوها…"
 
-msgctxt "uniom-connect"
 msgid "Default channel (content announcements)"
 msgstr "کانال پیش‌فرض (اطلاع‌رسانی محتوا)"
 
-msgctxt "uniom-connect"
 msgid "Send a test message & finish"
 msgstr "ارسال پیام آزمایشی و پایان"
 
-msgctxt "uniom-connect"
 msgid "Account management"
 msgstr "مدیریت حساب"
 
-msgctxt "uniom-connect"
 msgid "You connected with a bare API key. Reconnect via phone login (or a PAT) to manage linked messenger accounts from here."
 msgstr "با کلید API ساده متصل شده‌اید. برای مدیریت پیام‌رسان‌های متصل از اینجا، با شماره موبایل (یا PAT) دوباره متصل شوید."
 
-msgctxt "uniom-connect"
 msgid "Linked messenger accounts"
 msgstr "پیام‌رسان‌های متصل"
 
-msgctxt "uniom-connect"
 msgid "Adding or removing accounts here talks to Uniom directly — your messengers stay connected even when this plugin is off."
 msgstr "افزودن یا حذف حساب‌ها مستقیماً با یونیوم انجام می‌شود — پیام‌رسان‌های شما حتی وقتی این افزونه خاموش است متصل می‌مانند."
 
-msgctxt "uniom-connect"
 msgid "Enter a valid phone number."
 msgstr "شماره موبایل معتبر وارد کنید."
 
-msgctxt "uniom-connect"
 msgid "Code sent."
 msgstr "کد ارسال شد."
 
-msgctxt "uniom-connect"
 msgid "Session expired — request a new code."
 msgstr "نشستی منقضی شد — کد جدید درخواست کنید."
 
-msgctxt "uniom-connect"
 msgid "Enter the code you received."
 msgstr "کد دریافتی را وارد کنید."
 
-msgctxt "uniom-connect"
 msgid "Login failed — wrong code?"
 msgstr "ورود ناموفق — کد اشتباه است؟"
 
-msgctxt "uniom-connect"
 msgid "Could not create the site token."
 msgstr "ساخت توکن سایت ممکن نشد."
 
-msgctxt "uniom-connect"
 msgid "Logged in. A dedicated token for this site was created."
 msgstr "وارد شدید. توکن اختصاصی این سایت ساخته شد."
 
-msgctxt "uniom-connect"
 msgid "Tokens start with pat_."
 msgstr "توکن‌ها با pat_ شروع می‌شوند."
 
-msgctxt "uniom-connect"
 msgid "Token verified and saved."
 msgstr "توکن تأیید و ذخیره شد."
 
-msgctxt "uniom-connect"
 msgid "API keys start with uniom_."
 msgstr "کلیدهای API با uniom_ شروع می‌شوند."
 
-msgctxt "uniom-connect"
 msgid "Key verified — connected in limited mode."
 msgstr "کلید تأیید شد — در حالت محدود متصل شدید."
 
-msgctxt "uniom-connect"
 msgid "Sending from this"
 msgstr "ارسال از این حساب"
 
-msgctxt "uniom-connect"
 msgid "online"
 msgstr "آنلاین"
 
-msgctxt "uniom-connect"
 msgid "offline"
 msgstr "آفلاین"
 
-msgctxt "uniom-connect"
 msgid "needs re-login"
 msgstr "نیازمند ورود مجدد"
 
-msgctxt "uniom-connect"
 msgid "Test"
 msgstr "آزمایش"
 
-msgctxt "uniom-connect"
 msgid "Use this"
 msgstr "استفاده از این"
 
-msgctxt "uniom-connect"
 msgid "Unlink"
 msgstr "قطع اتصال"
 
-msgctxt "uniom-connect"
 msgid "No PAT connected — use phone login or paste a token."
 msgstr "توکنی متصل نیست — با شماره موبایل وارد شوید یا توکن جای‌گذاری کنید."
 
-msgctxt "uniom-connect"
 msgid "No messenger accounts linked yet — add one below."
 msgstr "هنوز هیچ پیام‌رسانی متصل نشده — یکی در پایین اضافه کنید."
 
-msgctxt "uniom-connect"
 msgid "Choose a platform first."
 msgstr "ابتدا یک پلتفرم انتخاب کنید."
 
-msgctxt "uniom-connect"
 msgid "Linking session expired — start again."
 msgstr "نشست اتصال منقضی شد — دوباره شروع کنید."
 
-msgctxt "uniom-connect"
 msgid "Enter the bot token first."
 msgstr "ابتدا توکن ربات را وارد کنید."
 
-msgctxt "uniom-connect"
 msgid "Invalid selection."
 msgstr "انتخاب نامعتبر."
 
-msgctxt "uniom-connect"
 msgid "Key creation failed."
 msgstr "ساخت کلید ناموفق بود."
 
-msgctxt "uniom-connect"
 msgid "Messenger selected and a dedicated key was created."
 msgstr "پیام‌رسان انتخاب و کلید اختصاصی ساخته شد."
 
-msgctxt "uniom-connect"
-msgid "✅ Uniom Connect is live!\nThis is a test from %s — order alerts will arrive like this."
-msgstr "✅ یونیوم کانکت فعال شد!\nاین یک پیام آزمایشی از %s است — هشدارهای سفارش همین‌طور می‌رسند."
+msgid ""
+"✅ Uniom Connect is live!\n"
+"This is a test from %s — order alerts will arrive like this."
+msgstr ""
+"✅ یونیوم کانکت فعال شد!\n"
+"این یک پیام آزمایشی از %s است — هشدارهای سفارش همین‌طور می‌رسند."
 
-msgctxt "uniom-connect"
 msgid "Setup complete!"
 msgstr "راه‌اندازی کامل شد!"
 
-msgctxt "uniom-connect"
 msgid "Invalid request."
 msgstr "درخواست نامعتبر."
 
-msgctxt "uniom-connect"
 msgid "This account is currently sending for the site — pick another one first."
 msgstr "این حساب هم‌اکنون ارسال‌کننده سایت است — ابتدا حساب دیگری انتخاب کنید."
 
-msgctxt "uniom-connect"
 msgid "Account unlinked."
 msgstr "حساب قطع شد."
 
-msgctxt "uniom-connect"
 msgid "Connection test passed."
 msgstr "آزمایش اتصال موفق بود."
 
-msgctxt "uniom-connect"
 msgid "Disconnected. You can reconnect any time."
 msgstr "قطع شد. هر زمان می‌توانید دوباره متصل شوید."
 
-msgctxt "uniom-connect"
 msgid "No chat selected."
 msgstr "گفت‌وگویی انتخاب نشده."
 
-msgctxt "uniom-connect"
 msgid "Write a message first."
 msgstr "ابتدا پیام بنویسید."
 
-msgctxt "uniom-connect"
 msgid "Sent."
 msgstr "ارسال شد."
 
-msgctxt "uniom-connect"
 msgid "Webhook removed — polling is active again."
 msgstr "وب‌هوک حذف شد — نظرسنجی دوره‌ای دوباره فعال است."
 
-msgctxt "uniom-connect"
 msgid "Webhook activated — replies now arrive instantly."
 msgstr "وب‌هوک فعال شد — پاسخ‌ها از این پس آنی می‌رسند."
 
-msgctxt "uniom-connect"
 msgid "messenger"
 msgstr "پیام‌رسان"
 
-msgctxt "uniom-connect"
 msgid "Send my order updates to my %s (via my billing phone number)"
 msgstr "وضعیت سفارشم به %s من ارسال شود (با شماره فاکتور)"
 
-msgctxt "uniom-connect"
 msgid "Send order summary to team chats"
 msgstr "ارسال خلاصه سفارش به گفت‌وگوهای تیمی"
 
-msgctxt "uniom-connect"
 msgid "Send receipt to customer"
 msgstr "ارسال رسید به مشتری"
 
-msgctxt "uniom-connect"
 msgid "Send now via Uniom"
 msgstr "همین حالا با یونیوم ارسال کن"
 
 msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
 msgstr "با حذف افزونه، همهٔ داده‌های یونیوم کانکت (جدول‌ها، تنظیمات، گزارش‌ها) پاک شود"
+
+msgid "soft cap"
+msgstr "سقف نرم"
+
+msgid "no fixed limit"
+msgstr "بدون سقف ثابت"
+
+msgid "Toman"
+msgstr "تومان"
+
+msgid "Loading chats…"
+msgstr "در حال بارگذاری گفت‌وگوها…"
+
+msgid "No chats available to send to."
+msgstr "گفت‌وگویی برای ارسال وجود ندارد."
+
+msgid "Sent via Uniom Connect"
+msgstr "ارسال از طریق یونیوم کانکت"
+
+msgid "Show messages sent from my other devices as outgoing"
+msgstr "پیام‌های ارسال‌شده از دستگاه‌های دیگر من به‌صورت خروجی نمایش داده شود"
+
+msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Switching back to Polling removes it automatically."
+msgstr "با فعال‌سازی، آدرس بالا در یونیوم ثبت می‌شود و پاسخ‌ها آنی می‌رسند. با برگشت به حالت Polling، وب‌هوک خودکار حذف می‌شود."
+
+msgid "✅ Uniom Connect test from %1$s"
+msgstr "✅ پیام آزمایشی یونیوم کانکت از %1$s"
+
+msgid "If you can read this, notifications will reach this chat."
+msgstr "اگر این پیام را می‌بینید، اطلاع‌رسانی‌ها به این گفت‌وگو می‌رسند."
+
+msgid "Test message queued. Delivery appears in Reports within a minute."
+msgstr "پیام آزمایشی در صف قرار گرفت. نتیجه در عرض یک دقیقه در گزارش‌ها دیده می‌شود."
+
+msgid "Saved on this site. Connect the account with phone login to apply it to Uniom."
+msgstr "در این سایت ذخیره شد. برای اعمال در یونیوم، حساب را با ورود شماره موبایل متصل کنید."
+
+msgid "Synced. Messages sent from your other devices will appear as outgoing."
+msgstr "همگام شد. پیام‌های دستگاه‌های دیگر شما به‌صورت خروجی نمایش داده می‌شوند."
+
+msgid "Synced. Messages from other devices are no longer sent to this inbox."
+msgstr "همگام شد. از این پس پیام‌های دستگاه‌های دیگر شما به این صندوق نمی‌آیند."
+
+msgid "Webhook needs a public HTTPS address. This site is HTTP — use Polling, or enable HTTPS and try again."
+msgstr "برای وب‌هوک به یک آدرس عمومی HTTPS نیاز است. این سایت HTTP است — از حالت Polling استفاده کنید یا ابتدا HTTPS را فعال کنید."
+
+msgid "Webhooks need a public HTTPS address. This site is HTTP, so use Polling — the inbox still syncs every minute."
+msgstr "وب‌هوک به یک آدرس عمومی HTTPS نیاز دارد. این سایت HTTP است؛ از حالت Polling استفاده کنید — صندوق ورودی همچنان هر دقیقه همگام می‌شود."
+
+msgid "%d need a key"
+msgstr "%d بدون کلید"
+
+msgid "%d need re-login"
+msgstr "%d نیازمند ورود دوباره"
+
+msgid "%d offline"
+msgstr "%d آفلاین"
+
+msgid "%d ready"
+msgstr "%d آماده"
+
+msgid "%d messenger account linked"
+msgid_plural "%d messenger accounts linked"
+msgstr[0] "%d حساب پیام‌رسان متصل است"
+msgstr[1] "%d حساب پیام‌رسان متصل است"
+
+msgid "Connect with phone login first."
+msgstr "ابتدا با ورود شماره موبایل متصل شوید."
+
+msgid "Connect with phone login to manage account keys."
+msgstr "برای مدیریت کلیدهای حساب، با ورود شماره موبایل متصل شوید."
+
+msgid "Connect with phone login to manage your messenger accounts."
+msgstr "برای مدیریت حساب‌های پیام‌رسان، با ورود شماره موبایل متصل شوید."
+
+msgid "Default account"
+msgstr "حساب پیش‌فرض"
+
+msgid "Enable inbox"
+msgstr "فعال‌سازی صندوق ورودی"
+
+msgid "Enable inbox for all accounts"
+msgstr "فعال‌سازی صندوق ورودی برای همهٔ حساب‌ها"
+
+msgid "Inbox enabled for this account."
+msgstr "صندوق ورودی برای این حساب فعال شد."
+
+msgid "Inbox enabled — %1$d new key(s), %2$d already ready."
+msgstr "صندوق ورودی فعال شد — %1$d کلید جدید، %2$d از قبل آماده."
+
+msgid "Messenger selected — messages from this site use it now."
+msgstr "پیام‌رسان انتخاب شد — پیام‌های این سایت از این پس با آن ارسال می‌شوند."
+
+msgid "No Uniom account is ready to send."
+msgstr "هیچ حساب یونیومی برای ارسال آماده نیست."
+
+msgid "No account is ready yet — enable accounts first."
+msgstr "هنوز هیچ حسابی آماده نیست — ابتدا حساب‌ها را فعال کنید."
+
+msgid "The selected account has no API key. Enable it on the Accounts tab."
+msgstr "حساب انتخاب‌شده کلید API ندارد. آن را در تب حساب‌ها فعال کنید."
+
+msgid "This account already has a key."
+msgstr "این حساب از قبل کلید دارد."
+
+msgid "This account has no API key yet. Enable it on the Accounts tab."
+msgstr "این حساب هنوز کلید API ندارد. آن را در تب حساب‌ها فعال کنید."
+
+msgid "This account has no API key. Enable it on the Accounts tab."
+msgstr "این حساب کلید API ندارد. آن را در تب حساب‌ها فعال کنید."
+
+msgid "This account has no API key — replies are disabled."
+msgstr "این حساب کلید API ندارد — پاسخ‌دهی غیرفعال است."
+
+msgid "This account is not linked to Uniom."
+msgstr "این حساب به یونیوم متصل نیست."
+
+msgid "Invalid account or PAT."
+msgstr "حساب یا توکن نامعتبر است."
+
+msgid "Not found in Uniom — it may have been unlinked there."
+msgstr "در یونیوم پیدا نشد — احتمالاً از آنجا حذف شده است."
+
+msgid "Uniom did not return the new API key."
+msgstr "یونیوم کلید API جدید را برنگرداند."
+
+msgid "Webhook activated for %d account(s) — replies now arrive instantly."
+msgstr "وب‌هوک برای %d حساب فعال شد — پاسخ‌ها اکنون آنی می‌رسند."
+
+msgid "Activate registers one webhook per account with Uniom (each URL carries the account id); replies then arrive instantly. Switching back to Polling removes them automatically."
+msgstr "با فعال‌سازی، برای هر حساب یک وب‌هوک در یونیوم ثبت می‌شود (شناسهٔ حساب در آدرس هر وب‌هوک قرار دارد) و پاسخ‌ها آنی می‌رسند. با برگشت به حالت Polling، وب‌هوک‌ها خودکار حذف می‌شوند."
+
+msgid "inbox off"
+msgstr "صندوق ورودی خاموش"
+
+msgid "inbox on"
+msgstr "صندوق ورودی روشن"
+
+msgid "no key"
+msgstr "بدون کلید"
+
+msgid "All accounts"
+msgstr "همهٔ حساب‌ها"
+
+msgid "All platforms"
+msgstr "همهٔ پیام‌رسان‌ها"
+
+msgid "Filter by platform"
+msgstr "فیلتر بر اساس پیام‌رسان"
+
+msgid "Include channels"
+msgstr "شامل کانال‌ها"
+
+msgid "Unread only"
+msgstr "فقط خوانده‌نشده‌ها"
+
+msgid "Search name, text, chat id…"
+msgstr "جستجوی نام، متن، شناسهٔ گفت‌وگو…"
+
+msgid "Refresh"
+msgstr "به‌روزرسانی"
+
+msgid "Every account with a key also feeds the Inbox. “Sending from this” is the account that WooCommerce alerts and channel posts use."
+msgstr "هر حسابی که کلید داشته باشد در صندوق ورودی هم دیده می‌شود. «ارسال از این حساب» یعنی حسابی که اطلاع‌رسانی‌های ووکامرس و پست‌های کانال با آن ارسال می‌شوند."
+
+msgid "Receiving: instant"
+msgstr "دریافت: فوری"
+
+msgid "Receiving: every minute"
+msgstr "دریافت: هر دقیقه"
+
+msgid "Receiving settings"
+msgstr "تنظیمات دریافت"
+
+msgid "Filter by chat type"
+msgstr "فیلتر بر اساس نوع گفت‌وگو"
+
+msgid "All"
+msgstr "همه"
+
+msgid "Private"
+msgstr "شخصی"
+
+msgid "Groups"
+msgstr "گروه‌ها"
+
+msgid "Channels"
+msgstr "کانال‌ها"
+
+msgid "All messages"
+msgstr "همهٔ پیام‌ها"
+
+msgid "General"
+msgstr "عمومی"
+
+msgid "Topic #"
+msgstr "موضوع #"
+
+msgid "1 topic"
+msgstr "۱ موضوع"
+
+msgid "%d topics"
+msgstr "%d موضوع"
+
+msgid "Pick a topic to reply."
+msgstr "برای پاسخ، یک موضوع انتخاب کنید."
+
+msgid "This is a channel — reply from the messenger app."
+msgstr "این یک کانال است — پاسخ را از خود پیام‌رسان بفرستید."
+
+msgid "You"
+msgstr "شما"
+
+msgid "Yesterday"
+msgstr "دیروز"
+
+msgid "Customer"
+msgstr "مشتری"
+
+msgid "Group"
+msgstr "گروه"
+
+msgid "Channel"
+msgstr "کانال"
+
+msgid "Inbox display"
+msgstr "نمایش اینباکس"
+
+msgid "Show the messenger and account name under each conversation"
+msgstr "نمایش نام پیام‌رسان و حساب زیر هر گفت‌وگو"
+
+msgid "Turn this off if you only care about the message itself — the messenger icon still shows where it came from."
+msgstr "اگر فقط خود پیام برایتان مهم است این گزینه را خاموش کنید — آیکون پیام‌رسان همچنان مبدأ پیام را نشان می‌دهد."
+
+msgid "Contacts and chats"
+msgstr "مخاطبین و چت‌ها"
+
+msgid "Chat"
+msgstr "چت"
+
+msgid "Quick replies"
+msgstr "پاسخ‌های آماده"
+
+msgid "One reply per line. They appear as chips above the reply box in the Inbox. Up to 8 replies, 60 characters each."
+msgstr "هر پاسخ در یک خط بنویسید. این پاسخ‌ها بالای کادر پاسخ در صندوق ورودی به شکل دکمه‌های کوچک نمایش داده می‌شوند. حداکثر ۸ پاسخ و هر پاسخ تا ۶۰ نویسه."
+
+msgid "Hello! How can I help?"
+msgstr "سلام! چطور می‌توانم کمک کنم؟"
+
+msgid "Uniom Connect — یونیوم کانکت"
+msgstr "یونیوم کانکت — اتصال وردپرس به پیام‌رسان‌ها"
+
+msgid "https://uniom.ir"
+msgstr "https://uniom.ir"
+
+msgid "Connect WordPress & WooCommerce to Uniom (یونیوم) — the unified messaging platform. Send order, stock, content and user notifications to channels, groups and customers' private chats on Eitaa (ایتا), Bale (بله), Soroush Plus, Telegram, Rubika and more — from one connection. Includes guided setup, account management, usage & billing preview, and an inbox for customer replies."
+msgstr "وردپرس و ووکامرس را به یونیوم وصل کنید — پلتفرم یکپارچه پیام‌رسانی. اعلان سفارش، موجودی، محتوا و کاربران را از یک اتصال به کانال‌ها، گروه‌ها و چت خصوصی مشتریان در ایتا، بله، سروش پلاس، تلگرام، روبیکا و بیشتر بفرستید. شامل راه‌اندازی گام‌به‌گام، مدیریت حساب، پیش‌نمایش مصرف و صورتحساب، و صندوق پیامی برای پاسخ به مشتریان."
+
+msgid "Uniom"
+msgstr "یونیوم"
+
+msgid "You can post"
+msgstr "می‌توانید پست بفرستید"
+
+msgid "New conversation"
+msgstr "گفتگوی جدید"
+
+msgid "Syncing…"
+msgstr "در حال همگام‌سازی…"
+
+msgid "Syncing more…"
+msgstr "همگام‌سازی ادامه دارد…"
+
+msgid "Syncing every account — this can take a minute…"
+msgstr "همگام‌سازی همه حساب‌ها — ممکن است یک دقیقه طول بکشد…"
+
+msgid "All accounts synced."
+msgstr "همه حساب‌ها همگام شدند."
+
+msgid "Show my groups and channels in the Inbox"
+msgstr "نمایش گروه‌ها و کانال‌های من در صندوق پیام"
+
+msgid "Private chats always show. Groups and channels appear only where this account is their creator or administrator — there you can also post from the Inbox. Messages from chats you do not own are never stored."
+msgstr "چت‌های خصوصی همیشه نمایش داده می‌شوند. گروه‌ها و کانال‌ها فقط جایی نمایش داده می‌شوند که این حساب سازنده یا مدیر آن‌ها باشد — در همان‌جا می‌توانید از صندوق پیام هم پست بفرستید. پیام‌های چت‌هایی که مالکشان نیستید هرگز ذخیره نمی‌شوند."
+
+msgid "Contacts & chat directory"
+msgstr "فهرست مخاطبین و چت‌ها"
+
+msgid "No API key yet"
+msgstr "هنوز کلید API ندارد"
+
+msgid "Synced %s ago"
+msgstr "%s پیش همگام‌سازی شد"
+
+msgid "%1$d chats, %2$d contacts, %3$d owned"
+msgstr "%1$d چت، %2$d مخاطب، %3$d متعلق به شما"
+
+msgid "some items could not be read"
+msgstr "برخی موارد خوانده نشدند"
+
+msgid "Never synced"
+msgstr "هرگز همگام نشده"
+
+msgid "this messenger does not expose a contact list — its directory is built from chats"
+msgstr "این پیام‌رسان فهرست مخاطبین ارائه نمی‌دهد — فهرست آن از روی چت‌ها ساخته می‌شود"
+
+msgid "history will be fetched once the messenger service is reachable"
+msgstr "به‌محض در دسترس بودن سرویس پیام‌رسان، تاریخچه دریافت می‌شود"
+
+msgid "Sync now"
+msgstr "همگام‌سازی اکنون"
+
+msgid "Sync all accounts"
+msgstr "همگام‌سازی همه حساب‌ها"
+
+msgid "The directory refreshes automatically every day. Syncing also brings in the last two days of messages from private chats and chats you own, and marks which groups and channels you can post to."
+msgstr "فهرست هر روز به‌صورت خودکار به‌روزرسانی می‌شود. همگام‌سازی همچنین پیام‌های دو روز گذشتهٔ چت‌های خصوصی و چت‌هایی که مالکشان هستید را می‌آورد و مشخص می‌کند در کدام گروه‌ها و کانال‌ها می‌توانید پست بفرستید."
+
+msgid "This account has no API key yet."
+msgstr "این حساب هنوز کلید API ندارد."
+
+msgid "A directory sync is already running for this account."
+msgstr "همگام‌سازی فهرست برای این حساب در حال اجراست."
+
+msgid "The account identity is unknown on this site, so ownership checks were skipped."
+msgstr "هویت این حساب در این سایت شناخته‌شده نیست، بنابراین بررسی مالکیت انجام نشد."
+
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+msgid "%1$d chats, %2$d contacts, %3$d owned chats. %4$d history messages stored."
+msgstr "%1$d چت، %2$d مخاطب، %3$d چتِ متعلق به شما. %4$d پیام تاریخچه ذخیره شد."
+
+msgid "Search in chat"
+msgstr "جستجو در گفتگو"
+
+msgid "Search in this chat…"
+msgstr "جستجو در این گفتگو…"
+
+msgid "No matches."
+msgstr "موردی پیدا نشد."
+
+msgid "Jump to latest"
+msgstr "رفتن به آخرین پیام‌ها"
+
+msgid "Attach file"
+msgstr "پیوست فایل"
+
+msgid "File"
+msgstr "فایل"
+
+msgid "Location"
+msgstr "موقعیت"
+
+msgid "Contact"
+msgstr "مخاطب"
+
+msgid "Play"
+msgstr "پخش"
+
+msgid "Reply to"
+msgstr "پاسخ به"
+
+msgid "Reply"
+msgstr "پاسخ"
+
+msgid "Copy text"
+msgstr "کپی متن"
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "Forward"
+msgstr "بازفرست"
+
+msgid "Pin"
+msgstr "سنجاق"
+
+msgid "Unpin"
+msgstr "برداشتن سنجاق"
+
+msgid "Delete this message for everyone?"
+msgstr "این پیام برای همه حذف شود؟"
+
+msgid "Forward to…"
+msgstr "بازفرست به…"
+
+msgid "Forwarded."
+msgstr "بازفرست شد."
+
+msgid "Open another chat of this account first, then try again."
+msgstr "اول گفتگوی دیگری از همین حساب را باز کنید و دوباره تلاش کنید."
+
+msgid "Save"
+msgstr "ذخیره"
+
+msgid "Cancel"
+msgstr "انصراف"
+
+msgid "edited"
+msgstr "ویرایش‌شده"
+
+msgid "Close"
+msgstr "بستن"
+
+msgid "Type"
+msgstr "نوع"
+
+msgid "Chat id"
+msgstr "شناسه گفتگو"
+
+msgid "Members"
+msgstr "اعضا"
+
+msgid "Bio"
+msgstr "بیوگرافی"
+
+msgid "Description"
+msgstr "توضیحات"
+
+msgid "Pinned message"
+msgstr "پیام سنجاق‌شده"
+
+msgid "Only text messages can be edited here."
+msgstr "فقط پیام‌های متنی را می‌توان اینجا ویرایش کرد."
+
+msgid "No send access"
+msgstr "دسترسی ارسال ندارید"
+
+msgid "Customer message"
+msgstr "پیام مشتری"
+
+msgid "Sent to the customer — no admin link."
+msgstr "برای مشتری ارسال می‌شود — بدون لینک مدیریت."
+
+msgid "Notify the customer on these statuses"
+msgstr "در این وضعیت‌ها به مشتری اطلاع بده"
+
+msgid "Customer template"
+msgstr "قالب مشتری"
+
+msgid "Add team template (with link)"
+msgstr "افزودن قالب تیم (با لینک)"
+
+msgid "Team message"
+msgstr "پیام تیم"
+
+msgid "Remove"
+msgstr "حذف"
+
+msgid "Team template"
+msgstr "قالب تیم"
+
+msgid "Turning this off hides the consent field at checkout, so messages go to every customer without their explicit opt-in. To respect your customers’ privacy, we recommend keeping it on, or choosing “Never” above."
+msgstr "با خاموش‌کردن این گزینه، فیلد رضایت در صفحهٔ پرداخت نمایش داده نمی‌شود و پیام‌ها برای همهٔ مشتریان ارسال می‌گردد — یعنی بدون رضایت صریحِ خریدار. برای احترام به حریم خصوصی مشتریان، پیشنهاد می‌کنیم این فیلد را روشن نگه دارید یا حالت «هرگز» را در بالا انتخاب کنید."
+
+msgid "The selected file could not be read."
+msgstr "فایل انتخاب‌شده خوانده نشد."
+
+msgid "Could not initialise the upload."
+msgstr "آغاز بارگذاری ممکن نشد."
+
+msgid "Upload failed."
+msgstr "بارگذاری ناموفق بود."
+
+msgid "Continue with this account"
+msgstr "ادامه با همین حساب"
+
+msgid "This account has no API key."
+msgstr "این حساب کلید API ندارد."
+
+msgid "Choose a file first."
+msgstr "ابتدا یک فایل انتخاب کنید."
+
+msgid "This file is larger than the %d MB limit."
+msgstr "این فایل بزرگ‌تر از محدودیت %d مگابایت است."
+
+msgid "Nothing to save."
+msgstr "چیزی برای ذخیره نیست."
+
+msgid "Saved."
+msgstr "ذخیره شد."
+
+msgid "Nothing to delete."
+msgstr "چیزی برای حذف نیست."
+
+msgid "Deleted."
+msgstr "حذف شد."
+
+msgid "Pick a destination chat."
+msgstr "یک گفت‌وگوی مقصد انتخاب کنید."
+
+msgid "Pick a different chat."
+msgstr "گفت‌وگوی دیگری انتخاب کنید."
+
+msgid "Unpinned."
+msgstr "از سنجاق برداشته شد."
+
+msgid "Pinned."
+msgstr "سنجاق شد."
+
+msgid ""
+"🛒 New order #{order_id}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"🧾 Total: {order_total}\n"
+"{order_items}\n"
+"{order_admin_url}"
+msgstr ""
+"🛒 سفارش جدید #{order_id}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"🧾 مبلغ کل: {order_total}\n"
+"{order_items}\n"
+"{order_admin_url}"
+
+msgid ""
+"📦 Order #{order_id} → {order_status}\n"
+"👤 {customer_name}\n"
+"{order_admin_url}"
+msgstr ""
+"📦 سفارش #{order_id} ← {order_status}\n"
+"👤 {customer_name}\n"
+"{order_admin_url}"
+
+msgid ""
+"📦 سفارش #{order_id} {status_message}\n"
+"با تشکر، {site_name}"
+msgstr ""
+"📦 سفارش #{order_id} {status_message}\n"
+"با تشکر، {site_name}"
+
+msgid ""
+"🧾 رسید پرداخت — سفارش #{order_id}\n"
+"{order_items}\n"
+"💰 مبلغ پرداخت‌شده: {order_total}\n"
+"\n"
+"پرداخت شما انجام شد و سفارش شما ثبت شد.\n"
+"با تشکر، {site_name}"
+msgstr ""
+"🧾 رسید پرداخت — سفارش #{order_id}\n"
+"{order_items}\n"
+"💰 مبلغ پرداخت‌شده: {order_total}\n"
+"\n"
+"پرداخت شما انجام شد و سفارش شما ثبت شد.\n"
+"با تشکر، {site_name}"
+
+msgid "تکمیل و ارسال شد"
+msgstr "تکمیل و ارسال شد"
+
+msgid "لغو شد"
+msgstr "لغو شد"
+
+msgid "عودت داده شد"
+msgstr "عودت داده شد"
+
+msgid "در حال انجام است"
+msgstr "در حال انجام است"
+
+msgid "در انتظار پرداخت است"
+msgstr "در انتظار پرداخت است"
+
+msgid "در انتظار تأیید است"
+msgstr "در انتظار تأیید است"
+
+msgid "ناموفق بود"
+msgstr "ناموفق بود"
+
+msgid "No channel configured — announcement skipped"
+msgstr "کانالی تنظیم نشده — اعلان رد شد"
+
+msgid "Refusing to download from an unexpected host."
+msgstr "دانلود از میزبانی غیرمنتظره مجاز نیست."
+
+msgid "Read"
+msgstr "خوانده شد"
+
+msgid "Not sent"
+msgstr "ارسال نشد"
+
+msgid "This message could not be sent."
+msgstr "این پیام ارسال نشد."
+
+msgid "Newer messages are available"
+msgstr "پیام‌های تازه‌تری موجود است"
+
+msgid "Message sent"
+msgstr "پیام ارسال شد"
+
+msgid "This message could not be matched to this conversation."
+msgstr "این پیام با این گفت‌وگو مطابقت داده نشد."
+
+msgid "Text restored to the composer."
+msgstr "متن به کادر نوشتن بازگردانده شد."
+
+msgid "Message actions"
+msgstr "عملیات پیام"
+
+msgid "Select"
+msgstr "انتخاب"
+
+msgid "Selected messages"
+msgstr "پیام‌های انتخاب‌شده"
+
+msgid "1 selected"
+msgstr "۱ مورد انتخاب شده"
+
+msgid "%d selected"
+msgstr "%d مورد انتخاب شده"
+
+msgid "Select at least one message"
+msgstr "حداقل یک پیام انتخاب کنید"
+
+msgid "Exit selection"
+msgstr "خروج از حالت انتخاب"
+
+msgid "Copy message link"
+msgstr "کپی لینک پیام"
+
+msgid "Message link copied to the clipboard"
+msgstr "لینک پیام در کلیپ‌بورد کپی شد"
+
+msgid "Could not copy to the clipboard"
+msgstr "کپی در کلیپ‌بورد ممکن نشد"
+
+msgid "There is no text to copy"
+msgstr "متنی برای کپی وجود ندارد"
+
+msgid "Only your own sent text messages can be edited"
+msgstr "فقط پیام‌های متنی‌ای که خودتان فرستاده‌اید قابل ویرایش است"
+
+msgid "Pinning works in groups and channels only"
+msgstr "سنجاق‌کردن فقط در گروه‌ها و کانال‌ها امکان‌پذیر است"
+
+msgid "This message cannot be deleted"
+msgstr "این پیام قابل حذف نیست"
+
+msgid "Available once the message is sent"
+msgstr "پس از ارسال پیام در دسترس است"
+
+msgid "Editing message"
+msgstr "ویرایش پیام"
+
+msgid "Enter saves, Esc cancels"
+msgstr "Enter ذخیره می‌کند، Esc لغو می‌کند"
+
+msgid "Message updated"
+msgstr "پیام به‌روز شد"
+
+msgid "Delete message"
+msgstr "حذف پیام"
+
+msgid "Delete for everyone"
+msgstr "حذف برای همه"
+
+msgid "Delete for me"
+msgstr "حذف برای من"
+
+msgid "Remove this message from the conversation? It stays on the messenger for everyone else."
+msgstr "این پیام از این گفت‌وگو حذف شود؟ برای بقیه در پیام‌رسان باقی می‌ماند."
+
+msgid "Remove from this conversation"
+msgstr "حذف از این گفت‌وگو"
+
+msgid "This message was deleted"
+msgstr "این پیام حذف شده است"
+
+msgid "Message deleted for everyone"
+msgstr "پیام برای همه حذف شد"
+
+msgid "Could not delete the message"
+msgstr "حذف پیام ممکن نشد"
+
+msgid "Delete %d messages? Your own messages are removed for everyone on the messenger; messages you received are only removed here."
+msgstr "%d پیام حذف شود؟ پیام‌های خودتان برای همه در پیام‌رسان حذف می‌شوند؛ پیام‌هایی که دریافت کرده‌اید فقط همین‌جا حذف می‌شوند."
+
+msgid "Delete this message? Your own messages are removed for everyone on the messenger; messages you received are only removed here."
+msgstr "این پیام حذف شود؟ پیام‌های خودتان برای همه در پیام‌رسان حذف می‌شوند؛ پیام‌هایی که دریافت کرده‌اید فقط همین‌جا حذف می‌شوند."
+
+msgid "Remove %d messages from this conversation? They stay on the messenger for everyone else."
+msgstr "%d پیام از این گفت‌وگو حذف شود؟ برای بقیه در پیام‌رسان باقی می‌مانند."
+
+msgid "Remove this message from this conversation? It stays on the messenger for everyone else."
+msgstr "این پیام از این گفت‌وگو حذف شود؟ برای بقیه در پیام‌رسان باقی می‌ماند."
+
+msgid "%d messages deleted"
+msgstr "%d پیام حذف شد"
+
+msgid "1 message deleted"
+msgstr "۱ پیام حذف شد"
+
+msgid "%d of %d messages deleted"
+msgstr "%d از %d پیام حذف شد"
+
+msgid "Are you sure?"
+msgstr "مطمئن هستید؟"
+
+msgid "Confirm"
+msgstr "تأیید"
+
+msgid "Replying to %s"
+msgstr "در پاسخ به %s"
+
+msgid "Go to the quoted message"
+msgstr "رفتن به پیام نقل‌شده"
+
+msgid "Loading the quoted message…"
+msgstr "در حال بارگذاری پیام نقل‌شده…"
+
+msgid "The quoted message is not in this conversation"
+msgstr "پیام نقل‌شده در این گفت‌وگو نیست"
+
+msgid "Pinned"
+msgstr "سنجاق شد"
+
+msgid "Unpinned"
+msgstr "از سنجاق برداشته شد"
+
+msgid "React"
+msgstr "واکنش"
+
+msgid "React with %s"
+msgstr "واکنش با %s"
+
+msgid "Toggle the %s reaction"
+msgstr "واکنش %s را تغییر دهید"
+
+msgid "The reaction did not go through"
+msgstr "واکنش ثبت نشد"
+
+msgid "This platform does not support reactions"
+msgstr "این پیام‌رسان از واکنش پشتیبانی نمی‌کند"
+
+msgid "Pick at least one chat"
+msgstr "حداقل یک گفت‌وگو انتخاب کنید"
+
+msgid "Add a comment (sent as a separate message)"
+msgstr "افزودن یادداشت (به‌صورت پیام جداگانه ارسال می‌شود)"
+
+msgid "The messenger cannot caption a forward, so the comment follows as its own message."
+msgstr "پیام‌رسان امکان افزودن متن به بازفرست را ندارد؛ بنابراین یادداشت شما به‌صورت پیامی جداگانه ارسال می‌شود."
+
+msgid "Forwarding %d/%d…"
+msgstr "در حال بازفرست %d/%d…"
+
+msgid "Forwarded to %d chat(s)"
+msgstr "به %d گفت‌وگو بازفرست شد"
+
+msgid "Could not forward to %s"
+msgstr "بازفرست به %s ممکن نشد"
+
+msgid "The comment was not sent"
+msgstr "یادداشت ارسال نشد"
+
+msgid "no chat accepted the forward"
+msgstr "هیچ گفت‌وگویی بازفرست را نپذیرفت"
+
+msgid "Search for @%s"
+msgstr "جستجوی @%s"
+
+msgid "Search for #%s"
+msgstr "جستجوی #%s"
+
+msgid "Insert /%s"
+msgstr "درج /%s"
+
+msgid "Hidden spoiler, click to reveal"
+msgstr "اسپویلر پنهان است؛ برای نمایش کلیک کنید"
+
+msgid "Copy code"
+msgstr "کپی کد"
+
+msgid "Code copied"
+msgstr "کد کپی شد"
+
+msgid "code"
+msgstr "کد"
+
+msgid "Nothing to react to."
+msgstr "چیزی برای واکنش وجود ندارد."
+
+msgid "That is not a reaction."
+msgstr "این واکنش معتبر نیست."
+
+msgid "This platform does not support reactions."
+msgstr "این پیام‌رسان از واکنش پشتیبانی نمی‌کند."
+
+msgid "Reaction removed."
+msgstr "واکنش برداشته شد."
+
+msgid "Reaction saved."
+msgstr "واکنش ثبت شد."
+
+msgid "Download"
+msgstr "دانلود"
+
+msgid "Photo"
+msgstr "عکس"
+
+msgid "Video"
+msgstr "ویدیو"
+
+msgid "Audio"
+msgstr "صدا"
+
+msgid "Sticker"
+msgstr "استیکر"
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Next"
+msgstr "بعدی"
+
+msgid "Pause"
+msgstr "مکث"
+
+msgid "Fullscreen"
+msgstr "تمام‌صفحه"
+
+msgid "Files to send"
+msgstr "پرونده‌های آمادهٔ ارسال"
+
+msgid "%d file(s) ready"
+msgstr "%d پرونده آماده است"
+
+msgid "Add a caption…"
+msgstr "توضیحی بنویسید…"
+
+msgid "Send as file"
+msgstr "ارسال به‌صورت فایل"
+
+msgid "This file is empty."
+msgstr "این پرونده خالی است."
+
+msgid "This file is larger than %s."
+msgstr "این پرونده بزرگ‌تر از %s است."
+
+msgid "The server cannot receive files larger than %s."
+msgstr "سرور نمی‌تواند پرونده‌های بزرگ‌تر از %s را دریافت کند."
+
+msgid "You can send up to %d files at once."
+msgstr "هر بار می‌توانید حداکثر %d پرونده بفرستید."
+
+msgid "Uploading %s…"
+msgstr "در حال بارگذاری %s…"
+
+msgid "Uploading %d%%"
+msgstr "در حال بارگذاری %d%%"
+
+msgid "Cancel upload"
+msgstr "لغو بارگذاری"
+
+msgid "Upload cancelled"
+msgstr "بارگذاری لغو شد"
+
+msgid "The upload timed out."
+msgstr "زمان بارگذاری به پایان رسید."
+
+msgid "Microphone access is not available in this browser."
+msgstr "دسترسی به میکروفون در این مرورگر ممکن نیست."
+
+msgid "Microphone access was refused."
+msgstr "دسترسی به میکروفون رد شد."
+
+msgid "Record a voice message"
+msgstr "ضبط پیام صوتی"
+
+msgid "Recording"
+msgstr "در حال ضبط"
+
+msgid "Tap the mic to send, or cancel"
+msgstr "برای ارسال، میکروفون را بزنید؛ یا لغو کنید"
+
+msgid "Take a photo"
+msgstr "گرفتن عکس"
+
+msgid "Drop files to attach"
+msgstr "برای پیوست، پرونده‌ها را اینجا رها کنید"
+
+msgid "Photos, videos and documents — up to %d"
+msgstr "عکس، ویدیو و سند — تا %d مورد"
+
+msgid "Open image"
+msgstr "نمایش عکس"
+
+msgid "Play video"
+msgstr "پخش ویدیو"
+
+msgid "Attachment unavailable"
+msgstr "پیوست در دسترس نیست"
+
+msgid "Seek"
+msgstr "جابه‌جایی زمان"
+
+msgid "Playback speed"
+msgstr "سرعت پخش"
+
+msgid "This audio could not be played."
+msgstr "این صدا پخش نشد."
+
+msgid "Open file"
+msgstr "باز کردن پرونده"
+
+msgid "Animated sticker"
+msgstr "استیکر متحرک"
+
+msgid "Tap to load"
+msgstr "برای بارگذاری بزنید"
+
+msgid "Load this file"
+msgstr "بارگذاری این پرونده"
+
+msgid "Back 10 seconds"
+msgstr "۱۰ ثانیه عقب"
+
+msgid "Forward 10 seconds"
+msgstr "۱۰ ثانیه جلو"
+
+msgid "Picture in picture"
+msgstr "تصویر در تصویر"
+
+msgid "Picture in picture is not available"
+msgstr "تصویر در تصویر در دسترس نیست"
+
+msgid "Open in a new tab"
+msgstr "باز کردن در زبانهٔ جدید"
+
+msgid "Preview is not available for this file type. Download it to view."
+msgstr "پیش‌نمایش این نوع پرونده ممکن نیست. برای دیدن، آن را دانلود کنید."
+
+msgid "This file is larger than the server allows (%s). Raise post_max_size and upload_max_filesize, or send a smaller file."
+msgstr "این پرونده از حد مجاز سرور (%s) بزرگ‌تر است. مقدار post_max_size و upload_max_filesize را افزایش دهید یا پروندهٔ کوچک‌تری بفرستید."
+
+msgid "This file is larger than the server allows (%s)."
+msgstr "این پرونده از حد مجاز سرور (%s) بزرگ‌تر است."
+
+msgid "The upload was interrupted. Please try again."
+msgstr "بارگذاری نیمه‌کاره ماند. دوباره تلاش کنید."
+
+msgid "The server has no temporary folder to receive uploads."
+msgstr "سرور پوشهٔ موقت برای دریافت بارگذاری ندارد."
+
+msgid "The server could not write the uploaded file to disk."
+msgstr "سرور نتوانست پروندهٔ بارگذاری‌شده را روی دیسک بنویسد."
+
+msgid "A server extension stopped the upload."
+msgstr "یک افزونهٔ سرور بارگذاری را متوقف کرد."
+
+msgid "This file type is not supported."
+msgstr "این نوع پرونده پشتیبانی نمی‌شود."
+
+msgid "The file could not be stored on the server."
+msgstr "پرونده روی سرور ذخیره نشد."
+
+msgid "The media module is not available."
+msgstr "ماژول رسانه در دسترس نیست."
+
+msgid "Nothing to sign."
+msgstr "چیزی برای امضا نیست."
+
+msgid "Loading…"
+msgstr "در حال بارگذاری…"
+
+msgid "This file does not match its type."
+msgstr "محتوای این پرونده با نوع آن هم‌خوانی ندارد."
+
+msgid "Uniom Connect: the media cache is reachable over HTTP."
+msgstr "یونیوم کانکت: پوشهٔ موقت رسانه از طریق HTTP در دسترس است."
+
+msgid "Your web server is serving uploads/uniom-connect-media directly, so .htaccess is not being applied (nginx and LiteSpeed ignore it without AllowOverride). Add this to the server block:"
+msgstr "وب‌سرور شما پوشهٔ uploads/uniom-connect-media را مستقیم سرو می‌کند، بنابراین .htaccess اعمال نمی‌شود (nginx و LiteSpeed بدون AllowOverride آن را نادیده می‌گیرند). این خط را به بلوک سرور اضافه کنید:"
+
+msgid "Uniom Connect: make sure the web server refuses direct access to the media cache."
+msgstr "یونیوم کانکت: مطمئن شوید وب‌سرور دسترسی مستقیم به پوشهٔ موقت رسانه را رد می‌کند."
+
+msgid "This site answered a request for a file inside uploads/uniom-connect-media, so .htaccess is not being applied. Add this to the server block:"
+msgstr "این سایت به درخواست یک پرونده در uploads/uniom-connect-media پاسخ داد، یعنی .htaccess اعمال نمی‌شود. این خط را به بلوک سرور اضافه کنید:"
+
+msgid "Cached files live under uploads/uniom-connect-media and are meant to be read only through WordPress. Apache is covered by the .htaccess file in that directory; on nginx and LiteSpeed (which ignore .htaccess without AllowOverride) add this to the server block:"
+msgstr "پرونده‌های موقت در uploads/uniom-connect-media قرار دارند و باید فقط از طریق وردپرس خوانده شوند. در آپاچی، فایل .htaccess همان پوشه این کار را می‌کند؛ در nginx و LiteSpeed (که بدون AllowOverride فایل .htaccess را نادیده می‌گیرند) این خط را به بلوک سرور اضافه کنید:"
+
+msgid "Hide this notice"
+msgstr "پنهان کردن این یادداشت"
+
+msgid "Formatting"
+msgstr "قالب‌بندی"
+
+msgid "Bold"
+msgstr "درشت"
+
+msgid "Italic"
+msgstr "کج"
+
+msgid "Underline"
+msgstr "زیرخط"
+
+msgid "Strikethrough"
+msgstr "خط‌خورده"
+
+msgid "Monospace"
+msgstr "تک‌فاصله"
+
+msgid "Spoiler"
+msgstr "اسپویلر (پنهان)"
+
+msgid "Link"
+msgstr "پیوند"
+
+msgid "Clear formatting"
+msgstr "پاک کردن قالب‌بندی"
+
+msgid "Link address"
+msgstr "نشانی پیوند"
+
+msgid "Apply link"
+msgstr "اعمال پیوند"
+
+msgid "Enter a valid http(s), mailto or tel address."
+msgstr "یک نشانی معتبر http(s)، mailto یا tel وارد کنید."
+
+msgid "Emoji"
+msgstr "شکلک"
+
+msgid "Search emoji…"
+msgstr "جستجوی شکلک…"
+
+msgid "No emoji found"
+msgstr "شکلکی یافت نشد"
+
+msgid "Recent"
+msgstr "اخیر"
+
+msgid "Smileys"
+msgstr "چهرک‌ها"
+
+msgid "People"
+msgstr "افراد"
+
+msgid "Animals and nature"
+msgstr "حیوانات و طبیعت"
+
+msgid "Food and drink"
+msgstr "خوردنی و نوشیدنی"
+
+msgid "Activity"
+msgstr "فعالیت"
+
+msgid "Travel and places"
+msgstr "سفر و مکان‌ها"
+
+msgid "Objects"
+msgstr "اشیا"
+
+msgid "Symbols"
+msgstr "نشانه‌ها"
+
+msgid "This message is longer than %d characters — shorten it before sending."
+msgstr "این پیام بیش از %d نویسه است — پیش از ارسال آن را کوتاه کنید."
+
+msgid "You are close to the %d character limit."
+msgstr "به سقف %d نویسه نزدیک شده‌اید."
+
+msgid "Formatting is not available for this account — the message is sent as plain text."
+msgstr "قالب‌بندی برای این حساب در دسترس نیست — پیام به‌صورت متن ساده ارسال می‌شود."
+
+msgid "Select the text to turn into a link."
+msgstr "متنی را که می‌خواهید به پیوند تبدیل شود انتخاب کنید."
+
+msgid "Draft:"
+msgstr "پیش‌نویس:"
+
+msgid "%1$d of %2$d characters"
+msgstr "%1$d از %2$d نویسه"
+
+msgid "Commands"
+msgstr "فرمان‌ها"
+
+msgid "Up/down to choose, Enter to insert, Esc to close"
+msgstr "برای انتخاب بالا/پایین، برای درج Enter، برای بستن Esc"
+
+
+msgid "Hello! How can I help you?"
+msgstr "سلام! چطور می‌توانم کمک کنم؟"
+
+msgid "Greeting"
+msgstr "خوش‌آمد"
+
+msgid "Thank you!"
+msgstr "متشکرم!"
+
+msgid "Thanks"
+msgstr "تشکر"
+
+msgid "Goodbye — talk to you soon!"
+msgstr "خداحافظ — به‌زودی صحبت می‌کنیم!"
+
+msgid "Farewell"
+msgstr "خداحافظی"
+
+msgid "Please send us your full address."
+msgstr "لطفاً نشانی کامل خود را برای ما بفرستید."
+
+msgid "Ask for the address"
+msgstr "درخواست نشانی"
+
+msgid "Send key"
+msgstr "کلید ارسال"
+
+msgid "Enter sends, Shift+Enter adds a line"
+msgstr "Enter ارسال می‌کند، Shift+Enter خط جدید"
+
+msgid "Ctrl/⌘+Enter sends, Enter adds a line"
+msgstr "Ctrl/⌘+Enter ارسال می‌کند، Enter خط جدید"
+
+msgid "Applies to the Inbox reply box. Persian and other IME compositions never send on Enter."
+msgstr "برای کادر پاسخ صندوق ورودی اعمال می‌شود. ترکیب‌های IME (مانند فارسی) هرگز با Enter ارسال نمی‌شوند."
+
+msgid "This message is too long (%1$d of %2$d characters). Shorten it and try again."
+msgstr "این پیام بیش از حد طولانی است (%1$d از %2$d نویسه). آن را کوتاه کنید و دوباره تلاش کنید."
+
+msgid "Inbox folders"
+msgstr "پوشه‌های صندوق پیام"
+
+msgid "Unread"
+msgstr "خوانده‌نشده"
+
+msgid "Archived"
+msgstr "بایگانی‌شده"
+
+msgid "Archived (%d)"
+msgstr "بایگانی‌شده (%d)"
+
+msgid "Back to the inbox"
+msgstr "بازگشت به صندوق پیام"
+
+msgid "No archived conversations."
+msgstr "گفت‌وگویی در بایگانی نیست."
+
+msgid "Your inbox is empty"
+msgstr "صندوق پیام شما خالی است"
+
+msgid "Customer replies appear here once an account is linked and the inbox is enabled. Open Accounts to link a messenger, or Contacts and chats below to start a conversation."
+msgstr "پاسخ مشتریان پس از اتصال یک حساب و فعال‌شدن صندوق پیام اینجا نمایش داده می‌شود. برای اتصال پیام‌رسان «حساب‌ها» را باز کنید یا از «مخاطبان و گفت‌وگوها» یک گفت‌وگو را شروع کنید."
+
+msgid "Open Accounts"
+msgstr "بازکردن حساب‌ها"
+
+msgid "No conversations in this folder."
+msgstr "در این پوشه گفت‌وگویی نیست."
+
+msgid "Pin conversation"
+msgstr "سنجاق‌کردن گفت‌وگو"
+
+msgid "Unpin conversation"
+msgstr "برداشتن سنجاق گفت‌وگو"
+
+msgid "Mute conversation"
+msgstr "بی‌صداکردن گفت‌وگو"
+
+msgid "Unmute conversation"
+msgstr "باصداکردن گفت‌وگو"
+
+msgid "Archive conversation"
+msgstr "بایگانی‌کردن گفت‌وگو"
+
+msgid "Unarchive conversation"
+msgstr "خروج از بایگانی"
+
+msgid "Mark as unread"
+msgstr "علامت‌گذاری به‌عنوان خوانده‌نشده"
+
+msgid "Conversation actions"
+msgstr "عملیات گفت‌وگو"
+
+msgid "Muted"
+msgstr "بی‌صدا"
+
+msgid "Preview hidden"
+msgstr "پیش‌نمایش پنهان است"
+
+msgid "Unread messages"
+msgstr "پیام‌های خوانده‌نشده"
+
+msgid "Unread: %d"
+msgstr "خوانده‌نشده: %d"
+
+msgid "Conversation pinned"
+msgstr "گفت‌وگو سنجاق شد"
+
+msgid "Conversation unpinned"
+msgstr "سنجاق گفت‌وگو برداشته شد"
+
+msgid "Conversation muted"
+msgstr "گفت‌وگو بی‌صدا شد"
+
+msgid "Conversation unmuted"
+msgstr "گفت‌وگو باصدا شد"
+
+msgid "Conversation archived"
+msgstr "گفت‌وگو بایگانی شد"
+
+msgid "Conversation unarchived"
+msgstr "گفت‌وگو از بایگانی خارج شد"
+
+msgid "Marked as unread"
+msgstr "به‌عنوان خوانده‌نشده علامت‌گذاری شد"
+
+msgid "That change could not be saved."
+msgstr "این تغییر ذخیره نشد."
+
+msgid "Inbox settings"
+msgstr "تنظیمات صندوق پیام"
+
+msgid "Close settings"
+msgstr "بستن تنظیمات"
+
+msgid "Theme"
+msgstr "پوسته"
+
+msgid "Light"
+msgstr "روشن"
+
+msgid "Dark"
+msgstr "تیره"
+
+msgid "Auto"
+msgstr "خودکار"
+
+msgid "Density"
+msgstr "فشردگی"
+
+msgid "Comfortable"
+msgstr "راحت"
+
+msgid "Compact"
+msgstr "فشرده"
+
+msgid "Message font size"
+msgstr "اندازهٔ قلم پیام"
+
+msgid "%d px"
+msgstr "%d پیکسل"
+
+msgid "Enter sends"
+msgstr "Enter ارسال می‌کند"
+
+msgid "Ctrl+Enter sends"
+msgstr "Ctrl+Enter ارسال می‌کند"
+
+msgid "Show message preview in the list"
+msgstr "نمایش پیش‌نمایش پیام در فهرست"
+
+msgid "Show folder counts"
+msgstr "نمایش شمارندهٔ پوشه‌ها"
+
+msgid "Play a sound on a new message"
+msgstr "پخش صدا هنگام پیام جدید"
+
+msgid "Desktop notifications"
+msgstr "اعلان‌های دسکتاپ"
+
+msgid "Allow notifications"
+msgstr "اجازهٔ اعلان‌ها"
+
+msgid "Desktop notifications are allowed."
+msgstr "اعلان‌های دسکتاپ مجاز است."
+
+msgid "The browser blocked notifications for this site."
+msgstr "مرورگر اعلان‌ها را برای این سایت مسدود کرده است."
+
+msgid "This browser does not support desktop notifications."
+msgstr "این مرورگر از اعلان‌های دسکتاپ پشتیبانی نمی‌کند."
+
+msgid "Media"
+msgstr "رسانه"
+
+msgid "Download media automatically"
+msgstr "دانلود خودکار رسانه"
+
+msgid "Largest auto-download"
+msgstr "بزرگ‌ترین حجم دانلود خودکار"
+
+msgid "%d MB"
+msgstr "%d مگابایت"
+
+msgid "Media downloading is turned off for the whole site."
+msgstr "دانلود رسانه برای کل سایت خاموش است."
+
+msgid "Checking every linked account…"
+msgstr "در حال بررسی همهٔ حساب‌های متصل…"
+
+msgid "Preferences saved"
+msgstr "تنظیمات ذخیره شد"
+
+msgid "Preferences could not be saved."
+msgstr "تنظیمات ذخیره نشد."
+
+msgid "Reports"
+msgstr "گزارش‌ها"
+
+msgid "Date range"
+msgstr "بازه زمانی"
+
+msgid "24 hours"
+msgstr "۲۴ ساعت"
+
+msgid "7 days"
+msgstr "۷ روز"
+
+msgid "30 days"
+msgstr "۳۰ روز"
+
+msgid "90 days"
+msgstr "۹۰ روز"
+
+msgid "All time"
+msgstr "همه زمان‌ها"
+
+msgid "Source"
+msgstr "منبع"
+
+msgid "All sources"
+msgstr "همه منابع"
+
+msgid "System notifications"
+msgstr "اعلان‌های سیستم"
+
+msgid "Manual sends"
+msgstr "ارسال‌های دستی"
+
+msgid "Incoming replies"
+msgstr "پاسخ‌های دریافتی"
+
+msgid "Direction"
+msgstr "جهت"
+
+msgid "All directions"
+msgstr "همه جهت‌ها"
+
+msgid "Outgoing"
+msgstr "خروجی"
+
+msgid "Incoming"
+msgstr "دریافتی"
+
+msgid "Canceled"
+msgstr "لغوشده"
+
+msgid "Export CSV"
+msgstr "خروجی CSV"
+
+msgid "By account"
+msgstr "به تفکیک حساب"
+
+msgid "By event"
+msgstr "به تفکیک رویداد"
+
+msgid "Success rate"
+msgstr "نرخ موفقیت"
+
+msgid "Total"
+msgstr "مجموع"
+
+msgid "Rate"
+msgstr "نرخ"
+
+msgid "No messages in this range."
+msgstr "در این بازه پیامی نیست."
+
+msgid "System"
+msgstr "سیستم"
+
+msgid "Manual"
+msgstr "دستی"
+
+msgid "Incoming message"
+msgstr "پیام دریافتی"
+
+msgid "Manual send"
+msgstr "ارسال دستی"
+
+msgid "outgoing"
+msgstr "خروجی"
+
+msgid "incoming"
+msgstr "دریافتی"
+
+msgid "Recipient"
+msgstr "گیرنده"
+
+msgid "Kind"
+msgstr "نوع"
+
+msgid "Attempts: %d"
+msgstr "تلاش‌ها: %d"
+
+msgid "Open in Inbox"
+msgstr "باز کردن در صندوق پیام"
+
+msgid "Cancel this queued message? It will not be sent."
+msgstr "این پیام در صف لغو شود؟ ارسال نخواهد شد."
+
+msgid "Removed from the queue."
+msgstr "از صف حذف شد."
+
+msgid "This item cannot be retried."
+msgstr "این مورد قابل تلاش مجدد نیست."
+
+msgid "This item can no longer be canceled."
+msgstr "این مورد دیگر قابل لغو نیست."
+
+msgid "Text"
+msgstr "متن"
+
+msgid "Document"
+msgstr "سند"
+
+msgid "Voice"
+msgstr "پیام صوتی"
+
+msgid "Other"
+msgstr "سایر"
+
+msgid "Page %1$d of %2$d"
+msgstr "صفحه %1$d از %2$d"
+
+msgid "You do not have permission to export reports."
+msgstr "اجازه صادرات گزارش‌ها را ندارید."
+
+msgid "Test message"
+msgstr "پیام آزمایشی"
+
+msgid "Post edit sync"
+msgstr "همگام‌سازی ویرایش نوشته"
+
+msgid "Product edit sync"
+msgstr "همگام‌سازی ویرایش محصول"
+
+msgid "Unknown"
+msgstr "نامشخص"
+
+msgid "View reports"
+msgstr "مشاهده گزارش‌ها"
+
+msgid "Attempts"
+msgstr "تعداد تلاش"
+
+msgid "Error"
+msgstr "خطا"
+
+msgid "Actions"
+msgstr "گزینه‌ها"
+
+msgid "No data."
+msgstr "داده‌ای نیست."
+
+msgid "Overview"
+msgstr "نمای کلی"
+
+msgid "Settings"
+msgstr "تنظیمات"
+
+msgid "Delivery health, the next step and today’s numbers."
+msgstr "وضعیت ارسال، کار بعدی و آمار امروز."
+
+msgid "No account connected"
+msgstr "حسابی متصل نیست"
+
+msgid "Add a messenger account in Settings to start sending."
+msgstr "برای شروع، از تنظیمات یک حساب پیام‌رسان اضافه کنید."
+
+msgid "Reports lists the cause of each failure and lets you retry it."
+msgstr "گزارش‌ها علت هر خطا را نشان می‌دهند و امکان تلاش دوباره می‌دهند."
+
+msgid "%s needs attention"
+msgstr "%s نیاز به بررسی دارد"
+
+msgid "Messages from that account are not delivered until it reconnects."
+msgstr "تا وصل‌شدن دوبارهٔ این حساب، پیام‌هایش ارسال نمی‌شوند."
+
+msgid "Ready to start"
+msgstr "آماده برای شروع"
+
+msgid "Nothing has been sent yet — turn on one notification."
+msgstr "هنوز پیامی ارسال نشده؛ یک اطلاع‌رسانی را روشن کنید."
+
+msgid "Everything is working"
+msgstr "همه‌چیز کار می‌کند"
+
+msgid "No failures in the last 24 hours."
+msgstr "در ۲۴ ساعت گذشته خطایی ثبت نشده."
+
+msgid "Needs re-login"
+msgstr "نیاز به ورود دوباره"
+
+msgid "Offline"
+msgstr "آفلاین"
+
+msgid "No inbox key"
+msgstr "بدون کلید صندوق"
+
+msgid "Healthy"
+msgstr "سالم"
+
+msgid "Settings → Accounts"
+msgstr "تنظیمات ← حساب‌ها"
+
+msgid "Sending accounts"
+msgstr "حساب‌های فرستنده"
+
+msgid "No account connected yet."
+msgstr "هنوز حسابی متصل نیست."
+
+msgid "Default"
+msgstr "پیش‌فرض"
+
+msgid "Make default"
+msgstr "پیش‌فرض کن"
+
+msgid "Manage accounts"
+msgstr "مدیریت حساب‌ها"
+
+msgid "Add account"
+msgstr "افزودن حساب"
+
+msgid "See the failures"
+msgstr "دیدن خطاها"
+
+msgid "Turn on a notification"
+msgstr "روشن‌کردن یک اطلاع‌رسانی"
+
+msgid "A messenger account is connected"
+msgstr "یک حساب پیام‌رسان متصل است"
+
+msgid "A destination chat is chosen"
+msgstr "مقصد پیام‌ها انتخاب شده است"
+
+msgid "At least one notification is on"
+msgstr "حداقل یک اطلاع‌رسانی روشن است"
+
+msgid "Getting started"
+msgstr "راه‌اندازی"
+
+msgid "%1$d of %2$d done"
+msgstr "%1$d از %2$d انجام شد"
+
+msgid "Delivered (24h)"
+msgstr "تحویل‌شده (۲۴ ساعت)"
+
+msgid "Delivered to a messenger"
+msgstr "تحویل به پیام‌رسان"
+
+msgid "Failed (24h)"
+msgstr "ناموفق (۲۴ ساعت)"
+
+msgid "See the cause in Reports"
+msgstr "علت را در گزارش‌ها ببینید"
+
+msgid "No errors"
+msgstr "بدون خطا"
+
+msgid "Waiting to be sent"
+msgstr "در انتظار ارسال"
+
+msgid "Nothing waiting"
+msgstr "چیزی در انتظار نیست"
+
+msgid "Sending from %s"
+msgstr "ارسال از %s"
+
+msgid "Last 24 hours"
+msgstr "۲۴ ساعت گذشته"
+
+msgid "No notification was sent in the last 24 hours."
+msgstr "در ۲۴ ساعت گذشته هیچ اطلاع‌رسانی‌ای ارسال نشده."
+
+msgid "Last 7 days"
+msgstr "۷ روز گذشته"
+
+msgid "%s delivered"
+msgstr "%s ارسال موفق"
+
+msgid "Delivered messages per day, last seven days"
+msgstr "ارسال‌های موفق هر روز، هفت روز گذشته"
+
+msgid "Team chats"
+msgstr "چت تیم"
+
+msgid "Customer chat"
+msgstr "چت مشتری"
+
+msgid "Team + customer"
+msgstr "تیم + مشتری"
+
+msgid "Notifications that are on"
+msgstr "اطلاع‌رسانی‌های روشن"
+
+msgid "%1$s of %2$s"
+msgstr "%1$s از %2$s"
+
+msgid "Nothing is on yet"
+msgstr "هنوز چیزی روشن نیست"
+
+msgid "Turn on an event and its message goes out automatically."
+msgstr "با روشن‌کردن یک رویداد، پیامش خودکار ارسال می‌شود."
+
+msgid "Open notifications"
+msgstr "رفتن به اطلاع‌رسانی‌ها"
+
+msgid "Destination"
+msgstr "مقصد"
+
+msgid "Last result"
+msgstr "آخرین نتیجه"
+
+msgid "%s · default chats"
+msgstr "%s · چت‌های پیش‌فرض"
+
+msgid "Not sent yet"
+msgstr "هنوز ارسال نشده"
+
+msgid "%s ago"
+msgstr "%s پیش"
+
+msgid "Notification"
+msgstr "اطلاع‌رسانی"
+
+msgid "%d send failed in the last 24 hours"
+msgid_plural "%d sends failed in the last 24 hours"
+msgstr[0] "%d ارسال در ۲۴ ساعت گذشته ناموفق بوده"
+msgstr[1] "%d ارسال در ۲۴ ساعت گذشته ناموفق بوده"
+
+msgid "All %d send of the last 24 hours was delivered."
+msgid_plural "All %d sends of the last 24 hours were delivered."
+msgstr[0] "همهٔ %d ارسال ۲۴ ساعت گذشته تحویل شد."
+msgstr[1] "همهٔ %d ارسال ۲۴ ساعت گذشته تحویل شد."
+
+msgid "%d connected account"
+msgid_plural "%d connected accounts"
+msgstr[0] "%d حساب متصل"
+msgstr[1] "%d حساب متصل"
+
+msgid "%d needs a check"
+msgid_plural "%d need a check"
+msgstr[0] "%d حساب نیاز به بررسی دارد"
+msgstr[1] "%d حساب نیاز به بررسی دارند"
+
+msgid "%1$s · %2$d chat"
+msgid_plural "%1$s · %2$d chats"
+msgstr[0] "%1$s · %2$d چت"
+msgstr[1] "%1$s · %2$d چت"
+
+msgid "Accounts, delivery behaviour and the dangerous corners."
+msgstr "حساب‌ها، رفتار تحویل پیام و بخش‌های خطرناک."
+
+msgid "Settings sections"
+msgstr "بخش‌های تنظیمات"
+
+msgid "Delivery"
+msgstr "تحویل پیام"
+
+msgid "Danger"
+msgstr "خطر"
+
+msgid "Who sends, and from which account."
+msgstr "چه کسی می‌فرستد و از کدام حساب."
+
+msgid "Formatting, endpoint and how replies arrive."
+msgstr "قالب‌بندی، آدرس API و روش رسیدن پاسخ‌ها."
+
+msgid "How customers are messaged and how the inbox looks."
+msgstr "نحوهٔ پیام‌دادن به مشتری و ظاهر صندوق پیام."
+
+msgid "Irreversible actions."
+msgstr "کارهای بازگشت‌ناپذیر."
+
+msgid "Current"
+msgstr "فعلی"
+
+msgid "Disconnecting unlinks every account from this site and stops sending. Previous messages are kept."
+msgstr "قطع اتصال، همهٔ حساب‌ها را از این سایت جدا می‌کند و ارسال را متوقف می‌کند. پیام‌های قبلی پاک نمی‌شوند."
+
+msgid "To confirm, type the word disconnect"
+msgstr "برای تأیید، کلمهٔ قطع را بنویسید"
+
+msgid "disconnect"
+msgstr "قطع"
+msgid "Nothing has been delivered in the last seven days yet."
+msgstr "هنوز در هفت روز گذشته ارسالی ثبت نشده است."
+
+msgid "This message is sent from the default account: %s"
+msgstr "این پیام از حساب پیش‌فرض ارسال می‌شود: %s"
+
+msgid "Default (%s)"
+msgstr "پیش‌فرض (%s)"
+
+msgid "Sender account"
+msgstr "حساب فرستنده"
+
+msgid "Unknown account."
+msgstr "حساب ناشناخته است."

@@ -29,6 +29,16 @@ final class Uniom_Connect {
                 Uniom_Connect_Admin::init();
                 Uniom_Connect_Wizard::init();
 
+                // Inbox media pipeline (read tickets + daily cache pruning).
+                if ( class_exists( 'Uniom_Connect_Media' ) ) {
+                        Uniom_Connect_Media::init();
+                }
+
+                // Per-user inbox state: chat flags, hidden messages, settings.
+                if ( class_exists( 'Uniom_Connect_Inbox_State' ) ) {
+                        Uniom_Connect_Inbox_State::init();
+                }
+
                 // Storefront / event integrations.
                 Uniom_Connect_Woo::init();
                 Uniom_Connect_Content::init();
@@ -108,7 +118,7 @@ final class Uniom_Connect {
                                 'uniom_connect_health_notice',
                                 sprintf(
                                         /* translators: 1: failed count, 2: total count */
-                                        __( 'Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab.', 'uniom-connect' ),
+                                        __( 'Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Reports tab.', 'uniom-connect' ),
                                         $stats['failed'],
                                         $total
                                 ),

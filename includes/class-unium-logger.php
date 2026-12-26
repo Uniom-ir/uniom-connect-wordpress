@@ -44,6 +44,8 @@ class Uniom_Connect_Logger {
 		$sql = "CREATE TABLE {$table} (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  event VARCHAR(64) NOT NULL DEFAULT '',
+ credential_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ platform VARCHAR(24) NOT NULL DEFAULT '',
  chat_id VARCHAR(64) NOT NULL DEFAULT '',
  chat_label VARCHAR(190) NOT NULL DEFAULT '',
  text LONGTEXT NULL,
@@ -55,7 +57,8 @@ class Uniom_Connect_Logger {
  PRIMARY KEY  (id),
  KEY created (created),
  KEY status (status),
- KEY event (event)
+ KEY event (event),
+ KEY credential_id (credential_id)
 			) {$charset};";
 
 		dbDelta( $sql );
@@ -69,20 +72,24 @@ class Uniom_Connect_Logger {
 	 * @param string $text      Message text.
 	 * @param string $status    queued|sent|failed|retrying.
 	 * @param string $chat_label Optional pretty label.
+	 * @param int    $credential_id Account that sent the message.
+	 * @param string $platform  Platform slug.
 	 * @return int Row id.
 	 */
-	public static function log( $event, $chat_id, $text, $status = 'queued', $chat_label = '' ) {
+	public static function log( $event, $chat_id, $text, $status = 'queued', $chat_label = '', $credential_id = 0, $platform = '' ) {
 		global $wpdb;
 
-$wpdb->insert(
+		$wpdb->insert(
 			self::table(),
 			array(
-				'event'      => substr( sanitize_key( (string) $event ), 0, 64 ),
-				'chat_id'    => substr( (string) $chat_id, 0, 64 ),
-				'chat_label' => mb_substr( sanitize_text_field( (string) $chat_label ), 0, 190 ),
-				'text'       => wp_check_invalid_utf8( (string) $text ),
-				'status'     => substr( sanitize_key( (string) $status ), 0, 16 ),
-				'created'    => current_time( 'mysql' ),
+				'event'         => substr( sanitize_key( (string) $event ), 0, 64 ),
+				'credential_id' => (int) $credential_id,
+				'platform'      => substr( sanitize_key( (string) $platform ), 0, 24 ),
+				'chat_id'       => substr( (string) $chat_id, 0, 64 ),
+				'chat_label'    => mb_substr( sanitize_text_field( (string) $chat_label ), 0, 190 ),
+				'text'          => wp_check_invalid_utf8( (string) $text ),
+				'status'        => substr( sanitize_key( (string) $status ), 0, 16 ),
+				'created'       => current_time( 'mysql' ),
 			)
 		);
 		return (int) $wpdb->insert_id;
@@ -205,7 +212,7 @@ $wpdb->insert(
 	public static function stats_24h() {
 		global $wpdb;
 		$table = self::table();
-		$since = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		$since = wp_date( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 
 		return array(
 			'sent'   => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE status='sent' AND created >= %s", $since ) ),
@@ -231,7 +238,7 @@ $wpdb->insert(
 		global $wpdb;
 		$days = (int) apply_filters( 'uniom_connect_log_retention_days', 30 );
 		if ( $days > 0 ) {
-			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::table() . ' WHERE created < %s', wp_date( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
 		}
 	}
 }

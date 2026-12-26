@@ -23,6 +23,9 @@ class Uniom_Connect_Queue {
 	/** @var Uniom_Connect_Queue */
 	private static $instance = null;
 
+	/** @var string */
+	private static $last_error = '';
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -53,6 +56,7 @@ class Uniom_Connect_Queue {
 		$sql = "CREATE TABLE {$table} (
  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
  event VARCHAR(64) NOT NULL DEFAULT '',
+ credential_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
  chat_id VARCHAR(64) NOT NULL DEFAULT '',
  text LONGTEXT NULL,
  extra LONGTEXT NULL,
@@ -66,7 +70,8 @@ class Uniom_Connect_Queue {
  dedupe CHAR(32) NOT NULL DEFAULT '',
  PRIMARY KEY  (id),
  UNIQUE KEY dedupe (dedupe),
- KEY status_next (status, next_attempt)
+ KEY status_next (status, next_attempt),
+ KEY credential_id (credential_id)
 			) {$charset};";
 
 		dbDelta( $sql );
@@ -95,6 +100,15 @@ class Uniom_Connect_Queue {
 	 * ------------------------------------------------------------------- */
 
 	/**
+	 * Last producer error (e.g. an account without a key).
+	 *
+	 * @return string
+	 */
+	public static function last_error() {
+		return self::$last_error;
+	}
+
+	/**
 	 * Enqueue one message.
 	 *
 	 * @param string $event  Event key (order_new, …).
@@ -103,19 +117,35 @@ class Uniom_Connect_Queue {
 	 * @param array  $extra  Optional sendMessage extras (parse_mode, link to edit later…).
 	 * @param string $dedupe Optional dedupe hash (same hash is never queued twice).
 	 * @param string $chat_label Optional pretty label for the log.
-	 * @return int|false Row id, or false when suppressed as a duplicate.
+	 * @param int    $credential_id Account to send from (0 = default).
+	 * @return int|false Row id, or false when suppressed/failed.
 	 */
-	public static function push( $event, $chat_id, $text, $extra = array(), $dedupe = '', $chat_label = '' ) {
+	public static function push( $event, $chat_id, $text, $extra = array(), $dedupe = '', $chat_label = '', $credential_id = 0 ) {
 		global $wpdb;
+
+		self::$last_error = '';
+
+		$credential_id = (int) $credential_id;
+		if ( ! $credential_id ) {
+			$credential_id = (int) Uniom_Connect_Settings::get_default_credential_id();
+		}
+		if ( $credential_id && ! Uniom_Connect_Settings::has_account_key( $credential_id ) ) {
+			self::$last_error = __( 'The selected account has no API key. Enable it on the Accounts tab.', 'uniom-connect' );
+			return false;
+		}
+		if ( ! $credential_id && ! Uniom_Connect_Settings::is_connected() ) {
+			self::$last_error = __( 'No Uniom account is ready to send.', 'uniom-connect' );
+			return false;
+		}
 
 		if ( ! Uniom_Connect_Settings::get( 'queue_enabled', true ) ) {
 			// Direct mode (testing only): send immediately.
-			return Uniom_Connect_Events::deliver_now( $event, $chat_id, $text, $extra );
+			return Uniom_Connect_Events::deliver_now( $event, $chat_id, $text, $extra, $credential_id );
 		}
 
 		$hash = $dedupe
-			? md5( $event . '|' . $chat_id . '|' . $dedupe )
-			: md5( $event . '|' . $chat_id . '|' . wp_generate_password( 24, false, false ) ); // Unique per row — never collide on the UNIQUE key.
+			? md5( $event . '|' . $credential_id . '|' . $chat_id . '|' . $dedupe )
+			: md5( $event . '|' . $credential_id . '|' . $chat_id . '|' . wp_generate_password( 24, false, false ) ); // Unique per row — never collide on the UNIQUE key.
 
 		// Duplicate suppression: same event+chat+dedupe never re-queued.
 		if ( $hash ) {
@@ -133,8 +163,9 @@ class Uniom_Connect_Queue {
 		$inserted = $wpdb->insert(
 			self::table(),
 			array(
-				'event'        => $event,
-				'chat_id'      => (string) $chat_id,
+				'event'         => $event,
+				'credential_id' => $credential_id,
+				'chat_id'       => (string) $chat_id,
 				'text'         => $text,
 				'extra'        => empty( $extra ) ? '' : wp_json_encode( $extra ),
 				'attempts'     => 0,
@@ -202,21 +233,10 @@ class Uniom_Connect_Queue {
 			return $stats;
 		}
 
-		$api = Uniom_Connect_Api::instance();
+		$default_id = (int) Uniom_Connect_Settings::get_default_credential_id();
 
-		// Circuit open? Postpone everything due for 2 minutes.
-		if ( $api->circuit_open() ) {
-			$delay = gmdate( 'Y-m-d H:i:s', time() + 2 * MINUTE_IN_SECONDS + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
-			foreach ( $rows as $row ) {
-				$wpdb->update(
-					self::table(),
-					array( 'next_attempt' => $delay ),
-					array( 'id' => $row->id )
-				);
-				$stats['postponed']++;
-			}
-			return $stats;
-		}
+		/** @var Uniom_Connect_Api[] $apis One client per account, reused across rows. */
+		$apis = array();
 
 		foreach ( $rows as $row ) {
 			/*
@@ -243,6 +263,53 @@ class Uniom_Connect_Queue {
 				array( 'id' => $row->id )
 			);
 
+			$credential_id = isset( $row->credential_id ) ? (int) $row->credential_id : 0;
+			if ( ! $credential_id ) {
+				$credential_id = $default_id;
+			}
+			$account  = $credential_id ? Uniom_Connect_Settings::get_account( $credential_id ) : array();
+			$platform = is_array( $account ) && ! empty( $account['platform'] ) ? (string) $account['platform'] : '';
+
+			/*
+			 * An account that lost its key cannot send: fail the row with a
+			 * clear message instead of retrying a hopeless request.
+			 */
+			if ( $credential_id && ! Uniom_Connect_Settings::has_account_key( $credential_id ) ) {
+				$log_id = Uniom_Connect_Logger::log( $row->event, $row->chat_id, $row->text, 'failed', isset( $row->chat_label ) ? $row->chat_label : '', $credential_id, $platform );
+				Uniom_Connect_Logger::mark_failed( $log_id, __( 'This account has no API key yet. Enable it on the Accounts tab.', 'uniom-connect' ) );
+				$wpdb->update(
+					self::table(),
+					array( 'status' => 'failed', 'log_id' => $log_id, 'claimed_by' => '' ),
+					array( 'id' => $row->id )
+				);
+				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
+				$stats['failed']++;
+				continue;
+			}
+
+			// One client and one circuit per account: a paused messenger only
+			// postpones its own rows, never the whole queue.
+			if ( $credential_id ) {
+				if ( ! isset( $apis[ $credential_id ] ) ) {
+					$apis[ $credential_id ] = Uniom_Connect_Api::instance()->for_credential( $credential_id );
+				}
+				$api = $apis[ $credential_id ];
+			} else {
+				$api = Uniom_Connect_Api::instance();
+			}
+
+			if ( $api->circuit_open() ) {
+				$delay = gmdate( 'Y-m-d H:i:s', time() + 2 * MINUTE_IN_SECONDS + (int) ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) );
+				$wpdb->update(
+					self::table(),
+					array( 'next_attempt' => $delay, 'status' => 'pending', 'claimed_by' => '' ),
+					array( 'id' => $row->id )
+				);
+				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
+				$stats['postponed']++;
+				continue;
+			}
+
 			$extra = $row->extra ? json_decode( $row->extra, true ) : array();
 			if ( ! is_array( $extra ) ) {
 				$extra = array();
@@ -252,7 +319,7 @@ class Uniom_Connect_Queue {
 			 * The sending worker owns the log row — created after the atomic
 			 * claim, so concurrent workers can never double-log.
 			 */
-			$log_id = Uniom_Connect_Logger::log( $row->event, $row->chat_id, $row->text, 'queued', isset( $row->chat_label ) ? $row->chat_label : '' );
+			$log_id = Uniom_Connect_Logger::log( $row->event, $row->chat_id, $row->text, 'queued', isset( $row->chat_label ) ? $row->chat_label : '', $credential_id, $platform );
 			$wpdb->update( self::table(), array( 'log_id' => $log_id ), array( 'id' => $row->id ) );
 
 			$result = $api->send_message( $row->chat_id, $row->text, $extra );
@@ -269,14 +336,32 @@ class Uniom_Connect_Queue {
 					array( 'id' => $row->id )
 				);
 				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
-				Uniom_Connect_Logger::mark_sent( $log_id, isset( $result['message_id'] ) ? (int) $result['message_id'] : 0 );
+				$message_id = isset( $result['message_id'] ) ? (int) $result['message_id'] : 0;
+				Uniom_Connect_Logger::mark_sent( $log_id, $message_id );
+
+				// Show plugin-sent messages in the Inbox right away (chat
+				// threads only, not channel posts).
+				$sent_chat = isset( $result['chat'] ) && is_array( $result['chat'] ) ? $result['chat'] : array();
+				$sent_type = isset( $sent_chat['type'] ) ? (string) $sent_chat['type'] : '';
+				if ( Uniom_Connect_Settings::get( 'inbox_enabled', true ) && in_array( $sent_type, array( 'private', 'group', 'supergroup' ), true ) ) {
+					// Phone targets resolve to a real chat — file the row under it.
+					$sent_to = isset( $sent_chat['id'] ) ? (string) $sent_chat['id'] : $row->chat_id;
+					Uniom_Connect_Inbox::record_outbound( $sent_to, $row->text, $message_id, $sent_chat, $credential_id, 0, '', null, 0, null, null, 'notification' );
+				}
+
 				$stats['sent']++;
 				continue;
 			}
 
 			// Failure path: retry with backoff, drop after 5 attempts.
-			$is_retryable = ! in_array( $result->get_error_code(), array( 'uniom_api_error' ), true )
-				|| in_array( (int) $result->get_error_data()['status'] ?? 0, array( 429, 500, 502, 503, 504 ), true );
+			// A send is not idempotent: transport timeouts and gateway 5xx
+			// may mean "delivered, answer lost", so never blind-resend them.
+			// Only clear pre-execution errors (throttle / unavailable) retry;
+			// anything else is left as a failed row for a manual retry.
+			$error_data   = $result->get_error_data();
+			$error_status = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 0;
+			$is_retryable = ( 'uniom_api_error' === $result->get_error_code() && in_array( $error_status, array( 429, 503 ), true ) )
+				|| 'uniom_circuit_open' === $result->get_error_code();
 
 			if ( $is_retryable && $attempts < 5 ) {
 				$delay = min( 3600, 60 * pow( 2, $attempts - 1 ) ); // 1m, 2m, 4m, 8m…
@@ -306,12 +391,6 @@ class Uniom_Connect_Queue {
 				$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $row->id ) );
 				Uniom_Connect_Logger::mark_failed( $log_id, $result->get_error_message() );
 				$stats['failed']++;
-			}
-
-			// Circuit may have opened mid-batch.
-			if ( $api->circuit_open() ) {
-				$stats['postponed'] = $batch;
-				break;
 			}
 		}
 
@@ -343,11 +422,22 @@ class Uniom_Connect_Queue {
 	/**
 	 * Retry a failed row (Logs screen → Retry button).
 	 *
+	 * Only rows that are not mid-send may be re-queued: a 'done' row was
+	 * already delivered (and sends are not idempotent), a 'processing' row is
+	 * owned by a worker right now.
+	 *
 	 * @param int $id Queue row id.
 	 * @return bool
 	 */
 	public static function retry( $id ) {
 		global $wpdb;
+		$row = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT status FROM ' . self::table() . ' WHERE id = %d', (int) $id ),
+			ARRAY_A
+		);
+		if ( ! $row || ! in_array( $row['status'], array( 'failed', 'canceled', 'pending' ), true ) ) {
+			return false;
+		}
 		$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $id ) );
 		$updated = $wpdb->update(
 			self::table(),
@@ -360,6 +450,47 @@ class Uniom_Connect_Queue {
 			array( 'id' => (int) $id )
 		);
 		return (bool) $updated;
+	}
+
+	/**
+	 * Cancel a pending row so no worker sends it.
+	 *
+	 * Only rows that have not been claimed yet can be canceled: a row already
+	 * 'processing' may be mid-send, and a 'done' row is history. The log row
+	 * that points at this queue item is flipped to 'canceled' too.
+	 *
+	 * @param int $id Queue row id.
+	 * @return bool
+	 */
+	public static function cancel( $id ) {
+		global $wpdb;
+
+		$row = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT id, log_id, status FROM ' . self::table() . ' WHERE id = %d', (int) $id ),
+			ARRAY_A
+		);
+		if ( ! $row || 'pending' !== $row['status'] ) {
+			return false;
+		}
+
+		$updated = $wpdb->update(
+			self::table(),
+			array( 'status' => 'canceled', 'claimed_by' => '' ),
+			array( 'id' => (int) $id, 'status' => 'pending' )
+		);
+		if ( ! $updated ) {
+			return false;
+		}
+		$wpdb->delete( self::locks_table(), array( 'row_id' => (int) $id ) );
+
+		if ( ! empty( $row['log_id'] ) ) {
+			$wpdb->update(
+				Uniom_Connect_Logger::table(),
+				array( 'status' => 'canceled' ),
+				array( 'id' => (int) $row['log_id'] )
+			);
+		}
+		return true;
 	}
 
 	/**

@@ -21,7 +21,7 @@ One guided setup, and every important event reaches the right chat — team chan
 - **Inbox for replies** — read and answer customer messages without leaving wp-admin; webhook (instant) or polling (any host).
 - **Reliable by design** — background queue with retries and atomic worker locks (checkout never waits), circuit breaker, message logs with one-click retry.
 - **Security** — tokens encrypted at rest (AES-256-GCM), masked display, nonces + capabilities everywhere, XSS-safe UI.
-- **Languages** — complete fa_IR and Arabic translations, RTL-native interface.
+- **Languages** — complete fa_IR translation, RTL-native interface; Arabic covers the main admin screens.
 
 ### Requirements
 
@@ -39,7 +39,7 @@ One guided setup, and every important event reaches the right chat — team chan
 
 ## فارسی
 
-یک اتصان اتصال، همه پیام‌رسان‌ها: ایتا، بله، سروش‌پلاس، تلگرام، روبیکا و…
+یک اتصال، همه پیام‌رسان‌ها: ایتا، بله، سروش‌پلاس، تلگرام، روبیکا و…
 
 ### امکانات
 
@@ -68,5 +68,16 @@ One guided setup, and every important event reaches the right chat — team chan
 - Custom tables: `{prefix}uniom_connect_queue` (+ `_locks`), `_log`, `_inbox`
 - Hooks: `unium_connect_event_schema` (add events), `unium_connect_dispatched`, `unium_connect_inbound_message`
 - HPOS compatible, WP-Cron driven queue (1-min tick)
+- Rebuild translations: `wp i18n make-pot . languages/uniom-connect.pot` then `wp i18n make-mo languages/`
 
-License: GPLv2 or later.
+## Data & external services
+
+The plugin talks to one service only: the Uniom gateway at `https://api.uniom.ir` (configurable, HTTPS only).
+
+- Sent: the message text you configure (may include order id, customer name, billing phone, order total and items), the target chat id or the customer's billing phone, and your Uniom API key/PAT in the request header.
+- When: only when an enabled event fires or you press a test/send button.
+- Customer consent: with "Opt-in" mode the checkout shows a checkbox before any customer DM is attempted.
+
+Terms of service: https://uniom.ir/legal/terms-of-service · Privacy policy: https://uniom.ir/legal/privacy-policy
+
+License: GPLv2 or later — see [LICENSE](LICENSE).

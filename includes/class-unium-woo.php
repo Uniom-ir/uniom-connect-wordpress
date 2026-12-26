@@ -24,9 +24,15 @@ class Uniom_Connect_Woo {
                         return;
                 }
 
-                // New order — all creation paths (classic, blocks, admin, REST).
+                // New order — creation paths (classic, blocks, admin, REST).
                 add_action( 'woocommerce_checkout_order_processed', array( __CLASS__, 'order_created' ), 10, 3 );
                 add_action( 'woocommerce_store_api_checkout_order_processed', array( __CLASS__, 'order_created_blocks' ) );
+                // REST/API orders (e.g. a mobile app) fire none of the checkout/admin
+                // hooks above; this one runs after the order is fully built.
+                add_action( 'woocommerce_rest_insert_shop_order_object', array( __CLASS__, 'order_created_rest' ), 10, 3 );
+                // Creation marker: lets the admin-save hook tell a brand-new order
+                // apart from an edit of an existing one (no fake "new order" on edit).
+                add_action( 'woocommerce_new_order', array( __CLASS__, 'mark_new_order' ), 10, 1 );
                 add_action( 'woocommerce_process_shop_order_meta', array( __CLASS__, 'order_created_admin' ), 10, 2 );
 
                 // Status transitions.
@@ -42,6 +48,8 @@ class Uniom_Connect_Woo {
                 // Checkout opt-in field.
                 add_action( 'woocommerce_after_order_notes', array( __CLASS__, 'checkout_field' ), 10, 1 );
                 add_action( 'woocommerce_checkout_create_order', array( __CLASS__, 'store_optin' ), 10, 2 );
+                // Block checkout has its own fields API (and stores meta itself).
+                add_action( 'woocommerce_init', array( __CLASS__, 'register_block_optin_field' ) );
 
                 // Admin order metabox: quick "send now" for support.
                 add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_box' ) );
@@ -73,16 +81,48 @@ class Uniom_Connect_Woo {
         }
 
         /**
+         * Mark a freshly created order so the admin-save hook can distinguish
+         * creation from a later edit. Short-lived; consumed on first admin save.
+         *
+         * @param int $order_id Order id.
+         */
+        public static function mark_new_order( $order_id ) {
+                if ( $order_id ) {
+                        set_transient( 'uniom_new_order_' . (int) $order_id, 1, 5 * MINUTE_IN_SECONDS );
+                }
+        }
+
+        /**
          * Admin-created orders (manual / phone orders).
          *
-         * woocommerce_process_shop_order_meta fires on every admin order save;
-         * fire_new_order()'s idempotency flag guarantees one notification per
-         * order, and lets a failed dispatch retry on the next save.
+         * Only fires when the order was just created (creation marker present);
+         * editing an existing order never sends a fake "new order" alert.
          *
          * @param int $order_id Order id (post id in classic, order id in HPOS).
          */
         public static function order_created_admin( $order_id ) {
+                $key = 'uniom_new_order_' . (int) $order_id;
+                if ( false === get_transient( $key ) ) {
+                        return; // Existing order being edited — not a new order.
+                }
+                delete_transient( $key );
                 self::fire_new_order( $order_id );
+        }
+
+        /**
+         * REST/API-created orders (mobile app, external integration). Runs after
+         * the order is fully saved, so totals/items/status are present. Idempotent
+         * via fire_new_order's flag + dedupe; checkout/admin paths never hit this.
+         *
+         * @param WC_Order $order    Order.
+         * @param array    $request  REST request.
+         * @param bool     $creating True on create, false on update.
+         */
+        public static function order_created_rest( $order, $request, $creating ) {
+                if ( ! $creating || ! ( $order instanceof WC_Order ) ) {
+                        return;
+                }
+                self::fire_new_order( $order->get_id() );
         }
 
         /**
@@ -133,9 +173,14 @@ class Uniom_Connect_Woo {
                         )
                 );
 
-                // Mark AFTER acceptance (accepted or skipped-because-disabled both count).
-                if ( ! $result['skipped'] ) {
+                // Only latch when something was actually accepted by the queue.
+                // A rejected dispatch (not connected / no targets) stays retryable
+                // and is logged as a failure, so it never silently disappears.
+                if ( ! empty( $result['queued'] ) ) {
                         $order->update_meta_data( '_unium_new_order_sent', current_time( 'mysql' ) );
+                        if ( ! empty( $result['customer_queued'] ) ) {
+                                $order->update_meta_data( '_unium_customer_dm_at', time() );
+                        }
                         $order->save_meta_data();
                 }
         }
@@ -163,35 +208,64 @@ class Uniom_Connect_Woo {
                         Uniom_Connect_Templates::site_data()
                 );
 
-                $opts = array(
-                        'customer_phone' => $order->get_billing_phone(),
-                        'customer_optin' => self::customer_optin_value( $order ),
-                        'dedupe'         => 'status_' . $order->get_id() . '_' . $to,
-                );
-
-                Uniom_Connect_Events::dispatch( 'order_status', $data, $opts );
+                $config = Uniom_Connect_Settings::get_event( 'order_status' );
+                $optin  = self::customer_optin_value( $order );
+                $phone  = $order->get_billing_phone();
+                $dm_at  = (int) $order->get_meta( '_unium_customer_dm_at' );
+                $recent_dm = $dm_at && ( time() - $dm_at ) < 10 * MINUTE_IN_SECONDS;
 
                 /*
-                 * Invoice only on payment-completing transitions, and only when this
-                 * isn't the checkout request that just created the order (the new-order
-                 * DM already reached the customer — v1 double-message bug).
+                 * Payment receipt on the transition that actually completes payment
+                 * (pending/on-hold/failed → processing/completed), not on a later
+                 * processing → completed shipping step. Suppressed when the customer
+                 * was already DM'd recently; the window lives on the order (not the
+                 * request), so redirect-gateway callbacks — a separate request — no
+                 * longer double-message the customer.
                  */
-                if ( 'processing' === $to || 'completed' === $to ) {
-                        $is_checkout_completion = $order->get_meta( '_unium_new_order_sent' )
-                                && ( time() - ( $order->get_date_modified() ? $order->get_date_modified()->getTimestamp() : 0 ) ) < 60
-                                && did_action( 'woocommerce_checkout_order_processed' ) + did_action( 'woocommerce_store_api_checkout_order_processed' ) > 0;
-
-                        if ( ! $is_checkout_completion ) {
-                                Uniom_Connect_Events::dispatch(
-                                        'customer_invoice',
-                                        $data,
-                                        array(
-                                                'customer_phone' => $order->get_billing_phone(),
-                                                'customer_optin' => self::customer_optin_value( $order ),
-                                                'dedupe'         => 'invoice_' . $order->get_id() . '_' . $to,
-                                        )
-                                );
+                $invoice_sent       = false;
+                $payment_completing = in_array( $to, array( 'processing', 'completed' ), true )
+                        && ! in_array( $from, array( 'processing', 'completed' ), true );
+                if ( $payment_completing && ! $recent_dm ) {
+                        $res = Uniom_Connect_Events::dispatch(
+                                'customer_invoice',
+                                $data,
+                                array(
+                                        'customer_phone' => $phone,
+                                        'customer_optin' => $optin,
+                                        'dedupe'         => 'invoice_' . $order->get_id() . '_' . $to,
+                                )
+                        );
+                        if ( ! empty( $res['customer_queued'] ) ) {
+                                $invoice_sent = true;
+                                $recent_dm    = true;
+                                $order->update_meta_data( '_unium_customer_dm_at', time() );
+                                $order->save_meta_data();
                         }
+                }
+
+                /*
+                 * Status event: team leg always; customer leg only for the statuses
+                 * the shop selected, and never duplicating the receipt just sent for
+                 * this same payment-completing transition.
+                 */
+                $cust_statuses = isset( $config['customer_statuses'] )
+                        ? (array) $config['customer_statuses']
+                        : array( 'completed', 'cancelled', 'refunded' );
+                $allow_customer = in_array( $to, $cust_statuses, true )
+                        && ! ( $invoice_sent && in_array( $to, array( 'processing', 'completed' ), true ) );
+
+                $res = Uniom_Connect_Events::dispatch(
+                        'order_status',
+                        $data,
+                        array(
+                                'customer_phone' => $allow_customer ? $phone : '',
+                                'customer_optin' => $optin,
+                                'dedupe'         => 'status_' . $order->get_id() . '_' . $to,
+                        )
+                );
+                if ( ! empty( $res['customer_queued'] ) ) {
+                        $order->update_meta_data( '_unium_customer_dm_at', time() );
+                        $order->save_meta_data();
                 }
         }
 
@@ -232,15 +306,24 @@ class Uniom_Connect_Woo {
          * ------------------------------------------------------------------- */
 
         /**
-         * @param int   $note_id Note id.
-         * @param object $note   WC_Order_Note (stdClass with order_id, content, user…).
+         * @param int      $note_id Note id (WC 4.4+ passes the comment id).
+         * @param WC_Order $order   Order object (second arg since WC 4.4).
          */
-        public static function order_note_added( $note_id, $note ) {
-                if ( empty( $note->order_id ) ) {
+        public static function order_note_added( $note_id, $order = null ) {
+                if ( ! ( $order instanceof WC_Order ) ) {
                         return;
                 }
-                $order = wc_get_order( $note->order_id );
-                if ( ! $order ) {
+
+                $comment = get_comment( (int) $note_id );
+                if ( ! $comment ) {
+                        return;
+                }
+
+                // Skip WooCommerce system notes (status changes, emails …) —
+                // they duplicate the order_status event. Staff notes always
+                // carry the author's account email.
+                $author_email = (string) $comment->comment_author_email;
+                if ( '' === $author_email || 0 === strpos( $author_email, 'woocommerce@' ) ) {
                         return;
                 }
 
@@ -249,11 +332,13 @@ class Uniom_Connect_Woo {
                         array_merge(
                                 Uniom_Connect_Templates::order_data( $order ),
                                 array(
-                                        'note_text'   => isset( $note->content ) ? $note->content : '',
-                                        'note_author' => isset( $note->user ) ? $note->user : '',
+                                        'note_text'   => (string) $comment->comment_content,
+                                        'note_author' => (string) $comment->comment_author,
+                                        // The triggering note itself is the real source for {note} on this event.
+                                        'note'        => (string) $comment->comment_content,
                                 )
                         ),
-                        array( 'dedupe' => 'note_' . $note_id )
+                        array( 'dedupe' => 'note_' . (int) $note_id )
                 );
         }
 
@@ -275,7 +360,10 @@ class Uniom_Connect_Woo {
                         return; // No consent needed when the store sends directly, or never.
                 }
 
-                $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                $platform = Uniom_Connect_Settings::get( 'checkout_platform' );
+                if ( ! $platform ) {
+                        $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                }
                 $platform_name = $platform ? self::platform_display_name( $platform ) : __( 'messenger', 'uniom-connect' );
 
                 woocommerce_form_field(
@@ -290,6 +378,48 @@ class Uniom_Connect_Woo {
                         ),
                         $checkout->get_value( 'uniom_optin' )
                 );
+        }
+
+        /**
+         * Register the same opt-in checkbox for block checkout (Store API).
+         */
+        public static function register_block_optin_field() {
+                static $registered = false;
+                if ( $registered || ! function_exists( 'woocommerce_register_additional_checkout_field' ) ) {
+                        return;
+                }
+                if ( ! Uniom_Connect_Settings::get( 'checkout_field', true ) ) {
+                        return;
+                }
+                if ( 'optin' !== Uniom_Connect_Settings::get( 'customer_mode', 'optin' ) ) {
+                        return;
+                }
+
+                $registered = true;
+                $platform   = Uniom_Connect_Settings::get( 'checkout_platform' );
+                if ( ! $platform ) {
+                        $platform = Uniom_Connect_Settings::get( 'credential_platform' );
+                }
+                $platform_name = $platform ? self::platform_display_name( $platform ) : __( 'messenger', 'uniom-connect' );
+
+                try {
+                        woocommerce_register_additional_checkout_field(
+                                array(
+                                        'id'       => 'uniom/optin',
+                                        'label'    => sprintf(
+                                                /* translators: %s: messenger platform name (e.g. Eitaa). */
+                                                __( 'Send my order updates to my %s (via my billing phone number)', 'uniom-connect' ),
+                                                $platform_name
+                                        ),
+                                        'location' => 'contact',
+                                        'type'     => 'checkbox',
+                                        'required' => false,
+                                )
+                        );
+                } catch ( \Exception $e ) {
+                        // Older WooCommerce without the fields API — classic checkout still works.
+                        unset( $e );
+                }
         }
 
         /**
@@ -314,8 +444,16 @@ class Uniom_Connect_Woo {
                         return true; // Field hidden → treat all as opted-in (store policy).
                 }
                 $meta = $order->get_meta( '_unium_optin' );
-                // Orders created before the plugin: default true (can't ask retroactively).
-                return '' === $meta ? true : 'yes' === $meta;
+                if ( '' !== $meta ) {
+                        return 'yes' === $meta;
+                }
+                // Block checkout stores the additional field as '1'/'0'.
+                $block = $order->get_meta( '_wc_other/uniom/optin' );
+                if ( '' !== $block ) {
+                        return '1' === (string) $block;
+                }
+                // Field shown but no consent recorded: never message.
+                return false;
         }
 
         /**
@@ -412,7 +550,7 @@ class Uniom_Connect_Woo {
                 <p>
                         <label>
                                 <input type="checkbox" name="uniom_resend_customer" checked="checked">
-                                <?php esc_html_e( 'Send receipt to customer', 'uniom-connect' ); ?> <code><?php echo esc_html( Uniom_Connect_Api::mask_secret( $phone ) ); ?></code>
+                                <?php esc_html_e( 'Send receipt to customer', 'uniom-connect' ); ?> <code><?php echo esc_html( Uniom_Connect_Api::short_phone( $phone ) ); ?></code>
                         </label>
                 </p>
                 <?php endif; ?>

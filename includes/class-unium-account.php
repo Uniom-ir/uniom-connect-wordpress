@@ -57,8 +57,11 @@ class Uniom_Connect_Account {
                 if ( ! $base ) {
                         $base = 'https://api.uniom.ir';
                 }
-                $base = untrailingslashit( apply_filters( 'uniom_connect_api_base', $base ) );
-                if ( ! Uniom_Connect_Settings::is_safe_api_host( (string) wp_parse_url( $base, PHP_URL_HOST ) ) ) {
+                $base   = untrailingslashit( apply_filters( 'uniom_connect_api_base', $base ) );
+                $scheme = strtolower( (string) wp_parse_url( $base, PHP_URL_SCHEME ) );
+                $host   = (string) wp_parse_url( $base, PHP_URL_HOST );
+                $scheme_ok = ( 'https' === $scheme ) || ( 'http' === $scheme && Uniom_Connect_Settings::is_loopback_api_host( $host ) );
+                if ( ! $scheme_ok || ! Uniom_Connect_Settings::is_safe_api_host( $host ) ) {
                         $base = 'https://api.uniom.ir';
                 }
                 return $base;
