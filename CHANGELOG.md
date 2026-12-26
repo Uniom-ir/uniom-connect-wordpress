@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 2.4.1
+
+### Fixed
+- API base URL guard now allows loopback `http://127.0.0.1` / `localhost` (local dev/testing) while still blocking private/reserved hosts and non-HTTPS public hosts (SSRF guard preserved).
+- Inbox thread list query made portable for WordPress SQLite integration (removed MySQL-only `LPAD`/`SUBSTRING_INDEX`/`GROUP_CONCAT ... SEPARATOR` usage that crashed the threads AJAX on SQLite).
+
+### Changed
+- Removed leftover `ui-experiments/` dev scripts/artifacts from the plugin branch.
+- Bumped plugin version to 2.4.1.
+
 ### Added
 - Reports tab replaces the old Logs tab. One audit view over everything the plugin sent or received: system notifications, manual sends and incoming replies, merged at query time from the log, queue and inbox tables (no data migration).
 - Filter bar: date range (24h / 7 / 30 / 90 days / all time), source, direction, status, event, account and text search.

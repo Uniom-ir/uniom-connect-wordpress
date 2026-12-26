@@ -88,9 +88,9 @@ class Uniom_Connect_Api {
 	/**
 	 * API base URL (same host as the account API).
 	 *
-	 * Re-validates the host on every request: a legacy api_base stored before
-	 * the 2.1.1 SSRF guard (or set programmatically) must not point the server
-	 * at localhost/private ranges — fall back to the default when it does.
+	 * Re-validates the host on every request: a legacy/unsafe api_base must
+	 * not point the server at private ranges. Loopback hosts are allowed only
+	 * over plain HTTP for local testing (matches settings sanitizer).
 	 *
 	 * @return string
 	 */
@@ -99,8 +99,11 @@ class Uniom_Connect_Api {
 		if ( ! $base ) {
 			$base = 'https://api.uniom.ir';
 		}
-		$base = untrailingslashit( apply_filters( 'uniom_connect_api_base', $base ) );
-		if ( ! Uniom_Connect_Settings::is_safe_api_host( (string) wp_parse_url( $base, PHP_URL_HOST ) ) ) {
+		$base   = untrailingslashit( apply_filters( 'uniom_connect_api_base', $base ) );
+		$scheme = strtolower( (string) wp_parse_url( $base, PHP_URL_SCHEME ) );
+		$host   = (string) wp_parse_url( $base, PHP_URL_HOST );
+		$scheme_ok = ( 'https' === $scheme ) || ( 'http' === $scheme && Uniom_Connect_Settings::is_loopback_api_host( $host ) );
+		if ( ! $scheme_ok || ! Uniom_Connect_Settings::is_safe_api_host( $host ) ) {
 			$base = 'https://api.uniom.ir';
 		}
 		return $base;

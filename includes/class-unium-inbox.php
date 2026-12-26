@@ -1145,28 +1145,60 @@ class Uniom_Connect_Inbox {
 		$where_sql = implode( ' AND ', $where );
 		$limit     = max( 1, min( 200, (int) $args['limit'] ) );
 
-		// The per-chat "latest" row is chosen by real message time (created),
-		// not insertion id: backfilled history rows get high ids but old
-		// timestamps, and must not jump above today's messages.
-		$sql = "SELECT t.credential_id, t.platform, t.chat_id, t.chat_type, t.is_forum,
-					       COALESCE( NULLIF( t.chat_title, '' ), ti.best_title, '' ) AS chat_title,
-					       (SELECT COUNT(DISTINCT tp.thread_id) FROM {$table} tp WHERE tp.credential_id = t.credential_id AND tp.chat_id = t.chat_id AND tp.thread_id > 0) AS topic_count,
-				       t.text AS last_text, t.created AS last_at, t.direction AS last_dir,
-				       (SELECT COUNT(*) FROM {$table} u WHERE u.credential_id = t.credential_id AND u.chat_id = t.chat_id AND u.is_read = 0 AND u.direction = 'in') AS unread
+		// Portable query (MySQL + WP SQLite): avoid LPAD/SUBSTRING_INDEX/GROUP_CONCAT
+		// ordering tricks. Fetch recent matching rows and collapse to one per chat in PHP.
+		$scan_limit = max( $limit * 20, 400 );
+		$sql = "SELECT t.credential_id, t.platform, t.chat_id, t.chat_type, t.is_forum, t.chat_title,
+				       t.text AS last_text, t.created AS last_at, t.direction AS last_dir, t.id AS _id
 				FROM {$table} t
-				JOIN ( SELECT credential_id, chat_id, MAX( CONCAT( created, '|', LPAD( id, 20, '0' ) ) ) AS last_key FROM {$table} GROUP BY credential_id, chat_id ) m
-				  ON m.credential_id = t.credential_id AND m.chat_id = t.chat_id AND m.last_key = CONCAT( t.created, '|', LPAD( t.id, 20, '0' ) )
-				LEFT JOIN ( SELECT credential_id, chat_id, SUBSTRING_INDEX( GROUP_CONCAT( chat_title ORDER BY created DESC, id DESC SEPARATOR '\x1F' ), '\x1F', 1 ) AS best_title FROM {$table} WHERE chat_title <> '' GROUP BY credential_id, chat_id ) ti
-				  ON ti.credential_id = t.credential_id AND ti.chat_id = t.chat_id
 				WHERE {$where_sql}
 				ORDER BY t.created DESC, t.id DESC
 				LIMIT %d";
 
-		$params[] = $limit;
+		$params[] = $scan_limit;
 		$rows     = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		if ( ! is_array( $rows ) ) {
 			return array();
 		}
+
+		// Collapse to the latest row per (credential_id, chat_id), preserving order.
+		$picked = array();
+		$seen   = array();
+		foreach ( $rows as $row ) {
+			$key = (int) $row['credential_id'] . '|' . (string) $row['chat_id'];
+			if ( isset( $seen[ $key ] ) ) {
+				// Keep a better title if the latest row had none.
+				if ( '' === trim( (string) $picked[ $seen[ $key ] ]['chat_title'] ) && '' !== trim( (string) $row['chat_title'] ) ) {
+					$picked[ $seen[ $key ] ]['chat_title'] = $row['chat_title'];
+				}
+				continue;
+			}
+			$seen[ $key ] = count( $picked );
+			$picked[]     = $row;
+			if ( count( $picked ) >= $limit ) {
+				break;
+			}
+		}
+		$rows = $picked;
+
+		// Unread counts + topic counts per chat (small N, portable).
+		foreach ( $rows as &$row ) {
+			$row['unread'] = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(*) FROM {$table} WHERE credential_id = %d AND chat_id = %s AND is_read = 0 AND direction = 'in'",
+					(int) $row['credential_id'],
+					(string) $row['chat_id']
+				)
+			);
+			$row['topic_count'] = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					"SELECT COUNT(DISTINCT thread_id) FROM {$table} WHERE credential_id = %d AND chat_id = %s AND thread_id > 0",
+					(int) $row['credential_id'],
+					(string) $row['chat_id']
+				)
+			);
+		}
+		unset( $row );
 
 		// Sparse private updates carry no chat object, so chat_title can be
 		// empty on every row. Fall back to the synced directory name, then to

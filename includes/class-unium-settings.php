@@ -1026,11 +1026,17 @@ class Uniom_Connect_Settings {
 		}
 		if ( isset( $input['api_base'] ) ) {
 			$base = esc_url_raw( trim( (string) $input['api_base'] ) );
-			// HTTPS only — the API key travels in every request header.
 			if ( '' === $base ) {
 				$clean['api_base'] = 'https://api.uniom.ir';
-			} elseif ( preg_match( '#^https://[a-z0-9.-]+#i', $base ) && self::is_safe_api_host( (string) wp_parse_url( $base, PHP_URL_HOST ) ) ) {
-				$clean['api_base'] = untrailingslashit( $base );
+			} else {
+				$scheme = strtolower( (string) wp_parse_url( $base, PHP_URL_SCHEME ) );
+				$host   = (string) wp_parse_url( $base, PHP_URL_HOST );
+				// HTTPS for public hosts; HTTP allowed only for loopback/local dev hosts.
+				$loopback  = self::is_loopback_api_host( $host );
+				$scheme_ok = ( 'https' === $scheme ) || ( 'http' === $scheme && $loopback );
+				if ( $scheme_ok && preg_match( '#^https?://[a-z0-9.:-]+#i', $base ) && self::is_safe_api_host( $host ) ) {
+					$clean['api_base'] = untrailingslashit( $base );
+				}
 			}
 		}
 
@@ -1098,11 +1104,28 @@ class Uniom_Connect_Settings {
 	}
 
 	/**
+	 * Loopback/dev host allowed over plain HTTP for local testing.
+	 *
+	 * @param string $host Hostname.
+	 * @return bool
+	 */
+	public static function is_loopback_api_host( $host ) {
+		$host = strtolower( trim( (string) $host, '[]' ) );
+		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
+			return true;
+		}
+		return (bool) preg_match( '/^127\.[0-9]+\.[0-9]+\.[0-9]+$/', $host );
+	}
+
+	/**
 	 * Is this host acceptable for server-side API requests?
 	 *
 	 * The base URL is admin-configurable, so it must not be allowed to point
 	 * the server at itself: localhost, loopback, private and reserved IP
 	 * ranges, and dotless/internal hostnames are rejected (SSRF guard).
+	 *
+	 * Local dev exception: loopback hosts are allowed (HTTP-only, via
+	 * is_loopback_api_host) so the plugin can be tested against a local API.
 	 *
 	 * @param string $host Hostname or IP from the configured URL.
 	 * @return bool
@@ -1114,6 +1137,11 @@ class Uniom_Connect_Settings {
 		}
 		// Strip IPv6 brackets (wp_parse_url keeps them).
 		$host = trim( $host, '[]' );
+
+		// Explicit local-dev allowlist (127.0.0.1 / localhost / ::1).
+		if ( self::is_loopback_api_host( $host ) ) {
+			return true;
+		}
 
 		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
 			// Public, routable IPs only.

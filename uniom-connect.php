@@ -3,7 +3,7 @@
  * Plugin Name:       Uniom Connect — یونیوم کانکت
  * Plugin URI:        https://uniom.ir
  * Description:       Connect WordPress & WooCommerce to Uniom (یونیوم) — the unified messaging platform. Send order, stock, content and user notifications to channels, groups and customers' private chats on Eitaa (ایتا), Bale (بله), Soroush Plus, Telegram, Rubika and more — from one connection. Includes guided setup, account management, usage & billing preview, and an inbox for customer replies.
- * Version:           2.4.0
+ * Version:           2.4.1
  * Author:            Uniom
  * Author URI:        https://uniom.ir
  * License:           GPL v2 or later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'UNIOM_CONNECT_VERSION', '2.4.0' );
+define( 'UNIOM_CONNECT_VERSION', '2.4.1' );
 define( 'UNIOM_CONNECT_FILE', __FILE__ );
 define( 'UNIOM_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UNIOM_CONNECT_URL', plugin_dir_url( __FILE__ ) );
