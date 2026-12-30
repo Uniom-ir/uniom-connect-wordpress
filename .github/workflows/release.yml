@@ -1,0 +1,193 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+      - "*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.3"]
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v5
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, openssl, curl, intl, zip, gd
+          tools: none
+
+      - name: PHP syntax check (php -l)
+        run: |
+          set -euo pipefail
+          find uniom-connect.php uninstall.php includes scripts/wp_smoke_test.php -type f -name '*.php' -print0 | sort -z | xargs -0 -n1 php -l
+
+      - name: Setup Node.js 24
+        if: matrix.php == '8.3'
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install gettext
+        if: matrix.php == '8.3'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+
+      - name: JS syntax check (node --check)
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          find admin/js public/js -type f -name '*.js' -print0 | sort -z | xargs -0 -n1 node --check
+
+      - name: Validate i18n catalogs
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          for po in languages/uniom-connect-fa_IR.po languages/uniom-connect-ar.po; do
+            stats="$(msgfmt -c --statistics -o /dev/null "$po" 2>&1)"
+            echo "$po: $stats"
+            if echo "$stats" | grep -qiE 'fuzzy|untranslated'; then
+              echo "::error::Incomplete translations in $po: $stats"
+              exit 1
+            fi
+          done
+          for f in languages/uniom-connect.pot languages/uniom-connect-fa_IR.po languages/uniom-connect-ar.po; do
+            count="$(grep -c 'msgctxt "uniom-connect"' "$f" || true)"
+            if [ "$count" -ne 0 ]; then
+              echo "::error::Found $count spurious msgctxt \"uniom-connect\" entries in $f"
+              exit 1
+            fi
+          done
+
+      - name: Scan repository for secrets
+        if: matrix.php == '8.3'
+        run: python3 scripts/check_secrets.py
+
+      - name: Verify tag matches plugin version
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          python3 scripts/package.py --check-only --expect-version "$TAG_VERSION"
+
+  release:
+    runs-on: ubuntu-latest
+    needs: [validate]
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v5
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: sqlite3, pdo_sqlite, mbstring, openssl, curl, intl, zip, gd
+          tools: none
+
+      - name: Package release archive
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          python3 scripts/package.py --expect-version "$TAG_VERSION" --output "dist/uniom-connect-${TAG_VERSION}.zip"
+          unzip -tq "dist/uniom-connect-${TAG_VERSION}.zip"
+          (cd dist && sha256sum -c "uniom-connect-${TAG_VERSION}.zip.sha256")
+
+      - name: Bootstrap WordPress with SQLite drop-in
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/wp /tmp/wordpress /tmp/wp.tar.gz /tmp/sqlite.zip
+          curl -fsSL https://wordpress.org/latest.tar.gz -o /tmp/wp.tar.gz
+          tar -xzf /tmp/wp.tar.gz -C /tmp
+          mv /tmp/wordpress /tmp/wp
+
+          curl -fsSL https://downloads.wordpress.org/plugin/sqlite-database-integration.latest-stable.zip -o /tmp/sqlite.zip
+          unzip -q /tmp/sqlite.zip -d /tmp/wp/wp-content/plugins/
+          cp /tmp/wp/wp-content/plugins/sqlite-database-integration/db.copy /tmp/wp/wp-content/db.php
+          sed -i "s|{SQLITE_IMPLEMENTATION_FOLDER_PATH}|/tmp/wp/wp-content/plugins/sqlite-database-integration|g" /tmp/wp/wp-content/db.php
+          sed -i "s|{SQLITE_PLUGIN}|sqlite-database-integration/load.php|g" /tmp/wp/wp-content/db.php
+          mkdir -p /tmp/wp/wp-content/database
+
+          AUTH_KEY="$(openssl rand -hex 32)"
+          SECURE_AUTH_KEY="$(openssl rand -hex 32)"
+          LOGGED_IN_KEY="$(openssl rand -hex 32)"
+          NONCE_KEY="$(openssl rand -hex 32)"
+          AUTH_SALT="$(openssl rand -hex 32)"
+          SECURE_AUTH_SALT="$(openssl rand -hex 32)"
+          LOGGED_IN_SALT="$(openssl rand -hex 32)"
+          NONCE_SALT="$(openssl rand -hex 32)"
+
+          cat > /tmp/wp/wp-config.php <<EOF
+          <?php
+          define( 'DB_NAME', 'wordpress' );
+          define( 'DB_USER', '' );
+          define( 'DB_PASSWORD', '' );
+          define( 'DB_HOST', 'localhost' );
+          define( 'DB_CHARSET', 'utf8mb4' );
+          define( 'DB_COLLATE', '' );
+          define( 'DB_ENGINE', 'sqlite' );
+          define( 'DB_DIR', '/tmp/wp/wp-content/database' );
+          define( 'DB_FILE', '.ht.sqlite' );
+          define( 'AUTH_KEY', '${AUTH_KEY}' );
+          define( 'SECURE_AUTH_KEY', '${SECURE_AUTH_KEY}' );
+          define( 'LOGGED_IN_KEY', '${LOGGED_IN_KEY}' );
+          define( 'NONCE_KEY', '${NONCE_KEY}' );
+          define( 'AUTH_SALT', '${AUTH_SALT}' );
+          define( 'SECURE_AUTH_SALT', '${SECURE_AUTH_SALT}' );
+          define( 'LOGGED_IN_SALT', '${LOGGED_IN_SALT}' );
+          define( 'NONCE_SALT', '${NONCE_SALT}' );
+          define( 'WP_HOME', 'http://example.org' );
+          define( 'WP_SITEURL', 'http://example.org' );
+          define( 'WP_DEBUG', true );
+          define( 'WP_DEBUG_LOG', true );
+          define( 'WP_DEBUG_DISPLAY', false );
+          \$table_prefix = 'wp_';
+          if ( ! defined( 'ABSPATH' ) ) {
+              define( 'ABSPATH', __DIR__ . '/' );
+          }
+          require_once ABSPATH . 'wp-settings.php';
+          EOF
+
+          php -r '
+          define("WP_INSTALLING", true);
+          $_SERVER["HTTP_HOST"] = "example.org";
+          $_SERVER["REQUEST_URI"] = "/";
+          require "/tmp/wp/wp-load.php";
+          require_once ABSPATH . "wp-admin/includes/upgrade.php";
+          wp_install("Uniom Smoke Test", "admin", "admin@example.org", true, "", bin2hex(random_bytes(16)));
+          '
+
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          unzip -q "dist/uniom-connect-${TAG_VERSION}.zip" -d /tmp/wp/wp-content/plugins/
+
+      - name: Run WordPress SQLite smoke test
+        run: |
+          set -euo pipefail
+          php scripts/wp_smoke_test.php /tmp/wp/wp-load.php
+          if [ -f /tmp/wp/wp-content/debug.log ]; then
+            if grep -iE 'uniom-connect.*(fatal|parse error|warning|notice|deprecated)|(fatal|parse error|warning|notice|deprecated).*uniom-connect' /tmp/wp/wp-content/debug.log; then
+              echo "::error::PHP errors involving uniom-connect found in debug.log"
+              exit 1
+            fi
+          fi
+          echo "debug.log clean for uniom-connect"
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          name: ${{ github.ref_name }}
+          files: |
+            dist/uniom-connect-*.zip
+            dist/uniom-connect-*.zip.sha256
+          fail_on_unmatched_files: true

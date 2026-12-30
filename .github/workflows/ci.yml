@@ -1,66 +1,305 @@
-# Uniom Connect — CI
-# Lints every PHP file across the supported PHP line (7.4–8.3), syntax-checks
-# the admin JS, and builds an installable plugin zip on every push/PR.
-
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
+    tags: ["*"]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  php-lint:
-    name: PHP lint (${{ matrix.php }})
+  lint-and-i18n:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.0', '8.1', '8.2', '8.3']
+        php: ["7.4", "8.1", "8.3"]
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-      - uses: shivammathur/setup-php@v2
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          coverage: none
+          extensions: mbstring, openssl, curl, intl, zip, gd
+          tools: none
 
-      - name: Lint all PHP files
+      - name: PHP syntax check (php -l)
         run: |
-          ERR=0
-          while IFS= read -r -d '' f; do
-            php -l "$f" || ERR=1
-          done < <(find . -type f -name '*.php' -print0)
-          exit $ERR
+          set -euo pipefail
+          find uniom-connect.php uninstall.php includes scripts/wp_smoke_test.php -type f -name '*.php' -print0 | sort -z | xargs -0 -n1 php -l
 
-  js-check:
-    name: JS syntax
+      - name: Setup Node.js 24
+        if: matrix.php == '8.3'
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install gettext
+        if: matrix.php == '8.3'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+
+      - name: Check PHP 7.4 compatibility (no unguarded PHP 8+ functions/syntax)
+        if: matrix.php == '8.3'
+        run: |
+          php -r '
+          $banned = array("str_contains", "str_starts_with", "str_ends_with", "array_is_list");
+          $files = array("uniom-connect.php", "uninstall.php", "scripts/wp_smoke_test.php");
+          $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("includes"));
+          foreach ($it as $info) {
+              if ($info->isFile() && strtolower($info->getExtension()) === "php") {
+                  $files[] = $info->getPathname();
+              }
+          }
+          sort($files);
+          $errors = array();
+          foreach ($files as $file) {
+              $code = file_get_contents($file);
+              $lines = preg_split("/\r\n|\n|\r/", $code);
+              $tokens = token_get_all($code);
+              $count = count($tokens);
+              for ($i = 0; $i < $count; $i++) {
+                  $tok = $tokens[$i];
+                  if (!is_array($tok)) {
+                      continue;
+                  }
+                  if (defined("T_MATCH") && $tok[0] === T_MATCH) {
+                      $errors[] = "{$file}:{$tok[2]}: PHP 8.0 match expression";
+                      continue;
+                  }
+                  if ($tok[0] === T_STRING && in_array(strtolower($tok[1]), $banned, true)) {
+                      $fn = strtolower($tok[1]);
+                      $j = $i + 1;
+                      while ($j < $count && is_array($tokens[$j]) && $tokens[$j][0] === T_WHITESPACE) {
+                          $j++;
+                      }
+                      if ($j >= $count || $tokens[$j] !== "(") {
+                          continue;
+                      }
+                      $prev = $i - 1;
+                      while ($prev >= 0 && is_array($tokens[$prev]) && $tokens[$prev][0] === T_WHITESPACE) {
+                          $prev--;
+                      }
+                      if ($prev >= 0 && is_array($tokens[$prev]) && in_array($tokens[$prev][0], array(T_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION), true)) {
+                          continue;
+                      }
+                      $lineNo = $tok[2];
+                      $context = implode("\n", array_slice($lines, max(0, $lineNo - 5), 5));
+                      if (preg_match("/function_exists\s*\(\s*[\x27\"]" . preg_quote($fn, "/") . "[\x27\"]\s*\)/i", $context)) {
+                          continue;
+                      }
+                      $errors[] = "{$file}:{$lineNo}: unguarded PHP 8+ call {$fn}()";
+                  }
+              }
+          }
+          if ($errors) {
+              fwrite(STDERR, implode("\n", $errors) . "\n");
+              exit(1);
+          }
+          echo "PHP 7.4 compatibility check OK (" . count($files) . " files)\n";
+          '
+
+      - name: JS syntax check (node --check)
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          find admin/js public/js -type f -name '*.js' -print0 | sort -z | xargs -0 -n1 node --check
+
+      - name: Static UI security hygiene check
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          strip_re = re.compile(
+              r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|/\*[\s\S]*?\*/|//[^\n]*)"""
+          )
+          dialog_re = re.compile(
+              r"""(?:(?<![.\w$])(?:alert|confirm|prompt)\s*\(|\b(?:window|globalThis|self)\s*\.\s*(?:alert|confirm|prompt)\s*\()"""
+          )
+
+          js_files = sorted(
+              list(Path("admin/js").glob("*.js"))
+              + list(Path("public/js").glob("*.js"))
+          )
+          bad = []
+          for path in js_files:
+              text = path.read_text(encoding="utf-8")
+              cleaned = strip_re.sub(
+                  lambda m: re.sub(r"[^\n]", " ", m.group(0)),
+                  text,
+              )
+              for line_no, line in enumerate(cleaned.splitlines(), start=1):
+                  if dialog_re.search(line):
+                      bad.append(f"{path}:{line_no}: forbidden browser dialog call")
+
+          cdn_re = re.compile(r"(fonts\.googleapis|jsdelivr|unpkg|cdnjs)", re.IGNORECASE)
+          scan_roots = [Path("uniom-connect.php"), Path("uninstall.php"), Path("admin"), Path("assets"), Path("includes"), Path("public")]
+          scan_files = []
+          for entry in scan_roots:
+              if entry.is_file():
+                  scan_files.append(entry)
+              elif entry.is_dir():
+                  scan_files.extend(p for p in entry.rglob("*") if p.is_file())
+          for path in sorted(scan_files):
+              if path.suffix.lower() not in (".php", ".js", ".css", ".html", ".svg"):
+                  continue
+              for line_no, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+                  if cdn_re.search(line):
+                      bad.append(f"{path}:{line_no}: forbidden external CDN reference")
+
+          if bad:
+              print("\n".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f"UI hygiene OK ({len(js_files)} JS files checked, 0 CDN refs)")
+          PY
+
+      - name: Validate i18n catalogs
+        if: matrix.php == '8.3'
+        run: |
+          set -euo pipefail
+          for po in languages/uniom-connect-fa_IR.po languages/uniom-connect-ar.po; do
+            stats="$(msgfmt -c --statistics -o /dev/null "$po" 2>&1)"
+            echo "$po: $stats"
+            if echo "$stats" | grep -qiE 'fuzzy|untranslated'; then
+              echo "::error::Incomplete translations in $po: $stats"
+              exit 1
+            fi
+          done
+          for f in languages/uniom-connect.pot languages/uniom-connect-fa_IR.po languages/uniom-connect-ar.po; do
+            count="$(grep -c 'msgctxt "uniom-connect"' "$f" || true)"
+            if [ "$count" -ne 0 ]; then
+              echo "::error::Found $count spurious msgctxt \"uniom-connect\" entries in $f"
+              exit 1
+            fi
+          done
+
+      - name: Validate version consistency and required files
+        if: matrix.php == '8.3'
+        run: python3 scripts/package.py --check-only
+
+  secrets-scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      - name: Scan repository for secrets
+        run: python3 scripts/check_secrets.py
 
-      - name: node --check admin JS
-        run: node --check admin/js/uniom-admin.js
-
-  build-zip:
-    name: Build plugin zip
+  wp-smoke-and-package:
     runs-on: ubuntu-latest
-    needs: [php-lint, js-check]
+    needs: [lint-and-i18n, secrets-scan]
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v5
 
-      - name: Assemble uniom-connect.zip
-        run: |
-          mkdir -p build/uniom-connect
-          rsync -a --exclude='.git' --exclude='.github' --exclude='build' ./ build/uniom-connect/
-          cd build && zip -qr ../uniom-connect.zip uniom-connect
-
-      - uses: actions/upload-artifact@v4
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
         with:
-          name: uniom-connect-${{ github.sha }}
-          path: uniom-connect.zip
+          php-version: "8.3"
+          extensions: sqlite3, pdo_sqlite, mbstring, openssl, curl, intl, zip, gd
+          tools: none
+
+      - name: Build and verify deterministic package
+        run: |
+          set -euo pipefail
+          python3 scripts/package.py
+          unzip -tq dist/uniom-connect-*.zip
+          (cd dist && sha256sum -c uniom-connect-*.zip.sha256)
+
+      - name: Bootstrap WordPress with SQLite drop-in
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/wp /tmp/wordpress /tmp/wp.tar.gz /tmp/sqlite.zip
+          curl -fsSL https://wordpress.org/latest.tar.gz -o /tmp/wp.tar.gz
+          tar -xzf /tmp/wp.tar.gz -C /tmp
+          mv /tmp/wordpress /tmp/wp
+
+          curl -fsSL https://downloads.wordpress.org/plugin/sqlite-database-integration.latest-stable.zip -o /tmp/sqlite.zip
+          unzip -q /tmp/sqlite.zip -d /tmp/wp/wp-content/plugins/
+          cp /tmp/wp/wp-content/plugins/sqlite-database-integration/db.copy /tmp/wp/wp-content/db.php
+          sed -i "s|{SQLITE_IMPLEMENTATION_FOLDER_PATH}|/tmp/wp/wp-content/plugins/sqlite-database-integration|g" /tmp/wp/wp-content/db.php
+          sed -i "s|{SQLITE_PLUGIN}|sqlite-database-integration/load.php|g" /tmp/wp/wp-content/db.php
+          mkdir -p /tmp/wp/wp-content/database
+
+          AUTH_KEY="$(openssl rand -hex 32)"
+          SECURE_AUTH_KEY="$(openssl rand -hex 32)"
+          LOGGED_IN_KEY="$(openssl rand -hex 32)"
+          NONCE_KEY="$(openssl rand -hex 32)"
+          AUTH_SALT="$(openssl rand -hex 32)"
+          SECURE_AUTH_SALT="$(openssl rand -hex 32)"
+          LOGGED_IN_SALT="$(openssl rand -hex 32)"
+          NONCE_SALT="$(openssl rand -hex 32)"
+
+          cat > /tmp/wp/wp-config.php <<EOF
+          <?php
+          define( 'DB_NAME', 'wordpress' );
+          define( 'DB_USER', '' );
+          define( 'DB_PASSWORD', '' );
+          define( 'DB_HOST', 'localhost' );
+          define( 'DB_CHARSET', 'utf8mb4' );
+          define( 'DB_COLLATE', '' );
+          define( 'DB_ENGINE', 'sqlite' );
+          define( 'DB_DIR', '/tmp/wp/wp-content/database' );
+          define( 'DB_FILE', '.ht.sqlite' );
+          define( 'AUTH_KEY', '${AUTH_KEY}' );
+          define( 'SECURE_AUTH_KEY', '${SECURE_AUTH_KEY}' );
+          define( 'LOGGED_IN_KEY', '${LOGGED_IN_KEY}' );
+          define( 'NONCE_KEY', '${NONCE_KEY}' );
+          define( 'AUTH_SALT', '${AUTH_SALT}' );
+          define( 'SECURE_AUTH_SALT', '${SECURE_AUTH_SALT}' );
+          define( 'LOGGED_IN_SALT', '${LOGGED_IN_SALT}' );
+          define( 'NONCE_SALT', '${NONCE_SALT}' );
+          define( 'WP_HOME', 'http://example.org' );
+          define( 'WP_SITEURL', 'http://example.org' );
+          define( 'WP_DEBUG', true );
+          define( 'WP_DEBUG_LOG', true );
+          define( 'WP_DEBUG_DISPLAY', false );
+          \$table_prefix = 'wp_';
+          if ( ! defined( 'ABSPATH' ) ) {
+              define( 'ABSPATH', __DIR__ . '/' );
+          }
+          require_once ABSPATH . 'wp-settings.php';
+          EOF
+
+          php -r '
+          define("WP_INSTALLING", true);
+          $_SERVER["HTTP_HOST"] = "example.org";
+          $_SERVER["REQUEST_URI"] = "/";
+          require "/tmp/wp/wp-load.php";
+          require_once ABSPATH . "wp-admin/includes/upgrade.php";
+          wp_install("Uniom Smoke Test", "admin", "admin@example.org", true, "", bin2hex(random_bytes(16)));
+          '
+
+          unzip -q dist/uniom-connect-*.zip -d /tmp/wp/wp-content/plugins/
+
+      - name: Run WordPress SQLite smoke test
+        run: |
+          set -euo pipefail
+          php scripts/wp_smoke_test.php /tmp/wp/wp-load.php
+          if [ -f /tmp/wp/wp-content/debug.log ]; then
+            if grep -iE 'uniom-connect.*(fatal|parse error|warning|notice|deprecated)|(fatal|parse error|warning|notice|deprecated).*uniom-connect' /tmp/wp/wp-content/debug.log; then
+              echo "::error::PHP errors involving uniom-connect found in debug.log"
+              exit 1
+            fi
+          fi
+          echo "debug.log clean for uniom-connect"
+
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: uniom-connect-package
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error

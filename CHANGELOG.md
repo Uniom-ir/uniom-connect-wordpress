@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.0.0
+
+Major release upgrading Uniom Connect with a 3-step setup wizard, Odoo-inspired 3-pane inbox, 9 supported platforms, separate team/customer templates, Block Checkout opt-in, Jalali dates, form triggers, storefront widget, and rebuilt `fa_IR`/`ar` translations.
+
+### Added
+- **3-step setup wizard**: Select Iran (`https://api.uniom.ir`), International (`https://api.uniomi.ir`), or a validated custom HTTPS gateway before login; phone + SMS OTP with collision-safe PAT creation or direct PAT paste; dynamic platform discovery with OTP + 2FA, bot/access token, QR code, pairing code, and browser authorization flows.
+- **9 platforms + 5 bot variants**: Full support and official icons for Eitaa, Bale, Soroush+, Rubika, Telegram, WhatsApp, Instagram, Basalam, Virasty, Telegram Bot, Bale Bot, Rubika Bot, Soroush+ Bot, and Basalam Bot.
+- **Multi-account routing and controls**: Link multiple accounts, pause/resume daily connection fees, re-authenticate expired sessions, set defaults, route events per account, and inspect per-account usage and connection costs.
+- **Odoo-inspired 3-pane Inbox**: Account filter, category tabs (All, Direct, Groups, Channels, Bots, Unread, Archived), drafts, 5-tab global search (chats, messages, files, links, media), in-chat search, audio waveforms with playback speed, PDF and image preview, reply/edit/delete/forward/pin/react/polls, drag-and-drop attachments, quick replies, light/dark/auto themes, wallpapers, and a WooCommerce customer & order drawer.
+- **Separate team and customer templates**: Distinct editable templates per audience with placeholder chips, dry-run preview, inline button options, and WooCommerce per-status overrides (pending, processing, on hold, completed, cancelled, refunded).
+- **WooCommerce enhancements**: Classic and Block Checkout (`cart_checkout_blocks`) opt-in checkbox, product block editor compatibility, order tracking code and carrier metabox (Iran Post, Tipax, Chapar, Mahex, Courier) with instant AJAX send, separate customer vs. private staff notes, back-in-stock alerts, and product price/stock edit sync.
+- **Form integrations**: Contact Form 7, WPForms, Gravity Forms, and Elementor Pro Forms notification triggers.
+- **Optional storefront floating widget**: Configurable position, accent color, greeting, and messenger links; disabled by default with zero frontend CSS/JS loaded when off.
+- **Jalali dates**: Automatic Solar Hijri formatting with Persian digits matched to Persian WordPress locales (Gregorian otherwise).
+- **Complete translations**: Clean `.pot` extraction (no bogus `msgctxt`) and 100% translated Persian (`fa_IR`) and Arabic (`ar`) catalogs (681/681 strings each, 0 fuzzy, compiled `.mo` verified with `msgfmt -c`).
+
+### Changed
+- **Automatic v2.x migration**: One-time seamless migration from legacy `unium_connect_*` options, secrets, webhook path, update offset, and single templates into v3 `uniom_connect_*` structures (legacy hooks/accessors remain shimmed).
+- **Webhook & polling**: Webhook endpoint under `uniom-connect/v1` with `X-Telegram-Bot-Api-Secret-Token` and `X-Uniom-Credential-Id` header checks; isolated 1-minute WP-Cron polling fallback.
+- **Documentation**: Updated `readme.txt` (`Tested up to: 6.8`, `Requires at least: 5.8`, `Stable tag: 3.0.0`), `README.md`, and `CHANGELOG.md`.
+
+### Security
+- SSRF validation on custom gateway URLs and media proxy fetches.
+- Raster-only avatar proxy (blocks SVG XSS).
+- AES-256-GCM encryption for stored PAT and Bot API keys, plus nonces and capability checks across all AJAX endpoints.
+
 ## 2.1.1
 
 Visual & correctness pass, verified live on WordPress 7.1 (English + Persian/RTL).
@@ -15,7 +41,7 @@ Visual & correctness pass, verified live on WordPress 7.1 (English + Persian/RTL
 - API base URL now rejects localhost/loopback, private and reserved IP ranges and internal-looking hostnames (SSRF guard on the admin-configurable endpoint).
 
 ### Added
-- "Delete data on uninstall" option in Advanced → Connection management, activating the previously dead uninstall cleanup switch.
+- "Delete data on uninstall" option in Advanced -> Connection management, activating the previously dead uninstall cleanup switch.
 
 ## 2.1.0
 
@@ -33,7 +59,7 @@ Brand & UI accuracy pass - the plugin now ships and uses the official brand asse
 
 ## 2.0.0
 
-Major rewrite — setup wizard, account management, inbox, usage panel, background queue.
+Major rewrite - setup wizard, account management, inbox, usage panel, background queue.
 
 ### Added
 - 5-step setup wizard: phone+OTP login, automatic PAT creation, credential picker, automatic API-key minting, target/test step (or paste a PAT / bare API key).

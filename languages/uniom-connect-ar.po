@@ -1,1044 +1,3072 @@
 # Arabic translation for Uniom Connect.
 msgid ""
 msgstr ""
-"Project-Id-Version: Uniom Connect 2.1.1\n"
+"Project-Id-Version: Uniom Connect 3.0.0\n"
+"Report-Msgid-Bugs-To: https://uniom.ir/support\n"
+"POT-Creation-Date: 2026-12-31 00:36+0330\n"
+"PO-Revision-Date: 2026-12-30 18:20+0000\n"
+"Last-Translator: Uniom <support@uniom.ir>\n"
+"Language-Team: Arabic <support@uniom.ir>\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+"X-Domain: uniom-connect\n"
 
-msgctxt "uniom-connect"
-msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP installation."
-msgstr ""
+#: uniom-connect/uniom-connect.php:36
+msgid "Uniom Connect requires PHP 7.4 or later. Please upgrade your PHP version."
+msgstr "يتطلب يونيوم كونكت إصدار PHP 7.4 أو أحدث. يرجى ترقية إصدار PHP."
 
-msgctxt "uniom-connect"
+#: uniom-connect/uniom-connect.php:116
 msgid "Every minute (Uniom Connect)"
 msgstr "كل دقيقة (يونيوم كونكت)"
 
-msgctxt "uniom-connect"
-msgid "Uniom API error %1$d: %2$s"
-msgstr ""
+#: uniom-connect/includes/class-uniom-account.php:129
+msgid "Could not reach the Uniom server."
+msgstr "تعذر الاتصال بخادم يونيوم."
 
-msgctxt "uniom-connect"
-msgid "Unknown error"
-msgstr "خطأ غير معروف"
+#. translators: %d: HTTP status code
+#: uniom-connect/includes/class-uniom-account.php:157
+#, php-format
+msgid "Uniom server returned HTTP %d."
+msgstr "أعاد خادم يونيوم خطأ HTTP %d."
 
-msgctxt "uniom-connect"
-msgid "No Uniom PAT is connected."
-msgstr ""
+#: uniom-connect/includes/class-uniom-account.php:295
+msgid "Login succeeded but no session cookie was returned by Uniom."
+msgstr "نجح تسجيل الدخول لكن لم يُستلم ملف تعريف الجلسة من يونيوم."
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:174
+#: uniom-connect/includes/class-uniom-admin.php:175
+#: uniom-connect/includes/class-uniom-admin.php:195
+#: uniom-connect/includes/class-uniom-admin.php:1857
+#: uniom-connect/includes/class-uniom-admin.php:1865
+#: uniom-connect/includes/class-uniom-woo.php:453
 msgid "Uniom Connect"
 msgstr "يونيوم كونكت"
 
-msgctxt "uniom-connect"
-msgid "Sending…"
-msgstr "جارٍ الإرسال…"
-
-msgctxt "uniom-connect"
-msgid "Saved"
-msgstr "تم الحفظ"
-
-msgctxt "uniom-connect"
-msgid "Saving…"
-msgstr "جارٍ الحفظ…"
-
-msgctxt "uniom-connect"
-msgid "Copied"
-msgstr "تم النسخ"
-
-msgctxt "uniom-connect"
-msgid "Request failed"
-msgstr "فشل الطلب"
-
-msgctxt "uniom-connect"
-msgid "Remove this item? This cannot be undone."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message delivered"
-msgstr "تم تسليم الرسالة"
-
-msgctxt "uniom-connect"
-msgid "Search chats…"
-msgstr "ابحث في المحادثات…"
-
-msgctxt "uniom-connect"
-msgid "No chats found"
-msgstr "لا محادثات"
-
-msgctxt "uniom-connect"
-msgid "Test message sent — check your messenger"
-msgstr "أُرسلت الرسالة التجريبية — تحقق من مراسلك"
-
-msgctxt "uniom-connect"
-msgid "connected"
-msgstr "متصل"
-
-msgctxt "uniom-connect"
-msgid "problem"
-msgstr "مشكلة"
-
-msgctxt "uniom-connect"
-msgid "Receiving via webhook"
-msgstr "الاستقبال عبر الـWebhook"
-
-msgctxt "uniom-connect"
-msgid "Plan:"
-msgstr "الخطة:"
-
-msgctxt "uniom-connect"
-msgid "Wallet"
-msgstr "المحفظة"
-
-msgctxt "uniom-connect"
-msgid "Account"
-msgstr "الحساب"
-
-msgctxt "uniom-connect"
-msgid "API calls"
-msgstr "نداءات API"
-
-msgctxt "uniom-connect"
-msgid "Messages"
-msgstr "الرسائل"
-
-msgctxt "uniom-connect"
-msgid "Sent"
-msgstr "مُرسلة"
-
-msgctxt "uniom-connect"
-msgid "Received"
-msgstr "مستلمة"
-
-msgctxt "uniom-connect"
-msgid "Time"
-msgstr "الوقت"
-
-msgctxt "uniom-connect"
-msgid "Event"
-msgstr "الحدث"
-
-msgctxt "uniom-connect"
-msgid "To"
-msgstr "إلى"
-
-msgctxt "uniom-connect"
-msgid "Status"
-msgstr "الحالة"
-
-msgctxt "uniom-connect"
-msgid "Message"
-msgstr "الرسالة"
-
-msgctxt "uniom-connect"
-msgid "sent"
-msgstr "مُرسلة"
-
-msgctxt "uniom-connect"
-msgid "No messages yet."
-msgstr "لا رسائل بعد."
-
-msgctxt "uniom-connect"
-msgid "Retry"
-msgstr "إعادة المحاولة"
-
-msgctxt "uniom-connect"
-msgid "Write a reply…"
-msgstr "اكتب ردًا…"
-
-msgctxt "uniom-connect"
-msgid "Send"
-msgstr "إرسال"
-
-msgctxt "uniom-connect"
-msgid "Conversations"
-msgstr "المحادثات"
-
-msgctxt "uniom-connect"
-msgid "No conversations yet. Customer replies will appear here."
-msgstr "لا محادثات بعد. ستظهر ردود العملاء هنا."
-
-msgctxt "uniom-connect"
-msgid "Select a conversation to read it and reply."
-msgstr "اختر محادثة لقراءتها والرد عليها."
-
-msgctxt "uniom-connect"
-msgid "Bot token"
-msgstr "رمز البوت"
-
-msgctxt "uniom-connect"
-msgid "Link bot"
-msgstr "ربط البوت"
-
-msgctxt "uniom-connect"
-msgid "Send code"
-msgstr "إرسال الرمز"
-
-msgctxt "uniom-connect"
-msgid "Account phone number"
-msgstr "رقم هاتف الحساب"
-
-msgctxt "uniom-connect"
-msgid "Scan this QR in the messenger app:"
-msgstr "امسح رمز QR هذا في تطبيق المراسلة:"
-
-msgctxt "uniom-connect"
-msgid "I scanned it — refresh"
-msgstr "مسحته — تحديث"
-
-msgctxt "uniom-connect"
-msgid "Enter this pairing code in WhatsApp → Linked devices:"
-msgstr "أدخل رمز الاقتران هذا في واتساب ← الأجهزة المرتبطة:"
-
-msgctxt "uniom-connect"
-msgid "I entered it — refresh"
-msgstr "أدخلته — تحديث"
-
-msgctxt "uniom-connect"
-msgid "Two-factor password"
-msgstr "كلمة مرور التحقق بخطوتين"
-
-msgctxt "uniom-connect"
-msgid "Verify password"
-msgstr "تأكيد كلمة المرور"
-
-msgctxt "uniom-connect"
-msgid "Verify code"
-msgstr "تأكيد الرمز"
-
-msgctxt "uniom-connect"
-msgid "Linked! Selecting it…"
-msgstr "تم الربط! جارٍ التحديد…"
-
-msgctxt "uniom-connect"
-msgid "Key ready — continue to the last step."
-msgstr "المفتاح جاهز — انتقل إلى الخطوة الأخيرة."
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect is almost ready."
-msgstr "يونيوم كونكت شبه جاهز."
-
-msgctxt "uniom-connect"
-msgid "Run the setup wizard"
-msgstr "شغّل معالج الإعداد"
-
-msgctxt "uniom-connect"
-msgid "View logs"
-msgstr "عرض السجلات"
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect runs in limited mode (API key only). Connect with phone login to unlock account management, usage and billing widgets."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connect account"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "You do not have permission to access this page."
-msgstr "لا تملك صلاحية الوصول لهذه الصفحة."
-
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:184
+#: uniom-connect/includes/class-uniom-admin.php:1884
 msgid "Dashboard"
 msgstr "لوحة التحكم"
 
-msgctxt "uniom-connect"
-msgid "Accounts"
-msgstr "الحسابات"
+#: uniom-connect/includes/class-uniom-admin.php:185
+#: uniom-connect/includes/class-uniom-admin.php:583
+#: uniom-connect/includes/class-uniom-admin.php:1885
+msgid "Inbox"
+msgstr "صندوق الوارد"
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:186
+#: uniom-connect/includes/class-uniom-admin.php:1860
+#: uniom-connect/includes/class-uniom-admin.php:1886
 msgid "Notifications"
 msgstr "الإشعارات"
 
-msgctxt "uniom-connect"
-msgid "Inbox"
-msgstr "البريد الوارد"
+#: uniom-connect/includes/class-uniom-admin.php:187
+#: uniom-connect/includes/class-uniom-admin.php:1887
+msgid "Accounts"
+msgstr "الحسابات"
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:188
+#: uniom-connect/includes/class-uniom-admin.php:1888
 msgid "Logs"
 msgstr "السجلات"
 
-msgctxt "uniom-connect"
-msgid "Advanced"
-msgstr "متقدم"
-
-msgctxt "uniom-connect"
-msgid "Refresh status"
-msgstr "تحديث الحالة"
-
-msgctxt "uniom-connect"
-msgid "Connection"
-msgstr "الاتصال"
-
-msgctxt "uniom-connect"
-msgid "Checking…"
-msgstr "جارٍ التحقق…"
-
-msgctxt "uniom-connect"
-msgid "Messenger account"
-msgstr "حساب المراسلة"
-
-msgctxt "uniom-connect"
-msgid "Identity"
-msgstr "الهوية"
-
-msgctxt "uniom-connect"
-msgid "Uniom account"
-msgstr "حساب Uniom"
-
-msgctxt "uniom-connect"
-msgid "Connected since"
-msgstr "متصل منذ"
-
-msgctxt "uniom-connect"
-msgid "Usage & billing"
-msgstr "الاستخدام والفواتير"
-
-msgctxt "uniom-connect"
-msgid "Loading from Uniom…"
-msgstr "جارٍ التحميل من Uniom…"
-
-msgctxt "uniom-connect"
-msgid "Connect your Uniom account with phone login to see plan limits, monthly usage and wallet balance here."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Today"
-msgstr "اليوم"
-
-msgctxt "uniom-connect"
-msgid "Delivered"
-msgstr "تم التسليم"
-
-msgctxt "uniom-connect"
-msgid "In queue"
-msgstr "في الطابور"
-
-msgctxt "uniom-connect"
-msgid "Failed"
-msgstr "فشل"
-
-msgctxt "uniom-connect"
-msgid "24h errors"
-msgstr "أخطاء 24 ساعة"
-
-msgctxt "uniom-connect"
-msgid "Send a test message"
-msgstr "إرسال رسالة تجريبية"
-
-msgctxt "uniom-connect"
-msgid "Verify the pipeline end-to-end: your message goes through the queue exactly like an order notification."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send test"
-msgstr "إرسال تجربة"
-
-msgctxt "uniom-connect"
-msgid "WooCommerce"
-msgstr "ووكومرس"
-
-msgctxt "uniom-connect"
-msgid "Content"
-msgstr "المحتوى"
-
-msgctxt "uniom-connect"
-msgid "Users & security"
-msgstr "المستخدمون والأمان"
-
-msgctxt "uniom-connect"
-msgid "Off"
-msgstr "إيقاف"
-
-msgctxt "uniom-connect"
-msgid "Channel / team chats"
-msgstr "القناة / محادثات الفريق"
-
-msgctxt "uniom-connect"
-msgid "Customer private chat"
-msgstr "محادثة العميل الخاصة"
-
-msgctxt "uniom-connect"
-msgid "Channel + customer"
-msgstr "القناة + العميل"
-
-msgctxt "uniom-connect"
-msgid "Delivery mode"
-msgstr "وضع الإرسال"
-
-msgctxt "uniom-connect"
-msgid "This event has no customer-facing variant — private mode is disabled for it."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send to chats"
-msgstr "إرسال إلى المحادثات"
-
-msgctxt "uniom-connect"
-msgid "Search your channels & groups…"
-msgstr "ابحث في قنواتك ومجموعاتك…"
-
-msgctxt "uniom-connect"
-msgid "Leave empty to use the default team chats."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message template"
-msgstr "قالب الرسالة"
-
-msgctxt "uniom-connect"
-msgid "Site"
-msgstr "الموقع"
-
-msgctxt "uniom-connect"
-msgid "Save notifications"
-msgstr "حفظ الإشعارات"
-
-msgctxt "uniom-connect"
-msgid "Receiving replies"
-msgstr "استقبال الردود"
-
-msgctxt "uniom-connect"
-msgid "Polling"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "checks every minute, works on any host"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Webhook"
-msgstr "Webhook"
-
-msgctxt "uniom-connect"
-msgid "instant push, needs a public HTTPS URL"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Copy"
-msgstr "نسخ"
-
-msgctxt "uniom-connect"
-msgid "Activate webhook"
-msgstr "تنشيط الـWebhook"
-
-msgctxt "uniom-connect"
-msgid "Remove webhook"
-msgstr "إزالة الـWebhook"
-
-msgctxt "uniom-connect"
-msgid "Activate registers the URL above with Uniom; replies then arrive instantly. Deactivate by switching back to polling."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "All statuses"
-msgstr "كل الحالات"
-
-msgctxt "uniom-connect"
-msgid "Queued"
-msgstr "في الطابور"
-
-msgctxt "uniom-connect"
-msgid "Retrying"
-msgstr "إعادة المحاولة"
-
-msgctxt "uniom-connect"
-msgid "All events"
-msgstr "كل الأحداث"
-
-msgctxt "uniom-connect"
-msgid "Search text, chat…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Customer messages"
-msgstr "رسائل العملاء"
-
-msgctxt "uniom-connect"
-msgid "How to message customers"
-msgstr "كيفية مراسلة العملاء"
-
-msgctxt "uniom-connect"
-msgid "Opt-in"
-msgstr "بالموافقة"
-
-msgctxt "uniom-connect"
-msgid "checkout checkbox decides"
-msgstr "خانة الدفع تحدد"
-
-msgctxt "uniom-connect"
-msgid "Direct"
-msgstr "مباشر"
-
-msgctxt "uniom-connect"
-msgid "always message the billing phone"
-msgstr "مراسلة هاتف الفاتورة دائمًا"
-
-msgctxt "uniom-connect"
-msgid "Never"
-msgstr "أبدًا"
-
-msgctxt "uniom-connect"
-msgid "team chats only"
-msgstr "محادثات الفريق فقط"
-
-msgctxt "uniom-connect"
-msgid "Uniom resolves the billing phone number to a private chat on your connected messenger — the customer does not need to message you first."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Show the opt-in checkbox at checkout (opt-in mode only)"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Message formatting"
-msgstr "تنسيق الرسائل"
-
-msgctxt "uniom-connect"
-msgid "Parse mode"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "HTML (recommended)"
-msgstr "HTML (موصى به)"
-
-msgctxt "uniom-connect"
-msgid "Plain text"
-msgstr "نص عادي"
-
-msgctxt "uniom-connect"
-msgid "Disable link previews in messages"
-msgstr "تعطيل معاينات الروابط في الرسائل"
-
-msgctxt "uniom-connect"
-msgid "Send through the background queue (recommended — never slows checkout)"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "API endpoint"
-msgstr "نقطة نهاية API"
-
-msgctxt "uniom-connect"
-msgid "Uniom API base URL"
-msgstr "العنوان الأساسي لـ API يونيوم"
-
-msgctxt "uniom-connect"
-msgid "Change only if you run a proxy or a private Uniom instance."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Connection management"
-msgstr "إدارة الاتصال"
-
-msgctxt "uniom-connect"
-msgid "Disconnect removes the stored PAT and API key from this site. Your Uniom account and linked messengers are untouched."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Disconnect Uniom"
-msgstr "قطع اتصال Uniom"
-
-msgctxt "uniom-connect"
-msgid "Save settings"
-msgstr "حفظ الإعدادات"
-
-msgctxt "uniom-connect"
-msgid "Permission denied."
-msgstr "تم رفض الإذن."
-
-msgctxt "uniom-connect"
-msgid "Invalid payload."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Settings saved."
-msgstr "تم حفظ الإعدادات."
-
-msgctxt "uniom-connect"
-msgid "Pick a chat first."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "✅ Uniom Connect test from %1$s\n\nIf you can read this, notifications will reach this chat."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Test message delivered."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Not retryable."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Queued for retry."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Could not retry."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No PAT connected."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Could not reach the Uniom API."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "No Uniom API key is configured. Run the setup wizard."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect is pausing sends after repeated errors; it will retry automatically in a couple of minutes."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Unknown API error"
-msgstr "خطأ API غير معروف"
-
-msgctxt "uniom-connect"
-msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check the Logs tab."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "%s attachment"
-msgstr "مرفق %s"
-
-msgctxt "uniom-connect"
-msgid "New order"
-msgstr "طلب جديد"
-
-msgctxt "uniom-connect"
-msgid "Fires the moment an order is created (checkout, admin, REST)."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🛒 New order #{order_id}\n👤 {customer_name}\n📞 {customer_phone}\n💳 {payment_method}\n🧾 Total: {order_total}\n{order_items}\n{admin_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Order status changed"
-msgstr "تغير حالة الطلب"
-
-msgctxt "uniom-connect"
-msgid "Any status transition (processing, completed, cancelled …)."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "📦 Order #{order_id} → {order_status}\n👤 {customer_name}\n{admin_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Customer invoice / receipt"
-msgstr "فاتورة / إيصال العميل"
-
-msgctxt "uniom-connect"
-msgid "A clean receipt note sent to the customer when payment completes."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🧾 Payment receipt — Order #{order_id}\n{order_items}\n💰 Paid: {order_total}\n\nThank you, {site_name}!"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Order note added"
-msgstr "أُضيفت ملاحظة على الطلب"
-
-msgctxt "uniom-connect"
-msgid "Admin/staff notes on an order."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "📝 Note on order #{order_id}\n{note_text}\n— {note_author}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Low stock"
-msgstr "مخزون منخفض"
-
-msgctxt "uniom-connect"
-msgid "Product stock fell below its threshold."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "⚠️ Low stock: {product_name}\nRemaining: {stock_quantity}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Out of stock"
-msgstr "نفد المخزون"
-
-msgctxt "uniom-connect"
-msgid "Product went out of stock."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "❌ OUT OF STOCK: {product_name}\n{admin_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Post published → channel"
-msgstr "نشر مقال ← القناة"
-
-msgctxt "uniom-connect"
-msgid "Announce new content in your channel; edits are synced automatically."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "✨ {post_title}\n\n{post_excerpt}\n\n🔗 {post_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Product published → channel"
-msgstr "نشر منتج ← القناة"
-
-msgctxt "uniom-connect"
-msgid "Announce new products; price edits keep the channel post in sync."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🏷️ New product: {product_name}\n💰 {product_price}\n\n{product_url}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "New user registered"
-msgstr "تسجيل مستخدم جديد"
-
-msgctxt "uniom-connect"
-msgid "A new customer account was created."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "👤 New user: {user_name} ({user_email})\nRole: {user_role}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Failed login attempts"
-msgstr "محاولات دخول فاشلة"
-
-msgctxt "uniom-connect"
-msgid "Security alert for repeated failed logins."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "🔐 Failed login: {user_name}\nIP: {user_ip} — {site_name}"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "In stock"
-msgstr "متوفر"
-
-msgctxt "uniom-connect"
-msgid "Connect"
-msgstr "اتصال"
-
-msgctxt "uniom-connect"
-msgid "Secure token"
-msgstr "رمز آمن"
-
-msgctxt "uniom-connect"
-msgid "Messenger"
-msgstr "المراسلة"
-
-msgctxt "uniom-connect"
-msgid "API key"
-msgstr "مفتاح API"
-
-msgctxt "uniom-connect"
-msgid "Targets"
-msgstr "الأهداف"
-
-msgctxt "uniom-connect"
-msgid "How do you want to connect?"
-msgstr "كيف تريد الاتصال؟"
-
-msgctxt "uniom-connect"
-msgid "Log in with phone"
-msgstr "تسجيل الدخول بالهاتف"
-
-msgctxt "uniom-connect"
-msgid "Receive a verification code by SMS — we create everything for you automatically. Full features."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Paste a personal token (PAT)"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Created in the Uniom dashboard → Settings → API tokens. Full features."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Paste an API key"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Already have a uniom_… key? Fastest, but account & billing panels stay off."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Your Uniom phone number"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Send verification code"
-msgstr "إرسال رمز التحقق"
-
-msgctxt "uniom-connect"
-msgid "Verification code"
-msgstr "رمز التحقق"
-
-msgctxt "uniom-connect"
-msgid "Verify & continue"
-msgstr "تحقق وتابع"
-
-msgctxt "uniom-connect"
-msgid "Personal access token"
-msgstr "رمز وصول شخصي"
-
-msgctxt "uniom-connect"
-msgid "Save token & continue"
-msgstr "حفظ الرمز ومتابعة"
-
-msgctxt "uniom-connect"
-msgid "Save key & finish"
-msgstr "حفظ المفتاح وإنهاء"
-
-msgctxt "uniom-connect"
-msgid "Secure site token"
-msgstr "رمز أمان للموقع"
-
-msgctxt "uniom-connect"
-msgid "A dedicated personal token is being created for this website — it can be revoked independently of your other sessions."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Which messenger should send your notifications?"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "+ Link another messenger account"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Messaging key"
-msgstr "مفتاح المراسلة"
-
-msgctxt "uniom-connect"
-msgid "A dedicated uniom_ key is being created and bound to the selected messenger account."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Pick your notification targets"
-msgstr "اختر أهداف الإشعار"
-
-msgctxt "uniom-connect"
-msgid "Team chats (order alerts)"
-msgstr "محادثات الفريق (تنبيهات الطلبات)"
-
-msgctxt "uniom-connect"
-msgid "Search channels, groups, chats…"
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Default channel (content announcements)"
-msgstr "القناة الافتراضية (إعلانات المحتوى)"
-
-msgctxt "uniom-connect"
-msgid "Send a test message & finish"
-msgstr "أرسل رسالة تجريبية وأنجز"
-
-msgctxt "uniom-connect"
-msgid "Account management"
-msgstr "إدارة الحسابات"
-
-msgctxt "uniom-connect"
-msgid "You connected with a bare API key. Reconnect via phone login (or a PAT) to manage linked messenger accounts from here."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Linked messenger accounts"
-msgstr "حسابات المراسلة المتصلة"
-
-msgctxt "uniom-connect"
-msgid "Adding or removing accounts here talks to Uniom directly — your messengers stay connected even when this plugin is off."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Enter a valid phone number."
-msgstr "أدخل رقم هاتف صالحًا."
-
-msgctxt "uniom-connect"
-msgid "Code sent."
-msgstr "تم إرسال الرمز."
-
-msgctxt "uniom-connect"
-msgid "Session expired — request a new code."
-msgstr "انتهت الجلسة — اطلب رمزًا جديدًا."
-
-msgctxt "uniom-connect"
-msgid "Enter the code you received."
-msgstr "أدخل الرمز الذي استلمته."
-
-msgctxt "uniom-connect"
-msgid "Login failed — wrong code?"
-msgstr "فشل تسجيل الدخول — هل الرمز خاطئ؟"
-
-msgctxt "uniom-connect"
-msgid "Could not create the site token."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Logged in. A dedicated token for this site was created."
-msgstr "تم تسجيل الدخول. أُنشئ رمز مخصص لهذا الموقع."
-
-msgctxt "uniom-connect"
-msgid "Tokens start with pat_."
-msgstr "تبدأ الرموز بـ pat_."
-
-msgctxt "uniom-connect"
-msgid "Token verified and saved."
-msgstr "تم التحقق من الرمز وحفظه."
-
-msgctxt "uniom-connect"
-msgid "API keys start with uniom_."
-msgstr "تبدأ مفاتيح API بـ uniom_."
-
-msgctxt "uniom-connect"
-msgid "Key verified — connected in limited mode."
-msgstr ""
-
-msgctxt "uniom-connect"
-msgid "Sending from this"
-msgstr "الإرسال من هذا"
-
-msgctxt "uniom-connect"
-msgid "online"
-msgstr "متصل"
-
-msgctxt "uniom-connect"
-msgid "offline"
-msgstr "غير متصل"
-
-msgctxt "uniom-connect"
-msgid "needs re-login"
-msgstr "يحتاج إعادة دخول"
-
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:189
+#: uniom-connect/includes/class-uniom-admin.php:214
+#: uniom-connect/includes/class-uniom-admin.php:653
+#: uniom-connect/includes/class-uniom-admin.php:1889
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: uniom-connect/includes/class-uniom-admin.php:391
+#: uniom-connect/includes/class-uniom-admin.php:590
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+#: uniom-connect/includes/class-uniom-admin.php:392
+msgid "Saving…"
+msgstr "جارٍ الحفظ…"
+
+#: uniom-connect/includes/class-uniom-admin.php:393
+#: uniom-connect/includes/class-uniom-woo.php:529
+msgid "Sending…"
+msgstr "جارٍ الإرسال…"
+
+#: uniom-connect/includes/class-uniom-admin.php:394
+msgid "Request failed. Please try again."
+msgstr "فشل الطلب. يرجى المحاولة مرة أخرى."
+
+#: uniom-connect/includes/class-uniom-admin.php:395
+msgid "Filter chats…"
+msgstr "تصفية المحادثات…"
+
+#: uniom-connect/includes/class-uniom-admin.php:396
+#: uniom-connect/includes/class-uniom-admin.php:609
+msgid "No results found."
+msgstr "لم يُعثر على نتائج."
+
+#: uniom-connect/includes/class-uniom-admin.php:397
+msgid "No chats found. You can enter a @username, +phone, or chat ID manually."
+msgstr "لم يُعثر على محادثات. يمكنك إدخال ‎@username أو رقم هاتف دولي أو معرّف المحادثة يدوياً."
+
+#: uniom-connect/includes/class-uniom-admin.php:398
+msgid "No messenger platforms are currently available."
+msgstr "لا توجد منصات مراسلة متاحة حالياً."
+
+#: uniom-connect/includes/class-uniom-admin.php:399
+msgid "Choose method"
+msgstr "اختر الطريقة"
+
+#: uniom-connect/includes/class-uniom-admin.php:400
+#: uniom-connect/includes/class-uniom-admin.php:2856
+#: uniom-connect/includes/class-uniom-admin.php:2969
+msgid "Remove"
+msgstr "إزالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:401
+#: uniom-connect/includes/class-uniom-admin.php:1714
+#: uniom-connect/includes/class-uniom-wizard.php:1512
+msgid "Default"
+msgstr "افتراضي"
+
+#: uniom-connect/includes/class-uniom-admin.php:402
+msgid "Active"
+msgstr "نشط"
+
+#: uniom-connect/includes/class-uniom-admin.php:403
+msgid "Paused"
+msgstr "متوقف مؤقتاً"
+
+#: uniom-connect/includes/class-uniom-admin.php:404
+msgid "Needs re-auth"
+msgstr "يتطلب إعادة المصادقة"
+
+#: uniom-connect/includes/class-uniom-admin.php:405
+msgid "No API key"
+msgstr "لا يوجد مفتاح API"
+
+#: uniom-connect/includes/class-uniom-admin.php:406
+msgid "Resume"
+msgstr "استئناف"
+
+#: uniom-connect/includes/class-uniom-admin.php:407
+#: uniom-connect/includes/class-uniom-admin.php:615
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+#: uniom-connect/includes/class-uniom-admin.php:408
 msgid "Test"
 msgstr "اختبار"
 
-msgctxt "uniom-connect"
-msgid "Use this"
-msgstr "استخدم هذا"
+#: uniom-connect/includes/class-uniom-admin.php:409
+msgid "Re-auth"
+msgstr "إعادة المصادقة"
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:410
+msgid "Set default"
+msgstr "تعيين كافتراضي"
+
+#: uniom-connect/includes/class-uniom-admin.php:411
 msgid "Unlink"
-msgstr "فصل"
+msgstr "فصل الحساب"
 
-msgctxt "uniom-connect"
-msgid "No PAT connected — use phone login or paste a token."
-msgstr ""
+#: uniom-connect/includes/class-uniom-admin.php:412
+msgid "Unlink this account from Uniom?"
+msgstr "هل تريد فصل هذا الحساب عن يونيوم؟"
 
-msgctxt "uniom-connect"
-msgid "No messenger accounts linked yet — add one below."
-msgstr ""
+#: uniom-connect/includes/class-uniom-admin.php:413
+msgid "Confirm"
+msgstr "تأكيد"
 
-msgctxt "uniom-connect"
-msgid "Choose a platform first."
-msgstr "اختر منصة أولاً."
+#: uniom-connect/includes/class-uniom-admin.php:414
+#: uniom-connect/includes/class-uniom-admin.php:531
+#: uniom-connect/includes/class-uniom-admin.php:2621
+#: uniom-connect/includes/class-uniom-admin.php:2946
+#: uniom-connect/includes/class-uniom-wizard.php:1280
+#: uniom-connect/includes/class-uniom-wizard.php:1292
+#: uniom-connect/includes/class-uniom-wizard.php:1329
+msgid "Cancel"
+msgstr "إلغاء"
 
-msgctxt "uniom-connect"
-msgid "Linking session expired — start again."
-msgstr "انتهت جلسة الربط — ابدأ من جديد."
+#: uniom-connect/includes/class-uniom-admin.php:415
+msgid "Use this account"
+msgstr "استخدام هذا الحساب"
 
-msgctxt "uniom-connect"
-msgid "Enter the bot token first."
-msgstr "أدخل رمز البوت أولاً."
+#: uniom-connect/includes/class-uniom-admin.php:416
+#: uniom-connect/includes/class-uniom-admin.php:2022
+msgid "Connected"
+msgstr "متصل"
 
-msgctxt "uniom-connect"
-msgid "Invalid selection."
-msgstr "اختيار غير صالح."
+#: uniom-connect/includes/class-uniom-admin.php:417
+msgid "Account re-authenticated."
+msgstr "تمت إعادة مصادقة الحساب."
 
-msgctxt "uniom-connect"
-msgid "Key creation failed."
-msgstr ""
+#: uniom-connect/includes/class-uniom-admin.php:418
+#: uniom-connect/includes/class-uniom-admin.php:542
+msgid "Copied!"
+msgstr "تم النسخ!"
 
-msgctxt "uniom-connect"
-msgid "Messenger selected and a dedicated key was created."
-msgstr "تم اختيار المراسلة وأُنشئ مفتاح مخصص."
+#: uniom-connect/includes/class-uniom-admin.php:419
+msgid "Could not copy automatically. Select the URL and copy it manually."
+msgstr "تعذر النسخ التلقائي. حدد الرابط وانسخه يدوياً."
 
-msgctxt "uniom-connect"
-msgid "✅ Uniom Connect is live!\nThis is a test from %s — order alerts will arrive like this."
-msgstr ""
+#: uniom-connect/includes/class-uniom-admin.php:420
+msgid "Billing and monetary reports are disabled on this gateway."
+msgstr "تقارير الفوترة والمبالغ معطلة على هذه البوابة."
 
-msgctxt "uniom-connect"
-msgid "Setup complete!"
-msgstr "اكتمل الإعداد!"
+#: uniom-connect/includes/class-uniom-admin.php:421
+msgid "Your Uniom account is currently suspended due to billing. Top up your wallet to resume sending."
+msgstr "حساب يونيوم الخاص بك معلق حالياً بسبب الفوترة. اشحن محفظتك لاستئناف الإرسال."
 
-msgctxt "uniom-connect"
-msgid "Invalid request."
-msgstr "طلب غير صالح."
+#: uniom-connect/includes/class-uniom-admin.php:422
+msgid "Free plan"
+msgstr "الخطة المجانية"
 
-msgctxt "uniom-connect"
-msgid "This account is currently sending for the site — pick another one first."
-msgstr ""
+#: uniom-connect/includes/class-uniom-admin.php:423
+#: uniom-connect/includes/class-uniom-admin.php:946
+msgid "Pay-as-you-go"
+msgstr "الدفع حسب الاستخدام"
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:424
+msgid "Unlimited"
+msgstr "غير محدود"
+
+#: uniom-connect/includes/class-uniom-admin.php:425
+#: uniom-connect/includes/class-uniom-admin.php:671
+msgid "Messages"
+msgstr "الرسائل"
+
+#: uniom-connect/includes/class-uniom-admin.php:426
+msgid "Voice minutes"
+msgstr "الدقائق الصوتية"
+
+#: uniom-connect/includes/class-uniom-admin.php:427
+msgid "API calls"
+msgstr "طلبات API"
+
+#: uniom-connect/includes/class-uniom-admin.php:428
+msgid "Wallet balance"
+msgstr "رصيد المحفظة"
+
+#: uniom-connect/includes/class-uniom-admin.php:429
+msgid "Period cost"
+msgstr "تكلفة الفترة"
+
+#: uniom-connect/includes/class-uniom-admin.php:430
+msgid "Per-account usage & connection cost"
+msgstr "الاستخدام وتكلفة الاتصال لكل حساب"
+
+#: uniom-connect/includes/class-uniom-admin.php:431
+#: uniom-connect/includes/class-uniom-admin.php:523
+#: uniom-connect/includes/class-uniom-admin.php:2592
+#: uniom-connect/includes/class-uniom-admin.php:2635
+msgid "Account"
+msgstr "الحساب"
+
+#: uniom-connect/includes/class-uniom-admin.php:432
+msgid "Daily cost"
+msgstr "التكلفة اليومية"
+
+#: uniom-connect/includes/class-uniom-admin.php:433
+msgid "Total cost"
+msgstr "التكلفة الإجمالية"
+
+#: uniom-connect/includes/class-uniom-admin.php:434
+msgid "No messenger accounts connected yet."
+msgstr "لم يُربط أي حساب مراسلة بعد."
+
+#: uniom-connect/includes/class-uniom-admin.php:435
+msgid "Click Add account to link Eitaa, Bale, Telegram, WhatsApp, or another messenger."
+msgstr "اضغط على «إضافة حساب» لربط إيتا أو بله أو تيليجرام أو واتساب أو أي تطبيق مراسلة آخر."
+
+#: uniom-connect/includes/class-uniom-admin.php:436
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+#: uniom-connect/includes/class-uniom-admin.php:437
+msgid "View message"
+msgstr "عرض الرسالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:438
+msgid "Hide message"
+msgstr "إخفاء الرسالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:439
+msgid "No log entries match your filters."
+msgstr "لا توجد سجلات مطابقة للفلاتر."
+
+#: uniom-connect/includes/class-uniom-admin.php:440
+msgid "Old logs cleared."
+msgstr "تم مسح السجلات القديمة."
+
+#: uniom-connect/includes/class-uniom-admin.php:441
+msgid "Delivery states refreshed."
+msgstr "تم تحديث حالات التسليم."
+
+#: uniom-connect/includes/class-uniom-admin.php:442
+#: uniom-connect/includes/class-uniom-admin.php:1814
+msgid "Message queued for retry."
+msgstr "أُدرجت الرسالة في قائمة الانتظار لإعادة المحاولة."
+
+#: uniom-connect/includes/class-uniom-admin.php:443
+msgid "Gateway timed out (504). Outcome unknown; not retried automatically to avoid duplicates."
+msgstr "انتهت مهلة البوابة (504). النتيجة غير معروفة؛ لن يُعاد الإرسال تلقائياً لتجنب التكرار."
+
+#: uniom-connect/includes/class-uniom-admin.php:444
+#: uniom-connect/includes/class-uniom-admin.php:2788
+msgid "Webhook active"
+msgstr "ويب هوك نشط"
+
+#: uniom-connect/includes/class-uniom-admin.php:445
+#: uniom-connect/includes/class-uniom-admin.php:2788
+msgid "Polling active (1 min)"
+msgstr "الجلب الدوري نشط (كل دقيقة)"
+
+#: uniom-connect/includes/class-uniom-admin.php:446
+#: uniom-connect/includes/class-uniom-admin.php:563
+#: uniom-connect/includes/class-uniom-admin.php:2791
+msgid "Switch to webhook"
+msgstr "التبديل إلى ويب هوك"
+
+#: uniom-connect/includes/class-uniom-admin.php:447
+#: uniom-connect/includes/class-uniom-admin.php:554
+#: uniom-connect/includes/class-uniom-admin.php:2791
+msgid "Switch to polling"
+msgstr "التبديل إلى الجلب الدوري"
+
+#: uniom-connect/includes/class-uniom-admin.php:448
+msgid "QR pairing timed out. Start a new session to try again."
+msgstr "انتهت مهلة الربط برمز QR. ابدأ جلسة جديدة للمحاولة مجدداً."
+
+#: uniom-connect/includes/class-uniom-admin.php:449
+#: uniom-connect/includes/class-uniom-wizard.php:1006
+msgid "Waiting for confirmation in the messenger app…"
+msgstr "بانتظار التأكيد في تطبيق المراسلة…"
+
+#: uniom-connect/includes/class-uniom-admin.php:450
+msgid "Enter this pairing code inside your messenger app under Linked Devices."
+msgstr "أدخل رمز الربط هذا داخل تطبيق المراسلة ضمن «الأجهزة المرتبطة»."
+
+#: uniom-connect/includes/class-uniom-admin.php:451
+msgid "Scan this QR code from your messenger app under Linked Devices."
+msgstr "امسح رمز QR هذا من تطبيق المراسلة ضمن «الأجهزة المرتبطة»."
+
+#: uniom-connect/includes/class-uniom-admin.php:452
+msgid "Open the authorization page in a new tab, finish signing in, then click the button below."
+msgstr "افتح صفحة التفويض في علامة تبويب جديدة، وأكمل تسجيل الدخول، ثم اضغط على الزر أدناه."
+
+#: uniom-connect/includes/class-uniom-admin.php:453
+msgid "Source:"
+msgstr "المصدر:"
+
+#: uniom-connect/includes/class-uniom-admin.php:454
+msgid "(empty message)"
+msgstr "(رسالة فارغة)"
+
+#: uniom-connect/includes/class-uniom-admin.php:455
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "صفحة %1$s من %2$s"
+
+#: uniom-connect/includes/class-uniom-admin.php:456
+#, php-format
+msgid "%s items"
+msgstr "%s عنصر"
+
+#: uniom-connect/includes/class-uniom-admin.php:458
+#: uniom-connect/includes/class-uniom-admin.php:660
+#: uniom-connect/includes/class-uniom-admin.php:2572
+msgid "Sent"
+msgstr "مُرسلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:459
+#: uniom-connect/includes/class-uniom-admin.php:657
+#: uniom-connect/includes/class-uniom-admin.php:2573
+msgid "Delivered"
+msgstr "تم التسليم"
+
+#: uniom-connect/includes/class-uniom-admin.php:460
+#: uniom-connect/includes/class-uniom-admin.php:461
+#: uniom-connect/includes/class-uniom-admin.php:659
+#: uniom-connect/includes/class-uniom-admin.php:2574
+msgid "Read"
+msgstr "مقروءة"
+
+#: uniom-connect/includes/class-uniom-admin.php:462
+#: uniom-connect/includes/class-uniom-admin.php:658
+#: uniom-connect/includes/class-uniom-admin.php:2575
+#: uniom-connect/includes/class-uniom-settings.php:481
+msgid "Failed"
+msgstr "فشلت"
+
+#: uniom-connect/includes/class-uniom-admin.php:463
+#: uniom-connect/includes/class-uniom-admin.php:2577
+msgid "Retrying"
+msgstr "تتم إعادة المحاولة"
+
+#: uniom-connect/includes/class-uniom-admin.php:464
+#: uniom-connect/includes/class-uniom-admin.php:2578
+msgid "Queued"
+msgstr "في قائمة الانتظار"
+
+#: uniom-connect/includes/class-uniom-admin.php:465
+#: uniom-connect/includes/class-uniom-admin.php:661
+#: uniom-connect/includes/class-uniom-admin.php:2576
+msgid "Uncertain"
+msgstr "غير مؤكد"
+
+#: uniom-connect/includes/class-uniom-admin.php:466
+#: uniom-connect/includes/class-uniom-admin.php:550
+msgid "Deleted"
+msgstr "محذوفة"
+
+#: uniom-connect/includes/class-uniom-admin.php:474
+#, php-format
+msgid "Processed: %1$s sent, %2$s retried, %3$s failed, %4$s uncertain."
+msgstr "تمت المعالجة: %1$s مُرسلة، %2$s أُعيدت محاولتها، %3$s فشلت، %4$s غير مؤكدة."
+
+#: uniom-connect/includes/class-uniom-admin.php:475
+#: uniom-connect/includes/class-uniom-admin.php:1832
+msgid "Disconnected from Uniom."
+msgstr "تم قطع الاتصال مع يونيوم."
+
+#: uniom-connect/includes/class-uniom-admin.php:476
+#: uniom-connect/includes/class-uniom-admin.php:2853
+#: uniom-connect/includes/class-uniom-admin.php:2967
+msgid "Label (e.g. Support)"
+msgstr "التسمية (مثال: الدعم الفني)"
+
+#: uniom-connect/includes/class-uniom-admin.php:478
+msgid "Link removed."
+msgstr "تمت إزالة الرابط."
+
+#: uniom-connect/includes/class-uniom-admin.php:479
+#: uniom-connect/includes/class-uniom-admin.php:2241
+#: uniom-connect/includes/class-uniom-wizard.php:1268
+msgid "Send code"
+msgstr "إرسال الرمز"
+
+#: uniom-connect/includes/class-uniom-admin.php:480
+#: uniom-connect/includes/class-uniom-admin.php:1567
+msgid "Verification code sent."
+msgstr "تم إرسال رمز التحقق."
+
+#: uniom-connect/includes/class-uniom-admin.php:481
+#: uniom-connect/includes/class-uniom-admin.php:1594
+#: uniom-connect/includes/class-uniom-admin.php:1599
+msgid "Enter your two-step verification password."
+msgstr "أدخل كلمة مرور التحقق بخطوتين."
+
+#: uniom-connect/includes/class-uniom-admin.php:524
+#: uniom-connect/includes/class-uniom-admin.php:2327
+#: uniom-connect/includes/class-uniom-admin.php:2427
+#: uniom-connect/includes/class-uniom-wizard.php:1524
+msgid "Add"
+msgstr "إضافة"
+
+#: uniom-connect/includes/class-uniom-admin.php:525
+#: uniom-connect/includes/class-uniom-admin.php:2594
+msgid "All accounts"
+msgstr "جميع الحسابات"
+
+#: uniom-connect/includes/class-uniom-admin.php:526
+msgid "Archive"
+msgstr "أرشفة"
+
+#: uniom-connect/includes/class-uniom-admin.php:527
+msgid "Attach file"
+msgstr "إرفاق ملف"
+
+#: uniom-connect/includes/class-uniom-admin.php:528
+msgid "Could not play audio."
+msgstr "تعذر تشغيل الصوت."
+
+#: uniom-connect/includes/class-uniom-admin.php:529
+#: uniom-connect/includes/class-uniom-wizard.php:1481
+msgid "Back"
+msgstr "رجوع"
+
+#: uniom-connect/includes/class-uniom-admin.php:530
+msgid "Bio"
+msgstr "النبذة"
+
+#: uniom-connect/includes/class-uniom-admin.php:532
+msgid "Chat actions"
+msgstr "إجراءات المحادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:533
+msgid "Chat ID"
+msgstr "معرّف المحادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:534
+msgid "Chat info"
+msgstr "معلومات المحادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:535
+#: uniom-connect/includes/class-uniom-admin.php:666
+msgid "Chats"
+msgstr "المحادثات"
+
+#: uniom-connect/includes/class-uniom-admin.php:536
+msgid "Clear search"
+msgstr "مسح البحث"
+
+#: uniom-connect/includes/class-uniom-admin.php:537
+#: uniom-connect/includes/class-uniom-admin.php:2204
+#: uniom-connect/includes/class-uniom-admin.php:2218
+msgid "Close"
+msgstr "إغلاق"
+
+#: uniom-connect/includes/class-uniom-admin.php:538
+msgid "Close poll"
+msgstr "إغلاق الاستطلاع"
+
+#: uniom-connect/includes/class-uniom-admin.php:539
+#: uniom-connect/includes/class-uniom-woo.php:510
+msgid "Write a message…"
+msgstr "اكتب رسالة…"
+
+#: uniom-connect/includes/class-uniom-admin.php:540
+#: uniom-connect/includes/class-uniom-inbox.php:724
+msgid "Contact"
+msgstr "جهة اتصال"
+
+#: uniom-connect/includes/class-uniom-admin.php:541
+msgid "Contacts"
+msgstr "جهات الاتصال"
+
+#: uniom-connect/includes/class-uniom-admin.php:543
+msgid "Copy"
+msgstr "نسخ"
+
+#: uniom-connect/includes/class-uniom-admin.php:544
+#: uniom-connect/includes/class-uniom-admin.php:2797
+msgid "Copy URL"
+msgstr "نسخ الرابط"
+
+#: uniom-connect/includes/class-uniom-admin.php:545
+msgid "Current mode"
+msgstr "الوضع الحالي"
+
+#: uniom-connect/includes/class-uniom-admin.php:546
+#: uniom-connect/includes/class-uniom-admin.php:2620
+msgid "Delete"
+msgstr "حذف"
+
+#: uniom-connect/includes/class-uniom-admin.php:547
+msgid "Remove this incoming message from the local inbox?"
+msgstr "هل تريد إزالة هذه الرسالة الواردة من الصندوق المحلي؟"
+
+#: uniom-connect/includes/class-uniom-admin.php:548
+msgid "Delete this message from the chat?"
+msgstr "هل تريد حذف هذه الرسالة من المحادثة؟"
+
+#: uniom-connect/includes/class-uniom-admin.php:549
+msgid "Delete message"
+msgstr "حذف الرسالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:551
+msgid "Density"
+msgstr "كثافة العرض"
+
+#: uniom-connect/includes/class-uniom-admin.php:552
+msgid "Comfortable"
+msgstr "مريح"
+
+#: uniom-connect/includes/class-uniom-admin.php:553
+msgid "Compact"
+msgstr "مضغوط"
+
+#: uniom-connect/includes/class-uniom-admin.php:555
+msgid "Download"
+msgstr "تنزيل"
+
+#: uniom-connect/includes/class-uniom-admin.php:556
+msgid "Draft:"
+msgstr "مسودة:"
+
+#: uniom-connect/includes/class-uniom-admin.php:557
+msgid "Drop file here to send"
+msgstr "أسقط الملف هنا للإرسال"
+
+#: uniom-connect/includes/class-uniom-admin.php:558
+msgid "Edit"
+msgstr "تعديل"
+
+#: uniom-connect/includes/class-uniom-admin.php:559
+msgid "Edit order"
+msgstr "تعديل الطلب"
+
+#: uniom-connect/includes/class-uniom-admin.php:560
+msgid "edited"
+msgstr "معدّلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:561
+msgid "Editing message"
+msgstr "جارٍ تعديل الرسالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:562
+msgid "Emoji"
+msgstr "رموز تعبيرية"
+
+#: uniom-connect/includes/class-uniom-admin.php:564
+msgid "Something went wrong."
+msgstr "حدث خطأ ما."
+
+#: uniom-connect/includes/class-uniom-admin.php:565
+msgid "Network error. Please try again."
+msgstr "خطأ في الشبكة. يرجى المحاولة مرة أخرى."
+
+#: uniom-connect/includes/class-uniom-admin.php:566
+msgid "Bold"
+msgstr "عريض"
+
+#: uniom-connect/includes/class-uniom-admin.php:567
+msgid "Code"
+msgstr "كود"
+
+#: uniom-connect/includes/class-uniom-admin.php:568
+msgid "Italic"
+msgstr "مائل"
+
+#: uniom-connect/includes/class-uniom-admin.php:569
+msgid "Link"
+msgstr "رابط"
+
+#: uniom-connect/includes/class-uniom-admin.php:570
+#: uniom-connect/includes/class-uniom-admin.php:2571
+msgid "All"
+msgstr "الكل"
+
+#: uniom-connect/includes/class-uniom-admin.php:571
+msgid "Archived"
+msgstr "مؤرشفة"
+
+#: uniom-connect/includes/class-uniom-admin.php:572
+msgid "Bots"
+msgstr "البوتات"
+
+#: uniom-connect/includes/class-uniom-admin.php:573
+msgid "Channels"
+msgstr "القنوات"
+
+#: uniom-connect/includes/class-uniom-admin.php:574
+msgid "Direct"
+msgstr "مباشرة"
+
+#: uniom-connect/includes/class-uniom-admin.php:575
+msgid "Groups"
+msgstr "المجموعات"
+
+#: uniom-connect/includes/class-uniom-admin.php:576
+msgid "Unread"
+msgstr "غير مقروءة"
+
+#: uniom-connect/includes/class-uniom-admin.php:577
+msgid "Font size"
+msgstr "حجم الخط"
+
+#: uniom-connect/includes/class-uniom-admin.php:578
+msgid "Forward"
+msgstr "إعادة توجيه"
+
+#: uniom-connect/includes/class-uniom-admin.php:579
+msgid "Forward message"
+msgstr "إعادة توجيه الرسالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:580
+msgid "Message forwarded."
+msgstr "تمت إعادة توجيه الرسالة."
+
+#: uniom-connect/includes/class-uniom-admin.php:581
+msgid "Forwarded from"
+msgstr "مُعادة التوجيه من"
+
+#: uniom-connect/includes/class-uniom-admin.php:582
+msgid "Send as copy (hide sender)"
+msgstr "إرسال كنسخة (إخفاء المرسل)"
+
+#: uniom-connect/includes/class-uniom-admin.php:584
+msgid "Insert"
+msgstr "إدراج"
+
+#: uniom-connect/includes/class-uniom-admin.php:585
+msgid "Insert order summary"
+msgstr "إدراج ملخص الطلب"
+
+#: uniom-connect/includes/class-uniom-admin.php:586
+msgid "Enter a valid http:// or https:// URL."
+msgstr "أدخل رابط http:// أو https:// صالحاً."
+
+#: uniom-connect/includes/class-uniom-admin.php:587
+msgid "Link text"
+msgstr "نص الرابط"
+
+#: uniom-connect/includes/class-uniom-admin.php:588
+msgid "Example link"
+msgstr "رابط تجريبي"
+
+#: uniom-connect/includes/class-uniom-admin.php:589
+msgid "Load older messages"
+msgstr "تحميل رسائل أقدم"
+
+#: uniom-connect/includes/class-uniom-admin.php:591
+#: uniom-connect/includes/class-uniom-inbox.php:723
+msgid "Location"
+msgstr "الموقع"
+
+#: uniom-connect/includes/class-uniom-admin.php:592
+msgid "Mark as read"
+msgstr "تحديد كمقروءة"
+
+#: uniom-connect/includes/class-uniom-admin.php:593
+msgid "Mark as unread"
+msgstr "تحديد كغير مقروءة"
+
+#: uniom-connect/includes/class-uniom-admin.php:594
+msgid "Message edited."
+msgstr "تم تعديل الرسالة."
+
+#: uniom-connect/includes/class-uniom-admin.php:595
+msgid "Polling (1 min)"
+msgstr "الجلب الدوري (كل دقيقة)"
+
+#: uniom-connect/includes/class-uniom-admin.php:596
+msgid "Webhook (instant)"
+msgstr "ويب هوك (فوري)"
+
+#: uniom-connect/includes/class-uniom-admin.php:597
+msgid "Referenced message is not loaded yet."
+msgstr "الرسالة المُشار إليها لم تُحمّل بعد."
+
+#: uniom-connect/includes/class-uniom-admin.php:598
+msgid "Mute"
+msgstr "كتم الصوت"
+
+#: uniom-connect/includes/class-uniom-admin.php:599
+msgid "Muted"
+msgstr "مكتوم"
+
+#: uniom-connect/includes/class-uniom-admin.php:600
+msgid "New chat"
+msgstr "محادثة جديدة"
+
+#: uniom-connect/includes/class-uniom-admin.php:601
+msgid "Phone, @username, or chat ID"
+msgstr "رقم الهاتف، ‎@username أو معرّف المحادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:602
+msgid "Next"
+msgstr "التالي"
+
+#: uniom-connect/includes/class-uniom-admin.php:603
+msgid "Next match"
+msgstr "النتيجة التالية"
+
+#: uniom-connect/includes/class-uniom-admin.php:604
+msgid "No conversations yet. Sync chats or wait for incoming messages."
+msgstr "لا توجد محادثات بعد. قم بمزامنة المحادثات أو انتظر الرسائل الواردة."
+
+#: uniom-connect/includes/class-uniom-admin.php:605
+msgid "No contacts found."
+msgstr "لم يُعثر على جهات اتصال."
+
+#: uniom-connect/includes/class-uniom-admin.php:606
+msgid "No items found."
+msgstr "لم يُعثر على عناصر."
+
+#: uniom-connect/includes/class-uniom-admin.php:607
+msgid "No messages yet."
+msgstr "لا توجد رسائل بعد."
+
+#: uniom-connect/includes/class-uniom-admin.php:608
+msgid "No quick replies saved."
+msgstr "لا توجد ردود سريعة محفوظة."
+
+#: uniom-connect/includes/class-uniom-admin.php:610
+msgid "Notification sound"
+msgstr "صوت الإشعارات"
+
+#: uniom-connect/includes/class-uniom-admin.php:611
+msgid "Open image"
+msgstr "فتح الصورة"
+
+#: uniom-connect/includes/class-uniom-admin.php:612
+msgid "Open map"
+msgstr "فتح الخريطة"
+
+#: uniom-connect/includes/class-uniom-admin.php:613
+msgid "Order"
+msgstr "الطلب"
+
+#: uniom-connect/includes/class-uniom-admin.php:614
+#: uniom-connect/includes/class-uniom-admin.php:2284
+msgid "Orders"
+msgstr "الطلبات"
+
+#: uniom-connect/includes/class-uniom-admin.php:616
+msgid "Phone"
+msgstr "رقم الهاتف"
+
+#: uniom-connect/includes/class-uniom-admin.php:617
+msgid "Pin"
+msgstr "تثبيت"
+
+#: uniom-connect/includes/class-uniom-admin.php:618
+msgid "Pinned"
+msgstr "مثبتة"
+
+#: uniom-connect/includes/class-uniom-admin.php:619
+msgid "Pinned message"
+msgstr "رسالة مثبتة"
+
+#: uniom-connect/includes/class-uniom-admin.php:620
+msgid "Play"
+msgstr "تشغيل"
+
+#: uniom-connect/includes/class-uniom-admin.php:621
+msgid "Playback speed"
+msgstr "سرعة التشغيل"
+
+#: uniom-connect/includes/class-uniom-admin.php:622
+#: uniom-connect/includes/class-uniom-inbox.php:725
+msgid "Poll"
+msgstr "استطلاع رأي"
+
+#: uniom-connect/includes/class-uniom-admin.php:623
+msgid "Poll closed"
+msgstr "تم إغلاق الاستطلاع"
+
+#: uniom-connect/includes/class-uniom-admin.php:624
+msgid "Previous"
+msgstr "السابق"
+
+#: uniom-connect/includes/class-uniom-admin.php:625
+msgid "Previous match"
+msgstr "النتيجة السابقة"
+
+#: uniom-connect/includes/class-uniom-admin.php:626
+#: uniom-connect/includes/class-uniom-admin.php:2464
+msgid "Preview"
+msgstr "معاينة"
+
+#: uniom-connect/includes/class-uniom-admin.php:627
+msgid "Could not load preview."
+msgstr "تعذر تحميل المعاينة."
+
+#: uniom-connect/includes/class-uniom-admin.php:628
+msgid "Reply text…"
+msgstr "نص الرد…"
+
+#: uniom-connect/includes/class-uniom-admin.php:629
+msgid "Title (e.g. Greeting)"
+msgstr "العنوان (مثال: ترحيب)"
+
+#: uniom-connect/includes/class-uniom-admin.php:630
+msgid "Quick replies"
+msgstr "الردود السريعة"
+
+#: uniom-connect/includes/class-uniom-admin.php:631
+msgid "Manage quick replies"
+msgstr "إدارة الردود السريعة"
+
+#: uniom-connect/includes/class-uniom-admin.php:632
+msgid "React"
+msgstr "تفاعل"
+
+#: uniom-connect/includes/class-uniom-admin.php:633
+msgid "Remove file"
+msgstr "إزالة الملف"
+
+#: uniom-connect/includes/class-uniom-admin.php:634
+msgid "Reply"
+msgstr "رد"
+
+#: uniom-connect/includes/class-uniom-admin.php:635
+msgid "Replying to"
+msgstr "رد على"
+
+#: uniom-connect/includes/class-uniom-admin.php:636
+msgid "+989123456789, @username, or ID"
+msgstr "‎+989123456789، ‎@username أو المعرّف"
+
+#: uniom-connect/includes/class-uniom-admin.php:637
+msgid "Save quick replies"
+msgstr "حفظ الردود السريعة"
+
+#: uniom-connect/includes/class-uniom-admin.php:638
+msgid "Saved."
+msgstr "تم الحفظ."
+
+#: uniom-connect/includes/class-uniom-admin.php:639
+msgid "Scroll to bottom"
+msgstr "الانتقال إلى الأسفل"
+
+#: uniom-connect/includes/class-uniom-admin.php:640
+msgid "Search chats…"
+msgstr "البحث في المحادثات…"
+
+#: uniom-connect/includes/class-uniom-admin.php:641
+msgid "Search emoji…"
+msgstr "البحث في الرموز التعبيرية…"
+
+#: uniom-connect/includes/class-uniom-admin.php:642
+msgid "Search in chat"
+msgstr "البحث في المحادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:643
+msgid "Find in conversation…"
+msgstr "البحث ضمن هذه المحادثة…"
+
+#: uniom-connect/includes/class-uniom-admin.php:644
+msgid "Search chats, messages, files…"
+msgstr "البحث في المحادثات والرسائل والملفات…"
+
+#: uniom-connect/includes/class-uniom-admin.php:645
+msgid "Searching…"
+msgstr "جارٍ البحث…"
+
+#: uniom-connect/includes/class-uniom-admin.php:646
+msgid "Seek audio"
+msgstr "التنقل في الصوت"
+
+#: uniom-connect/includes/class-uniom-admin.php:647
+msgid "Choose a conversation from the list to view history and reply."
+msgstr "اختر محادثة من القائمة لعرض السجل والرد."
+
+#: uniom-connect/includes/class-uniom-admin.php:648
+msgid "Select a chat"
+msgstr "اختر محادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:649
+msgid "Select target chat"
+msgstr "اختر المحادثة المستهدفة"
+
+#: uniom-connect/includes/class-uniom-admin.php:650
+msgid "Send"
+msgstr "إرسال"
+
+#: uniom-connect/includes/class-uniom-admin.php:651
+msgid "Send as file"
+msgstr "إرسال كملف"
+
+#: uniom-connect/includes/class-uniom-admin.php:652
+msgid "Ctrl+Enter to send"
+msgstr "اضغط Ctrl+Enter للإرسال"
+
+#: uniom-connect/includes/class-uniom-admin.php:654
+msgid "Send silently"
+msgstr "إرسال بصمت"
+
+#: uniom-connect/includes/class-uniom-admin.php:655
+msgid "Start"
+msgstr "بدء"
+
+#: uniom-connect/includes/class-uniom-admin.php:656
+msgid "Start chat"
+msgstr "بدء المحادثة"
+
+#: uniom-connect/includes/class-uniom-admin.php:662
+msgid "Read states updated."
+msgstr "تم تحديث حالات القراءة."
+
+#: uniom-connect/includes/class-uniom-admin.php:663
+msgid "Sync chats"
+msgstr "مزامنة المحادثات"
+
+#: uniom-connect/includes/class-uniom-admin.php:664
+msgid "Sync read states"
+msgstr "مزامنة حالات القراءة"
+
+#: uniom-connect/includes/class-uniom-admin.php:665
+msgid "Chats synced."
+msgstr "تمت مزامنة المحادثات."
+
+#: uniom-connect/includes/class-uniom-admin.php:667
+msgid "Files"
+msgstr "الملفات"
+
+#: uniom-connect/includes/class-uniom-admin.php:668
+msgid "Links"
+msgstr "الروابط"
+
+#: uniom-connect/includes/class-uniom-admin.php:669
+msgid "Media"
+msgstr "الوسائط"
+
+#: uniom-connect/includes/class-uniom-admin.php:670
+msgid "Members"
+msgstr "الأعضاء"
+
+#: uniom-connect/includes/class-uniom-admin.php:672
+msgid "Voice"
+msgstr "الصوت"
+
+#: uniom-connect/includes/class-uniom-admin.php:673
+msgid "Theme"
+msgstr "المظهر"
+
+#: uniom-connect/includes/class-uniom-admin.php:674
+msgid "Auto"
+msgstr "تلقائي"
+
+#: uniom-connect/includes/class-uniom-admin.php:675
+msgid "Dark"
+msgstr "داكن"
+
+#: uniom-connect/includes/class-uniom-admin.php:676
+msgid "Light"
+msgstr "فاتح"
+
+#: uniom-connect/includes/class-uniom-admin.php:677
+msgid "Today"
+msgstr "اليوم"
+
+#: uniom-connect/includes/class-uniom-admin.php:678
+msgid "Total spent"
+msgstr "إجمالي الإنفاق"
+
+#: uniom-connect/includes/class-uniom-admin.php:679
+#: uniom-connect/includes/class-uniom-woo.php:489
+msgid "Tracking code"
+msgstr "رمز التتبع"
+
+#: uniom-connect/includes/class-uniom-admin.php:680
+msgid "Unarchive"
+msgstr "إلغاء الأرشفة"
+
+#: uniom-connect/includes/class-uniom-admin.php:681
+msgid "Unmute"
+msgstr "إلغاء الكتم"
+
+#: uniom-connect/includes/class-uniom-admin.php:682
+msgid "Unpin"
+msgstr "إلغاء التثبيت"
+
+#: uniom-connect/includes/class-uniom-admin.php:683
+msgid "URL"
+msgstr "الرابط"
+
+#: uniom-connect/includes/class-uniom-admin.php:684
+msgid "Username"
+msgstr "اسم المستخدم"
+
+#: uniom-connect/includes/class-uniom-admin.php:685
+msgid "Vote recorded."
+msgstr "تم تسجيل التصويت."
+
+#: uniom-connect/includes/class-uniom-admin.php:686
+msgid "votes"
+msgstr "أصوات"
+
+#: uniom-connect/includes/class-uniom-admin.php:687
+msgid "Wallpaper pattern"
+msgstr "نمط الخلفية"
+
+#: uniom-connect/includes/class-uniom-admin.php:688
+msgid "Dark wallpapers"
+msgstr "خلفيات داكنة"
+
+#: uniom-connect/includes/class-uniom-admin.php:689
+msgid "Light wallpapers"
+msgstr "خلفيات فاتحة"
+
+#: uniom-connect/includes/class-uniom-admin.php:690
+msgid "Webhook delivers incoming messages instantly over HTTPS."
+msgstr "يسلّم ويب هوك الرسائل الواردة فوراً عبر HTTPS."
+
+#: uniom-connect/includes/class-uniom-admin.php:691
+msgid "Webhook status"
+msgstr "حالة ويب هوك"
+
+#: uniom-connect/includes/class-uniom-admin.php:692
+#: uniom-connect/includes/class-uniom-admin.php:2795
+msgid "Webhook URL"
+msgstr "رابط ويب هوك"
+
+#: uniom-connect/includes/class-uniom-admin.php:693
+msgid "WooCommerce customer"
+msgstr "عميل ووكومرس"
+
+#: uniom-connect/includes/class-uniom-admin.php:694
+msgid "Yesterday"
+msgstr "أمس"
+
+#: uniom-connect/includes/class-uniom-admin.php:695
+#: uniom-connect/includes/class-uniom-inbox.php:847
+msgid "You"
+msgstr "أنت"
+
+#: uniom-connect/includes/class-uniom-admin.php:696
+msgid "Zoom in"
+msgstr "تكبير"
+
+#: uniom-connect/includes/class-uniom-admin.php:697
+msgid "Zoom out"
+msgstr "تصغير"
+
+#: uniom-connect/includes/class-uniom-admin.php:720
+#: uniom-connect/includes/class-uniom-admin.php:930
+#: uniom-connect/includes/class-uniom-admin.php:1850
+#: uniom-connect/includes/class-uniom-inbox.php:886
+#: uniom-connect/includes/class-uniom-wizard.php:57
+#: uniom-connect/includes/class-uniom-woo.php:585
+msgid "Permission denied."
+msgstr "تم رفض الإذن."
+
+#: uniom-connect/includes/class-uniom-admin.php:823
+msgid "Notification settings saved."
+msgstr "تم حفظ إعدادات الإشعارات."
+
+#: uniom-connect/includes/class-uniom-admin.php:841
+msgid "Custom gateway URL must be a valid https:// address. Previous gateway URL was kept."
+msgstr "يجب أن يكون رابط البوابة المخصصة عنوان https:// صالحاً. تم الاحتفاظ بالرابط السابق."
+
+#: uniom-connect/includes/class-uniom-admin.php:845
+msgid "Custom gateway host was blocked by security checks. Previous gateway URL was kept."
+msgstr "تم حظر مضيف البوابة المخصصة بواسطة الفحوصات الأمنية. تم الاحتفاظ بالرابط السابق."
+
+#: uniom-connect/includes/class-uniom-admin.php:915
+msgid "Other settings were saved."
+msgstr "تم حفظ الإعدادات الأخرى."
+
+#: uniom-connect/includes/class-uniom-admin.php:916
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات."
+
+#: uniom-connect/includes/class-uniom-admin.php:943
+msgid "Free"
+msgstr "مجاني"
+
+#: uniom-connect/includes/class-uniom-admin.php:958
+msgid "Connect your Uniom account to view usage and billing."
+msgstr "اربط حساب يونيوم لعرض الاستخدام والفوترة."
+
+#: uniom-connect/includes/class-uniom-admin.php:1180
+msgid "Enter a valid destination (@username, +phone, or chat ID)."
+msgstr "أدخل وجهة صالحة (‎@username أو رقم هاتف دولي أو معرّف المحادثة)."
+
+#. translators: %s: site name
+#: uniom-connect/includes/class-uniom-admin.php:1185
+#, php-format
+msgid "Test message from %s via Uniom Connect."
+msgstr "رسالة اختبار من %s عبر يونيوم كونكت."
+
+#: uniom-connect/includes/class-uniom-admin.php:1220
+msgid "Test message sent successfully."
+msgstr "تم إرسال رسالة الاختبار بنجاح."
+
+#. translators: 1: API base URL, 2: account identity
+#: uniom-connect/includes/class-uniom-admin.php:1252
+#, php-format
+msgid "Connected to %1$s (%2$s)."
+msgstr "متصل بـ %1$s (%2$s)."
+
+#: uniom-connect/includes/class-uniom-admin.php:1254
+msgid "OK"
+msgstr "موافق"
+
+#: uniom-connect/includes/class-uniom-admin.php:1435
+msgid "Sign in with your Uniom account to pause or resume credentials."
+msgstr "سجّل الدخول بحساب يونيوم لإيقاف الحسابات المتصلة أو استئنافها."
+
+#: uniom-connect/includes/class-uniom-admin.php:1446
+msgid "Account resumed."
+msgstr "تم استئناف الحساب."
+
+#: uniom-connect/includes/class-uniom-admin.php:1446
+msgid "Account paused. Daily connection charges are stopped."
+msgstr "تم إيقاف الحساب مؤقتاً وتوقفت رسوم الاتصال اليومية."
+
+#: uniom-connect/includes/class-uniom-admin.php:1459
+#: uniom-connect/includes/class-uniom-admin.php:1473
+msgid "Connection healthy."
+msgstr "الاتصال سليم."
+
+#: uniom-connect/includes/class-uniom-admin.php:1464
+msgid "Bot API connection healthy."
+msgstr "اتصال API البوت سليم."
+
+#: uniom-connect/includes/class-uniom-admin.php:1480
+#: uniom-connect/includes/class-uniom-admin.php:1503
+msgid "Invalid account."
+msgstr "حساب غير صالح."
+
+#: uniom-connect/includes/class-uniom-admin.php:1488
+#: uniom-connect/includes/class-uniom-admin.php:1496
+msgid "Default account updated."
+msgstr "تم تحديث الحساب الافتراضي."
+
+#: uniom-connect/includes/class-uniom-admin.php:1493
+msgid "No stored API key for this account."
+msgstr "لا يوجد مفتاح API محفوظ لهذا الحساب."
+
+#: uniom-connect/includes/class-uniom-admin.php:1534
 msgid "Account unlinked."
 msgstr "تم فصل الحساب."
 
-msgctxt "uniom-connect"
-msgid "Connection test passed."
-msgstr "نجح اختبار الاتصال."
+#: uniom-connect/includes/class-uniom-admin.php:1541
+#: uniom-connect/includes/class-uniom-admin.php:1576
+#: uniom-connect/includes/class-uniom-admin.php:1609
+#: uniom-connect/includes/class-uniom-admin.php:1627
+#: uniom-connect/includes/class-uniom-wizard.php:759
+#: uniom-connect/includes/class-uniom-wizard.php:779
+#: uniom-connect/includes/class-uniom-wizard.php:938
+#: uniom-connect/includes/class-uniom-wizard.php:1054
+#: uniom-connect/includes/class-uniom-wizard.php:1098
+#: uniom-connect/includes/class-uniom-wizard.php:1145
+msgid "Sign in with your Uniom account first."
+msgstr "سجّل الدخول بحساب يونيوم أولاً."
 
-msgctxt "uniom-connect"
-msgid "Disconnected. You can reconnect any time."
-msgstr "تم قطع الاتصال. يمكنك إعادة الاتصال في أي وقت."
+#: uniom-connect/includes/class-uniom-admin.php:1581
+#: uniom-connect/includes/class-uniom-admin.php:1614
+msgid "Re-auth session expired. Start again."
+msgstr "انتهت جلسة إعادة المصادقة. ابدأ من جديد."
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-admin.php:1602
+msgid "Account re-authenticated successfully."
+msgstr "تمت إعادة مصادقة الحساب بنجاح."
+
+#: uniom-connect/includes/class-uniom-admin.php:1620
+#: uniom-connect/includes/class-uniom-wizard.php:1091
+msgid "A new verification code was sent."
+msgstr "تم إرسال رمز تحقق جديد."
+
+#: uniom-connect/includes/class-uniom-admin.php:1633
+msgid "Enter a new bot token."
+msgstr "أدخل رمز بوت جديداً."
+
+#: uniom-connect/includes/class-uniom-admin.php:1639
+msgid "Bot token updated."
+msgstr "تم تحديث رمز البوت."
+
+#: uniom-connect/includes/class-uniom-admin.php:1710
+#: uniom-connect/includes/class-uniom-admin.php:2588
+msgid "Test message"
+msgstr "رسالة اختبار"
+
+#. translators: %s: count
+#: uniom-connect/includes/class-uniom-admin.php:1761
+#, php-format
+msgid "Updated %s delivery state(s)."
+msgstr "تم تحديث حالة التسليم لـ %s رسالة."
+
+#. translators: %s: count
+#: uniom-connect/includes/class-uniom-admin.php:1774
+#, php-format
+msgid "Removed %s log row(s)."
+msgstr "تمت إزالة %s سجل."
+
+#: uniom-connect/includes/class-uniom-admin.php:1787
+msgid "Log entry not found."
+msgstr "لم يُعثر على السجل."
+
+#: uniom-connect/includes/class-uniom-admin.php:1816
+msgid "Could not requeue message."
+msgstr "تعذرت إعادة جدولة الرسالة."
+
+#: uniom-connect/includes/class-uniom-admin.php:1858
+msgid "Uniom Connect Setup"
+msgstr "إعداد يونيوم كونكت"
+
+#: uniom-connect/includes/class-uniom-admin.php:1859
+msgid "Uniom Inbox"
+msgstr "صندوق وارد يونيوم"
+
+#: uniom-connect/includes/class-uniom-admin.php:1861
+msgid "Connected Accounts"
+msgstr "الحسابات المتصلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:1862
+msgid "Message Logs"
+msgstr "سجلات الرسائل"
+
+#: uniom-connect/includes/class-uniom-admin.php:1863
+msgid "Uniom Settings"
+msgstr "إعدادات يونيوم"
+
+#: uniom-connect/includes/class-uniom-admin.php:1874
+msgid "Setup wizard"
+msgstr "الإعداد السريع"
+
+#: uniom-connect/includes/class-uniom-admin.php:1881
+msgid "Uniom Connect navigation"
+msgstr "التنقل في يونيوم كونكت"
+
+#: uniom-connect/includes/class-uniom-admin.php:1958
+msgid "Encryption keys changed."
+msgstr "تغيرت مفاتيح التشفير."
+
+#: uniom-connect/includes/class-uniom-admin.php:1959
+msgid "WordPress security salts were rotated, so stored Uniom tokens could not be decrypted. Please reconnect your account."
+msgstr "تم تدوير مفاتيح أمان ووردبريس، لذا تعذر فك تشفير رموز يونيوم المحفوظة. يرجى إعادة ربط حسابك."
+
+#: uniom-connect/includes/class-uniom-admin.php:1961
+#: uniom-connect/includes/class-uniom-admin.php:2154
+msgid "Open setup wizard"
+msgstr "فتح الإعداد السريع"
+
+#: uniom-connect/includes/class-uniom-admin.php:1972
+msgid "View logs"
+msgstr "عرض السجلات"
+
+#: uniom-connect/includes/class-uniom-admin.php:1973
+#: uniom-connect/includes/class-uniom-admin.php:1991
+msgid "Dismiss this notice."
+msgstr "إخفاء هذا التنبيه."
+
+#: uniom-connect/includes/class-uniom-admin.php:1981
+msgid "Uniom Connect is not connected yet. Connect your account to send order alerts and use the inbox."
+msgstr "لم يُربط يونيوم كونكت بعد. اربط حسابك لإرسال إشعارات الطلبات واستخدام صندوق الوارد."
+
+#: uniom-connect/includes/class-uniom-admin.php:1983
+msgid "Start setup wizard"
+msgstr "بدء الإعداد السريع"
+
+#: uniom-connect/includes/class-uniom-admin.php:1988
+msgid "Limited mode: connected with a Bot API key only. Sign in via the wizard to unlock account linking, usage reports, and credential controls."
+msgstr "الوضع المحدود: متصل بمفتاح API للبوت فقط. سجّل الدخول عبر الإعداد السريع لتفعيل ربط الحسابات وتقارير الاستخدام والتحكم في الحسابات."
+
+#: uniom-connect/includes/class-uniom-admin.php:1990
+#: uniom-connect/includes/class-uniom-wizard.php:1382
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+#: uniom-connect/includes/class-uniom-admin.php:2009
+#: uniom-connect/includes/class-uniom-admin.php:2705
+#: uniom-connect/includes/class-uniom-wizard.php:1405
+msgid "Iran"
+msgstr "إيران"
+
+#: uniom-connect/includes/class-uniom-admin.php:2010
+#: uniom-connect/includes/class-uniom-admin.php:2709
+#: uniom-connect/includes/class-uniom-wizard.php:1412
+msgid "International"
+msgstr "دولي"
+
+#: uniom-connect/includes/class-uniom-admin.php:2011
+#: uniom-connect/includes/class-uniom-wizard.php:1419
+msgid "Custom"
+msgstr "مخصص"
+
+#: uniom-connect/includes/class-uniom-admin.php:2019
+msgid "Connection"
+msgstr "الاتصال"
+
+#: uniom-connect/includes/class-uniom-admin.php:2024
+msgid "Disconnected"
+msgstr "غير متصل"
+
+#. translators: %s: count
+#: uniom-connect/includes/class-uniom-admin.php:2031
+#, php-format
+msgid "%s active account(s)"
+msgstr "%s حساب نشط"
+
+#: uniom-connect/includes/class-uniom-admin.php:2039
+msgid "Queue status"
+msgstr "حالة قائمة الانتظار"
+
+#. translators: 1: failed count, 2: uncertain count
+#: uniom-connect/includes/class-uniom-admin.php:2045
+#, php-format
+msgid "Failed: %1$s · Uncertain (24h): %2$s"
+msgstr "فشلت: %1$s · غير مؤكد (24 ساعة): %2$s"
+
+#: uniom-connect/includes/class-uniom-admin.php:2052
+msgid "Process queue now"
+msgstr "معالجة قائمة الانتظار الآن"
+
+#: uniom-connect/includes/class-uniom-admin.php:2058
+msgid "Unread inbox"
+msgstr "الرسائل غير المقروءة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2061
+msgid "Open inbox"
+msgstr "فتح صندوق الوارد"
+
+#: uniom-connect/includes/class-uniom-admin.php:2066
+msgid "Gateway"
+msgstr "البوابة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2072
+msgid "Mode: Webhook"
+msgstr "الوضع: ويب هوك"
+
+#: uniom-connect/includes/class-uniom-admin.php:2072
+msgid "Mode: Polling"
+msgstr "الوضع: الجلب الدوري"
+
+#: uniom-connect/includes/class-uniom-admin.php:2081
+msgid "Usage & Billing"
+msgstr "الاستخدام والفوترة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2084
+msgid "Billing period"
+msgstr "فترة الفوترة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2086
+#: uniom-connect/includes/class-uniom-admin.php:2181
+msgid "Refresh"
+msgstr "تحديث"
+
+#: uniom-connect/includes/class-uniom-admin.php:2094
+msgid "Loading usage and billing summary…"
+msgstr "جارٍ تحميل ملخص الاستخدام والفوترة…"
+
+#: uniom-connect/includes/class-uniom-admin.php:2097
+msgid "Sign in with your Uniom account to view plan usage, wallet balance, and per-account costs."
+msgstr "سجّل الدخول بحساب يونيوم لعرض استخدام الخطة ورصيد المحفظة والتكاليف لكل حساب."
+
+#: uniom-connect/includes/class-uniom-admin.php:2098
+msgid "Connect account"
+msgstr "ربط الحساب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2106
+msgid "Send Test Message"
+msgstr "إرسال رسالة اختبار"
+
+#: uniom-connect/includes/class-uniom-admin.php:2109
+msgid "From account"
+msgstr "من حساب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2112
+#: uniom-connect/includes/class-uniom-admin.php:2385
+msgid "Default account"
+msgstr "الحساب الافتراضي"
+
+#: uniom-connect/includes/class-uniom-admin.php:2128
+#: uniom-connect/includes/class-uniom-admin.php:2636
+msgid "Recipient"
+msgstr "المستلم"
+
+#: uniom-connect/includes/class-uniom-admin.php:2129
+msgid "@username, +989123456789, or chat ID"
+msgstr "معرف المحادثة أو اسم المستخدم أو رقم الهاتف"
+
+#: uniom-connect/includes/class-uniom-admin.php:2132
+#: uniom-connect/includes/class-uniom-admin.php:2637
+msgid "Message"
+msgstr "الرسالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2133
+msgid "Hello from Uniom Connect!"
+msgstr "مرحباً من يونيوم كونكت!"
+
+#: uniom-connect/includes/class-uniom-admin.php:2136
+msgid "Send test message"
+msgstr "إرسال رسالة اختبار"
+
+#: uniom-connect/includes/class-uniom-admin.php:2152
+msgid "Connect an account to use Inbox"
+msgstr "اربط حساباً لاستخدام صندوق الوارد"
+
+#: uniom-connect/includes/class-uniom-admin.php:2153
+msgid "Once connected, incoming messages from all your messengers will appear here for real-time replies."
+msgstr "بمجرد الربط، ستظهر الرسائل الواردة من جميع تطبيقات المراسلة هنا للرد الفوري."
+
+#: uniom-connect/includes/class-uniom-admin.php:2174
+msgid "Connected messenger accounts"
+msgstr "حسابات المراسلة المتصلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2176
+msgid "Pause an account to stop daily connection fees without losing its session. Route individual events to different accounts on the Notifications tab."
+msgstr "أوقف الحساب مؤقتاً لإيقاف رسوم الاتصال اليومية دون فقدان جلسته. يمكنك توجيه كل حدث إلى حساب مختلف من تبويب الإشعارات."
+
+#: uniom-connect/includes/class-uniom-admin.php:2177
+msgid "Configure routing"
+msgstr "ضبط التوجيه"
+
+#: uniom-connect/includes/class-uniom-admin.php:2183
+msgid "Add account"
+msgstr "إضافة حساب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2193
+msgid "Loading connected accounts…"
+msgstr "جارٍ تحميل الحسابات المتصلة…"
+
+#: uniom-connect/includes/class-uniom-admin.php:2203
+msgid "Add messenger account"
+msgstr "إضافة حساب مراسلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2217
+msgid "Re-authenticate account"
+msgstr "إعادة مصادقة الحساب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2227
+msgid "New bot token"
+msgstr "رمز بوت جديد"
+
+#: uniom-connect/includes/class-uniom-admin.php:2231
+msgid "Update token"
+msgstr "تحديث الرمز"
+
+#: uniom-connect/includes/class-uniom-admin.php:2237
+msgid "Mobile number (optional)"
+msgstr "رقم الجوال (اختياري)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2246
+#: uniom-connect/includes/class-uniom-wizard.php:1274
+msgid "Verification code"
+msgstr "رمز التحقق"
+
+#: uniom-connect/includes/class-uniom-admin.php:2250
+msgid "Verify"
+msgstr "تحقق"
+
+#: uniom-connect/includes/class-uniom-admin.php:2251
+#: uniom-connect/includes/class-uniom-wizard.php:1279
+msgid "Resend code"
+msgstr "إعادة إرسال الرمز"
+
+#: uniom-connect/includes/class-uniom-admin.php:2257
+#: uniom-connect/includes/class-uniom-wizard.php:1287
+msgid "Two-step verification password"
+msgstr "كلمة مرور التحقق بخطوتين"
+
+#: uniom-connect/includes/class-uniom-admin.php:2261
+#: uniom-connect/includes/class-uniom-wizard.php:1291
+msgid "Submit password"
+msgstr "إرسال كلمة المرور"
+
+#: uniom-connect/includes/class-uniom-admin.php:2285
+msgid "Customers & Security"
+msgstr "العملاء والأمان"
+
+#: uniom-connect/includes/class-uniom-admin.php:2286
+msgid "Products & Inventory"
+msgstr "المنتجات والمخزون"
+
+#: uniom-connect/includes/class-uniom-admin.php:2287
+msgid "Content & Sync"
+msgstr "المحتوى والمزامنة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2288
+msgid "Forms"
+msgstr "النماذج"
+
+#: uniom-connect/includes/class-uniom-admin.php:2318
+msgid "Default destinations"
+msgstr "الوجهات الافتراضية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2321
+msgid "Team notification chats"
+msgstr "محادثات إشعارات الفريق"
+
+#: uniom-connect/includes/class-uniom-admin.php:2322
+msgid "Used by events that do not specify custom chats."
+msgstr "تُستخدم للأحداث التي لا تحدد محادثات مخصصة."
+
+#: uniom-connect/includes/class-uniom-admin.php:2326
+msgid "@teamgroup, +989123456789, or ID"
+msgstr "معرف المحادثة أو اسم المستخدم أو رقم الهاتف"
+
+#: uniom-connect/includes/class-uniom-admin.php:2328
+#: uniom-connect/includes/class-uniom-admin.php:2428
+msgid "Browse"
+msgstr "تصفح"
+
+#: uniom-connect/includes/class-uniom-admin.php:2334
+msgid "Default broadcast channel"
+msgstr "قناة البث الافتراضية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2335
+msgid "Used for new posts, products, and back-in-stock announcements."
+msgstr "تُستخدم لنشر المقالات والمنتجات الجديدة وإشعارات توفر المخزون مجدداً."
+
+#. translators: %s: event label
+#: uniom-connect/includes/class-uniom-admin.php:2368
+#, php-format
+msgid "Enable %s"
+msgstr "تفعيل %s"
+
+#: uniom-connect/includes/class-uniom-admin.php:2373
+#: uniom-connect/includes/class-uniom-admin.php:2530
+msgid "Team only"
+msgstr "الفريق فقط"
+
+#: uniom-connect/includes/class-uniom-admin.php:2383
+msgid "Sending account"
+msgstr "حساب الإرسال"
+
+#: uniom-connect/includes/class-uniom-admin.php:2400
+msgid "Audience"
+msgstr "الجمهور"
+
+#: uniom-connect/includes/class-uniom-admin.php:2404
+msgid "Team"
+msgstr "الفريق"
+
+#: uniom-connect/includes/class-uniom-admin.php:2408
+msgid "Customer"
+msgstr "العميل"
+
+#: uniom-connect/includes/class-uniom-admin.php:2412
+#: uniom-connect/includes/class-uniom-admin.php:2532
+#: uniom-connect/includes/class-uniom-woo.php:506
+msgid "Both"
+msgstr "كلاهما"
+
+#: uniom-connect/includes/class-uniom-admin.php:2416
+msgid "Customer option is disabled for team-only events."
+msgstr "خيار العميل معطّل للأحداث المخصصة للفريق فقط."
+
+#: uniom-connect/includes/class-uniom-admin.php:2422
+msgid "Custom team chats (optional)"
+msgstr "محادثات فريق مخصصة (اختياري)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2426
+#: uniom-connect/includes/class-uniom-wizard.php:1523
+msgid "@channel, +989123456789, or chat ID"
+msgstr "معرف المحادثة أو اسم المستخدم أو رقم الهاتف"
+
+#: uniom-connect/includes/class-uniom-admin.php:2435
+msgid "Message templates"
+msgstr "قوالب الرسائل"
+
+#: uniom-connect/includes/class-uniom-admin.php:2436
+msgid "Team template"
+msgstr "قالب الفريق"
+
+#: uniom-connect/includes/class-uniom-admin.php:2438
+msgid "Customer template"
+msgstr "قالب العميل"
+
+#: uniom-connect/includes/class-uniom-admin.php:2445
+msgid "Team message template"
+msgstr "قالب رسالة الفريق"
+
+#: uniom-connect/includes/class-uniom-admin.php:2450
+msgid "Customer message template"
+msgstr "قالب رسالة العميل"
+
+#: uniom-connect/includes/class-uniom-admin.php:2455
+msgid "Insert placeholder"
+msgstr "إدراج متغير"
+
+#: uniom-connect/includes/class-uniom-admin.php:2465
+msgid "Dry-run preview"
+msgstr "معاينة تجريبية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2476
+msgid "Attach featured image"
+msgstr "إرفاق الصورة البارزة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2482
+msgid "Sync edits to channel post"
+msgstr "مزامنة التعديلات مع منشور القناة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2486
+msgid "Inline button label (optional)"
+msgstr "نص الزر المضمن (اختياري)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2487
+msgid "View order"
+msgstr "عرض الطلب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2490
+msgid "Inline button URL (optional)"
+msgstr "رابط الزر المضمن (اختياري)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2502
+msgid "WooCommerce per-status overrides"
+msgstr "تخصيص حالات ووكومرس"
+
+#: uniom-connect/includes/class-uniom-admin.php:2504
+msgid "Optionally override the audience or templates for specific order statuses. Leave templates blank to use the default Order status changed templates."
+msgstr "يمكنك اختيارياً تخصيص الجمهور أو القوالب لحالات طلب معينة. اترك القوالب فارغة لاستخدام قوالب تغيير حالة الطلب الافتراضية."
+
+#: uniom-connect/includes/class-uniom-admin.php:2526
+msgid "Audience override"
+msgstr "تخصيص الجمهور"
+
+#: uniom-connect/includes/class-uniom-admin.php:2528
+msgid "Use event default"
+msgstr "استخدام افتراضي الحدث"
+
+#: uniom-connect/includes/class-uniom-admin.php:2529
+msgid "Do not send for this status"
+msgstr "عدم الإرسال لهذه الحالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2531
+msgid "Customer only"
+msgstr "العميل فقط"
+
+#: uniom-connect/includes/class-uniom-admin.php:2537
+msgid "Team template override"
+msgstr "قالب الفريق المخصص"
+
+#: uniom-connect/includes/class-uniom-admin.php:2541
+msgid "Customer template override"
+msgstr "قالب العميل المخصص"
+
+#: uniom-connect/includes/class-uniom-admin.php:2552
+msgid "Save notifications"
+msgstr "حفظ الإشعارات"
+
+#: uniom-connect/includes/class-uniom-admin.php:2569
+#: uniom-connect/includes/class-uniom-admin.php:2634
+msgid "Status"
+msgstr "الحالة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2582
+#: uniom-connect/includes/class-uniom-admin.php:2633
+msgid "Event"
+msgstr "الحدث"
+
+#: uniom-connect/includes/class-uniom-admin.php:2584
+msgid "All events"
+msgstr "جميع الأحداث"
+
+#: uniom-connect/includes/class-uniom-admin.php:2606
+msgid "Search"
+msgstr "بحث"
+
+#: uniom-connect/includes/class-uniom-admin.php:2607
+msgid "Message, chat, or error…"
+msgstr "رسالة أو محادثة أو خطأ…"
+
+#: uniom-connect/includes/class-uniom-admin.php:2610
+msgid "Filter"
+msgstr "تصفية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2615
+msgid "Refresh delivery states"
+msgstr "تحديث حالات التسليم"
+
+#: uniom-connect/includes/class-uniom-admin.php:2617
+msgid "Clear old logs"
+msgstr "مسح السجلات القديمة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2619
+msgid "Delete logs older than 30 days?"
+msgstr "هل تريد حذف السجلات الأقدم من 30 يوماً؟"
+
+#: uniom-connect/includes/class-uniom-admin.php:2632
+msgid "Time"
+msgstr "الوقت"
+
+#: uniom-connect/includes/class-uniom-admin.php:2638
+msgid "Error"
+msgstr "الخطأ"
+
+#: uniom-connect/includes/class-uniom-admin.php:2639
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: uniom-connect/includes/class-uniom-admin.php:2644
+msgid "Loading logs…"
+msgstr "جارٍ تحميل السجلات…"
+
+#: uniom-connect/includes/class-uniom-admin.php:2653
+msgid "First page"
+msgstr "الصفحة الأولى"
+
+#: uniom-connect/includes/class-uniom-admin.php:2654
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2656
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2657
+msgid "Last page"
+msgstr "الصفحة الأخيرة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2673
+#: uniom-connect/includes/class-uniom-settings.php:175
+#: uniom-connect/includes/class-uniom-woo.php:367
+msgid "Send order updates to my messenger"
+msgstr "أرسل تحديثات الطلب إلى تطبيق المراسلة الخاص بي"
+
+#: uniom-connect/includes/class-uniom-admin.php:2680
+#: uniom-connect/includes/class-uniom-settings.php:190
+#: uniom-connect/includes/class-uniom-widget.php:41
+msgid "Need help? Message us on:"
+msgstr "تحتاج مساعدة؟ راسلنا عبر:"
+
+#: uniom-connect/includes/class-uniom-admin.php:2696
+msgid "Connection & Gateway"
+msgstr "الاتصال والبوابة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2699
+#: uniom-connect/includes/class-uniom-admin.php:2702
+#: uniom-connect/includes/class-uniom-wizard.php:1400
+msgid "Gateway server"
+msgstr "خادم البوابة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2713
+msgid "Custom HTTPS gateway"
+msgstr "بوابة HTTPS مخصصة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2717
+msgid "Custom HTTPS URL"
+msgstr "رابط HTTPS مخصص"
+
+#: uniom-connect/includes/class-uniom-admin.php:2723
+msgid "Active endpoint"
+msgstr "عنوان خادم API النشط"
+
+#: uniom-connect/includes/class-uniom-admin.php:2726
+msgid "Check connection"
+msgstr "فحص الاتصال"
+
+#: uniom-connect/includes/class-uniom-admin.php:2735
+msgid "Customer Privacy & Opt-In"
+msgstr "خصوصية العميل وموافقته"
+
+#: uniom-connect/includes/class-uniom-admin.php:2738
+msgid "Customer notifications"
+msgstr "إشعارات العملاء"
+
+#: uniom-connect/includes/class-uniom-admin.php:2741
+msgid "Opt-in only (recommended)"
+msgstr "بموافقة العميل فقط (موصى به)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2742
+msgid "Send to all customers with a phone number"
+msgstr "الإرسال لجميع العملاء ذوي رقم هاتف"
+
+#: uniom-connect/includes/class-uniom-admin.php:2743
+msgid "Disabled (team notifications only)"
+msgstr "معطّل (إشعارات الفريق فقط)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2745
+msgid "Users can always opt out from their WordPress profile page."
+msgstr "يمكن للمستخدمين دائماً إلغاء الاشتراك من صفحة ملفهم الشخصي في ووردبريس."
+
+#: uniom-connect/includes/class-uniom-admin.php:2749
+msgid "Checkout opt-in checkbox"
+msgstr "مربع الموافقة عند إتمام الطلب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2753
+msgid "Show opt-in checkbox on classic and Block Checkout"
+msgstr "إظهار مربع الموافقة في صفحة إتمام الطلب الكلاسيكية وبالكتل"
+
+#: uniom-connect/includes/class-uniom-admin.php:2757
+msgid "Checked by default (classic checkout)"
+msgstr "محدد افتراضياً (إتمام الطلب الكلاسيكي)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2762
+msgid "Checkbox label"
+msgstr "نص مربع الموافقة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2772
+msgid "Inbox & Incoming Messages"
+msgstr "صندوق الوارد والرسائل الواردة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2775
+msgid "Enable inbox"
+msgstr "تفعيل صندوق الوارد"
+
+#: uniom-connect/includes/class-uniom-admin.php:2779
+msgid "Collect incoming messages for live replies"
+msgstr "جمع الرسائل الواردة للرد المباشر"
+
+#: uniom-connect/includes/class-uniom-admin.php:2784
+msgid "Receive mode"
+msgstr "وضع الاستلام"
+
+#: uniom-connect/includes/class-uniom-admin.php:2799
+msgid "Webhook delivers replies instantly and requires a publicly accessible HTTPS site."
+msgstr "يسلّم ويب هوك الردود فوراً ويتطلب موقعاً عاماً يعمل عبر HTTPS."
+
+#: uniom-connect/includes/class-uniom-admin.php:2808
+msgid "Storefront Floating Widget"
+msgstr "الزر العائم للمتجر"
+
+#: uniom-connect/includes/class-uniom-admin.php:2811
+msgid "Enable widget"
+msgstr "تفعيل الزر العائم"
+
+#: uniom-connect/includes/class-uniom-admin.php:2815
+msgid "Show a floating messenger button on the storefront"
+msgstr "إظهار زر مراسلة عائم في واجهة المتجر"
+
+#: uniom-connect/includes/class-uniom-admin.php:2820
+msgid "Position"
+msgstr "الموضع"
+
+#: uniom-connect/includes/class-uniom-admin.php:2823
+msgid "Bottom end (right in LTR, left in RTL)"
+msgstr "أسفل النهاية (يمين في LTR، يسار في RTL)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2824
+msgid "Bottom start (left in LTR, right in RTL)"
+msgstr "أسفل البداية (يسار في LTR، يمين في RTL)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2829
+msgid "Accent color"
+msgstr "اللون الأساسي"
+
+#: uniom-connect/includes/class-uniom-admin.php:2835
+msgid "Greeting text"
+msgstr "نص الترحيب"
+
+#: uniom-connect/includes/class-uniom-admin.php:2841
+msgid "Messenger links"
+msgstr "روابط المراسلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2846
+msgid "Platform"
+msgstr "المنصة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2852
+msgid "Label"
+msgstr "التسمية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2854
+msgid "Link URL"
+msgstr "رابط الوجهة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2860
+msgid "Add messenger link"
+msgstr "إضافة رابط مراسلة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2868
+msgid "Formatting, Queue & Retention"
+msgstr "التنسيق وقائمة الانتظار والاحتفاظ بالبيانات"
+
+#: uniom-connect/includes/class-uniom-admin.php:2871
+msgid "Message format"
+msgstr "تنسيق النص"
+
+#: uniom-connect/includes/class-uniom-admin.php:2874
+msgid "HTML formatting"
+msgstr "تنسيق HTML"
+
+#: uniom-connect/includes/class-uniom-admin.php:2875
+msgid "Plain text"
+msgstr "نص عادي"
+
+#: uniom-connect/includes/class-uniom-admin.php:2880
+msgid "Link previews"
+msgstr "معاينة الروابط"
+
+#: uniom-connect/includes/class-uniom-admin.php:2884
+msgid "Disable link previews in outgoing messages"
+msgstr "تعطيل معاينة الروابط في الرسائل الصادرة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2889
+msgid "Background queue"
+msgstr "قائمة الانتظار بالخلفية"
+
+#: uniom-connect/includes/class-uniom-admin.php:2893
+msgid "Send notifications asynchronously via the retry queue (recommended)"
+msgstr "إرسال الإشعارات بشكل غير متزامن عبر قائمة إعادة المحاولة (موصى به)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2898
+msgid "Date calendar"
+msgstr "تقويم التواريخ"
+
+#: uniom-connect/includes/class-uniom-admin.php:2903
+msgid "Active: Jalali (Solar Hijri) with Persian digits, matched to your WordPress locale."
+msgstr "نشط: شمسي (هجري شمسي) بأرقام فارسية، متطابق مع لغة ووردبريس."
+
+#: uniom-connect/includes/class-uniom-admin.php:2904
+msgid "Active: Gregorian, matched to your WordPress locale."
+msgstr "نشط: ميلادي، متطابق مع لغة ووردبريس."
+
+#: uniom-connect/includes/class-uniom-admin.php:2910
+msgid "Log retention (days)"
+msgstr "مدة الاحتفاظ بالسجلات (أيام)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2916
+msgid "Inbox retention (days)"
+msgstr "مدة الاحتفاظ بصندوق الوارد (أيام)"
+
+#: uniom-connect/includes/class-uniom-admin.php:2926
+msgid "Danger Zone"
+msgstr "منطقة حساسة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2929
+msgid "Uninstall cleanup"
+msgstr "تنظيف البيانات عند إلغاء التثبيت"
+
+#: uniom-connect/includes/class-uniom-admin.php:2933
+msgid "Delete all Uniom Connect settings, logs, and inbox data when uninstalling the plugin"
+msgstr "حذف جميع إعدادات وسجلات وبيانات صندوق وارد يونيوم كونكت عند إلغاء تثبيت الإضافة"
+
+#: uniom-connect/includes/class-uniom-admin.php:2938
+msgid "Disconnect"
+msgstr "قطع الاتصال"
+
+#: uniom-connect/includes/class-uniom-admin.php:2940
+msgid "Removes all stored tokens and account bindings from this WordPress site. Does not delete your Uniom account."
+msgstr "تتم إزالة جميع الرموز المحفوظة وروابط الحسابات من موقع ووردبريس هذا. لن يُحذف حساب يونيوم الخاص بك."
+
+#: uniom-connect/includes/class-uniom-admin.php:2942
+msgid "Disconnect Uniom"
+msgstr "فصل يونيوم"
+
+#: uniom-connect/includes/class-uniom-admin.php:2944
+msgid "Disconnect and wipe stored keys?"
+msgstr "هل تريد قطع الاتصال ومسح المفاتيح المحفوظة؟"
+
+#: uniom-connect/includes/class-uniom-admin.php:2945
+msgid "Yes, disconnect"
+msgstr "نعم، اقطع الاتصال"
+
+#: uniom-connect/includes/class-uniom-admin.php:2956
+msgid "Save settings"
+msgstr "حفظ الإعدادات"
+
+#: uniom-connect/includes/class-uniom-api.php:212
+#: uniom-connect/includes/class-uniom-api.php:272
+msgid "No Uniom API key is configured. Finish setup first."
+msgstr "لم يُعدّ مفتاح API ليونيوم. أكمل الإعداد أولاً."
+
+#: uniom-connect/includes/class-uniom-api.php:227
+msgid "Sending is temporarily paused after repeated server errors. It will resume automatically shortly."
+msgstr "توقف الإرسال مؤقتاً بعد أخطاء متكررة من الخادم. سيُستأنف تلقائياً بعد قليل."
+
+#: uniom-connect/includes/class-uniom-api.php:276
+msgid "Uploaded file could not be read."
+msgstr "تعذرت قراءة الملف المرفوع."
+
+#: uniom-connect/includes/class-uniom-api.php:297
+msgid "Failed to read upload bytes."
+msgstr "فشلت قراءة بيانات الملف المرفوع."
+
+#: uniom-connect/includes/class-uniom-api.php:366
+#: uniom-connect/includes/class-uniom-queue.php:389
+msgid "Delivery outcome unknown (gateway timeout). Not retried automatically to avoid duplicate messages."
+msgstr "نتيجة التسليم غير معروفة (انتهت مهلة البوابة). لن يُعاد الإرسال تلقائياً لتجنب تكرار الرسائل."
+
+#. translators: %d: HTTP status code
+#: uniom-connect/includes/class-uniom-api.php:385
+#, php-format
+msgid "Temporary Uniom server error (HTTP %d)."
+msgstr "خطأ مؤقت في خادم يونيوم (HTTP %d)."
+
+#. translators: %d: error code
+#: uniom-connect/includes/class-uniom-api.php:404
+#, php-format
+msgid "Uniom API error (HTTP %d)."
+msgstr "خطأ في API يونيوم (HTTP %d)."
+
+#. translators: 1: failed count, 2: total count
+#: uniom-connect/includes/class-uniom-connect.php:118
+#, php-format
+msgid "Uniom Connect: %1$d of %2$d messages failed in the last 24 hours. Check Message Logs for details."
+msgstr "يونيوم كونكت: فشلت %1$d من أصل %2$d رسالة خلال آخر 24 ساعة. راجع سجلات الرسائل للتفاصيل."
+
+#: uniom-connect/includes/class-uniom-events.php:79
+#: uniom-connect/includes/class-uniom-events.php:256
+#: uniom-connect/includes/class-uniom-woo.php:504
+msgid "Customer private chat"
+msgstr "محادثة العميل الخاصة"
+
+#: uniom-connect/includes/class-uniom-events.php:201
+msgid "Sample data"
+msgstr "بيانات تجريبية"
+
+#. translators: %s: order number
+#: uniom-connect/includes/class-uniom-events.php:208
+#, php-format
+msgid "Latest order #%s"
+msgstr "أحدث طلب #%s"
+
+#. translators: %s: product name
+#: uniom-connect/includes/class-uniom-events.php:215
+#, php-format
+msgid "Latest product: %s"
+msgstr "أحدث منتج: %s"
+
+#. translators: %s: post title
+#: uniom-connect/includes/class-uniom-events.php:222
+#, php-format
+msgid "Latest post: %s"
+msgstr "أحدث مقال: %s"
+
+#: uniom-connect/includes/class-uniom-inbox.php:214
+msgid "Invalid webhook secret."
+msgstr "الرمز السري لويب هوك غير صالح."
+
+#: uniom-connect/includes/class-uniom-inbox.php:219
+msgid "Invalid webhook token header."
+msgstr "ترويسة رمز ويب هوك غير صالحة."
+
+#: uniom-connect/includes/class-uniom-inbox.php:247
+msgid "Media not found."
+msgstr "لم يُعثر على الوسائط."
+
+#: uniom-connect/includes/class-uniom-inbox.php:256
+msgid "File unavailable."
+msgstr "الملف غير متاح."
+
+#: uniom-connect/includes/class-uniom-inbox.php:264
+msgid "Unsafe media URL."
+msgstr "رابط الوسائط غير آمن."
+
+#: uniom-connect/includes/class-uniom-inbox.php:282
+msgid "Could not fetch media."
+msgstr "تعذر جلب الوسائط."
+
+#: uniom-connect/includes/class-uniom-inbox.php:287
+msgid "Media request failed."
+msgstr "فشل طلب الوسائط."
+
+#: uniom-connect/includes/class-uniom-inbox.php:715
+msgid "Photo"
+msgstr "صورة"
+
+#: uniom-connect/includes/class-uniom-inbox.php:716
+msgid "Video"
+msgstr "فيديو"
+
+#: uniom-connect/includes/class-uniom-inbox.php:717
+msgid "Audio"
+msgstr "ملف صوتي"
+
+#: uniom-connect/includes/class-uniom-inbox.php:718
+msgid "Voice message"
+msgstr "رسالة صوتية"
+
+#: uniom-connect/includes/class-uniom-inbox.php:719
+msgid "File"
+msgstr "ملف"
+
+#: uniom-connect/includes/class-uniom-inbox.php:720
+msgid "GIF"
+msgstr "صورة متحركة (GIF)"
+
+#: uniom-connect/includes/class-uniom-inbox.php:721
+msgid "Sticker"
+msgstr "ملصق"
+
+#: uniom-connect/includes/class-uniom-inbox.php:722
+msgid "Video note"
+msgstr "رسالة مرئية"
+
+#: uniom-connect/includes/class-uniom-inbox.php:1051
+#: uniom-connect/includes/class-uniom-inbox.php:1144
 msgid "No chat selected."
-msgstr "لم تُحدد محادثة."
+msgstr "لم تُحدد أي محادثة."
 
-msgctxt "uniom-connect"
+#: uniom-connect/includes/class-uniom-inbox.php:1207
 msgid "Write a message first."
 msgstr "اكتب رسالة أولاً."
 
-msgctxt "uniom-connect"
-msgid "Sent."
-msgstr "تم الإرسال."
+#: uniom-connect/includes/class-uniom-inbox.php:1244
+#: uniom-connect/includes/class-uniom-inbox.php:1266
+#: uniom-connect/includes/class-uniom-inbox.php:1323
+#: uniom-connect/includes/class-uniom-inbox.php:1343
+msgid "Invalid message."
+msgstr "رسالة غير صالحة."
 
-msgctxt "uniom-connect"
-msgid "Webhook removed — polling is active again."
-msgstr "أُزيل الـWebhook — عاد التحقق الدوري."
+#: uniom-connect/includes/class-uniom-inbox.php:1302
+msgid "Invalid forward request."
+msgstr "طلب إعادة توجيه غير صالح."
 
-msgctxt "uniom-connect"
-msgid "Webhook activated — replies now arrive instantly."
-msgstr "تم تنشيط الـWebhook — تصل الردود فورًا الآن."
+#: uniom-connect/includes/class-uniom-inbox.php:1371
+msgid "Poll not found."
+msgstr "لم يُعثر على الاستطلاع."
 
-msgctxt "uniom-connect"
-msgid "messenger"
-msgstr "مراسلة"
+#: uniom-connect/includes/class-uniom-inbox.php:1593
+msgid "Enter a phone number, @username, or chat ID."
+msgstr "أدخل رقم الهاتف أو ‎@username أو معرّف المحادثة."
 
-msgctxt "uniom-connect"
-msgid "Send my order updates to my %s (via my billing phone number)"
+#: uniom-connect/includes/class-uniom-inbox.php:1718
+msgid "Webhook activated. Replies now arrive immediately."
+msgstr "تم تفعيل ويب هوك. ستصل الردود الآن فوراً."
+
+#: uniom-connect/includes/class-uniom-inbox.php:1732
+msgid "Webhook removed. Polling every minute is now active."
+msgstr "تمت إزالة ويب هوك. الجلب الدوري كل دقيقة نشط الآن."
+
+#: uniom-connect/includes/class-uniom-settings.php:219
+msgid "New order"
+msgstr "طلب جديد"
+
+#: uniom-connect/includes/class-uniom-settings.php:222
+msgid "Sent when a new order is placed."
+msgstr "يُرسل عند تسجيل طلب جديد."
+
+#: uniom-connect/includes/class-uniom-settings.php:229
+msgid ""
+"🛒 New order #{order_number}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"💰 Total: {order_total}\n"
+"{order_items}\n"
+"{order_admin_url}"
 msgstr ""
+"🛒 طلب جديد #{order_number}\n"
+"👤 {customer_name}\n"
+"📞 {customer_phone}\n"
+"💳 {payment_method}\n"
+"💰 الإجمالي: {order_total}\n"
+"{order_items}\n"
+"{order_admin_url}"
 
-msgctxt "uniom-connect"
-msgid "Send order summary to team chats"
-msgstr "إرسال ملخص الطلب لمحادثات الفريق"
+#: uniom-connect/includes/class-uniom-settings.php:230
+msgid ""
+"Thank you for your order at {site_name}.\n"
+"Order #{order_number}\n"
+"{order_items}\n"
+"Total: {order_total}\n"
+"\n"
+"Track order: {order_url}"
+msgstr ""
+"شكراً لطلبك من {site_name}.\n"
+"الطلب #{order_number}\n"
+"{order_items}\n"
+"الإجمالي: {order_total}\n"
+"\n"
+"تتبع الطلب: {order_url}"
 
-msgctxt "uniom-connect"
-msgid "Send receipt to customer"
-msgstr "إرسال الإيصال للعميل"
+#: uniom-connect/includes/class-uniom-settings.php:236
+msgid "Order status changed"
+msgstr "تغيير حالة الطلب"
 
-msgctxt "uniom-connect"
-msgid "Send now via Uniom"
-msgstr "أرسل الآن عبر Uniom"
+#: uniom-connect/includes/class-uniom-settings.php:239
+msgid "Sent when an order moves to processing, completed, cancelled, or another status. You can customize templates per status below."
+msgstr "يُرسل عند انتقال الطلب إلى قيد المعالجة أو مكتمل أو ملغي أو أي حالة أخرى. يمكنك تخصيص القوالب لكل حالة أدناه."
 
-msgid "Delete all Uniom Connect data (tables, settings, logs) when the plugin is deleted"
-msgstr "حذف جميع بيانات Uniom Connect (الجداول والإعدادات والسجلات) عند حذف الإضافة"
+#: uniom-connect/includes/class-uniom-settings.php:246
+msgid ""
+"📦 Order #{order_number} updated\n"
+"Status: {order_status}\n"
+"👤 {customer_name}\n"
+"{order_admin_url}"
+msgstr ""
+"📦 تم تحديث الطلب #{order_number}\n"
+"الحالة: {order_status}\n"
+"👤 {customer_name}\n"
+"{order_admin_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:247
+msgid ""
+"Your order #{order_number} at {site_name} is now: {order_status}\n"
+"{tracking_line}\n"
+"{order_url}"
+msgstr ""
+"حالة طلبك #{order_number} في {site_name} الآن: {order_status}\n"
+"{tracking_line}\n"
+"{order_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:253
+#: uniom-connect/includes/class-uniom-woo.php:497
+msgid "Payment receipt"
+msgstr "إيصال الدفع"
+
+#: uniom-connect/includes/class-uniom-settings.php:256
+msgid "Sent to the customer after payment completes."
+msgstr "يُرسل إلى العميل بعد إتمام الدفع."
+
+#: uniom-connect/includes/class-uniom-settings.php:263
+msgid ""
+"🧾 Payment received for order #{order_number}\n"
+"💰 {order_total}\n"
+"{order_admin_url}"
+msgstr ""
+"🧾 تم استلام دفعة الطلب #{order_number}\n"
+"💰 {order_total}\n"
+"{order_admin_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:264
+msgid ""
+"🧾 Payment receipt from {site_name}\n"
+"Order #{order_number}\n"
+"{order_items}\n"
+"Paid: {order_total}\n"
+"\n"
+"View order: {order_url}"
+msgstr ""
+"🧾 إيصال دفع من {site_name}\n"
+"الطلب #{order_number}\n"
+"{order_items}\n"
+"المبلغ المدفوع: {order_total}\n"
+"\n"
+"عرض الطلب: {order_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:270
+msgid "Customer order note"
+msgstr "ملاحظة العميل على الطلب"
+
+#: uniom-connect/includes/class-uniom-settings.php:273
+msgid "Public note added for the customer on an order."
+msgstr "ملاحظة عامة أُضيفت للعميل على الطلب."
+
+#: uniom-connect/includes/class-uniom-settings.php:280
+msgid ""
+"📝 Note sent to customer on order #{order_number}:\n"
+"{note_text}"
+msgstr ""
+"📝 ملاحظة أُرسلت للعميل على الطلب #{order_number}:\n"
+"{note_text}"
+
+#: uniom-connect/includes/class-uniom-settings.php:281
+msgid ""
+"Update on your order #{order_number} from {site_name}:\n"
+"{note_text}\n"
+"\n"
+"{order_url}"
+msgstr ""
+"تحديث حول طلبك #{order_number} من {site_name}:\n"
+"{note_text}\n"
+"\n"
+"{order_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:287
+msgid "Private staff note"
+msgstr "ملاحظة داخلية للفريق"
+
+#: uniom-connect/includes/class-uniom-settings.php:290
+msgid "Internal order notes visible only to store managers."
+msgstr "ملاحظات الطلب الداخلية الظاهرة لمديري المتجر فقط."
+
+#: uniom-connect/includes/class-uniom-settings.php:297
+msgid ""
+"📝 Staff note on order #{order_number}\n"
+"{note_text}\n"
+"By: {note_author}"
+msgstr ""
+"📝 ملاحظة داخلية على الطلب #{order_number}\n"
+"{note_text}\n"
+"بواسطة: {note_author}"
+
+#: uniom-connect/includes/class-uniom-settings.php:304
+msgid "Low stock alert"
+msgstr "تنبيه انخفاض المخزون"
+
+#: uniom-connect/includes/class-uniom-settings.php:307
+msgid "Product stock fell below the low-stock threshold."
+msgstr "انخفض مخزون المنتج دون الحد الأدنى."
+
+#: uniom-connect/includes/class-uniom-settings.php:314
+msgid ""
+"⚠️ Low stock: {product_name}\n"
+"Remaining: {stock_quantity}\n"
+"SKU: {sku}"
+msgstr ""
+"⚠️ مخزون منخفض: {product_name}\n"
+"المتبقي: {stock_quantity}\n"
+"رمز المنتج (SKU): {sku}"
+
+#: uniom-connect/includes/class-uniom-settings.php:321
+#: uniom-connect/includes/class-uniom-templates.php:222
+msgid "Out of stock"
+msgstr "نفاد المخزون"
+
+#: uniom-connect/includes/class-uniom-settings.php:324
+msgid "Product became unavailable."
+msgstr "أصبح المنتج غير متوفر."
+
+#: uniom-connect/includes/class-uniom-settings.php:331
+msgid ""
+"❌ Out of stock: {product_name}\n"
+"SKU: {sku}\n"
+"{product_url}"
+msgstr ""
+"❌ نفد المخزون: {product_name}\n"
+"رمز المنتج (SKU): {sku}\n"
+"{product_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:338
+msgid "Back in stock"
+msgstr "عودة التوفر في المخزون"
+
+#: uniom-connect/includes/class-uniom-settings.php:341
+msgid "Announce in your channel when a product returns to stock."
+msgstr "أعلن في قناتك عند توفر المنتج مجدداً."
+
+#: uniom-connect/includes/class-uniom-settings.php:348
+msgid ""
+"✅ Back in stock: {product_name}\n"
+"Price: {product_price}\n"
+"{product_url}"
+msgstr ""
+"✅ عاد للتوفر: {product_name}\n"
+"السعر: {product_price}\n"
+"{product_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:356
+msgid "New post published"
+msgstr "نشر مقال جديد"
+
+#: uniom-connect/includes/class-uniom-settings.php:359
+msgid "Share newly published posts to your channel and optionally sync edits."
+msgstr "شارك المقالات المنشورة حديثاً في قناتك مع إمكانية مزامنة التعديلات."
+
+#: uniom-connect/includes/class-uniom-settings.php:366
+msgid ""
+"✨ {post_title}\n"
+"\n"
+"{post_excerpt}\n"
+"\n"
+"🔗 {post_url}"
+msgstr ""
+"✨ {post_title}\n"
+"\n"
+"{post_excerpt}\n"
+"\n"
+"🔗 {post_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:375
+msgid "New product published"
+msgstr "نشر منتج جديد"
+
+#: uniom-connect/includes/class-uniom-settings.php:378
+msgid "Share new WooCommerce products to your channel and update posts when prices change."
+msgstr "شارك منتجات ووكومرس الجديدة في قناتك وحدّث المنشور عند تغيّر السعر."
+
+#: uniom-connect/includes/class-uniom-settings.php:385
+msgid ""
+"🏷️ {product_name}\n"
+"💰 {product_price}\n"
+"📦 {stock_status}\n"
+"\n"
+"🔗 {product_url}"
+msgstr ""
+"🏷️ {product_name}\n"
+"💰 {product_price}\n"
+"📦 {stock_status}\n"
+"\n"
+"🔗 {product_url}"
+
+#: uniom-connect/includes/class-uniom-settings.php:394
+msgid "New user registration"
+msgstr "تسجيل مستخدم جديد"
+
+#: uniom-connect/includes/class-uniom-settings.php:397
+msgid "Alert when a new customer or member registers."
+msgstr "تنبيه عند تسجيل عميل أو عضو جديد."
+
+#: uniom-connect/includes/class-uniom-settings.php:404
+msgid ""
+"👤 New user: {user_name}\n"
+"Email: {user_email}\n"
+"Role: {user_role}"
+msgstr ""
+"👤 مستخدم جديد: {user_name}\n"
+"البريد الإلكتروني: {user_email}\n"
+"الدور: {user_role}"
+
+#: uniom-connect/includes/class-uniom-settings.php:411
+msgid "Repeated failed logins"
+msgstr "محاولات تسجيل دخول فاشلة متكررة"
+
+#: uniom-connect/includes/class-uniom-settings.php:414
+msgid "Security alert after 3 failed login attempts within 15 minutes."
+msgstr "تنبيه أمني بعد 3 محاولات دخول فاشلة خلال 15 دقيقة."
+
+#: uniom-connect/includes/class-uniom-settings.php:421
+msgid ""
+"🔐 Failed login alert on {site_name}\n"
+"Username: {user_name}\n"
+"IP: {user_ip}"
+msgstr ""
+"🔐 تنبيه دخول فاشل في {site_name}\n"
+"اسم المستخدم: {user_name}\n"
+"IP: {user_ip}"
+
+#: uniom-connect/includes/class-uniom-settings.php:428
+msgid "Contact form submission"
+msgstr "إرسال نموذج تواصل"
+
+#: uniom-connect/includes/class-uniom-settings.php:431
+msgid "Supports Contact Form 7, WPForms, Gravity Forms, and Elementor Pro Forms."
+msgstr "يدعم Contact Form 7 و WPForms و Gravity Forms و Elementor Pro Forms."
+
+#: uniom-connect/includes/class-uniom-settings.php:438
+msgid ""
+"📨 Form submitted: {form_name}\n"
+"{form_fields}"
+msgstr ""
+"📨 تم إرسال نموذج: {form_name}\n"
+"{form_fields}"
+
+#: uniom-connect/includes/class-uniom-settings.php:475
+msgid "Pending payment"
+msgstr "بانتظار الدفع"
+
+#: uniom-connect/includes/class-uniom-settings.php:476
+msgid "Processing"
+msgstr "قيد المعالجة"
+
+#: uniom-connect/includes/class-uniom-settings.php:477
+msgid "On hold"
+msgstr "معلق"
+
+#: uniom-connect/includes/class-uniom-settings.php:478
+msgid "Completed"
+msgstr "مكتمل"
+
+#: uniom-connect/includes/class-uniom-settings.php:479
+msgid "Cancelled"
+msgstr "ملغي"
+
+#: uniom-connect/includes/class-uniom-settings.php:480
+msgid "Refunded"
+msgstr "مسترد"
+
+#: uniom-connect/includes/class-uniom-templates.php:122
+#: uniom-connect/includes/class-uniom-woo.php:471
+msgid "Iran Post"
+msgstr "بريد إيران"
+
+#: uniom-connect/includes/class-uniom-templates.php:123
+#: uniom-connect/includes/class-uniom-woo.php:472
+msgid "Tipax"
+msgstr "تيباكس"
+
+#: uniom-connect/includes/class-uniom-templates.php:124
+#: uniom-connect/includes/class-uniom-woo.php:473
+msgid "Chapar"
+msgstr "تشابار"
+
+#: uniom-connect/includes/class-uniom-templates.php:125
+#: uniom-connect/includes/class-uniom-woo.php:474
+msgid "Mahex"
+msgstr "ماهكس"
+
+#: uniom-connect/includes/class-uniom-templates.php:126
+#: uniom-connect/includes/class-uniom-woo.php:475
+msgid "Courier"
+msgstr "مندوب توصيل"
+
+#. translators: 1: carrier, 2: tracking code
+#: uniom-connect/includes/class-uniom-templates.php:155
+#, php-format
+msgid "Tracking code (%1$s): %2$s"
+msgstr "رمز التتبع (%1$s): %2$s"
+
+#: uniom-connect/includes/class-uniom-templates.php:155
+msgid "Shipping"
+msgstr "الشحن"
+
+#: uniom-connect/includes/class-uniom-templates.php:222
+msgid "In stock"
+msgstr "متوفر"
+
+#: uniom-connect/includes/class-uniom-widget.php:44
+msgid "Support messengers"
+msgstr "تطبيقات دعم العملاء"
+
+#: uniom-connect/includes/class-uniom-widget.php:67
+msgid "Message us"
+msgstr "راسلنا"
+
+#: uniom-connect/includes/class-uniom-wizard.php:97
+msgid "Enter a custom HTTPS gateway URL."
+msgstr "أدخل رابط بوابة HTTPS مخصصة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:101
+msgid "Custom gateway URL must start with https://."
+msgstr "يجب أن يبدأ رابط البوابة المخصصة بـ https://."
+
+#: uniom-connect/includes/class-uniom-wizard.php:104
+msgid "That gateway host is not allowed for security reasons."
+msgstr "لا يُسمح باستخدام هذا المضيف لأسباب أمنية."
+
+#: uniom-connect/includes/class-uniom-wizard.php:160
+msgid "You reached the maximum number of Personal Access Tokens on your Uniom account. Revoke an unused token in your Uniom dashboard or paste an existing token below."
+msgstr "بلغت الحد الأقصى لعدد رموز الوصول الشخصية في حساب يونيوم. ألغِ رمزاً غير مستخدم من لوحة يونيوم أو الصق رمزاً موجوداً أدناه."
+
+#: uniom-connect/includes/class-uniom-wizard.php:163
+msgid "Security token (CSRF) expired or did not match. Request a new login code and try again."
+msgstr "انتهت صلاحية رمز الأمان (CSRF) أو لم يتطابق. اطلب رمز دخول جديداً وحاول مجدداً."
+
+#. translators: %d: seconds
+#: uniom-connect/includes/class-uniom-wizard.php:172
+#, php-format
+msgid "Too many requests. Please wait %d seconds and try again."
+msgstr "طلبات كثيرة جداً. يرجى الانتظار %d ثانية ثم المحاولة مجدداً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:174
+msgid "Too many requests. Please wait a moment and try again."
+msgstr "طلبات كثيرة جداً. يرجى الانتظار لحظة ثم المحاولة مجدداً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:176
+#: uniom-connect/includes/class-uniom-woo.php:552
+msgid "Request failed."
+msgstr "فشل الطلب."
+
+#: uniom-connect/includes/class-uniom-wizard.php:228
+msgid "Uniom created a token entry but did not return the secret token value."
+msgstr "أنشأ يونيوم سجل الرمز لكنه لم يُرجع القيمة السرية للرمز."
+
+#: uniom-connect/includes/class-uniom-wizard.php:243
+msgid "Could not create a Personal Access Token."
+msgstr "تعذر إنشاء رمز وصول شخصي."
+
+#: uniom-connect/includes/class-uniom-wizard.php:319
+msgid "Invalid credential ID."
+msgstr "معرّف الحساب المتصل غير صالح."
+
+#: uniom-connect/includes/class-uniom-wizard.php:365
+msgid "Could not create a Bot API key for this account."
+msgstr "تعذر إنشاء مفتاح API للبوت لهذا الحساب."
+
+#: uniom-connect/includes/class-uniom-wizard.php:513
+msgid "Bot token"
+msgstr "رمز البوت"
+
+#: uniom-connect/includes/class-uniom-wizard.php:525
+msgid "Phone & OTP code"
+msgstr "الهاتف ورمز OTP"
+
+#: uniom-connect/includes/class-uniom-wizard.php:583
+msgid "Token"
+msgstr "الرمز"
+
+#: uniom-connect/includes/class-uniom-wizard.php:586
+msgid "QR code"
+msgstr "رمز QR"
+
+#: uniom-connect/includes/class-uniom-wizard.php:588
+msgid "Pairing code"
+msgstr "رمز الربط"
+
+#: uniom-connect/includes/class-uniom-wizard.php:591
+msgid "Browser login"
+msgstr "تسجيل الدخول عبر المتصفح"
+
+#: uniom-connect/includes/class-uniom-wizard.php:593
+#: uniom-connect/includes/class-uniom-wizard.php:1431
+msgid "Phone & OTP"
+msgstr "الهاتف و OTP"
+
+#: uniom-connect/includes/class-uniom-wizard.php:613
+msgid "Gateway saved."
+msgstr "تم حفظ البوابة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:632
+msgid "Enter a valid mobile number (e.g. 09123456789 or +989123456789)."
+msgstr "أدخل رقم جوال صالحاً (مثال: 09123456789 أو ‎+989123456789)."
+
+#: uniom-connect/includes/class-uniom-wizard.php:652
+msgid "Verification code sent to your phone."
+msgstr "تم إرسال رمز التحقق إلى هاتفك."
+
+#: uniom-connect/includes/class-uniom-wizard.php:661
+msgid "Your verification session expired. Request a new code."
+msgstr "انتهت صلاحية جلسة التحقق. اطلب رمزاً جديداً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:667
+msgid "Enter the verification code."
+msgstr "أدخل رمز التحقق."
+
+#: uniom-connect/includes/class-uniom-wizard.php:709
+msgid "Signed in successfully."
+msgstr "تم تسجيل الدخول بنجاح."
+
+#: uniom-connect/includes/class-uniom-wizard.php:726
+msgid "Paste your Personal Access Token first."
+msgstr "الصق رمز الوصول الشخصي أولاً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:750
+msgid "Token verified and saved."
+msgstr "تم التحقق من الرمز وحفظه."
+
+#: uniom-connect/includes/class-uniom-wizard.php:793
+msgid "Select a messenger platform."
+msgstr "اختر منصة مراسلة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:796
+msgid "Enter a valid mobile number for this messenger."
+msgstr "أدخل رقم جوال صالحاً لهذه المنصة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:823
+msgid "The server timed out while starting the link session. Check your connected accounts or try again."
+msgstr "انتهت مهلة الخادم أثناء بدء جلسة الربط. تحقق من الحسابات المتصلة أو حاول مجدداً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:855
+msgid "Account connected."
+msgstr "تم ربط الحساب."
+
+#: uniom-connect/includes/class-uniom-wizard.php:943
+msgid "Link session expired. Start linking again."
+msgstr "انتهت صلاحية جلسة الربط. ابدأ الربط من جديد."
+
+#: uniom-connect/includes/class-uniom-wizard.php:974
+#: uniom-connect/includes/class-uniom-wizard.php:996
+msgid "Two-step verification is enabled on this account. Enter your 2FA password."
+msgstr "التحقق بخطوتين مفعّل على هذا الحساب. أدخل كلمة مرور 2FA."
+
+#: uniom-connect/includes/class-uniom-wizard.php:981
+msgid "The server timed out while verifying. Check Connected Accounts before retrying."
+msgstr "انتهت مهلة الخادم أثناء التحقق. راجع الحسابات المتصلة قبل إعادة المحاولة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1018
+#: uniom-connect/includes/class-uniom-wizard.php:1316
+msgid "Waiting for confirmation…"
+msgstr "بانتظار التأكيد…"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1022
+msgid "Verification finished without returning an account ID."
+msgstr "اكتمل التحقق دون إرجاع معرّف الحساب."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1045
+msgid "Messenger account connected."
+msgstr "تم ربط حساب المراسلة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1059
+msgid "Link session expired. Start again."
+msgstr "انتهت صلاحية جلسة الربط. ابدأ من جديد."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1107
+msgid "Enter a valid token."
+msgstr "أدخل رمزاً صالحاً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1117
+msgid "Token was accepted but no account ID was returned."
+msgstr "تم قبول الرمز لكن لم يُرجع معرّف الحساب."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1130
+msgid "Bot account connected."
+msgstr "تم ربط حساب البوت."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1150
+msgid "Select a connected account."
+msgstr "اختر حساباً متصلاً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1163
+msgid "Account selected as default."
+msgstr "تم اختيار الحساب كافتراضي."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1207
+msgid "Setup complete."
+msgstr "اكتمل الإعداد."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1227
+msgid "Already connected on your Uniom account"
+msgstr "الحسابات المتصلة مسبقاً في يونيوم"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1229
+msgid "Or link a new account"
+msgstr "أو اربط حساباً جديداً"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1235
+msgid "Loading available messengers…"
+msgstr "جارٍ تحميل منصات المراسلة المتاحة…"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1239
+msgid "Retry loading platforms"
+msgstr "إعادة تحميل المنصات"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1244
+msgid "Choose another messenger"
+msgstr "اختر منصة أخرى"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1250
+msgid "Connection method"
+msgstr "طريقة الربط"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1257
+#: uniom-connect/includes/class-uniom-wizard.php:1335
+msgid "Mobile number"
+msgstr "رقم الجوال"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1259
+msgid "Enter the phone number registered on this messenger."
+msgstr "أدخل رقم الهاتف المسجل في هذه المنصة."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1264
+msgid "Allow linking a separate session for this same phone number"
+msgstr "السماح بربط جلسة منفصلة لنفس رقم الهاتف"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1278
+msgid "Verify & connect"
+msgstr "تحقق واتصل"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1285
+msgid "Your login code was accepted. Enter your two-step verification (2FA) password to finish connecting."
+msgstr "تم قبول رمز الدخول. أدخل كلمة مرور التحقق بخطوتين (2FA) لإكمال الربط."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1298
+msgid "Bot or access token"
+msgstr "رمز البوت أو الوصول"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1300
+msgid "Stored encrypted using your WordPress security keys."
+msgstr "يُحفظ مشفراً باستخدام مفاتيح أمان ووردبريس."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1303
+msgid "Connect bot"
+msgstr "ربط البوت"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1309
+msgid "QR code for messenger login"
+msgstr "رمز QR لتسجيل الدخول إلى المنصة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1319
+msgid "Check status now"
+msgstr "فحص الحالة الآن"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1320
+msgid "Stop & cancel"
+msgstr "إيقاف وإلغاء"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1327
+msgid "Continue in browser"
+msgstr "المتابعة في المتصفح"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1328
+msgid "I finished authorization"
+msgstr "أكملت التفويض"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1340
+msgid "Start connection"
+msgstr "بدء الاتصال"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1379
+msgid "Setup steps"
+msgstr "خطوات الإعداد"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1386
+msgid "Connect messenger"
+msgstr "ربط المراسلة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1390
+msgid "Ready"
+msgstr "جاهز"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1396
+msgid "Connect your Uniom account"
+msgstr "اربط حساب يونيوم"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1397
+msgid "Select your gateway region, then sign in with your phone number or paste an existing Personal Access Token."
+msgstr "اختر منطقة البوابة، ثم سجّل الدخول برقم هاتفك أو الصق رمز وصول شخصي موجوداً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1420
+msgid "Self-hosted HTTPS"
+msgstr "HTTPS مستضاف ذاتياً"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1425
+msgid "Custom HTTPS gateway URL"
+msgstr "رابط بوابة HTTPS المخصصة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1430
+msgid "Sign-in method"
+msgstr "طريقة تسجيل الدخول"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1432
+msgid "Use existing token (PAT)"
+msgstr "استخدام رمز موجود (PAT)"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1437
+msgid "Uniom phone number"
+msgstr "رقم هاتف يونيوم"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1441
+msgid "Send login code"
+msgstr "إرسال رمز الدخول"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1446
+msgid "Login code"
+msgstr "رمز الدخول"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1450
+msgid "Sign in & continue"
+msgstr "تسجيل الدخول والمتابعة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1451
+msgid "Send another code"
+msgstr "إرسال رمز آخر"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1458
+msgid "Personal Access Token (PAT)"
+msgstr "رمز الوصول الشخصي (PAT)"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1460
+msgid "Create a token with credentials, api_keys, bot, webhooks, and billing read scopes in your Uniom dashboard."
+msgstr "أنشئ رمزاً في لوحة يونيوم بصلاحيات credentials و api_keys و bot و webhooks و billing read."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1463
+msgid "Verify token & continue"
+msgstr "التحقق من الرمز والمتابعة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1469
+msgid "Skip setup for now"
+msgstr "تخطي الإعداد الآن"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1475
+msgid "Connect a messenger account"
+msgstr "ربط حساب مراسلة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1476
+msgid "Pick an already linked account or connect a new messenger (Eitaa, Bale, Soroush+, Rubika, Telegram, WhatsApp, and more)."
+msgstr "اختر حساباً مرتبطاً مسبقاً أو اربط منصة جديدة (إيتا، بله، سروش بلس، روبيكا، تيليجرام، واتساب وغيرها)."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1483
+msgid "Continue"
+msgstr "متابعة"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1493
+msgid "Your store is connected"
+msgstr "تم ربط متجرك"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1494
+msgid "Choose where team notifications should go (optional), then open your dashboard or fine-tune events."
+msgstr "اختر وجهة إشعارات الفريق (اختياري)، ثم افتح لوحة التحكم أو خصص الأحداث."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1518
+msgid "Default team chat destination (optional)"
+msgstr "وجهة محادثة الفريق الافتراضية (اختياري)"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1519
+msgid "Order alerts and store updates will be sent here. You can change or override this per event later."
+msgstr "ستُرسل تنبيهات الطلبات وتحديثات المتجر إلى هنا. يمكنك تغييرها أو تخصيصها لكل حدث لاحقاً."
+
+#: uniom-connect/includes/class-uniom-wizard.php:1525
+msgid "Browse chats"
+msgstr "تصفح المحادثات"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1534
+msgid "Connect another account"
+msgstr "ربط حساب آخر"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1536
+msgid "Configure notifications"
+msgstr "ضبط الإشعارات"
+
+#: uniom-connect/includes/class-uniom-wizard.php:1537
+msgid "Finish setup"
+msgstr "إنهاء الإعداد"
+
+#: uniom-connect/includes/class-uniom-woo.php:200
+msgid "Store team"
+msgstr "فريق المتجر"
+
+#: uniom-connect/includes/class-uniom-woo.php:231
+msgid "System"
+msgstr "النظام"
+
+#. translators: %s: messenger platform name
+#: uniom-connect/includes/class-uniom-woo.php:341
+#, php-format
+msgid "Send order updates to my %s"
+msgstr "أرسل تحديثات الطلب إلى حساب %s الخاص بي"
+
+#: uniom-connect/includes/class-uniom-woo.php:341
+msgid "messenger"
+msgstr "تطبيق المراسلة"
+
+#: uniom-connect/includes/class-uniom-woo.php:414
+msgid "Uniom Connect Notifications"
+msgstr "إشعارات يونيوم كونكت"
+
+#: uniom-connect/includes/class-uniom-woo.php:417
+msgid "Messenger notifications"
+msgstr "إشعارات المراسلة"
+
+#: uniom-connect/includes/class-uniom-woo.php:421
+msgid "Do not send automated order or status messages to this user"
+msgstr "عدم إرسال رسائل الطلبات أو تغيير الحالة التلقائية إلى هذا المستخدم"
+
+#: uniom-connect/includes/class-uniom-woo.php:470
+msgid "Select carrier"
+msgstr "اختر شركة الشحن"
+
+#: uniom-connect/includes/class-uniom-woo.php:481
+msgid "Shipping carrier"
+msgstr "شركة الشحن"
+
+#: uniom-connect/includes/class-uniom-woo.php:494
+msgid "Quick send"
+msgstr "إرسال سريع"
+
+#: uniom-connect/includes/class-uniom-woo.php:496
+msgid "Order status & tracking code"
+msgstr "حالة الطلب ورمز التتبع"
+
+#: uniom-connect/includes/class-uniom-woo.php:498
+msgid "Order summary (team)"
+msgstr "ملخص الطلب (الفريق)"
+
+#: uniom-connect/includes/class-uniom-woo.php:499
+msgid "Custom message"
+msgstr "رسالة مخصصة"
+
+#: uniom-connect/includes/class-uniom-woo.php:505
+msgid "Team chats"
+msgstr "محادثات الفريق"
+
+#: uniom-connect/includes/class-uniom-woo.php:514
+msgid "Send via Uniom"
+msgstr "إرسال عبر يونيوم"
+
+#: uniom-connect/includes/class-uniom-woo.php:547
+msgid "Send failed."
+msgstr "فشل الإرسال."
+
+#: uniom-connect/includes/class-uniom-woo.php:591
+msgid "Order not found."
+msgstr "لم يُعثر على الطلب."
+
+#: uniom-connect/includes/class-uniom-woo.php:627
+msgid "Enter a message first."
+msgstr "أدخل رسالة أولاً."
+
+#. translators: %d: message count
+#: uniom-connect/includes/class-uniom-woo.php:636
+#, php-format
+msgid "Queued %d message(s) for delivery."
+msgstr "أُدرجت %d رسالة في قائمة الانتظار للإرسال."
+
+#: uniom-connect/includes/class-uniom-woo.php:638
+msgid "No target chat or valid billing phone number found."
+msgstr "لم يُعثر على محادثة مستهدفة أو رقم جوال مسجل صالح."
+
+#: uniom-connect/includes/class-uniom-woo.php:654
+msgid "Eitaa"
+msgstr "إيتا"
+
+#: uniom-connect/includes/class-uniom-woo.php:655
+msgid "Bale"
+msgstr "بله"
+
+#: uniom-connect/includes/class-uniom-woo.php:656
+msgid "Soroush+"
+msgstr "سروش بلس"
+
+#: uniom-connect/includes/class-uniom-woo.php:657
+msgid "Rubika"
+msgstr "روبيكا"
+
+#: uniom-connect/includes/class-uniom-woo.php:658
+msgid "Telegram"
+msgstr "تيليجرام"
+
+#: uniom-connect/includes/class-uniom-woo.php:659
+msgid "WhatsApp"
+msgstr "واتساب"
+
+#: uniom-connect/includes/class-uniom-woo.php:660
+msgid "Instagram"
+msgstr "إنستغرام"
+
+#: uniom-connect/includes/class-uniom-woo.php:661
+msgid "Basalam"
+msgstr "باسلام"
+
+#: uniom-connect/includes/class-uniom-woo.php:662
+msgid "Virasty"
+msgstr "فيراستي"
+
+#: uniom-connect/includes/class-uniom-woo.php:663
+msgid "Telegram Bot"
+msgstr "بوت تيليجرام"
+
+#: uniom-connect/includes/class-uniom-woo.php:664
+msgid "Bale Bot"
+msgstr "بوت بله"
+
+#: uniom-connect/includes/class-uniom-woo.php:665
+msgid "Rubika Bot"
+msgstr "بوت روبيكا"
+
+#: uniom-connect/includes/class-uniom-woo.php:666
+msgid "Soroush+ Bot"
+msgstr "بوت سروش بلس"
+
+#: uniom-connect/includes/class-uniom-woo.php:667
+msgid "Basalam Bot"
+msgstr "بوت باسلام"

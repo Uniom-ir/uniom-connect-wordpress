@@ -1,4 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="20" fill="#2563eb"/>
-  <text x="50" y="72" font-family="Arial, sans-serif" font-size="64" font-weight="700" fill="#ffffff" text-anchor="middle">U</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" fill="none">
+  <path
+    transform="translate(4 10)"
+    d="M0 44C0 20 18 0 46 0H49C51.8 0 54 2.2 54 5V70.5A22 22 0 0 0 98 70.5V5C98 2.2 100.2 0 103 0H106C134 0 152 20 152 44V95C152 118 130 140 106 140H46C22 140 0 118 0 95V44Z"
+    fill="#297AFC"
+  />
 </svg>

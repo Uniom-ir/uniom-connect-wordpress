@@ -1,4 +1,37 @@
+# Binary archives and checksums
+*.zip
+*.sha256
+
+# Secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+
+# Logs and local databases
+*.log
+*.sqlite
+*.sqlite-*
+*.db
+
+# OS, editor, and agent artifacts
 .DS_Store
 Thumbs.db
-*.log
+antigravity.session
+*.bak
+*.swp
+*.tmp
+
+# Dependencies, build outputs, and caches
 node_modules/
+vendor/
+dist/
+build/
+__pycache__/
+*.pyc
+.phpunit.result.cache
