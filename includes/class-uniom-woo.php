@@ -283,9 +283,10 @@ class Uniom_Connect_Woo {
 			'product_back_in_stock',
 			Uniom_Connect_Templates::product_data( $prod ),
 			array(
-				'dedupe'    => 'bis_' . $product_id . '_' . gmdate( 'Ymd' ),
-				'photo_url' => $img_url,
-				'post_id'   => $product_id,
+				'dedupe'        => 'bis_' . $product_id . '_' . gmdate( 'Ymd' ),
+				'photo_url'     => $img_url,
+				'attachment_id' => (int) $img_id,
+				'post_id'       => $product_id,
 			)
 		);
 	}

@@ -156,6 +156,15 @@
 
 	$(document).on('keydown', function (e) {
 		if (e.key === 'Escape') {
+			var $openDropdowns = $('.uniom-picker-dropdown').not('[hidden]');
+			if ($openDropdowns.length) {
+				var $focusedPicker = $(document.activeElement).closest('.uniom-chat-picker');
+				$openDropdowns.attr('hidden', true);
+				if ($focusedPicker.length) {
+					$focusedPicker.find('[data-action="browse-dialogs"]').trigger('focus');
+				}
+				return;
+			}
 			$('.uniom-modal').not('[hidden]').each(function () {
 				var id = this.id;
 				if (id === 'uniom-add-account-modal' && modalLinkFlow) {
@@ -163,7 +172,6 @@
 				}
 				closeModal(id);
 			});
-			$('.uniom-picker-dropdown').not('[hidden]').attr('hidden', true);
 		}
 	});
 
@@ -201,6 +209,10 @@
 		}
 		$root.data('pickerReady', true);
 
+		var pickerId = $root.attr('data-picker-id') || '';
+		var preferChannels = $root.attr('data-prefer-channels') === '1' ||
+			pickerId === 'default-channels' ||
+			pickerId === 'wizard-channels';
 		var inputName = $root.attr('data-input-name') || 'chats[]';
 		var $chips = $root.find('[data-role="chips"]');
 		var $manual = $root.find('[data-role="manual-input"]');
@@ -269,8 +281,42 @@
 			renderChips();
 		}
 
+		function dialogTypeRank(d) {
+			var t = String((d && d.type) || '').toLowerCase();
+			if (t === 'channel') {
+				return 0;
+			}
+			if (t === 'supergroup' || t === 'group') {
+				return 1;
+			}
+			return 2;
+		}
+
+		function formatDialogMeta(d) {
+			var t = String((d && d.type) || '').toLowerCase();
+			var handle = d && d.username ? '@' + String(d.username).replace(/^@/, '') : '';
+			if (handle && t) {
+				return handle + ' · ' + t;
+			}
+			return handle || t;
+		}
+
 		function renderDropdownList(dialogs) {
 			$dropdown.empty();
+			var sourceList = Array.isArray(dialogs) ? dialogs.slice() : [];
+			if (preferChannels && sourceList.length > 1) {
+				sourceList = sourceList.map(function (d, idx) {
+					return { item: d, idx: idx, rank: dialogTypeRank(d) };
+				}).sort(function (a, b) {
+					if (a.rank !== b.rank) {
+						return a.rank - b.rank;
+					}
+					return a.idx - b.idx;
+				}).map(function (entry) {
+					return entry.item;
+				});
+			}
+
 			var $search = $('<input>', {
 				type: 'search',
 				'class': 'uniom-picker-search',
@@ -283,11 +329,12 @@
 			function draw(filter) {
 				$list.empty();
 				var q = String(filter || '').toLowerCase();
-				var filtered = dialogs.filter(function (d) {
+				var filtered = sourceList.filter(function (d) {
 					if (!q) { return true; }
 					return String(d.label || '').toLowerCase().indexOf(q) > -1 ||
 						String(d.id || '').toLowerCase().indexOf(q) > -1 ||
-						String(d.username || '').toLowerCase().indexOf(q) > -1;
+						String(d.username || '').toLowerCase().indexOf(q) > -1 ||
+						String(d.type || '').toLowerCase().indexOf(q) > -1;
 				});
 				if (!filtered.length) {
 					$list.append($('<div>', { 'class': 'uniom-picker-empty' }).text(i18n.noDialogs || 'No chats found.'));
@@ -296,7 +343,7 @@
 				filtered.forEach(function (d) {
 					var $btn = $('<button>', { type: 'button', 'class': 'uniom-picker-item' });
 					var $left = $('<span>', { dir: 'auto' }).text(d.label || d.id);
-					var meta = d.username ? '@' + d.username.replace(/^@/, '') : (d.type || '');
+					var meta = formatDialogMeta(d);
 					var $right = $('<small>', { dir: 'ltr' }).text(meta);
 					$btn.append($left, $right);
 					$btn.on('click', function () {
@@ -315,22 +362,23 @@
 			$search.trigger('focus');
 		}
 
-		$root.find('[data-action="add-manual"]').on('click', function () {
+		function commitManualInput() {
 			var v = String($manual.val() || '').trim();
 			if (v) {
 				addItem(v, v);
 				$manual.val('');
 			}
+		}
+
+		$root.find('[data-action="add-manual"]').on('click', function () {
+			commitManualInput();
+			$manual.trigger('focus');
 		});
 
 		$manual.on('keydown', function (e) {
 			if (e.key === 'Enter') {
 				e.preventDefault();
-				var v = String($manual.val() || '').trim();
-				if (v) {
-					addItem(v, v);
-					$manual.val('');
-				}
+				commitManualInput();
 			}
 		});
 
@@ -836,10 +884,12 @@
 					$pill.append($('<span>', { dir: 'auto' }).text(cred.display_name || cred.phone_masked || ''));
 					$pill.append($('<span>', { 'class': 'uniom-badge is-ok' }).text(i18n.defaultBadge || 'Default'));
 					$sum.append($pill);
-					var pApi = $wizard.find('.uniom-chat-picker').data('pickerApi');
-					if (pApi) {
-						pApi.setCredentialId(cred.credential_id);
-					}
+					$wizard.find('.uniom-chat-picker').each(function () {
+						var pApi = $(this).data('pickerApi');
+						if (pApi) {
+							pApi.setCredentialId(cred.credential_id);
+						}
+					});
 					Cfg.defaultCid = cred.credential_id;
 				}
 				wizGo(3);
@@ -935,12 +985,16 @@
 		});
 
 		function finishWizard(nextTarget, $btn) {
-			var pApi = $wizard.find('.uniom-chat-picker').data('pickerApi');
-			var items = pApi ? pApi.getItems() : [];
+			var adminApi = $wizard.find('[data-picker-id="wizard-admin"]').data('pickerApi');
+			var channelApi = $wizard.find('[data-picker-id="wizard-channels"]').data('pickerApi');
+			var adminItems = adminApi ? adminApi.getItems() : [];
+			var channelItems = channelApi ? channelApi.getItems() : [];
 			setBusy($btn, true, i18n.saving || 'Saving…');
 			showMsg($('#uniom-wiz-step3-msg'), '');
 			post('uniom_wizard_finish', {
-				admin_chats: items,
+				save_destinations: 1,
+				admin_chats: adminItems,
+				default_channels: channelItems,
 				next: nextTarget
 			}).done(function (data) {
 				window.location.href = (data && data.redirect) || (Cfg.urls && Cfg.urls.dashboard) || window.location.href;

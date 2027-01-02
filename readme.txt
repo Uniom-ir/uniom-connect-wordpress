@@ -4,7 +4,7 @@ Tags: notifications, telegram, eitaa, bale, woocommerce, whatsapp, rtl, messenge
 Requires at least: 5.8
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 3.0.0
+Stable tag: 3.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ Uniom Connect links your WordPress site and WooCommerce store to the Uniom unifi
 
 1. Choose your gateway region (Iran: `https://api.uniom.ir`, International: `https://api.uniomi.ir`, or a validated custom HTTPS gateway) and sign in with your Uniom phone number (SMS OTP) or an existing Personal Access Token (PAT).
 2. Pick an already connected account or link a new messenger using dynamic platform discovery (phone OTP with 2FA, bot or access token, QR code, pairing code, or browser authorization).
-3. Optionally pick your default team chat destination and finish setup.
+3. Optionally pick your default team chat destination and default broadcast channels for posts and products, then finish setup.
 
 **Odoo-inspired 3-pane customer inbox**
 
@@ -34,6 +34,14 @@ Uniom Connect links your WordPress site and WooCommerce store to the Uniom unifi
 * Reply, edit, delete, forward, copy, pin, react, send silently, attach files via drag-and-drop, and insert quick replies or WooCommerce order summaries.
 * Right-side WooCommerce customer and order drawer with total spent, order history, and tracking codes.
 * Light/dark/auto themes, density options, custom wallpapers, and webhook (instant HTTPS) or polling (1-minute cron) receive modes.
+
+**Post & product channel publishing**
+
+* Editor sidebar metabox (**Uniom Channel**) with live Preview bubble, sending account & multi-channel ChatPicker (with dialog browser), featured image toggle, custom message override, and 1-click Send/Resend, Update in channel, and inline 2-step Remove.
+* Auto-send toggle on drafts plus a one-shot "Send/Resend to channel when updating" checkbox on already-published posts and WooCommerce products.
+* List table Bulk Action (**Send to Uniom channel**), Quick Row Action (**Send to channel** with immediate delivery), and Channel status column badge.
+* Multi-channel **Default broadcast channels** ChatPicker in Notifications and Setup Wizard Step 3, plus a Channel Publishing quick strip on the Dashboard.
+* Multipart local featured image upload with URL and text-only fallbacks, HTML-safe captions (<=1024 chars), deferred `shutdown` publish timing, and multi-account edit/delete sync.
 
 **Notifications and templates**
 
@@ -56,12 +64,12 @@ Uniom Connect links your WordPress site and WooCommerce store to the Uniom unifi
 
 * Asynchronous background queue with atomic cross-engine locks, exponential-backoff retries, circuit breaker, and message logs with filtering and one-click retry.
 * Compatible with WooCommerce HPOS (custom order tables), Product Block Editor, and Cart/Checkout Blocks.
-* Complete Persian (`fa_IR`) and Arabic (`ar`) translations with native RTL layouts.
+* Complete Persian (`fa_IR`) and Arabic (`ar`) translations (759/759 strings each, 0 fuzzy) with native RTL layouts.
 * AES-256-GCM encryption for stored tokens, SSRF protection on custom gateway URLs, nonces and capability checks on every AJAX endpoint, and optional uninstall cleanup.
 
 == Installation ==
 
-1. Upload the `uniom-connect` folder to `/wp-content/plugins/`, or upload `uniom-connect-3.0.0.zip` via Plugins > Add New > Upload Plugin.
+1. Upload the `uniom-connect` folder to `/wp-content/plugins/`, or upload `uniom-connect-3.1.0.zip` via Plugins > Add New > Upload Plugin.
 2. Activate the plugin.
 3. Open **Uniom Connect** in wp-admin and follow the 3-step setup wizard.
 4. Configure event templates and destinations under **Notifications**, and optionally enable the **Inbox** or storefront widget under **Settings**.
@@ -97,6 +105,16 @@ Yes. Uniom Connect declares compatibility with `custom_order_tables` (HPOS), `pr
 By default, your data is preserved. Enable **Uninstall cleanup** under Settings > Danger Zone if you want all plugin settings, logs, inbox tables, and order metadata deleted on uninstall.
 
 == Changelog ==
+
+= 3.1.0 =
+* New: Post & Product editor sidebar metabox (**Uniom Channel**) with auto-send toggle on drafts, one-shot "Send/Resend to channel when updating" checkbox on published items, sending account & multi-channel ChatPicker with dialog browser, attach featured image toggle, custom message override, live Preview bubble, 1-click Send/Resend, Update in channel, and inline 2-step Remove
+* New: Posts & Products list table Bulk Action ("Send to Uniom channel"), Quick Row Action ("Send to channel" with immediate delivery), and Channel status column badge
+* New: Multi-channel **Default broadcast channels** ChatPicker in Notifications and Setup Wizard Step 3 (channel-first sorting and empty-list clearing), Dashboard Channel Publishing quick strip, and reordered **Channel Publishing (Posts & Products)** group
+* Changed: `product_published` event enabled by default
+* Fix: Deferred `shutdown` publish timing resolves WooCommerce price/SKU/stock and Gutenberg featured-image race conditions
+* Fix: Multipart local `sendPhoto` uploads with URL and text-only fallback, plus HTML-safe mbstring-free `safe_caption()` (<=1024 chars)
+* Fix: Multi-account `_uniom_connect_channel_messages` map keying (`cred_id:chat_id`), `sync_edits` guard on automatic trash deletion, and empty-string dedupe bugfix
+* Changed: Updated Persian (`fa_IR`) and Arabic (`ar`) translations to 759/759 strings (0 fuzzy, 0 untranslated)
 
 = 3.0.0 =
 * New: 3-step setup wizard with Iran (`api.uniom.ir`), International (`api.uniomi.ir`), and custom HTTPS gateway presets plus dynamic platform auth discovery (OTP + 2FA, bot/access token, QR, pairing code, browser login)
@@ -135,6 +153,9 @@ By default, your data is preserved. Enable **Uninstall cleanup** under Settings 
 * Initial release.
 
 == Upgrade Notice ==
+
+= 3.1.0 =
+Adds Post & Product Channel Publishing tools (editor sidebar metabox with live Preview & 1-click Send/Update/Remove, already-published update checkbox, bulk & quick row actions, multi-channel ChatPicker, multipart featured image upload) plus publish timing and multi-account sync reliability fixes.
 
 = 3.0.0 =
 Major release with a 3-step setup wizard, 3-pane inbox, 9 platforms, separate team/customer templates, Block Checkout opt-in, and complete fa_IR/ar translations. Existing v2.x settings migrate automatically.

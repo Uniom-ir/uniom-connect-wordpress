@@ -168,6 +168,7 @@ class Uniom_Connect_Settings {
 			// Targets.
 			'admin_chats'              => array(),
 			'default_channel'          => '',
+			'default_channels'         => array(),
 
 			// Behaviour.
 			'customer_mode'            => 'optin', // direct|optin|off.
@@ -356,7 +357,7 @@ class Uniom_Connect_Settings {
 				'label'       => __( 'New post published', 'uniom-connect' ),
 				'group'       => 'content',
 				'context'     => 'post',
-				'description' => __( 'Share newly published posts to your channel and optionally sync edits.', 'uniom-connect' ),
+				'description' => __( 'Automatically or manually publish WordPress posts to your channels and optionally sync edits.', 'uniom-connect' ),
 				'customer'    => false,
 				'defaults'    => array(
 					'enabled'            => true,
@@ -375,10 +376,10 @@ class Uniom_Connect_Settings {
 				'label'       => __( 'New product published', 'uniom-connect' ),
 				'group'       => 'content',
 				'context'     => 'product',
-				'description' => __( 'Share new WooCommerce products to your channel and update posts when prices change.', 'uniom-connect' ),
+				'description' => __( 'Automatically or manually publish WooCommerce products to your channels and update posts when prices change.', 'uniom-connect' ),
 				'customer'    => false,
 				'defaults'    => array(
-					'enabled'            => false,
+					'enabled'            => true,
 					'mode'               => 'channel',
 					'chats'              => array(),
 					'credential_id'      => 0,
@@ -496,6 +497,24 @@ class Uniom_Connect_Settings {
 		}
 		$defaults = self::defaults();
 		return array_key_exists( $key, $defaults ) ? $defaults[ $key ] : $default;
+	}
+
+	/**
+	 * Resolved list of default broadcast channels (supports multi-channel
+	 * `default_channels` with fallback to legacy `default_channel`).
+	 *
+	 * @return string[]
+	 */
+	public static function default_channels() {
+		$list = self::get( 'default_channels', array() );
+		if ( is_array( $list ) && ! empty( $list ) ) {
+			$clean = array_values( array_unique( array_filter( array_map( 'strval', $list ) ) ) );
+			if ( ! empty( $clean ) ) {
+				return $clean;
+			}
+		}
+		$legacy = trim( (string) self::get( 'default_channel', '' ) );
+		return '' !== $legacy ? array( $legacy ) : array();
 	}
 
 	/**
@@ -1000,8 +1019,18 @@ class Uniom_Connect_Settings {
 				)
 			);
 		}
-		if ( isset( $input['default_channel'] ) ) {
-			$clean['default_channel'] = sanitize_text_field( (string) $input['default_channel'] );
+		if ( isset( $input['default_channels'] ) ) {
+			$clean['default_channels'] = array_values(
+				array_unique(
+					array_filter(
+						array_map( 'sanitize_text_field', (array) $input['default_channels'] )
+					)
+				)
+			);
+			$clean['default_channel']  = isset( $clean['default_channels'][0] ) ? $clean['default_channels'][0] : '';
+		} elseif ( isset( $input['default_channel'] ) ) {
+			$clean['default_channel']  = sanitize_text_field( (string) $input['default_channel'] );
+			$clean['default_channels'] = '' !== $clean['default_channel'] ? array( $clean['default_channel'] ) : array();
 		}
 		if ( isset( $input['customer_mode'] ) ) {
 			$clean['customer_mode'] = in_array( $input['customer_mode'], array( 'direct', 'optin', 'off' ), true ) ? $input['customer_mode'] : 'optin';

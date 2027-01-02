@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.1.0
+
+Post & Product Channel Publishing release with a full editor sidebar metabox, list table bulk/quick actions, multi-channel broadcast ChatPicker, multipart featured image uploads, deferred publish timing, multi-account channel message sync, and updated `fa_IR`/`ar` translations.
+
+### Added
+- **Post & Product editor sidebar metabox (`Uniom Channel`)**: Auto-send toggle on drafts, one-shot "Send/Resend to channel when updating" checkbox on already-published items, sending account & multi-channel ChatPicker with dialog browser, attach featured image toggle, custom message override, live Preview bubble, 1-click Send/Resend, Update in channel, and inline 2-step Remove.
+- **List table actions & status column**: Bulk Action (**Send to Uniom channel**), Quick Row Action (**Send to channel** with immediate delivery), and a Channel status column badge on Posts and Products screens.
+- **Multi-channel broadcast picker & Dashboard strip**: Multi-channel **Default broadcast channels** ChatPicker in Notifications and Setup Wizard Step 3 (with channel-first sorting and empty-list clearing), a Channel Publishing quick strip on the Dashboard, and reordered **Channel Publishing (Posts & Products)** group.
+- **Updated translations**: Re-extracted clean `.pot` (0 bogus `msgctxt`) and completed Persian (`fa_IR`) and Arabic (`ar`) catalogs (759/759 strings each, 0 fuzzy, 0 untranslated; compiled `.mo` verified with `msgfmt -c`).
+
+### Changed
+- **`product_published` enabled by default**: New installs broadcast newly published WooCommerce products once default channels are configured.
+- **Documentation**: Updated `readme.txt` (`Stable tag: 3.1.0`), `README.md`, and `CHANGELOG.md` for `uniom-connect-3.1.0.zip`.
+
+### Fixed
+- **Deferred publish timing**: `shutdown` publish deferral resolves race conditions with WooCommerce price/SKU/stock metadata and Gutenberg featured images.
+- **Featured image delivery & caption safety**: Multipart local `sendPhoto` uploads with URL and text-only fallback, plus HTML-safe mbstring-free `safe_caption()` enforcing the <=1024 character limit.
+- **Multi-account sync & dedupe**: `_uniom_connect_channel_messages` map keyed by `cred_id:chat_id`, `sync_edits` guard on automatic trash deletion, and empty-string deduplication bugfix.
+
 ## 3.0.0
 
 Major release upgrading Uniom Connect with a 3-step setup wizard, Odoo-inspired 3-pane inbox, 9 supported platforms, separate team/customer templates, Block Checkout opt-in, Jalali dates, form triggers, storefront widget, and rebuilt `fa_IR`/`ar` translations.

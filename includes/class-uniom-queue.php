@@ -141,6 +141,75 @@ PRIMARY KEY  (row_id)
 	}
 
 	/**
+	 * Execute a single operation immediately without queuing and return structured outcome.
+	 *
+	 * @param string $event         Event key.
+	 * @param string $chat_id       Destination chat ID / username / phone.
+	 * @param string $text          Message text or caption.
+	 * @param array  $extra         Extra Bot API params.
+	 * @param string $chat_label    Friendly chat label.
+	 * @param int    $credential_id Credential ID (0 = default).
+	 * @param string $method        Bot API method.
+	 * @param string $media_url     Optional photo/document URL.
+	 * @param array  $meta          Optional callback meta (post_id, attachment_id).
+	 * @return array{ok:bool,message_id:int,error:string,uncertain:bool,log_id:int,method:string}
+	 */
+	public static function send_now( $event, $chat_id, $text, $extra = array(), $chat_label = '', $credential_id = 0, $method = 'sendMessage', $media_url = '', $meta = array() ) {
+		$log_id = 0;
+		if ( 'deleteMessage' !== $method ) {
+			$log_id = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'queued', $chat_label, $credential_id, 0 );
+		}
+
+		$dispatch_extra = (array) $extra;
+		if ( ! empty( $meta ) ) {
+			$dispatch_extra['_uniom_meta'] = (array) $meta;
+		}
+
+		$idem_key = 'wp-uniom-now-' . md5( $method . '|' . $event . '|' . $credential_id . '|' . $chat_id . '|' . microtime( true ) . '|' . wp_rand() );
+		$result   = self::dispatch_api( $credential_id, $method, $chat_id, $text, $media_url, $dispatch_extra, $idem_key );
+
+		if ( ! is_wp_error( $result ) ) {
+			$msg_id     = is_array( $result ) && isset( $result['message_id'] ) ? (int) $result['message_id'] : 0;
+			$eff_method = ( is_array( $result ) && ! empty( $result['_uniom_fallback_method'] ) )
+				? (string) $result['_uniom_fallback_method']
+				: (string) $method;
+			if ( $log_id ) {
+				Uniom_Connect_Logger::mark_sent( $log_id, $msg_id, 1 );
+			}
+			self::after_success( $meta, $chat_id, $msg_id, $method, $credential_id, $result );
+			return array(
+				'ok'         => true,
+				'message_id' => $msg_id,
+				'error'      => '',
+				'uncertain'  => false,
+				'log_id'     => $log_id,
+				'method'     => $eff_method,
+			);
+		}
+
+		$data      = $result->get_error_data();
+		$uncertain = is_array( $data ) && ! empty( $data['outcome_unknown'] );
+		$err_msg   = (string) $result->get_error_message();
+
+		if ( $uncertain ) {
+			if ( $log_id ) {
+				Uniom_Connect_Logger::mark_uncertain( $log_id, $err_msg, 1 );
+			}
+		} elseif ( $log_id ) {
+			Uniom_Connect_Logger::mark_failed( $log_id, $err_msg, 1 );
+		}
+
+		return array(
+			'ok'         => false,
+			'message_id' => 0,
+			'error'      => $err_msg,
+			'uncertain'  => $uncertain,
+			'log_id'     => $log_id,
+			'method'     => (string) $method,
+		);
+	}
+
+	/**
 	 * Execute a single operation immediately without queuing.
 	 */
 	private static function execute_direct( $event, $chat_id, $text, $extra, $chat_label, $credential_id, $method, $media_url, $meta ) {
@@ -148,15 +217,19 @@ PRIMARY KEY  (row_id)
 		if ( 'deleteMessage' !== $method ) {
 			$log_id = Uniom_Connect_Logger::log( $event, $chat_id, $text, 'queued', $chat_label, $credential_id, 0 );
 		}
+		$dispatch_extra = (array) $extra;
+		if ( ! empty( $meta ) ) {
+			$dispatch_extra['_uniom_meta'] = (array) $meta;
+		}
 		$idem_key = 'wp-uniom-dir-' . md5( $method . '|' . $event . '|' . $chat_id . '|' . microtime( true ) );
-		$result   = self::dispatch_api( $credential_id, $method, $chat_id, $text, $media_url, $extra, $idem_key );
+		$result   = self::dispatch_api( $credential_id, $method, $chat_id, $text, $media_url, $dispatch_extra, $idem_key );
 
 		if ( ! is_wp_error( $result ) ) {
 			$msg_id = isset( $result['message_id'] ) ? (int) $result['message_id'] : 0;
 			if ( $log_id ) {
 				Uniom_Connect_Logger::mark_sent( $log_id, $msg_id, 1 );
 			}
-			self::after_success( $meta, $chat_id, $msg_id, $method, $credential_id );
+			self::after_success( $meta, $chat_id, $msg_id, $method, $credential_id, $result );
 			return $log_id ? $log_id : true;
 		}
 
@@ -175,6 +248,53 @@ PRIMARY KEY  (row_id)
 	}
 
 	/**
+	 * Resolve a readable local image path for multipart sendPhoto upload.
+	 * Prefers the 'large' intermediate size when present on disk.
+	 *
+	 * @param array $meta Job meta containing attachment_id and/or post_id.
+	 * @return string Local absolute path or ''.
+	 */
+	private static function resolve_local_photo( $meta ) {
+		if ( ! is_array( $meta ) ) {
+			return '';
+		}
+		$attachment_id = ! empty( $meta['attachment_id'] ) ? (int) $meta['attachment_id'] : 0;
+		if ( $attachment_id <= 0 && ! empty( $meta['post_id'] ) ) {
+			$attachment_id = (int) get_post_thumbnail_id( (int) $meta['post_id'] );
+		}
+		if ( $attachment_id <= 0 ) {
+			return '';
+		}
+
+		$orig = get_attached_file( $attachment_id );
+		if ( ! is_string( $orig ) || '' === $orig ) {
+			return '';
+		}
+
+		$path        = $orig;
+		$attach_meta = wp_get_attachment_metadata( $attachment_id );
+		if ( is_array( $attach_meta ) && ! empty( $attach_meta['sizes']['large']['file'] ) ) {
+			$large_path = dirname( $orig ) . DIRECTORY_SEPARATOR . basename( (string) $attach_meta['sizes']['large']['file'] );
+			if ( is_file( $large_path ) && is_readable( $large_path ) ) {
+				$path = $large_path;
+			}
+		}
+
+		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
+			return '';
+		}
+		$size = filesize( $path );
+		if ( false === $size || $size <= 0 || $size > 10 * 1024 * 1024 ) {
+			return '';
+		}
+		$ext = strtolower( (string) pathinfo( $path, PATHINFO_EXTENSION ) );
+		if ( ! in_array( $ext, array( 'jpg', 'jpeg', 'png', 'webp', 'gif' ), true ) ) {
+			return '';
+		}
+		return $path;
+	}
+
+	/**
 	 * Route a queued job to the matching Uniom Bot API method.
 	 *
 	 * @param int    $credential_id Credential ID.
@@ -190,21 +310,74 @@ PRIMARY KEY  (row_id)
 		$api  = Uniom_Connect_Api::for_credential( $credential_id );
 		$opts = array( 'idempotency_key' => $idem_key );
 
+		$meta   = isset( $extra['_uniom_meta'] ) && is_array( $extra['_uniom_meta'] ) ? $extra['_uniom_meta'] : array();
 		$params = (array) $extra;
 		unset( $params['_uniom_meta'] );
 
 		switch ( $method ) {
 			case 'sendPhoto':
-				if ( '' !== $media_url ) {
-					return $api->send_photo( $chat_id, $media_url, $text, $params, $opts );
+				$local = self::resolve_local_photo( $meta );
+				if ( '' !== $local ) {
+					$res = $api->send_photo_file( $chat_id, $local, $text, $params, $opts );
+				} elseif ( '' !== $media_url ) {
+					$res = $api->send_photo( $chat_id, $media_url, $text, $params, $opts );
+				} else {
+					$fallback = $api->send_message( $chat_id, $text, $params, $opts );
+					if ( ! is_wp_error( $fallback ) && is_array( $fallback ) ) {
+						$fallback['_uniom_fallback_method'] = 'sendMessage';
+					}
+					return $fallback;
 				}
-				return $api->send_message( $chat_id, $text, $params, $opts );
+
+				if ( is_wp_error( $res ) ) {
+					$err_data = $res->get_error_data();
+					$status   = is_array( $err_data ) && isset( $err_data['status'] ) ? (int) $err_data['status'] : 0;
+					$unknown  = is_array( $err_data ) && ! empty( $err_data['outcome_unknown'] );
+					$msg      = strtolower( (string) $res->get_error_message() );
+
+					if ( ! $unknown && $status >= 400 && $status < 500 && 429 !== $status ) {
+						$non_media_errors = array(
+							'chat not found',
+							'unauthorized',
+							'forbidden',
+							'blocked',
+							'kicked',
+							'parse entities',
+							"can't parse",
+							'not enough rights',
+							'need administrator',
+						);
+						$should_fallback = true;
+						foreach ( $non_media_errors as $needle ) {
+							if ( false !== strpos( $msg, $needle ) ) {
+								$should_fallback = false;
+								break;
+							}
+						}
+						if ( $should_fallback ) {
+							$fallback_opts = $opts;
+							if ( ! empty( $fallback_opts['idempotency_key'] ) ) {
+								$fallback_opts['idempotency_key'] = $fallback_opts['idempotency_key'] . '-txt';
+							}
+							$fallback = $api->send_message( $chat_id, $text, $params, $fallback_opts );
+							if ( ! is_wp_error( $fallback ) && is_array( $fallback ) ) {
+								$fallback['_uniom_fallback_method'] = 'sendMessage';
+								return $fallback;
+							}
+						}
+					}
+				}
+				return $res;
 
 			case 'sendDocument':
 				if ( '' !== $media_url ) {
 					return $api->send_document( $chat_id, $media_url, $text, $params, $opts );
 				}
-				return $api->send_message( $chat_id, $text, $params, $opts );
+				$fallback = $api->send_message( $chat_id, $text, $params, $opts );
+				if ( ! is_wp_error( $fallback ) && is_array( $fallback ) ) {
+					$fallback['_uniom_fallback_method'] = 'sendMessage';
+				}
+				return $fallback;
 
 			case 'editMessageText':
 				$msg_id = isset( $params['message_id'] ) ? (int) $params['message_id'] : 0;
@@ -227,8 +400,18 @@ PRIMARY KEY  (row_id)
 
 	/**
 	 * Post-success side effects (store channel message mapping for edit/delete sync).
+	 *
+	 * @param array  $meta          Job metadata.
+	 * @param string $chat_id       Destination chat ID.
+	 * @param int    $msg_id        Returned message ID.
+	 * @param string $method        Requested method.
+	 * @param int    $credential_id Credential ID (0 = default).
+	 * @param array  $result        API result payload.
 	 */
-	private static function after_success( $meta, $chat_id, $msg_id, $method, $credential_id ) {
+	private static function after_success( $meta, $chat_id, $msg_id, $method, $credential_id, $result = array() ) {
+		if ( is_array( $result ) && ! empty( $result['_uniom_fallback_method'] ) ) {
+			$method = (string) $result['_uniom_fallback_method'];
+		}
 		if ( ! is_array( $meta ) || empty( $meta['post_id'] ) || $msg_id <= 0 ) {
 			return;
 		}
@@ -240,10 +423,25 @@ PRIMARY KEY  (row_id)
 		if ( ! is_array( $map ) ) {
 			$map = array();
 		}
-		$map[ (string) $chat_id ] = array(
+
+		$eff_cid   = (int) $credential_id > 0 ? (int) $credential_id : (int) Uniom_Connect_Settings::get( 'credential_id', 0 );
+		$chat_str  = (string) $chat_id;
+		$entry_key = $eff_cid . ':' . $chat_str;
+
+		if ( isset( $map[ $chat_str ] ) ) {
+			$legacy     = $map[ $chat_str ];
+			$legacy_cid = is_array( $legacy ) && isset( $legacy['credential_id'] ) ? (int) $legacy['credential_id'] : 0;
+			if ( 0 === $legacy_cid || $legacy_cid === $eff_cid ) {
+				unset( $map[ $chat_str ] );
+			}
+		}
+
+		$map[ $entry_key ] = array(
+			'chat_id'       => $chat_str,
 			'message_id'    => $msg_id,
 			'type'          => ( 'sendMessage' === $method ) ? 'text' : 'media',
-			'credential_id' => (int) $credential_id,
+			'credential_id' => $eff_cid,
+			'sent_at'       => time(),
 		);
 		update_post_meta( $post_id, '_uniom_connect_channel_messages', $map );
 	}
@@ -373,7 +571,7 @@ PRIMARY KEY  (row_id)
 				if ( $log_id ) {
 					Uniom_Connect_Logger::mark_sent( $log_id, $msg_id, $attempts );
 				}
-				self::after_success( $meta, $row->chat_id, $msg_id, $method, $cred_id );
+				self::after_success( $meta, $row->chat_id, $msg_id, $method, $cred_id, $result );
 				$stats['sent']++;
 				continue;
 			}

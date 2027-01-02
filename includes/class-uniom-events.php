@@ -24,27 +24,35 @@ class Uniom_Connect_Events {
 	public static function dispatch( $event, $data, $opts = array() ) {
 		$config = Uniom_Connect_Settings::get_event( $event );
 
-		$enabled = isset( $opts['force_enabled'] ) ? (bool) $opts['force_enabled'] : ! empty( $config['enabled'] );
+		$enabled = ! empty( $opts['force_enabled'] ) ? true : ! empty( $config['enabled'] );
 		$mode    = ! empty( $opts['override_mode'] ) ? (string) $opts['override_mode'] : (string) $config['mode'];
 
 		if ( ! $enabled || 'off' === $mode ) {
 			return array( 'queued' => 0, 'skipped' => true );
 		}
 
-		if ( isset( $opts['dedupe'] ) && self::recently_dispatched( $event, (string) $opts['dedupe'] ) ) {
+		$dedupe = isset( $opts['dedupe'] ) ? (string) $opts['dedupe'] : '';
+		if ( '' !== $dedupe && self::recently_dispatched( $event, $dedupe ) ) {
 			return array( 'queued' => 0, 'skipped' => true );
 		}
 
-		$cred_id = isset( $opts['credential_id'] ) ? (int) $opts['credential_id'] : (int) ( $config['credential_id'] ?? 0 );
-		$extra   = self::send_extras( $config, $data );
-		$method  = 'sendMessage';
-		$media   = '';
-		if ( ! empty( $opts['photo_url'] ) && ! empty( $config['send_image'] ) ) {
+		$cred_id    = isset( $opts['credential_id'] ) ? (int) $opts['credential_id'] : (int) ( $config['credential_id'] ?? 0 );
+		$extra      = self::send_extras( $config, $data );
+		$want_image = array_key_exists( 'send_image', $opts ) ? (bool) $opts['send_image'] : ! empty( $config['send_image'] );
+		$method     = 'sendMessage';
+		$media      = '';
+		if ( $want_image && ( ! empty( $opts['photo_url'] ) || ! empty( $opts['attachment_id'] ) ) ) {
 			$method = 'sendPhoto';
-			$media  = (string) $opts['photo_url'];
+			$media  = ! empty( $opts['photo_url'] ) ? (string) $opts['photo_url'] : '';
 		}
 
-		$meta = ! empty( $opts['post_id'] ) ? array( 'post_id' => (int) $opts['post_id'] ) : array();
+		$meta = array();
+		if ( ! empty( $opts['post_id'] ) ) {
+			$meta['post_id'] = (int) $opts['post_id'];
+		}
+		if ( ! empty( $opts['attachment_id'] ) ) {
+			$meta['attachment_id'] = (int) $opts['attachment_id'];
+		}
 
 		$queued = 0;
 
@@ -62,7 +70,7 @@ class Uniom_Connect_Events {
 					continue;
 				}
 				$label = self::chat_label( $target );
-				if ( false !== Uniom_Connect_Queue::push( $event, $target, $text, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] : '', $label, $cred_id, $method, $media, $meta ) ) {
+				if ( false !== Uniom_Connect_Queue::push( $event, $target, $text, $extra, $dedupe, $label, $cred_id, $method, $media, $meta ) ) {
 					$queued++;
 				}
 			}
@@ -72,19 +80,20 @@ class Uniom_Connect_Events {
 		if ( in_array( $mode, array( 'private', 'both' ), true ) && ! empty( $opts['customer_phone'] ) ) {
 			$phone = Uniom_Connect_Api::normalize_phone( (string) $opts['customer_phone'] );
 			if ( '' !== $phone && self::customer_allows_dm( $opts ) ) {
-				$tpl_c = isset( $opts['override_customer_template'] ) && '' !== $opts['override_customer_template']
+				$tpl_c    = isset( $opts['override_customer_template'] ) && '' !== $opts['override_customer_template']
 					? (string) $opts['override_customer_template']
 					: ( '' !== (string) $config['template_customer'] ? (string) $config['template_customer'] : self::strip_admin_tokens( (string) $config['template_team'] ) );
-				$text_c = Uniom_Connect_Templates::render( $tpl_c, $data );
-				if ( false !== Uniom_Connect_Queue::push( $event, $phone, $text_c, $extra, isset( $opts['dedupe'] ) ? $opts['dedupe'] . ':pv' : '', __( 'Customer private chat', 'uniom-connect' ), $cred_id, 'sendMessage', '', array() ) ) {
+				$text_c   = Uniom_Connect_Templates::render( $tpl_c, $data );
+				$dm_dedup = '' !== $dedupe ? $dedupe . ':pv' : '';
+				if ( false !== Uniom_Connect_Queue::push( $event, $phone, $text_c, $extra, $dm_dedup, __( 'Customer private chat', 'uniom-connect' ), $cred_id, 'sendMessage', '', array() ) ) {
 					$queued++;
 				}
 			}
 		}
 
 		// Only mark dedupe if at least one message was actually queued!
-		if ( $queued > 0 && isset( $opts['dedupe'] ) ) {
-			self::mark_dispatched( $event, (string) $opts['dedupe'] );
+		if ( $queued > 0 && '' !== $dedupe ) {
+			self::mark_dispatched( $event, $dedupe );
 		}
 
 		/**
@@ -148,8 +157,8 @@ class Uniom_Connect_Events {
 		if ( ! empty( $config['chats'] ) ) {
 			$chats = (array) $config['chats'];
 		} elseif ( in_array( $event, array( 'post_published', 'product_published', 'product_back_in_stock' ), true ) ) {
-			$default_ch = (string) Uniom_Connect_Settings::get( 'default_channel', '' );
-			$chats      = '' !== $default_ch ? array( $default_ch ) : (array) Uniom_Connect_Settings::get( 'admin_chats', array() );
+			$default_channels = Uniom_Connect_Settings::default_channels();
+			$chats            = ! empty( $default_channels ) ? $default_channels : (array) Uniom_Connect_Settings::get( 'admin_chats', array() );
 		} else {
 			$chats = (array) Uniom_Connect_Settings::get( 'admin_chats', array() );
 		}

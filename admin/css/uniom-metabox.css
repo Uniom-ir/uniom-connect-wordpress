@@ -1,0 +1,587 @@
+/**
+ * Uniom Connect — Post/Product Editor Metabox & List Table Column Styles.
+ * Default LTR; RTL overrides scoped to body.rtl / html[dir="rtl"].
+ */
+
+.uniom-mb {
+	font-size: 13px;
+	line-height: 1.45;
+	color: #1d2327;
+}
+
+.uniom-mb *,
+.uniom-mb *::before,
+.uniom-mb *::after {
+	box-sizing: border-box;
+}
+
+.uniom-mb :focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.uniom-mb-section {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid #dcdcde;
+}
+
+.uniom-mb > .uniom-mb-section:first-child,
+.uniom-mb-sent[hidden] + .uniom-mb-section {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.uniom-mb-field {
+	margin-bottom: 10px;
+}
+
+.uniom-mb-label {
+	display: block;
+	font-weight: 600;
+	font-size: 12px;
+	color: #1d2327;
+	margin-bottom: 4px;
+}
+
+.uniom-mb-select,
+.uniom-mb-textarea {
+	width: 100%;
+	max-width: 100%;
+	border: 1px solid #8c8f94;
+	border-radius: 3px;
+	background: #fff;
+	color: #1d2327;
+	font-size: 13px;
+}
+
+.uniom-mb-textarea {
+	padding: 6px 8px;
+	resize: vertical;
+	min-height: 76px;
+}
+
+.uniom-mb-hint {
+	margin: 0 0 10px;
+	padding: 7px 9px;
+	border-radius: 3px;
+	background: #f6f7f7;
+	border: 1px solid #dcdcde;
+	color: #50575e;
+	font-size: 12px;
+}
+
+.uniom-mb-note {
+	margin: 4px 0 0;
+	color: #646970;
+	font-size: 12px;
+}
+
+.uniom-mb-check {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	cursor: pointer;
+	font-size: 13px;
+	color: #1d2327;
+}
+
+.uniom-mb-check input[type="checkbox"] {
+	margin: 2px 0 0;
+	flex-shrink: 0;
+}
+
+/* -------------------------------------------------------------------------
+ * Sent status card
+ * ---------------------------------------------------------------------- */
+
+.uniom-mb-sent {
+	background: #f6f7f7;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 8px 9px;
+	margin-bottom: 10px;
+}
+
+.uniom-mb-sent-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-bottom: 8px;
+}
+
+.uniom-mb-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #edfaef;
+	border: 1px solid #68de7c;
+	color: #007017;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.uniom-mb-badge-count {
+	background: #007017;
+	color: #fff;
+	border-radius: 999px;
+	padding: 0 6px;
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.uniom-mb-sent-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.uniom-mb-sent-item {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 7px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+}
+
+.uniom-mb-sent-info {
+	min-width: 0;
+	flex: 1 1 auto;
+}
+
+.uniom-mb-sent-chat {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.uniom-mb-sent-meta {
+	display: block;
+	font-size: 11px;
+	color: #646970;
+	margin-top: 2px;
+	word-break: break-word;
+}
+
+.uniom-mb-sent-item-actions {
+	flex-shrink: 0;
+	padding-top: 1px;
+}
+
+.uniom-mb-remove-btn,
+.uniom-mb-confirm-btn,
+.uniom-mb-cancel-btn {
+	font-size: 11px;
+	line-height: 1.3;
+	text-decoration: none;
+}
+
+.uniom-mb-remove-btn,
+.uniom-mb-confirm-btn {
+	color: #b32d2e;
+}
+
+.uniom-mb-remove-btn:hover,
+.uniom-mb-confirm-btn:hover {
+	color: #8a2424;
+	text-decoration: underline;
+}
+
+.uniom-mb-confirm-row {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+}
+
+.uniom-mb-confirm-btn {
+	font-weight: 600;
+}
+
+.uniom-mb-cancel-btn {
+	color: #50575e;
+}
+
+/* -------------------------------------------------------------------------
+ * Target channel mini chip picker
+ * ---------------------------------------------------------------------- */
+
+.uniom-mb-picker {
+	position: relative;
+}
+
+.uniom-mb-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin-bottom: 6px;
+	min-height: 24px;
+	align-items: center;
+}
+
+.uniom-mb-chips-empty {
+	font-size: 12px;
+	color: #646970;
+	font-style: italic;
+}
+
+.uniom-mb-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 100%;
+	padding: 2px 6px 2px 8px;
+	background: #f0f6fc;
+	border: 1px solid #c5d9ed;
+	border-radius: 999px;
+	font-size: 12px;
+	color: #1d2327;
+}
+
+body.rtl .uniom-mb-chip,
+html[dir="rtl"] .uniom-mb-chip {
+	padding: 2px 8px 2px 6px;
+}
+
+.uniom-mb-chip-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 165px;
+}
+
+.uniom-mb-chip-rm {
+	border: 0;
+	background: transparent;
+	color: #50575e;
+	cursor: pointer;
+	padding: 0 2px;
+	font-size: 14px;
+	line-height: 1;
+	border-radius: 50%;
+}
+
+.uniom-mb-chip-rm:hover {
+	color: #b32d2e;
+	background: rgba(179, 45, 46, 0.08);
+}
+
+.uniom-mb-picker-row {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.uniom-mb-input {
+	flex: 1 1 auto;
+	min-width: 0;
+	width: 100%;
+	height: 28px;
+	padding: 0 7px;
+	font-size: 12px;
+	border: 1px solid #8c8f94;
+	border-radius: 3px;
+}
+
+.uniom-mb-picker-row .button-small {
+	flex-shrink: 0;
+	min-height: 28px;
+	line-height: 26px;
+	padding: 0 7px;
+}
+
+.uniom-mb-dropdown {
+	margin-top: 6px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+	overflow: hidden;
+}
+
+.uniom-mb-dd-search {
+	width: 100%;
+	border: 0;
+	border-bottom: 1px solid #dcdcde;
+	border-radius: 0;
+	padding: 6px 8px;
+	font-size: 12px;
+	background: #f6f7f7;
+}
+
+.uniom-mb-dd-list {
+	max-height: 190px;
+	overflow-y: auto;
+}
+
+.uniom-mb-dd-empty {
+	padding: 10px 8px;
+	font-size: 12px;
+	color: #646970;
+	text-align: center;
+}
+
+.uniom-mb-dd-empty.is-err {
+	color: #b32d2e;
+}
+
+.uniom-mb-dd-item {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 6px 8px;
+	border: 0;
+	border-bottom: 1px solid #f0f0f1;
+	background: #fff;
+	cursor: pointer;
+	color: #1d2327;
+}
+
+body.rtl .uniom-mb-dd-item,
+html[dir="rtl"] .uniom-mb-dd-item {
+	text-align: right;
+}
+
+.uniom-mb-dd-item:last-child {
+	border-bottom: 0;
+}
+
+.uniom-mb-dd-item:hover {
+	background: #f0f6fc;
+}
+
+.uniom-mb-dd-item.is-selected {
+	background: #edfaef;
+}
+
+.uniom-mb-dd-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.uniom-mb-dd-title {
+	font-size: 12px;
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.uniom-mb-dd-type {
+	flex-shrink: 0;
+	font-size: 10px;
+	font-weight: 600;
+	padding: 1px 5px;
+	border-radius: 3px;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.uniom-mb-dd-type.is-channel {
+	background: #e5f2ff;
+	color: #135e96;
+}
+
+.uniom-mb-dd-type.is-group,
+.uniom-mb-dd-type.is-supergroup {
+	background: #edfaef;
+	color: #007017;
+}
+
+.uniom-mb-dd-sub {
+	display: block;
+	font-size: 11px;
+	color: #646970;
+	margin-top: 2px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------------
+ * Custom message disclosure, actions & live preview bubble
+ * ---------------------------------------------------------------------- */
+
+.uniom-mb-details {
+	margin-bottom: 10px;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	background: #f6f7f7;
+}
+
+.uniom-mb-details > summary {
+	padding: 6px 8px;
+	font-size: 12px;
+	font-weight: 600;
+	color: #2271b1;
+	cursor: pointer;
+	list-style-position: inside;
+}
+
+.uniom-mb-details > summary:hover {
+	color: #135e96;
+}
+
+.uniom-mb-details-body {
+	padding: 0 8px 8px;
+}
+
+.uniom-mb-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.uniom-mb-send-btn {
+	flex: 1 1 auto;
+	text-align: center;
+	justify-content: center;
+}
+
+.uniom-mb-preview-btn {
+	flex-shrink: 0;
+}
+
+.uniom-mb-preview {
+	margin-top: 8px;
+	padding: 8px;
+	background: #f6f7f7;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+}
+
+.uniom-mb-preview-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	margin-bottom: 6px;
+	font-size: 11px;
+}
+
+.uniom-mb-preview-badge {
+	display: inline-block;
+	padding: 1px 6px;
+	border-radius: 3px;
+	font-weight: 600;
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.uniom-mb-preview-badge.is-img {
+	background: #e5f2ff;
+	color: #135e96;
+}
+
+.uniom-mb-preview-chars {
+	color: #646970;
+}
+
+.uniom-mb-preview-bubble {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 8px;
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
+	max-height: 220px;
+	overflow-y: auto;
+	color: #1d2327;
+}
+
+/* -------------------------------------------------------------------------
+ * Inline status feedback
+ * ---------------------------------------------------------------------- */
+
+.uniom-mb-status {
+	margin-top: 8px;
+	padding: 7px 9px;
+	border-radius: 3px;
+	font-size: 12px;
+	border: 1px solid #c3c4c7;
+	background: #f6f7f7;
+}
+
+.uniom-mb-status.is-ok {
+	background: #edfaef;
+	border-color: #68de7c;
+	color: #007017;
+}
+
+.uniom-mb-status.is-warn {
+	background: #fcf9e8;
+	border-color: #dba617;
+	color: #6e4e00;
+}
+
+.uniom-mb-status.is-bad {
+	background: #fcf0f1;
+	border-color: #d63638;
+	color: #b32d2e;
+}
+
+.uniom-mb-status-msg {
+	margin: 0;
+	font-weight: 500;
+}
+
+.uniom-mb-status-errors {
+	margin: 5px 0 0;
+	padding-left: 16px;
+	font-size: 11px;
+}
+
+body.rtl .uniom-mb-status-errors,
+html[dir="rtl"] .uniom-mb-status-errors {
+	padding-left: 0;
+	padding-right: 16px;
+}
+
+/* -------------------------------------------------------------------------
+ * Posts / Products List Table "Channel" Status Column
+ * ---------------------------------------------------------------------- */
+
+.wp-list-table th.column-uniom_channel,
+.wp-list-table td.column-uniom_channel {
+	width: 92px;
+	text-align: center;
+}
+
+.uniom-col-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #edfaef;
+	border: 1px solid #68de7c;
+	color: #007017;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+	cursor: default;
+}
+
+.uniom-col-none {
+	color: #8c8f94;
+}

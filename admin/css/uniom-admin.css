@@ -547,6 +547,38 @@ html[dir="rtl"] .uniom-toggle input:checked + .uniom-toggle-slider::before,
 	gap: 16px;
 }
 
+.uniom-quick-strip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 14px 18px;
+}
+
+.uniom-quick-strip-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.uniom-quick-strip-head strong {
+	font-size: 14px;
+	color: var(--uniom-text);
+}
+
+.uniom-quick-strip-info p {
+	margin: 4px 0 0;
+}
+
+.uniom-quick-strip-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
 /* ---------- Usage & Billing ---------- */
 
 .uniom-usage-banner {
@@ -1053,6 +1085,12 @@ html[dir="rtl"] .uniom-toggle input:checked + .uniom-toggle-slider::before,
 	margin: 18px 0 8px;
 	padding-bottom: 4px;
 	border-bottom: 1px solid var(--uniom-border-soft);
+}
+
+.uniom-group-note {
+	margin: -4px 0 10px;
+	font-size: 13px;
+	color: var(--uniom-muted);
 }
 
 .uniom-accordion {

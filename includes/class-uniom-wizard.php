@@ -1168,17 +1168,20 @@ class Uniom_Connect_Wizard {
 	public static function ajax_finish() {
 		self::guard();
 
-		if ( isset( $_POST['admin_chats'] ) ) {
-			$raw   = is_array( $_POST['admin_chats'] ) ? wp_unslash( $_POST['admin_chats'] ) : array();
+		$to_save     = array();
+		$index       = get_transient( 'uniom_connect_chat_index' );
+		$index       = is_array( $index ) ? $index : array();
+		$index_dirty = false;
+
+		$save_dests = ! empty( $_POST['save_destinations'] );
+
+		if ( isset( $_POST['admin_chats'] ) || $save_dests ) {
+			$raw   = isset( $_POST['admin_chats'] ) && is_array( $_POST['admin_chats'] ) ? wp_unslash( $_POST['admin_chats'] ) : array();
 			$chats = array();
-			$index = get_transient( 'uniom_connect_chat_index' );
-			if ( ! is_array( $index ) ) {
-				$index = array();
-			}
 			foreach ( $raw as $item ) {
 				if ( is_array( $item ) ) {
-					$id    = Uniom_Connect_Api::canonicalize_chat_id( (string) ( $item['id'] ?? '' ) );
-					$label = sanitize_text_field( (string) ( $item['label'] ?? '' ) );
+					$id    = Uniom_Connect_Api::canonicalize_chat_id( isset( $item['id'] ) ? (string) $item['id'] : '' );
+					$label = sanitize_text_field( isset( $item['label'] ) ? (string) $item['label'] : '' );
 				} else {
 					$id    = Uniom_Connect_Api::canonicalize_chat_id( (string) $item );
 					$label = '';
@@ -1187,11 +1190,41 @@ class Uniom_Connect_Wizard {
 					$chats[] = $id;
 					if ( '' !== $label ) {
 						$index[ $id ] = $label;
+						$index_dirty  = true;
 					}
 				}
 			}
-			$chats = array_values( array_unique( $chats ) );
-			Uniom_Connect_Settings::set( array( 'admin_chats' => $chats ) );
+			$to_save['admin_chats'] = array_values( array_unique( $chats ) );
+		}
+
+		if ( isset( $_POST['default_channels'] ) || $save_dests ) {
+			$raw_ch   = isset( $_POST['default_channels'] ) && is_array( $_POST['default_channels'] ) ? wp_unslash( $_POST['default_channels'] ) : array();
+			$channels = array();
+			foreach ( $raw_ch as $item ) {
+				if ( is_array( $item ) ) {
+					$id    = Uniom_Connect_Api::canonicalize_chat_id( isset( $item['id'] ) ? (string) $item['id'] : '' );
+					$label = sanitize_text_field( isset( $item['label'] ) ? (string) $item['label'] : '' );
+				} else {
+					$id    = Uniom_Connect_Api::canonicalize_chat_id( (string) $item );
+					$label = '';
+				}
+				if ( '' !== $id ) {
+					$channels[] = $id;
+					if ( '' !== $label ) {
+						$index[ $id ] = $label;
+						$index_dirty  = true;
+					}
+				}
+			}
+			$channels                    = array_values( array_unique( $channels ) );
+			$to_save['default_channels'] = $channels;
+			$to_save['default_channel']  = isset( $channels[0] ) ? $channels[0] : '';
+		}
+
+		if ( ! empty( $to_save ) ) {
+			Uniom_Connect_Settings::set( $to_save );
+		}
+		if ( $index_dirty ) {
 			set_transient( 'uniom_connect_chat_index', $index, 12 * HOUR_IN_SECONDS );
 		}
 
@@ -1374,6 +1407,21 @@ class Uniom_Connect_Wizard {
 				'label' => Uniom_Connect_Events::chat_label( (string) $cid ),
 			);
 		}
+
+		$default_channels = method_exists( 'Uniom_Connect_Settings', 'default_channels' )
+			? (array) Uniom_Connect_Settings::default_channels()
+			: array_filter( array( (string) Uniom_Connect_Settings::get( 'default_channel', '' ) ) );
+		$channel_items    = array();
+		foreach ( $default_channels as $ch_id ) {
+			$ch_id = (string) $ch_id;
+			if ( '' === $ch_id ) {
+				continue;
+			}
+			$channel_items[] = array(
+				'id'    => $ch_id,
+				'label' => Uniom_Connect_Events::chat_label( $ch_id ),
+			);
+		}
 		?>
 		<div class="uniom-wizard" id="uniom-wizard" data-initial-step="<?php echo esc_attr( $init_step ); ?>">
 			<ol class="uniom-steps" aria-label="<?php esc_attr_e( 'Setup steps', 'uniom-connect' ); ?>">
@@ -1491,7 +1539,7 @@ class Uniom_Connect_Wizard {
 					<span class="uniom-ready-check" aria-hidden="true">&#10003;</span>
 					<div>
 						<h2><?php esc_html_e( 'Your store is connected', 'uniom-connect' ); ?></h2>
-						<p class="uniom-muted-text"><?php esc_html_e( 'Choose where team notifications should go (optional), then open your dashboard or fine-tune events.', 'uniom-connect' ); ?></p>
+						<p class="uniom-muted-text"><?php esc_html_e( 'Choose where team notifications and post/product broadcasts should go (optional), then open your dashboard or fine-tune events.', 'uniom-connect' ); ?></p>
 					</div>
 				</div>
 
@@ -1508,7 +1556,7 @@ class Uniom_Connect_Wizard {
 								<img src="<?php echo esc_url( $def_icon ); ?>" alt="" width="24" height="24" />
 							<?php endif; ?>
 							<strong><?php echo esc_html( Uniom_Connect_Woo::platform_display_name( $def_plat ) ); ?></strong>
-							<span><?php echo esc_html( $def_name ? $def_name : Uniom_Connect_Api::mask_phone( $def_ph ) ); ?></span>
+							<span dir="ltr" class="uniom-bidi-ltr"><?php echo esc_html( $def_name ? $def_name : Uniom_Connect_Api::mask_phone( $def_ph ) ); ?></span>
 							<span class="uniom-badge is-ok"><?php esc_html_e( 'Default', 'uniom-connect' ); ?></span>
 						</div>
 					<?php endif; ?>
@@ -1523,6 +1571,20 @@ class Uniom_Connect_Wizard {
 							<input type="text" id="uniom-wiz-admin-picker-input" data-role="manual-input" dir="auto" class="regular-text" placeholder="<?php esc_attr_e( '@channel, +989123456789, or chat ID', 'uniom-connect' ); ?>" />
 							<button type="button" class="button" data-action="add-manual"><?php esc_html_e( 'Add', 'uniom-connect' ); ?></button>
 							<button type="button" class="button" data-action="browse-dialogs"><?php esc_html_e( 'Browse chats', 'uniom-connect' ); ?></button>
+						</div>
+						<div class="uniom-picker-dropdown" data-role="dropdown" hidden></div>
+					</div>
+				</div>
+
+				<div class="uniom-field uniom-field-spaced">
+					<label for="uniom-wiz-channel-picker-input"><?php esc_html_e( 'Default broadcast channels for posts & products (optional)', 'uniom-connect' ); ?></label>
+					<p class="description"><?php esc_html_e( 'New WordPress posts and WooCommerce products can be published here automatically or with one click from the editor.', 'uniom-connect' ); ?></p>
+					<div class="uniom-chat-picker" data-picker-id="wizard-channels" data-prefer-channels="1" data-credential-id="<?php echo esc_attr( $cred_id ); ?>" data-initial="<?php echo esc_attr( wp_json_encode( $channel_items ) ); ?>" data-input-name="wizard_default_channels[]">
+						<div class="uniom-chip-list" data-role="chips"></div>
+						<div class="uniom-picker-controls">
+							<input type="text" id="uniom-wiz-channel-picker-input" data-role="manual-input" dir="auto" class="regular-text" placeholder="<?php esc_attr_e( '@yourchannel or channel ID', 'uniom-connect' ); ?>" />
+							<button type="button" class="button" data-action="add-manual"><?php esc_html_e( 'Add', 'uniom-connect' ); ?></button>
+							<button type="button" class="button" data-action="browse-dialogs"><?php esc_html_e( 'Browse channels', 'uniom-connect' ); ?></button>
 						</div>
 						<div class="uniom-picker-dropdown" data-role="dropdown" hidden></div>
 					</div>

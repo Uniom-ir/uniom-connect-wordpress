@@ -14,6 +14,11 @@ class Uniom_Connect_Widget {
 		if ( is_admin() ) {
 			return;
 		}
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'render' ) );
+	}
+
+	public static function enqueue() {
 		if ( ! Uniom_Connect_Settings::get( 'widget_enabled', false ) ) {
 			return;
 		}
@@ -21,16 +26,14 @@ class Uniom_Connect_Widget {
 		if ( empty( $channels ) ) {
 			return;
 		}
-		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
-		add_action( 'wp_footer', array( __CLASS__, 'render' ) );
-	}
-
-	public static function enqueue() {
 		wp_enqueue_style( 'uniom-connect-widget', UNIOM_CONNECT_URL . 'public/css/uniom-widget.css', array(), UNIOM_CONNECT_VERSION );
 		wp_enqueue_script( 'uniom-connect-widget', UNIOM_CONNECT_URL . 'public/js/uniom-widget.js', array(), UNIOM_CONNECT_VERSION, true );
 	}
 
 	public static function render() {
+		if ( ! Uniom_Connect_Settings::get( 'widget_enabled', false ) ) {
+			return;
+		}
 		$channels = (array) Uniom_Connect_Settings::get( 'widget_channels', array() );
 		if ( empty( $channels ) ) {
 			return;

@@ -8,12 +8,13 @@ Connect WordPress and WooCommerce to **Eitaa, Bale, Soroush+, Rubika, Telegram, 
 
 ## English
 
-Uniom Connect v3.0.0 connects your WordPress site and WooCommerce store to the Uniom unified messaging platform with a 3-step setup wizard, multi-account routing, per-event team and customer templates, and a built-in 3-pane customer inbox.
+Uniom Connect v3.1.0 connects your WordPress site and WooCommerce store to the Uniom unified messaging platform with a 3-step setup wizard, multi-account routing, Post & Product Channel Publishing, per-event team and customer templates, and a built-in 3-pane customer inbox.
 
 ### Features
 
 - **9 platforms + bot variants**: Eitaa, Bale, Soroush+, Rubika, Telegram, WhatsApp, Instagram, Basalam, and Virasty (plus Telegram Bot, Bale Bot, Rubika Bot, Soroush+ Bot, and Basalam Bot).
-- **3-step setup wizard**: Choose Iran (`https://api.uniom.ir`), International (`https://api.uniomi.ir`), or a validated custom HTTPS gateway. Sign in with SMS OTP or an existing Personal Access Token (PAT), link or pick a messenger account (OTP + 2FA, bot/access token, QR code, pairing code, or browser auth), and set your optional team chat destination.
+- **3-step setup wizard**: Choose Iran (`https://api.uniom.ir`), International (`https://api.uniomi.ir`), or a validated custom HTTPS gateway. Sign in with SMS OTP or an existing Personal Access Token (PAT), link or pick a messenger account (OTP + 2FA, bot/access token, QR code, pairing code, or browser auth), and set your optional team chat destination and default broadcast channels.
+- **Post & Product Channel Publishing**: Editor sidebar metabox (**Uniom Channel**) with live Preview bubble, sending account & multi-channel ChatPicker (with dialog browser), featured image toggle, custom message override, and 1-click Send/Resend, Update in channel, and inline 2-step Remove. Supports auto-send on drafts, a one-shot "Send/Resend to channel when updating" checkbox on already-published posts and WooCommerce products, list table Bulk Action (**Send to Uniom channel**), Quick Row Action (**Send to channel** with immediate delivery), and a Channel status column badge. Multi-channel default broadcast channels appear in both Notifications and Wizard Step 3, paired with multipart local featured image uploads, deferred `shutdown` publish timing, and multi-account edit/delete sync.
 - **Multi-account management**: Link, test, pause/resume (stops daily connection charges without losing sessions), re-authenticate, set default, and route individual events to specific accounts. Includes plan usage, wallet balance, and per-account cost reporting.
 - **3-pane customer inbox**: Conversation list with account filters, category tabs, drafts, and unread badges; 5-tab global search (chats, messages, files, links, media); in-chat search; audio waveforms with speed control; PDF and image previews; polls, reactions, pin, forward, edit, delete, drag-and-drop attachments, quick replies, light/dark/auto themes, wallpapers, and a WooCommerce customer & order drawer.
 - **Flexible notifications and templates**: Separate Team and Customer templates per event with placeholder chips and dry-run preview; WooCommerce per-status overrides; order tracking code and carrier metabox (Iran Post, Tipax, Chapar, Mahex, Courier) with instant send; customer notes vs. private staff notes; low-stock, out-of-stock, and back-in-stock alerts; post and product channel announcements with edit/price sync; user registration and repeated failed-login alerts.
@@ -21,7 +22,7 @@ Uniom Connect v3.0.0 connects your WordPress site and WooCommerce store to the U
 - **Checkout opt-in and Jalali dates**: Consent checkbox on both classic WooCommerce Checkout and Block Checkout, user profile opt-out, and automatic Jalali (Solar Hijri) dates matched to WordPress locale.
 - **Optional floating storefront widget**: Lightweight floating messenger button with configurable position, color, greeting, and links. Disabled by default with zero frontend CSS/JS loaded when off.
 - **Reliable delivery and security**: Background queue with atomic cross-engine worker locks, retries with backoff, circuit breaker, filterable delivery logs with one-click retry, AES-256-GCM secret encryption, SSRF guards on custom gateways and media proxies, nonces and capability checks everywhere, and optional uninstall cleanup.
-- **Full i18n and RTL**: Complete Persian (`fa_IR`) and Arabic (`ar`) catalogs (681/681 strings each, 0 fuzzy) with native RTL CSS.
+- **Full i18n and RTL**: Complete Persian (`fa_IR`) and Arabic (`ar`) catalogs (759/759 strings each, 0 fuzzy) with native RTL CSS.
 
 ### Requirements
 
@@ -40,7 +41,7 @@ Uniom Connect v3.0.0 connects your WordPress site and WooCommerce store to the U
 
 ### Installation
 
-1. Upload the `uniom-connect` folder to `/wp-content/plugins/` or install `uniom-connect-3.0.0.zip` via **Plugins > Add New > Upload Plugin**.
+1. Upload the `uniom-connect` folder to `/wp-content/plugins/` or install `uniom-connect-3.1.0.zip` via **Plugins > Add New > Upload Plugin**.
 2. Activate the plugin.
 3. Open **Uniom Connect** in wp-admin and complete the 3-step setup wizard.
 
@@ -63,21 +64,22 @@ License: GPLv2 or later.
 
 ## فارسی
 
-افزونه **یونیوم کانکت** نسخه ۳.۰.۰ وردپرس و ووکامرس را به ۹ پیام‌رسان متصل می‌کند: **ایتا، بله، سروش‌پلاس، روبیکا، تلگرام، واتساپ، اینستاگرام، باسلام و ویراستی** (به‌همراه نسخه ربات برای تلگرام، بله، روبیکا، سروش‌پلاس و باسلام).
+افزونه **یونیوم کانکت** نسخه ۳.۱.۰ وردپرس و ووکامرس را به ۹ پیام‌رسان متصل می‌کند: **ایتا، بله، سروش‌پلاس، روبیکا، تلگرام، واتساپ، اینستاگرام، باسلام و ویراستی** (به‌همراه نسخه ربات برای تلگرام، بله، روبیکا، سروش‌پلاس و باسلام).
 
 ### امکانات اصلی
 
-- **راه‌اندازی سریع ۳ مرحله‌ای**: انتخاب درگاه ایران (`https://api.uniom.ir`)، بین‌الملل (`https://api.uniomi.ir`) یا درگاه HTTPS سفارشی، ورود با شماره موبایل و کد OTP یا توکن دسترسی شخصی (PAT)، اتصال پیام‌رسان (کد تأیید و رمز 2FA، توکن ربات، کد QR، کد اتصال یا مرورگر) و تعیین مقصد اعلان‌های تیم.
+- **راه‌اندازی سریع ۳ مرحله‌ای**: انتخاب درگاه ایران (`https://api.uniom.ir`)، بین‌الملل (`https://api.uniomi.ir`) یا درگاه HTTPS سفارشی، ورود با شماره موبایل و کد OTP یا توکن دسترسی شخصی (PAT)، اتصال پیام‌رسان (کد تأیید و رمز 2FA، توکن ربات، کد QR، کد اتصال یا مرورگر) و تعیین مقصد اعلان‌های تیم و کانال‌های پیش‌فرض انتشار.
+- **انتشار نوشته‌ها و محصولات در کانال**: متاباکس ستون کناری ویرایشگر (**کانال یونیوم**) با پیش‌نمایش زنده، انتخابگر چندکاناله گفت‌وگو و حساب ارسال‌کننده، سوئیچ پیوست تصویر شاخص (آپلود چندبخشی)، پیام سفارشی و دکمه‌های یک‌کلیکی ارسال/ارسال مجدد، به‌روزرسانی در کانال و حذف دومرحله‌ای. امکان ارسال نوشته‌ها و محصولات از قبل منتشرشده با یک کلیک از متاباکس، تیک یک‌باره «ارسال به کانال هنگام به‌روزرسانی»، اقدام دسته‌جمعی فهرست (**ارسال به کانال یونیوم**) و اقدام سریع ردیف (**ارسال به کانال** با تحویل فوری).
 - **مدیریت چندحسابه**: اتصال، آزمایش، توقف و ادامه فعالیت (توقف هزینه روزانه اتصال)، احراز هویت مجدد، انتخاب حساب پیش‌فرض، مسیریابی هر رویداد به حساب دلخواه و نمایش مصرف و موجودی کیف پول.
 - **صندوق پیام ۳ ستونه**: جست‌وجوی ۵ زبانه‌ای در گفت‌وگوها، پیام‌ها، فایل‌ها، لینک‌ها و رسانه‌ها، پخش ویس با موج صوتی، پیش‌نمایش PDF و تصویر، پاسخ‌های سریع، واکنش، سنجاق، ویرایش، حذف، ارسال مجدد، نظرسنجی و پنل مشتری و سفارش‌های ووکامرس.
 - **اطلاع‌رسانی و قالب‌های جداگانه**: قالب مجزا برای تیم و مشتری در هر رویداد با پیش‌نمایش آزمایشی، تنظیمات اختصاصی وضعیت‌های ووکامرس، متاباکس کد رهگیری و شرکت حمل، یادداشت مشتری و یادداشت داخلی مدیران، هشدار موجودی و اعلام خودکار نوشته‌ها و محصولات.
 - **پشتیبانی از فرم‌سازها و تسویه‌حساب**: پشتیبانی از Contact Form 7، WPForms، Gravity Forms و Elementor Pro Forms، گزینه دریافت پیام با رضایت مشتری در تسویه‌حساب کلاسیک و بلوکی، و تقویم شمسی هماهنگ با زبان وردپرس.
 - **دکمه شناور اختیاری**: غیرفعال به‌صورت پیش‌فرض و بدون بارگذاری فایل CSS/JS در صورت خاموش‌بودن.
 - **دریافت پیام**: حالت وب‌هوک (لحظه‌ای برای سایت‌های دارای HTTPS عمومی) یا دریافت دوره‌ای (هر یک دقیقه با WP-Cron برای هر هاست).
-- **پایداری و امنیت**: صف پس‌زمینه با قفل اتمیک و تلاش مجدد، رمزنگاری توکن‌ها با AES-256-GCM، محافظت SSRF روی درگاه سفارشی، سازگاری کامل با HPOS و تسویه‌حساب بلوکی و ترجمه کامل فارسی و عربی.
+- **پایداری و امنیت**: صف پس‌زمینه با قفل اتمیک و تلاش مجدد، رمزنگاری توکن‌ها با AES-256-GCM، محافظت SSRF روی درگاه سفارشی، سازگاری کامل با HPOS و تسویه‌حساب بلوکی و ترجمه کامل فارسی و عربی (۷۵۹/۷۵۹ رشته).
 
 ### نصب
 
-۱. پوشه `uniom-connect` را در `wp-content/plugins/` بارگذاری کنید یا فایل `uniom-connect-3.0.0.zip` را از بخش افزونه‌ها نصب نمایید.
+۱. پوشه `uniom-connect` را در `wp-content/plugins/` بارگذاری کنید یا فایل `uniom-connect-3.1.0.zip` را از بخش افزونه‌ها نصب نمایید.
 ۲. افزونه را فعال کنید و منوی **یونیوم کانکت** را باز کنید.
 ۳. مراحل راه‌اندازی سریع را کامل کنید.

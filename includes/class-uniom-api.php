@@ -578,6 +578,191 @@ class Uniom_Connect_Api {
 		return $this->call( 'sendMessage', $params, $opts );
 	}
 
+	/**
+	 * Safely truncate a caption to <= $limit characters without breaking UTF-8,
+	 * HTML tags, or HTML entities (preserving balanced closing tags for HTML mode).
+	 *
+	 * @param string $caption    Raw caption text.
+	 * @param string $parse_mode Optional parse mode ('HTML' or '').
+	 * @param int    $limit      Character limit (default 1024).
+	 * @return string
+	 */
+	public static function safe_caption( $caption, $parse_mode = '', $limit = 1024 ) {
+		$caption = (string) $caption;
+		$limit   = max( 1, (int) $limit );
+
+		$char_len = static function ( $s ) {
+			if ( function_exists( 'mb_strlen' ) ) {
+				return (int) mb_strlen( (string) $s, 'UTF-8' );
+			}
+			return strlen( (string) $s );
+		};
+
+		if ( $char_len( $caption ) <= $limit ) {
+			return $caption;
+		}
+
+		$ellipsis     = '…';
+		$ellipsis_len = $char_len( $ellipsis );
+
+		if ( 'HTML' !== strtoupper( (string) $parse_mode ) ) {
+			$budget = max( 0, $limit - $ellipsis_len );
+			$cut    = $budget > 0 ? Uniom_Connect_Logger::substr( $caption, 0, $budget ) : '';
+
+			if ( $budget > 0 && preg_match( '/^([\s\S]*)\s+([^\s]{0,39})$/u', $cut, $m ) && '' !== trim( $m[1] ) ) {
+				$cut = rtrim( $m[1] );
+			} else {
+				$cut = rtrim( $cut );
+			}
+
+			if ( ( $char_len( $cut ) + $ellipsis_len ) > $limit ) {
+				$cut = Uniom_Connect_Logger::substr( $cut, 0, max( 0, $limit - $ellipsis_len ) );
+			}
+			return $cut . ( ( $char_len( $cut ) + $ellipsis_len ) <= $limit ? $ellipsis : '' );
+		}
+
+		$allowed_tags = array( 'b', 'strong', 'i', 'em', 'u', 'ins', 's', 'strike', 'del', 'code', 'pre', 'a', 'blockquote', 'tg-spoiler' );
+
+		$clean_tail = static function ( $s ) {
+			$prev = null;
+			while ( $prev !== $s ) {
+				$prev = $s;
+				$s    = (string) preg_replace( '/<[^>]*$/', '', $s );
+				$s    = (string) preg_replace( '/&[a-zA-Z0-9#]*$/', '', $s );
+			}
+			return $s;
+		};
+
+		$closing_for = static function ( $html ) use ( $allowed_tags ) {
+			$stack = array();
+			if ( preg_match_all( '/<(\/?)([a-z][a-z0-9\-]*)(?:\s[^>]*)?>/i', $html, $matches, PREG_SET_ORDER ) ) {
+				foreach ( $matches as $m ) {
+					$is_close = ( '/' === $m[1] );
+					$tag      = strtolower( $m[2] );
+					if ( ! in_array( $tag, $allowed_tags, true ) ) {
+						continue;
+					}
+					if ( ! $is_close ) {
+						$stack[] = $tag;
+					} else {
+						for ( $i = count( $stack ) - 1; $i >= 0; $i-- ) {
+							if ( $stack[ $i ] === $tag ) {
+								array_splice( $stack, $i, 1 );
+								break;
+							}
+						}
+					}
+				}
+			}
+			$close = '';
+			for ( $i = count( $stack ) - 1; $i >= 0; $i-- ) {
+				$close .= '</' . $stack[ $i ] . '>';
+			}
+			return $close;
+		};
+
+		$budget = max( 0, $limit - $ellipsis_len );
+		$cut    = '';
+		$close  = '';
+
+		for ( $iter = 0; $iter < 12; $iter++ ) {
+			$cut   = $budget > 0 ? Uniom_Connect_Logger::substr( $caption, 0, $budget ) : '';
+			$cut   = $clean_tail( $cut );
+			$close = $closing_for( $cut );
+			$total = $char_len( $cut ) + $ellipsis_len + $char_len( $close );
+			if ( $total <= $limit ) {
+				break;
+			}
+			$excess = $total - $limit;
+			$budget = max( 0, min( $budget - 1, $char_len( $cut ) - $excess ) );
+		}
+
+		// Prefer breaking on a whitespace boundary within the trailing text (last 40 chars).
+		$last_gt = strrpos( $cut, '>' );
+		$prefix  = ( false === $last_gt ) ? '' : substr( $cut, 0, $last_gt + 1 );
+		$tail    = ( false === $last_gt ) ? $cut : substr( $cut, $last_gt + 1 );
+		if ( '' !== $tail && preg_match( '/^([\s\S]*)\s+([^\s]{1,39})$/u', $tail, $m ) ) {
+			if ( '' !== $prefix || '' !== trim( $m[1] ) ) {
+				$candidate  = $clean_tail( rtrim( $prefix . $m[1] ) );
+				$cand_close = $closing_for( $candidate );
+				if ( '' !== $candidate && ( $char_len( $candidate ) + $ellipsis_len + $char_len( $cand_close ) ) <= $limit ) {
+					$cut   = $candidate;
+					$close = $cand_close;
+				}
+			}
+		}
+
+		$cut   = $clean_tail( rtrim( $cut ) );
+		$close = $closing_for( $cut );
+
+		while ( '' !== $cut && ( $char_len( $cut ) + $ellipsis_len + $char_len( $close ) ) > $limit ) {
+			$cut   = Uniom_Connect_Logger::substr( $cut, 0, max( 0, $char_len( $cut ) - 1 ) );
+			$cut   = $clean_tail( $cut );
+			$close = $closing_for( $cut );
+		}
+
+		if ( ( $char_len( $cut ) + $ellipsis_len + $char_len( $close ) ) > $limit ) {
+			return Uniom_Connect_Logger::substr( $ellipsis, 0, $limit );
+		}
+
+		return $cut . $ellipsis . $close;
+	}
+
+	/**
+	 * Send a local photo file via multipart/form-data.
+	 *
+	 * @param string $chat_id    Destination chat ID / username.
+	 * @param string $local_path Absolute path to readable local image file.
+	 * @param string $caption    Optional caption.
+	 * @param array  $extra      Extra Bot API parameters.
+	 * @param array  $opts       Request options (timeout, idempotency_key).
+	 * @return array|WP_Error
+	 */
+	public function send_photo_file( $chat_id, $local_path, $caption = '', $extra = array(), $opts = array() ) {
+		$fields = array_merge(
+			array(
+				'chat_id' => $chat_id,
+			),
+			(array) $extra
+		);
+		unset( $fields['link_preview_options'] );
+
+		if ( '' !== $caption ) {
+			$parse_mode        = isset( $fields['parse_mode'] ) ? (string) $fields['parse_mode'] : '';
+			$fields['caption'] = self::safe_caption( (string) $caption, $parse_mode, 1024 );
+		}
+
+		$mime = '';
+		if ( function_exists( 'wp_check_filetype' ) ) {
+			$ft = wp_check_filetype( $local_path );
+			if ( is_array( $ft ) && ! empty( $ft['type'] ) ) {
+				$mime = (string) $ft['type'];
+			}
+		}
+		if ( '' === $mime && function_exists( 'mime_content_type' ) && is_readable( $local_path ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$detected = @mime_content_type( $local_path );
+			if ( is_string( $detected ) && '' !== $detected ) {
+				$mime = $detected;
+			}
+		}
+		if ( '' === $mime ) {
+			$mime = 'image/jpeg';
+		}
+
+		return $this->call_multipart(
+			'sendPhoto',
+			$fields,
+			array(
+				'field' => 'photo',
+				'path'  => $local_path,
+				'name'  => basename( $local_path ),
+				'mime'  => $mime,
+			),
+			array_merge( array( 'timeout' => 45 ), (array) $opts )
+		);
+	}
+
 	public function send_photo( $chat_id, $photo_url_or_id, $caption = '', $extra = array(), $opts = array() ) {
 		$params = array_merge(
 			array(
@@ -586,10 +771,12 @@ class Uniom_Connect_Api {
 			),
 			(array) $extra
 		);
+		unset( $params['link_preview_options'] );
 		if ( '' !== $caption ) {
-			$params['caption'] = mb_substr( (string) $caption, 0, 1024 );
+			$parse_mode        = isset( $params['parse_mode'] ) ? (string) $params['parse_mode'] : '';
+			$params['caption'] = self::safe_caption( (string) $caption, $parse_mode, 1024 );
 		}
-		return $this->call( 'sendPhoto', $params, array_merge( array( 'timeout' => 30 ), $opts ) );
+		return $this->call( 'sendPhoto', $params, array_merge( array( 'timeout' => 30 ), (array) $opts ) );
 	}
 
 	public function send_document( $chat_id, $doc_url_or_id, $caption = '', $extra = array(), $opts = array() ) {
@@ -600,10 +787,12 @@ class Uniom_Connect_Api {
 			),
 			(array) $extra
 		);
+		unset( $params['link_preview_options'] );
 		if ( '' !== $caption ) {
-			$params['caption'] = mb_substr( (string) $caption, 0, 1024 );
+			$parse_mode        = isset( $params['parse_mode'] ) ? (string) $params['parse_mode'] : '';
+			$params['caption'] = self::safe_caption( (string) $caption, $parse_mode, 1024 );
 		}
-		return $this->call( 'sendDocument', $params, array_merge( array( 'timeout' => 35 ), $opts ) );
+		return $this->call( 'sendDocument', $params, array_merge( array( 'timeout' => 35 ), (array) $opts ) );
 	}
 
 	public function edit_message_text( $chat_id, $message_id, $text, $extra = array(), $opts = array() ) {
@@ -623,10 +812,12 @@ class Uniom_Connect_Api {
 			array(
 				'chat_id'    => $chat_id,
 				'message_id' => (int) $message_id,
-				'caption'    => mb_substr( (string) $caption, 0, 1024 ),
 			),
 			(array) $extra
 		);
+		unset( $params['link_preview_options'] );
+		$parse_mode        = isset( $params['parse_mode'] ) ? (string) $params['parse_mode'] : '';
+		$params['caption'] = self::safe_caption( (string) $caption, $parse_mode, 1024 );
 		return $this->call( 'editMessageCaption', $params, $opts );
 	}
 

@@ -743,8 +743,27 @@ class Uniom_Connect_Admin {
 			}
 		}
 
+		$default_channels = array();
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$default_channel = isset( $_POST['default_channel'] ) ? Uniom_Connect_Api::canonicalize_chat_id( (string) wp_unslash( $_POST['default_channel'] ) ) : '';
+		if ( isset( $_POST['default_channels'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$raw_default_channels = (array) wp_unslash( $_POST['default_channels'] );
+			foreach ( $raw_default_channels as $cid ) {
+				$canon = Uniom_Connect_Api::canonicalize_chat_id( (string) $cid );
+				if ( '' !== $canon ) {
+					$default_channels[] = $canon;
+				}
+			}
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+		} elseif ( isset( $_POST['default_channel'] ) ) {
+			// Backward compatibility if legacy single default_channel field was posted directly.
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$legacy_channel = Uniom_Connect_Api::canonicalize_chat_id( (string) wp_unslash( $_POST['default_channel'] ) );
+			if ( '' !== $legacy_channel ) {
+				$default_channels[] = $legacy_channel;
+			}
+		}
+		$default_channels = array_values( array_unique( $default_channels ) );
 
 		// Persist any posted chat label index updates so chips keep friendly titles.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -813,7 +832,7 @@ class Uniom_Connect_Admin {
 		$clean = Uniom_Connect_Settings::sanitize(
 			array(
 				'admin_chats'            => array_values( array_unique( $admin_chats ) ),
-				'default_channel'        => $default_channel,
+				'default_channels'       => $default_channels,
 				'events'                 => $events_in,
 				'order_status_overrides' => $ov_in,
 			)
@@ -2010,9 +2029,22 @@ class Uniom_Connect_Admin {
 			'intl'   => __( 'International', 'uniom-connect' ),
 			'custom' => __( 'Custom', 'uniom-connect' ),
 		);
-		$def_cid   = (int) Uniom_Connect_Settings::get( 'credential_id', 0 );
-		$admin_ch  = (array) Uniom_Connect_Settings::get( 'admin_chats', array() );
-		$first_to  = ! empty( $admin_ch[0] ) ? (string) $admin_ch[0] : '';
+		$def_cid          = (int) Uniom_Connect_Settings::get( 'credential_id', 0 );
+		$admin_ch         = (array) Uniom_Connect_Settings::get( 'admin_chats', array() );
+		$first_to         = ! empty( $admin_ch[0] ) ? (string) $admin_ch[0] : '';
+		$default_channels = method_exists( 'Uniom_Connect_Settings', 'default_channels' )
+			? Uniom_Connect_Settings::default_channels()
+			: array_values( array_filter( array( (string) Uniom_Connect_Settings::get( 'default_channel', '' ) ) ) );
+		$ch_count         = count( $default_channels );
+		$post_ev          = Uniom_Connect_Settings::get_event( 'post_published' );
+		$prod_ev          = Uniom_Connect_Settings::get_event( 'product_published' );
+		$auto_parts       = array();
+		if ( ! empty( $post_ev['enabled'] ) && 'off' !== (string) $post_ev['mode'] ) {
+			$auto_parts[] = __( 'Posts', 'uniom-connect' );
+		}
+		if ( ! empty( $prod_ev['enabled'] ) && 'off' !== (string) $prod_ev['mode'] ) {
+			$auto_parts[] = __( 'Products', 'uniom-connect' );
+		}
 		?>
 		<div class="uniom-stats-grid">
 			<div class="uniom-card uniom-stat-card">
@@ -2073,6 +2105,50 @@ class Uniom_Connect_Admin {
 				</div>
 			</div>
 		</div>
+
+		<section class="uniom-card uniom-quick-strip" aria-label="<?php esc_attr_e( 'Channel Publishing', 'uniom-connect' ); ?>">
+			<div class="uniom-quick-strip-info">
+				<div class="uniom-quick-strip-head">
+					<strong><?php esc_html_e( 'Channel Publishing', 'uniom-connect' ); ?></strong>
+					<?php if ( $ch_count > 0 ) : ?>
+						<span class="uniom-badge is-ok">
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %s: configured channel count */
+									_n( '%s channel', '%s channels', $ch_count, 'uniom-connect' ),
+									Uniom_Connect_Jalali::localize_digits( (string) $ch_count )
+								)
+							);
+							?>
+						</span>
+					<?php else : ?>
+						<span class="uniom-badge is-neutral"><?php esc_html_e( 'No default channel', 'uniom-connect' ); ?></span>
+					<?php endif; ?>
+					<?php if ( ! empty( $auto_parts ) ) : ?>
+						<span class="uniom-badge is-brand">
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %s: auto-published content types */
+									__( 'Auto: %s', 'uniom-connect' ),
+									implode( Uniom_Connect_Jalali::is_persian() ? '، ' : ', ', $auto_parts )
+								)
+							);
+							?>
+						</span>
+					<?php endif; ?>
+				</div>
+				<p class="uniom-muted-text"><?php esc_html_e( 'Publish posts and WooCommerce products automatically, or send individual items from the editor sidebar and list bulk actions.', 'uniom-connect' ); ?></p>
+			</div>
+			<div class="uniom-quick-strip-actions">
+				<a href="<?php echo esc_url( self::tab_url( 'notifications' ) . '#uniom-group-content' ); ?>" class="button button-small"><?php esc_html_e( 'Channel settings', 'uniom-connect' ); ?></a>
+				<a href="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>" class="button button-small"><?php esc_html_e( 'Posts', 'uniom-connect' ); ?></a>
+				<?php if ( post_type_exists( 'product' ) ) : ?>
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=product' ) ); ?>" class="button button-small"><?php esc_html_e( 'Products', 'uniom-connect' ); ?></a>
+				<?php endif; ?>
+			</div>
+		</section>
 
 		<div class="uniom-dash-grid">
 			<!-- Usage & Billing -->
@@ -2282,9 +2358,9 @@ class Uniom_Connect_Admin {
 
 		$groups = array(
 			'woo'       => __( 'Orders', 'uniom-connect' ),
-			'users'     => __( 'Customers & Security', 'uniom-connect' ),
+			'content'   => __( 'Channel Publishing (Posts & Products)', 'uniom-connect' ),
 			'inventory' => __( 'Products & Inventory', 'uniom-connect' ),
-			'content'   => __( 'Content & Sync', 'uniom-connect' ),
+			'users'     => __( 'Customers & Security', 'uniom-connect' ),
 			'forms'     => __( 'Forms', 'uniom-connect' ),
 		);
 
@@ -2305,9 +2381,18 @@ class Uniom_Connect_Admin {
 				'label' => Uniom_Connect_Events::chat_label( (string) $cid ),
 			);
 		}
-		$default_channel = (string) Uniom_Connect_Settings::get( 'default_channel', '' );
-		$statuses        = Uniom_Connect_Settings::woo_statuses();
-		$overrides       = (array) Uniom_Connect_Settings::get( 'order_status_overrides', array() );
+		$default_channels = method_exists( 'Uniom_Connect_Settings', 'default_channels' )
+			? Uniom_Connect_Settings::default_channels()
+			: array_values( array_filter( array( (string) Uniom_Connect_Settings::get( 'default_channel', '' ) ) ) );
+		$default_ch_items = array();
+		foreach ( $default_channels as $cid ) {
+			$default_ch_items[] = array(
+				'id'    => (string) $cid,
+				'label' => Uniom_Connect_Events::chat_label( (string) $cid ),
+			);
+		}
+		$statuses  = Uniom_Connect_Settings::woo_statuses();
+		$overrides = (array) Uniom_Connect_Settings::get( 'order_status_overrides', array() );
 		?>
 		<form method="post" action="" id="uniom-notifications-form">
 			<?php wp_nonce_field( 'uniom_admin', 'uniom_nonce' ); ?>
@@ -2331,17 +2416,28 @@ class Uniom_Connect_Admin {
 						</div>
 					</div>
 					<div class="uniom-field">
-						<label for="uniom-default-channel"><?php esc_html_e( 'Default broadcast channel', 'uniom-connect' ); ?></label>
-						<p class="description"><?php esc_html_e( 'Used for new posts, products, and back-in-stock announcements.', 'uniom-connect' ); ?></p>
-						<input type="text" id="uniom-default-channel" name="default_channel" class="widefat" dir="ltr" value="<?php echo esc_attr( $default_channel ); ?>" placeholder="@yourchannel" />
+						<label for="uniom-default-channel-picker"><?php esc_html_e( 'Default broadcast channels', 'uniom-connect' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Used for publishing posts, WooCommerce products, and back-in-stock alerts to your channels.', 'uniom-connect' ); ?></p>
+						<div class="uniom-chat-picker" data-picker-id="default-channels" data-credential-id="<?php echo esc_attr( $def_cid ); ?>" data-initial="<?php echo esc_attr( wp_json_encode( $default_ch_items ) ); ?>" data-input-name="default_channels[]">
+							<div class="uniom-chip-list" data-role="chips"></div>
+							<div class="uniom-picker-controls">
+								<input type="text" id="uniom-default-channel-picker" data-role="manual-input" dir="auto" class="regular-text" placeholder="<?php esc_attr_e( '@yourchannel or channel ID', 'uniom-connect' ); ?>" />
+								<button type="button" class="button" data-action="add-manual"><?php esc_html_e( 'Add', 'uniom-connect' ); ?></button>
+								<button type="button" class="button" data-action="browse-dialogs"><?php esc_html_e( 'Browse', 'uniom-connect' ); ?></button>
+							</div>
+							<div class="uniom-picker-dropdown" data-role="dropdown" hidden></div>
+						</div>
 					</div>
 				</div>
 			</section>
 
 			<?php foreach ( $groups as $group_key => $group_label ) : ?>
 				<?php if ( empty( $grouped[ $group_key ] ) ) { continue; } ?>
-				<section class="uniom-group-section">
+				<section class="uniom-group-section"<?php echo 'content' === $group_key ? ' id="uniom-group-content"' : ''; ?>>
 					<h2 class="uniom-group-heading"><?php echo esc_html( $group_label ); ?></h2>
+					<?php if ( 'content' === $group_key ) : ?>
+						<p class="uniom-group-note description"><?php esc_html_e( 'You can also send, update, or remove individual posts and products directly from their editor sidebar or list bulk actions.', 'uniom-connect' ); ?></p>
+					<?php endif; ?>
 					<?php foreach ( $grouped[ $group_key ] as $ev_key => $meta ) : ?>
 						<?php
 						$cfg              = Uniom_Connect_Settings::get_event( $ev_key );

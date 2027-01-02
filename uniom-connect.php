@@ -3,7 +3,7 @@
  * Plugin Name:       Uniom Connect
  * Plugin URI:        https://uniom.ir/integrations/wordpress
  * Description:       Connect WordPress and WooCommerce to Eitaa, Bale, Soroush+, Rubika, Telegram, WhatsApp, and more through Uniom. Order alerts, tracking codes, channel sync, form notifications, and a built-in customer inbox.
- * Version:           3.0.0
+ * Version:           3.1.0
  * Author:            Uniom
  * Author URI:        https://uniom.ir
  * License:           GPL v2 or later
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'UNIOM_CONNECT_VERSION', '3.0.0' );
+define( 'UNIOM_CONNECT_VERSION', '3.1.0' );
 define( 'UNIOM_CONNECT_DB_VERSION', '3.0.0' );
 define( 'UNIOM_CONNECT_FILE', __FILE__ );
 define( 'UNIOM_CONNECT_DIR', plugin_dir_path( __FILE__ ) );
